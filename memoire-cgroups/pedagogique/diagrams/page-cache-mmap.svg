@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrTeal" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0e7c86"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="620" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Cycle de vie d'une page de fichier</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">Lecture, cache, salissure, writeback, éviction : ce que le noyau fait et ce que tu observes.</text>
+
+  <!-- Ligne 1 : lecture -->
+  <text x="30" y="92" font-size="11.5" font-weight="700" fill="#0a5b62">LECTURE</text>
+  <rect x="30" y="102" width="150" height="70" rx="9" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="105" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Stockage</text>
+  <text x="105" y="148" text-anchor="middle" font-size="10.5" fill="#475569">donnée durable</text>
+
+  <line x1="180" y1="137" x2="224" y2="137" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="202" y="126" text-anchor="middle" font-size="9.5" fill="#475569">défaut</text>
+  <text x="202" y="156" text-anchor="middle" font-size="9.5" fill="#475569">majeur</text>
+
+  <rect x="230" y="102" width="185" height="70" rx="9" fill="#e8f7f1" stroke="#047857" stroke-width="1.5"/>
+  <text x="322" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Page cache propre</text>
+  <text x="322" y="148" text-anchor="middle" font-size="10.5" fill="#047857">Cached / file · éviction gratuite</text>
+
+  <line x1="415" y1="137" x2="459" y2="137" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="437" y="126" text-anchor="middle" font-size="9.5" fill="#475569">PTE</text>
+
+  <rect x="465" y="102" width="220" height="70" rx="9" fill="#e8f1fb" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="575" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Mapping du processus</text>
+  <text x="575" y="148" text-anchor="middle" font-size="10.5" fill="#1d4ed8">mmap : pas de copie</text>
+
+  <text x="480" y="196" text-anchor="middle" font-size="11" fill="#475569">read() copie du page cache vers le buffer utilisateur ; mmap installe une PTE et lit la page sur place.</text>
+  <text x="480" y="216" text-anchor="middle" font-size="11" fill="#475569">Un write() rend la main dès que les octets sont dans le page cache : ce n'est pas encore durable.</text>
+
+  <!-- Ligne 2 : écriture -->
+  <text x="30" y="244" font-size="11.5" font-weight="700" fill="#9a5b06">ÉCRITURE ET DURABILITÉ</text>
+  <rect x="30" y="254" width="190" height="70" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="125" y="279" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Écriture</text>
+  <text x="125" y="299" text-anchor="middle" font-size="10.5" fill="#475569">write() ou MAP_SHARED</text>
+
+  <line x1="220" y1="289" x2="254" y2="289" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="260" y="254" width="155" height="70" rx="9" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="337" y="279" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Page sale</text>
+  <text x="337" y="299" text-anchor="middle" font-size="10.5" fill="#b91c1c">Dirty ↑ · file_dirty</text>
+
+  <line x1="415" y1="289" x2="449" y2="289" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="455" y="254" width="150" height="70" rx="9" fill="#f3e8ff" stroke="#6b21a8" stroke-width="1.5"/>
+  <text x="530" y="279" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Writeback</text>
+  <text x="530" y="299" text-anchor="middle" font-size="10.5" fill="#6b21a8">flushers, fsync, msync</text>
+
+  <line x1="605" y1="289" x2="639" y2="289" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="645" y="254" width="170" height="70" rx="9" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="730" y="279" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Stockage</text>
+  <text x="730" y="299" text-anchor="middle" font-size="10.5" fill="#047857">durable · page propre ensuite</text>
+
+  <text x="480" y="344" text-anchor="middle" font-size="11" fill="#475569">Après writeback, la page reste en cache : elle redevient « propre » et pourra être évincée sans I/O.</text>
+
+  <!-- Ligne 3 : pression -->
+  <text x="30" y="374" font-size="11.5" font-weight="700" fill="#b91c1c">SOUS PRESSION</text>
+  <rect x="30" y="384" width="180" height="66" rx="9" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="120" y="409" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Pression mémoire</text>
+  <text x="120" y="429" text-anchor="middle" font-size="10.5" fill="#475569">cgroup ou nœud</text>
+
+  <line x1="210" y1="417" x2="244" y2="417" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="250" y="384" width="210" height="66" rx="9" fill="#e8f7f1" stroke="#047857" stroke-width="1.5"/>
+  <text x="355" y="409" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Éviction d'une page propre</text>
+  <text x="355" y="429" text-anchor="middle" font-size="10.5" fill="#047857">pgscan / pgsteal · sans I/O</text>
+
+  <line x1="460" y1="417" x2="494" y2="417" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="500" y="384" width="170" height="66" rx="9" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="585" y="409" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Absente du cache</text>
+  <text x="585" y="429" text-anchor="middle" font-size="10.5" fill="#475569">la prochaine lecture</text>
+
+  <line x1="670" y1="417" x2="704" y2="417" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="710" y="384" width="190" height="66" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="805" y="409" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Défaut majeur au retour</text>
+  <text x="805" y="429" text-anchor="middle" font-size="10.5" fill="#9a5b06">workingset_refault si récent</text>
+
+  <!-- Comparaison -->
+  <rect x="30" y="472" width="430" height="96" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="48" y="496" font-size="12.5" font-weight="700" fill="#1d4ed8">read() / write()</text>
+  <text x="48" y="517" font-size="11" fill="#172033">+ simple, compatible, buffer réutilisable maîtrisé</text>
+  <text x="48" y="535" font-size="11" fill="#172033">+ le working set ne dépend pas de la taille du fichier</text>
+  <text x="48" y="553" font-size="11" fill="#475569">− copie noyau ↔ utilisateur, appels système</text>
+
+  <rect x="490" y="472" width="440" height="96" rx="10" fill="#ffffff" stroke="#047857" stroke-width="1.4"/>
+  <text x="508" y="496" font-size="12.5" font-weight="700" fill="#047857">mmap() fichier</text>
+  <text x="508" y="517" font-size="11" fill="#172033">+ pas de copie, partage entre processus, accès direct</text>
+  <text x="508" y="535" font-size="11" fill="#172033">+ idéal pour accès aléatoires répétés sur pages chaudes</text>
+  <text x="508" y="553" font-size="11" fill="#475569">− défauts de page, SIGBUS si tronqué, cache facturé au cgroup</text>
+
+  <text x="480" y="596" text-anchor="middle" font-size="11.5" font-style="italic" fill="#596579">Le page cache est de la mémoire prêtée aux fichiers : le problème n'est pas Cached, mais MemAvailable, file_dirty et PSI.</text>
+</svg>

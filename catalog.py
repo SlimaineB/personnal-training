@@ -26,6 +26,7 @@ CATALOG = [
         "stats": ["10 modules", "6 TP", "Examen"],
         "href": "hft-cpu/index.html",
         "full_href": "hft-cpu/cours-complet.html",
+        "pedagogique_href": "hft-cpu/pedagogique/index.html",
         "brand": "CPU &amp; HFT en pratique",
         "course_title": "CPU &amp; HFT en pratique",
         "eyebrow": "Systèmes &amp; performance &middot; Niveau senior",
@@ -50,6 +51,7 @@ CATALOG = [
         "stats": ["10 modules", "6 TP", "Examen 2 h"],
         "href": "low-latency-network/index.html",
         "full_href": "low-latency-network/cours-complet.html",
+        "pedagogique_href": "low-latency-network/pedagogique/index.html",
         "brand": "Low-Latency Networking &amp; Kernel Bypass",
         "course_title": "Low-Latency Networking &amp; Kernel Bypass en pratique",
         "eyebrow": "Systèmes &amp; réseau &middot; Niveau senior",
@@ -98,6 +100,7 @@ CATALOG = [
         "stats": ["8 modules", "6 TP", "Examen"],
         "href": "memoire-cgroups/index.html",
         "full_href": "memoire-cgroups/cours-complet.html",
+        "pedagogique_href": "memoire-cgroups/pedagogique/index.html",
         "brand": "Mémoire Linux &amp; cgroups",
         "course_title": "Mémoire Linux &amp; cgroups en pratique",
         "eyebrow": "Systèmes &amp; isolation &middot; Niveau senior",
@@ -420,6 +423,8 @@ def search_text(course):
         course.get("description", ""),
         course.get("key", ""),
     ]
+    if course.get("pedagogique_href"):
+        parts.append("formation pédagogique")
     return " ".join(parts).lower()
 
 
@@ -444,6 +449,7 @@ def catalog_json():
             "href": c["href"],
             "condensed_href": c["condensed_href"],
             "full_href": c["full_href"],
+            "pedagogique_href": c.get("pedagogique_href"),
             "search": search_text(c),
         }
         for c in CATALOG

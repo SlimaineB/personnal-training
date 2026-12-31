@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap, allocateurs, limites, PSI, OOM, Kubernetes et isolation.">
+<title>Module 7 — Conteneurs, Kubernetes et isolation mémoire — Formation pédagogique Mémoire Linux &amp; cgroups en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+
+/* Formation pédagogique */
+.pedago-breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.pedago-breadcrumb a{color:var(--teal-d)}
+.content img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px;margin:12px 0}
+.content details.answer{margin:8px 0 16px;border:1px solid var(--line);border-left:4px solid var(--amber);
+  border-radius:8px;padding:8px 12px 8px 12px;background:var(--amber-l)}
+.content details.answer>summary{cursor:pointer;font-weight:700;color:var(--amber)}
+.content details.answer[open]>summary{margin-bottom:6px}
+.content details.answer p{margin:.35em 0}
+.content details.answer p:last-child{margin-bottom:.15em}
+.content pre.mermaid{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:8px;padding:14px;margin:16px 0;overflow-x:auto;text-align:center;white-space:pre-wrap}
+.content pre.mermaid svg{max-width:100%;height:auto}
+.pedago-index .content>h1{font-size:22pt}
+@media screen and (max-width:900px){
+  .pedago-breadcrumb{font-size:13px}
+  .content img{padding:4px;border-radius:6px}
+  .content pre.mermaid{padding:10px}
+}
+@media print{
+  .pedago-breadcrumb{display:none!important}
+  .content pre.mermaid{break-inside:avoid;page-break-inside:avoid}
+  .content details.answer{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Mémoire Linux &amp; cgroups <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-sécurité">⚠️ Avertissement sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Les bases indispensables de la mémoire Linux</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lhôtel-et-les-chambres">🏠 L&#x27;analogie du prof : l&#x27;hôtel et les chambres</a></li>
+<li><a href="01-preliminaires.html#p1-ce-que-lon-compte--bits-octets-kio-mio-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio, Gio</a></li>
+<li><a href="01-preliminaires.html#p2-adresse-virtuelle-adresse-physique-et-bus-mémoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
+<li><a href="01-preliminaires.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
+<li><a href="01-preliminaires.html#p4-tables-de-pages-et-hiérarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
+<li><a href="01-preliminaires.html#p5-page-fault--mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
+<li><a href="01-preliminaires.html#p6-types-de-pages--anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
+<li><a href="01-preliminaires.html#p7-processus-threads-espace-dadressage-et-frontière-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
+<li><a href="01-preliminaires.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
+<li><a href="01-preliminaires.html#p9-comptabilité--rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
+<li><a href="01-preliminaires.html#p10-cgroup-v2-et-les-quatre-sources-de-vérité">P.10 cgroup v2 et les quatre sources de vérité</a></li>
+<li><a href="01-preliminaires.html#-auto-évaluation-du-chapitre-0">🧠 Auto-évaluation du chapitre 0</a></li>
+<li><a href="01-preliminaires.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-modele-memoire.html">Module 1 — Modèle mémoire Linux et comptabilité</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-modele-memoire.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-modele-memoire.html#-lanalogie-du-prof--la-chambre-dhôtel-partagée">🏨 L&#x27;analogie du prof : la chambre d&#x27;hôtel partagée</a></li>
+<li><a href="02-module-1-modele-memoire.html#11-de-ladresse-virtuelle-à-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
+<li><a href="02-module-1-modele-memoire.html#12-lire-la-mémoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
+<li><a href="02-module-1-modele-memoire.html#13-vue-système--procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
+<li><a href="02-module-1-modele-memoire.html#14-tp-1--mesurer-et-attribuer-la-mémoire-dun-processus">1.4 TP 1 — Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
+<li><a href="02-module-1-modele-memoire.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="02-module-1-modele-memoire.html#-les-pièges-du-module-1">⚠️ Les pièges du module 1</a></li>
+<li><a href="02-module-1-modele-memoire.html#-ce-que-tu-sais-faire-à-la-fin-du-module-1">✅ Ce que tu sais faire à la fin du module 1</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-page-cache-mmap.html">Module 2 — Page cache, mmap, writeback et swap</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-page-cache-mmap.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-lanalogie-du-prof--le-bureau-et-la-bibliothèque">📚 L&#x27;analogie du prof : le bureau et la bibliothèque</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#24-tp-2--mmap-page-cache-madvise-et-pression">2.4 TP 2 — mmap, page cache, madvise et pression</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-ce-que-tu-sais-faire-à-la-fin-du-module-2">✅ Ce que tu sais faire à la fin du module 2</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-allocateurs-fragmentation.html">Module 3 — Allocateurs, fragmentation, THP et hugetlbfs</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-allocateurs-fragmentation.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-lanalogie-du-prof--le-placard-et-les-valises">🧺 L&#x27;analogie du prof : le placard et les valises</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#32-fragmentation--trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#34-tp-3--fragmentation-thp-et-hugetlbfs">3.4 TP 3 — Fragmentation, THP et hugetlbfs</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-les-pièges-du-module-3">⚠️ Les pièges du module 3</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-ce-que-tu-sais-faire-à-la-fin-du-module-3">✅ Ce que tu sais faire à la fin du module 3</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-cgroups-v2.html">Module 4 — cgroups v2 : architecture, délégation et contrôleurs</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-cgroups-v2.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-lanalogie-du-prof--lentreprise-et-ses-budgets">🏢 L&#x27;analogie du prof : l&#x27;entreprise et ses budgets</a></li>
+<li><a href="05-module-4-cgroups-v2.html#41-hiérarchie-et-contrôleurs">4.1 Hiérarchie et contrôleurs</a></li>
+<li><a href="05-module-4-cgroups-v2.html#42-le-contrôleur-mémoire--fichiers-et-sémantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
+<li><a href="05-module-4-cgroups-v2.html#43-délégation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
+<li><a href="05-module-4-cgroups-v2.html#44-tp-4--créer-déléguer-et-limiter-un-cgroup-v2">4.4 TP 4 — Créer, déléguer et limiter un cgroup v2</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-les-pièges-du-module-4">⚠️ Les pièges du module 4</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-ce-que-tu-sais-faire-à-la-fin-du-module-4">✅ Ce que tu sais faire à la fin du module 4</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-limites-reclaim-oom.html">Module 5 — Limites mémoire, reclaim, pression et OOM</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-limites-reclaim-oom.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-lanalogie-du-prof--le-réservoir-les-vannes-et-le-trop-plein">🚰 L&#x27;analogie du prof : le réservoir, les vannes et le trop-plein</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#51-ce-que-fait-le-noyau-quand-la-mémoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#52-limites-de-cgroup--sémantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#53-pression--psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#54-oom--qui-est-tué-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#55-tp-5--pression-et-oom-dans-un-cgroup">5.5 TP 5 — Pression et OOM dans un cgroup</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-les-pièges-du-module-5">⚠️ Les pièges du module 5</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-ce-que-tu-sais-faire-à-la-fin-du-module-5">✅ Ce que tu sais faire à la fin du module 5</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-partage-secrets.html">Module 6 — Mémoire partagée, tmpfs, shmem et secrets</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-partage-secrets.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-partage-secrets.html#-lanalogie-du-prof--le-tableau-blanc-partagé">🤝 L&#x27;analogie du prof : le tableau blanc partagé</a></li>
+<li><a href="07-module-6-partage-secrets.html#61-mémoire-partagée--les-mécanismes">6.1 Mémoire partagée : les mécanismes</a></li>
+<li><a href="07-module-6-partage-secrets.html#63-secrets-en-mémoire--menaces-et-défenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
+<li><a href="07-module-6-partage-secrets.html#64-ksm-pages-zéro-et-déduplication">6.4 KSM, pages zéro et déduplication</a></li>
+<li><a href="07-module-6-partage-secrets.html#65-atelier-pratique--segment-partagé-et-inspection">6.5 Atelier pratique — segment partagé et inspection</a></li>
+<li><a href="07-module-6-partage-secrets.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="07-module-6-partage-secrets.html#-les-pièges-du-module-6">⚠️ Les pièges du module 6</a></li>
+<li><a href="07-module-6-partage-secrets.html#-ce-que-tu-sais-faire-à-la-fin-du-module-6">✅ Ce que tu sais faire à la fin du module 6</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--limmeuble-et-le-bureau-de-logement">☸️ L&#x27;analogie du prof : l&#x27;immeuble et le bureau de logement</a></li>
+<li><a href="#71-de-la-requête-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
+<li><a href="#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
+<li><a href="#73-isolation-multi-tenant-et-pièges">7.3 Isolation multi-tenant et pièges</a></li>
+<li><a href="#74-exercice-de-dimensionnement-et-de-saturation">7.4 Exercice de dimensionnement et de saturation</a></li>
+<li><a href="#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="#-les-pièges-du-module-7">⚠️ Les pièges du module 7</a></li>
+<li><a href="#-ce-que-tu-sais-faire-à-la-fin-du-module-7">✅ Ce que tu sais faire à la fin du module 7</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-dimensionner-auditer.html">Module 8 — Dimensionner, exploiter, sécuriser et auditer</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-dimensionner-auditer.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-lanalogie-du-prof--larchitecte-et-le-gardien-de-limmeuble">🏗️ L&#x27;analogie du prof : l&#x27;architecte et le gardien de l&#x27;immeuble</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#81-construire-un-budget-mémoire">8.1 Construire un budget mémoire</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#82-alertes-supervision-et-capacity-planning">8.2 Alertes, supervision et capacity planning</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#83-exploitation-incidents-et-sécurité-mémoire">8.3 Exploitation, incidents et sécurité mémoire</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#84-tp-6--audit-mémoire-et-dimensionnement-multi-tenant">8.4 TP 6 — Audit mémoire et dimensionnement multi-tenant</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-les-pièges-du-module-8">⚠️ Les pièges du module 8</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-ce-que-tu-sais-faire-à-la-fin-du-module-8">✅ Ce que tu sais faire à la fin du module 8</a></li>
+</ul>
+</li>
+<li><a href="10-examen-final.html">Examen final — Mémoire Linux, cgroups et Kubernetes</a>
+<ul class="toc-sub">
+<li><a href="10-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="10-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="10-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="10-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="10-examen-final.html#grille-dévaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="10-examen-final.html#-auto-contrôle-avant-de-rendre">✅ Auto-contrôle avant de rendre</a></li>
+<li><a href="10-examen-final.html#-pour-réviser">📚 Pour réviser</a></li>
+</ul>
+</li>
+<li><a href="11-annexes.html">Annexes — Glossaire, checklists, formulaire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="11-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="11-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="11-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="11-annexes.html#annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</a></li>
+<li><a href="11-annexes.html#annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</a></li>
+<li><a href="11-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 7 — Conteneurs, Kubernetes et isolation mémoire</span></p>
+<h1 id="module-7--conteneurs-kubernetes-et-isolation-mémoire">Module 7 — Conteneurs, Kubernetes et isolation mémoire</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--limmeuble-et-le-bureau-de-logement">☸️ L&#x27;analogie du prof : l&#x27;immeuble et le bureau de logement</a></li>
+<li><a href="#71-de-la-requête-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
+<li><a href="#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
+<li><a href="#73-isolation-multi-tenant-et-pièges">7.3 Isolation multi-tenant et pièges</a></li>
+<li><a href="#74-exercice-de-dimensionnement-et-de-saturation">7.4 Exercice de dimensionnement et de saturation</a></li>
+<li><a href="#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="#-les-pièges-du-module-7">⚠️ Les pièges du module 7</a></li>
+<li><a href="#-ce-que-tu-sais-faire-à-la-fin-du-module-7">✅ Ce que tu sais faire à la fin du module 7</a></li></ul></details>
+<blockquote>
+<p><a href="07-module-6-partage-secrets.html">← Module 6</a> · <a href="index.html">Index</a> · <a href="09-module-8-dimensionner-auditer.html">Module 8 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu vas relier Kubernetes aux mécanismes des modules 4 et 5 : comment un <code>limits.memory: 512Mi</code> devient un <code>memory.max</code> dans un cgroup, pourquoi un pod peut mourir alors qu'il n'a pas atteint sa limite, et comment distinguer un <strong><code>OOMKilled</code></strong> d'une <strong>éviction</strong> ou d'un <strong><code>Pending</code></strong>. Tu sauras diagnostiquer et dimensionner avec méthode.</p>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 6 · <strong>Exercice</strong> : reproduire un <code>OOMKilled</code>, observer <code>/dev/shm</code>, comparer QoS, dimensionner.</p>
+<hr>
+<h2 id="-lanalogie-du-prof--limmeuble-et-le-bureau-de-logement">☸️ L'analogie du prof : l'immeuble et le bureau de logement</h2>
+<p>Un pod est un <strong>appartement</strong> dans un quartier (le <strong>nœud</strong>).</p>
+<ul>
+<li>Le <strong>scheduler</strong> est le <strong>bureau de logement</strong> : il accepte un locataire si la somme des <strong>requests</strong> tient dans la capacité restante. Il ne vérifie <strong>pas</strong> les limites : un locataire peut demander 64 Mio et avoir le droit d'utiliser jusqu'à 256 Mio.</li>
+<li>Le <strong>kubelet</strong> est le <strong>gestionnaire de l'immeuble</strong> : il crée les compteurs (cgroups), fait appliquer les limites par le runtime, et surveille la pression du quartier pour <strong>expulser</strong> (éviction) des locataires.</li>
+<li>Le <strong>runtime</strong> (containerd, CRI-O) est le <strong>déménageur</strong> qui place réellement les processus dans les cgroups.</li>
+<li>Le <strong>noyau</strong> est le <strong>règlement intérieur</strong> : il facture chaque page au cgroup, déclenche le reclaim, puis l'<strong>OOM</strong> si un appartement dépasse sa limite.</li>
+<li>Le <strong>bureau de logement</strong> peut refuser un pod (<code>Pending</code>) alors que le quartier a de la place physique, parce que les requests des autres réservent déjà cette place.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Décideur</th>
+<th>Décision</th>
+<th>Signal observable</th>
+<th>Ce qu'il ne fait pas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scheduler</strong></td>
+<td>place le pod selon requests / capacité</td>
+<td><code>Pending</code>, <code>FailedScheduling</code></td>
+<td>ne regarde ni les pics réels ni les limites</td>
+</tr>
+<tr>
+<td><strong>Kubelet / CRI</strong></td>
+<td>crée les cgroups, écrit <code>memory.max</code> (et <code>min/low/high</code> selon config)</td>
+<td>fichiers cgroup, statut du pod</td>
+<td>ne remplace pas l'OOM killer du noyau</td>
+</tr>
+<tr>
+<td><strong>Kubelet (éviction)</strong></td>
+<td>expulse un pod si le nœud manque de <code>memory.available</code></td>
+<td><code>Evicted</code>, <code>MemoryPressure</code>, événements</td>
+<td>ce n'est pas un OOM de cgroup</td>
+</tr>
+<tr>
+<td><strong>Noyau (memcg OOM)</strong></td>
+<td>tue un processus (ou tout le cgroup avec <code>oom.group</code>) au-delà de <code>memory.max</code></td>
+<td><code>OOMKilled</code>, <code>memory.events</code>, <code>dmesg</code></td>
+<td>ne connaît ni les requests ni la QoS</td>
+</tr>
+<tr>
+<td><strong>Noyau (OOM global)</strong></td>
+<td>tue une victime sur le nœud sans mémoire récupérable</td>
+<td><code>CONSTRAINT_NODE</code>, <code>oom_score_adj</code></td>
+<td>ne raisonne pas en pods</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="71-de-la-requête-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</h2>
+<h3 id="exemple-chiffré--un-pod-burstable">Exemple chiffré : un pod Burstable</h3>
+<p>Un conteneur demande <code>requests.memory: 512Mi</code> et <code>limits.memory: 1Gi</code>.</p>
+<ol>
+<li><strong>Admission / valeurs par défaut</strong> : si vous n'avez déclaré qu'une limite, Kubernetes recopie souvent la limite dans la request ; sans aucune des deux, le conteneur est <strong>BestEffort</strong>. Ici 512 Mi &lt; 1 Gi : la QoS est <strong>Burstable</strong>.</li>
+<li><strong>Planification</strong> : le scheduler cherche un nœud dont l'<code>allocatable</code> restant couvre <strong>512 Mi</strong> (la request). S'il n'en trouve pas : <code>Pending</code> (<code>FailedScheduling</code>). S'il en trouve un, il place le pod même si la somme des <strong>limites</strong> des pods du nœud dépasse la RAM : les limites sont des plafonds, pas des réservations.</li>
+<li><strong>Création des cgroups</strong> : le kubelet transmet la spécification au CRI ; containerd/CRI-O crée les cgroups (souvent sous <code>/kubepods.slice/...</code>) et écrit <code>memory.max = 1 Gi</code> sur le cgroup du <strong>conteneur</strong>. Le cgroup du <strong>pod</strong> sert à la comptabilité et, selon la version/configuration, à une limite de pod (<code>PodLevelResources</code>). Selon <code>MemoryQoS</code>, le kubelet peut aussi écrire <code>memory.min</code>/<code>low</code> (à partir de la request) et <code>memory.high</code>.</li>
+<li><strong>Exécution et comptabilité</strong> : les pages sont facturées au cgroup du conteneur, puis remontent au pod et à ses ancêtres. Le page cache des fichiers lus est inclus (récupérable), <code>/dev/shm</code> et <code>emptyDir: {medium: Memory}</code> sont du shmem, la mémoire noyau attribuée compte aussi. Le <strong>working set</strong> affiché par <code>kubectl top</code> retire le cache inactif : il peut être bien plus bas que <code>memory.current</code>.</li>
+<li><strong>Dépassement</strong> : si le conteneur touche assez d'anonyme pour dépasser 1 Gi, le contrôleur mémoire tente d'abord de récupérer du cache dans le cgroup. Si l'anonyme non swappable ne peut pas être récupéré, l'OOM de cgroup tue un processus (ou tout le cgroup si <code>memory.oom.group=1</code>). Le conteneur se termine avec le motif <strong><code>OOMKilled</code></strong> et le code <strong>137</strong> ; le kubelet le redémarre selon <code>restartPolicy</code> (avec backoff) ou le laisse en échec.</li>
+<li><strong>Autres fins de vie</strong> : si le nœud manque de mémoire avant que le conteneur n'atteigne sa limite, le kubelet peut <strong>évincer</strong> le pod (<code>Evicted</code>, <code>MemoryPressure</code>) ou le noyau déclencher un OOM global (<code>CONSTRAINT_NODE</code>). Un <code>SIGKILL</code> d'une sonde, d'un <code>kubectl delete</code> ou d'une préemption donne aussi 137 sans OOM.</li>
+</ol>
+<p>📐 <strong><a href="diagrams/kubernetes-memoire.svg">Schéma : du manifeste au cgroup et aux quatre fins de vie</a></strong></p>
+<pre class="mermaid">flowchart TD
+    M[&quot;Manifeste&lt;br/&gt;requests 512Mi&lt;br/&gt;limits 1Gi&quot;] --&gt; S[&quot;Scheduler&lt;br/&gt;vérifie les REQUESTS&lt;br/&gt;et l&#x27;allocatable&quot;]
+    S -- &quot;pas assez de place&quot; --&gt; P[&quot;Pending&lt;br/&gt;FailedScheduling&quot;]
+    S -- &quot;place trouvée&quot; --&gt; K[&quot;Kubelet + CRI&lt;br/&gt;crée les cgroups&quot;]
+    K --&gt; C[&quot;Cgroup conteneur&lt;br/&gt;memory.max = 1Gi&lt;br/&gt;memory.min/low selon config&quot;]
+    C --&gt; R[&quot;Exécution&lt;br/&gt;anon + file + shmem + kernel&quot;]
+    R -- &quot;dépasse 1Gi,&lt;br/&gt;reclaim insuffisant&quot; --&gt; O[&quot;OOM de cgroup&lt;br/&gt;OOMKilled, exit 137&quot;]
+    R -- &quot;nœud sous pression&quot; --&gt; E[&quot;Éviction kubelet&lt;br/&gt;Evicted, MemoryPressure&quot;]
+    R -- &quot;nœud sans mémoire&lt;br/&gt;récupérable&quot; --&gt; G[&quot;OOM global&lt;br/&gt;CONSTRAINT_NODE&quot;]
+    R -- &quot;SIGKILL externe,&lt;br/&gt;sonde, delete, préemption&quot; --&gt; X[&quot;exit 137&lt;br/&gt;sans OOM&quot;]
+    style M fill:#e8f1fb,stroke:#1d4ed8
+    style C fill:#e8f7f1,stroke:#047857
+    style O fill:#fdecec,stroke:#b91c1c
+    style E fill:#fff7e8,stroke:#9a5b06
+    style G fill:#fdecec,stroke:#b91c1c
+    style P fill:#f1f5f9,stroke:#475569</pre>
+<h3 id="pourquoi-512-mi-de-request-et-1-gi-de-limite-ne-protègent-pas-du-nœud">Pourquoi 512 Mi de request et 1 Gi de limite ne protègent pas du nœud</h3>
+<p>Nœud avec 2 Gi d'<code>allocatable</code>, 4 pods identiques (request 512 Mi, limite 1 Gi). Les requests totalisent exactement 2 Gi : le scheduler accepte les 4 pods. Si les 4 montent en même temps à 800 Mi (sous leur limite), la consommation atteint 3,2 Gi &gt; 2 Gi : le nœud entre en pression, le kubelet évince des pods ou le noyau déclenche un OOM global, <strong>alors qu'aucun conteneur n'a atteint sa limite</strong>.</p>
+<p>C'est toute la différence entre <strong>planification sur requests</strong> et <strong>protection réelle sur limites</strong>.</p>
+<h3 id="requests-limits-et-qos">Requests, limits et QoS</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Notion</th>
+<th>Ce que c'est</th>
+<th>Ce que ce n'est pas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Request</strong></td>
+<td>mémoire demandée au scheduler ; sert aussi de base à la QoS et, selon config (<code>MemoryQoS</code>), à <code>memory.min</code>/<code>low</code></td>
+<td>pas une limite dure : le conteneur peut consommer plus si le nœud a de la place</td>
+</tr>
+<tr>
+<td><strong>Limit</strong></td>
+<td>plafond traduit en <code>memory.max</code> (ou <code>high</code> avec <code>MemoryQoS</code>)</td>
+<td>pas une réservation : le scheduler ne la prend pas en compte</td>
+</tr>
+<tr>
+<td><strong>Limite de pod</strong></td>
+<td>historiquement absente ; les <code>memory.max</code> sont sur les cgroups de conteneurs. <code>PodLevelResources</code> (versions récentes, feature gate) ajoute une limite agrégée</td>
+<td>ne pas supposer qu'elle existe partout</td>
+</tr>
+<tr>
+<td><strong><code>allocatable</code> du nœud</strong></td>
+<td>capacité moins <code>system-reserved</code>, <code>kube-reserved</code>, <code>evictionHard</code></td>
+<td>pas la RAM totale</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>QoS</th>
+<th>Condition</th>
+<th>Protection / éviction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Guaranteed</strong></td>
+<td>requests = limits pour <strong>mémoire et CPU</strong>, sur <strong>tous</strong> les conteneurs</td>
+<td>prioritaire ; le kubelet peut protéger (<code>memory.min</code> = request) ; moins susceptible d'être évincé</td>
+</tr>
+<tr>
+<td><strong>Burstable</strong></td>
+<td>au moins une request/limite, mais pas Guaranteed</td>
+<td>élastique jusqu'à la limite ; éviction possible en cas de pression du nœud</td>
+</tr>
+<tr>
+<td><strong>BestEffort</strong></td>
+<td>aucune request/limite</td>
+<td>premier évincé ; premier soumis à l'OOM du nœud</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>⚠️ <strong>Piège QoS</strong> : <code>requests.memory = limits.memory</code> <strong>ne suffit pas</strong> pour être <code>Guaranteed</code> ; il faut aussi des requests et limites <strong>CPU</strong> égales, sur <strong>tous</strong> les conteneurs du pod (sidecars compris). Sinon le pod reste <code>Burstable</code>.</p>
+</blockquote>
+<h3 id="working-set-usage-et-cache--lire-les-métriques">Working set, usage et cache : lire les métriques</h3>
+<ul>
+<li><code>container_memory_usage_bytes</code> / <code>memory.current</code> agrègent anonyme, page cache (dont shmem selon noyau) et noyau attribué, <strong>hors swap</strong>.</li>
+<li><strong>Working set</strong> ≈ <code>usage - inactive_file</code> (le cache froid récupérable). C'est la métrique utilisée par <code>kubectl top</code>, l'éviction kubelet et le dimensionnement.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th style="text-align: right;"><code>usage</code></th>
+<th style="text-align: right;"><code>working_set</code></th>
+<th>Lecture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>500 Mio d'usage pour une limite de 512, dont 350 de cache propre inactif</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">150</td>
+<td>sain : le cache partira sans douleur sous pression</td>
+</tr>
+<tr>
+<td>470 Mio dont 430 d'anonyme, 20 de shmem, 20 de noyau, peu d'<code>inactive_file</code></td>
+<td style="text-align: right;">470</td>
+<td style="text-align: right;">≈ 460 (92 % de 512)</td>
+<td>le prochain pic peut tuer</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exemple</strong> : <code>memory.current</code> collé à <code>max</code> avec beaucoup de <code>inactive_file</code> peut être sain ; <code>working_set</code> à 92 % avec de l'anonyme dominant est un risque d'OOM. Vérifie toujours <code>inactive_file</code>, <code>file_dirty</code> et <code>file_writeback</code>.</p>
+<blockquote>
+<p>⚠️ <code>kubectl top pod</code> est <strong>échantillonné, arrondi et agrège les conteneurs</strong> sans montrer limite ni composition : utilise-le pour une tendance. Dans Prometheus/cAdvisor, exclue le conteneur pause (<code>POD</code>) et n'additionne pas des champs déjà inclus.</p>
+</blockquote>
+<h3 id="trois-fins-de-vie--un-faux-ami">Trois fins de vie + un faux ami</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mécanisme</th>
+<th>Déclencheur</th>
+<th>Trace typique</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OOM de cgroup</strong></td>
+<td><code>memory.max</code> d'un conteneur, pod ou parent atteint, reclaim insuffisant</td>
+<td><code>OOMKilled</code>, exit 137, <code>memory.events oom_kill</code>, <code>dmesg CONSTRAINT_MEMCG</code></td>
+<td>limite au-dessus du pic, réduire shmem/fuite, <code>oom.group</code></td>
+</tr>
+<tr>
+<td><strong>Éviction kubelet</strong></td>
+<td>pression du nœud (<code>memory.available</code>, <code>MemoryPressure</code>)</td>
+<td><code>status.reason: Evicted</code>, événements <code>Evicted</code></td>
+<td>réservations/seuils, requests réalistes, priorité, capacité</td>
+</tr>
+<tr>
+<td><strong>OOM global du nœud</strong></td>
+<td>nœud sans mémoire récupérable</td>
+<td><code>dmesg CONSTRAINT_NODE</code>, <code>oom_score_adj</code></td>
+<td>réservations, overcommit maîtrisé, surveiller noyau/DaemonSets</td>
+</tr>
+<tr>
+<td><strong>Faux ami : <code>Pending</code></strong></td>
+<td>scheduler sans nœud où la request tient</td>
+<td><code>FailedScheduling</code></td>
+<td>augmenter la capacité/requests réalistes ; <strong>aucune limite atteinte</strong></td>
+</tr>
+<tr>
+<td><strong>Faux ami : exit 137</strong></td>
+<td>sonde, <code>delete</code>, préemption</td>
+<td>pas de ligne OOM</td>
+<td>le code 137 seul ne prouve <strong>pas</strong> l'OOM : corréler avec <code>reason</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un <code>OOMKilled</code></h2>
+<h3 id="la-méthode-en-cinq-étapes">La méthode en cinq étapes</h3>
+<ol>
+<li><strong>Confirmer l'OOM</strong> : <code>kubectl describe pod</code> (<code>Reason: OOMKilled</code>, <code>Exit Code: 137</code>), événements, <code>journalctl -u kubelet</code>, <code>dmesg</code> du nœud. Vérifier que ce n'est pas un <code>SIGKILL</code> de sonde, de delete ou de préemption.</li>
+<li><strong>Identifier le niveau</strong> : conteneur, pod (limite agrégée), nœud (éviction ou OOM global), ou parent. Lire <code>kubectl get pod -o yaml</code> (limits/requests/QoS), <code>kubectl describe node</code> (<code>Allocated resources</code>, conditions <code>MemoryPressure</code>), <code>memory.events</code> du cgroup si accessible.</li>
+<li><strong>Regarder la courbe</strong> : <code>container_memory_working_set_bytes</code>, <code>container_memory_usage_bytes</code>, <code>container_memory_rss</code>, <code>container_memory_cache</code>, <code>container_memory_swap</code>, <code>container_spec_memory_limit_bytes</code> ; dériver sur la durée, corréler avec la charge et les déploiements. Le pic précède-t-il l'OOM ? Quelle est la part anon / cache / shmem ?</li>
+<li><strong>Expliquer</strong> : fuite, pic de trafic, traitement de gros fichier, <code>/dev/shm</code>, sidecar, init container, volume mémoire, limite trop basse, fragmentation/THP, page cache compté, nœud en pression.</li>
+<li><strong>Corriger</strong> : dimensionner la limite avec marge, réduire le working set (streaming, pagination, libérer les buffers), corriger la fuite, séparer les charges, ajuster <code>/dev/shm</code>/<code>emptyDir</code>, protéger les charges critiques (<code>Guaranteed</code>, <code>priorityClass</code>), configurer l'éviction du nœud, alerter sur working set/PSI.</li>
+</ol>
+<h3 id="exemple-guidé--un-oomkilled-pas-à-pas">Exemple guidé : un <code>OOMKilled</code> pas à pas</h3>
+<p>Un pod redémarre en boucle ; <code>kubectl describe pod</code> indique <code>OOMKilled</code>, <code>Exit Code: 137</code>, limite <code>512Mi</code>.</p>
+<p><strong>Étape 1 — confirmer la source.</strong> <code>journalctl -k</code> / <code>dmesg</code> montre une ligne <code>CONSTRAINT_MEMCG</code> avec <code>oom_memcg=.../pod...</code>, <code>task_memcg=.../conteneur</code>, <code>Killed process ... anon-rss:500000kB, file-rss:20480kB, shmem-rss:8192kB, pgtables:4096kB</code>. C'est un OOM de cgroup, pas une éviction ni une sonde.</p>
+<p><strong>Étape 2 — lire la composition.</strong> <code>anon-rss ≈ 488 Mio</code> sur 512, <code>file-rss ≈ 20</code>, <code>shmem ≈ 8</code>, tables ≈ 4. L'anonyme domine et approche la limite : ce n'est pas un pic de cache récupérable, c'est une mémoire vivante non évincable sans swap. <code>working_set ≈ 500 Mio / 512</code> (≈ 98 %) : le moindre pic tue.</p>
+<p><strong>Étape 3 — vérifier le niveau et l'historique.</strong> <code>task_memcg</code> = le conteneur, <code>oom_memcg</code> = peut être le pod ou un parent. Vérifier <code>requests</code>/<code>limits</code>, <code>qosClass</code>, <code>restartCount</code>, <code>lastState</code>. Si request 128 Mi et limite 512 Mi : Burstable. Si <code>restartCount</code> augmente depuis des jours avec la même pente → fuite ou working set sous-dimensionné plutôt que pic ponctuel.</p>
+<p><strong>Étape 4 — relier à la charge et aux volumes.</strong> Corréler l'heure avec un déploiement, un batch, une requête lourde, un sidecar, un volume. <code>shmem-rss</code> élevé → tmpfs ; <code>file-rss</code> élevé + <code>file_dirty</code> → écritures/stockage lent ; <code>anon-rss</code> linéaire → fuite ou cache applicatif non borné.</p>
+<p><strong>Étape 5 — choisir la correction.</strong> Si le working set de régime est 450 Mio et le pic 500, une limite de 512 Mi est trop proche : passer à une limite avec marge (ex. 700 Mi) <strong>après</strong> avoir vérifié la capacité du nœud et des requests ; corriger le pic ou la fuite ; tester avec un pod de charge. Si le pic est réel et non fuitif, ajuster aussi la request et la QoS.</p>
+<blockquote>
+<p>⚠️ <strong>Erreur fréquente</strong> : voir <code>OOMKilled</code> et passer immédiatement la limite de 512 Mi à 2 Gi sans regarder la courbe. Si la cause est une fuite, tu ne gagnes que quelques heures ; si la cause est un cache compté, tu gaspilles la capacité et tu déplaces le problème vers l'éviction.</p>
+</blockquote>
+<h3 id="exemple-de-dimensionnement-chiffré">Exemple de dimensionnement chiffré</h3>
+<p>Service : 300 Mio de working set anonyme en régime, pic à 450, 40 de shmem, 200 de cache utile, 30 de noyau attribué, sidecar (request 50, limite 80), marge 20 %.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Poste</th>
+<th>Calcul</th>
+<th style="text-align: right;">Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pic conteneur principal (avec cache)</td>
+<td>450 + 40 + 200 + 30</td>
+<td style="text-align: right;">720 Mio</td>
+</tr>
+<tr>
+<td>Limite conteneur principal</td>
+<td>720 × 1,20</td>
+<td style="text-align: right;">≈ 864 → <strong>900 Mio</strong></td>
+</tr>
+<tr>
+<td>Request conteneur principal</td>
+<td>(300 + 40 + 200 + 30) × 1,10</td>
+<td style="text-align: right;">≈ 627 → <strong>650 Mio</strong></td>
+</tr>
+<tr>
+<td>Request pod (avec sidecar)</td>
+<td>650 + 50</td>
+<td style="text-align: right;">700 Mio</td>
+</tr>
+<tr>
+<td>Limite pod (avec sidecar)</td>
+<td>900 + 80</td>
+<td style="text-align: right;">980 Mio</td>
+</tr>
+<tr>
+<td><code>memory.high</code></td>
+<td>entre pic soutenu et <code>max</code></td>
+<td style="text-align: right;">800–850 Mio</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le cache utile est inclus dans la request et la limite : il est récupérable, mais si la performance en dépend, le retirer sous-dimensionne la mémoire nécessaire au débit.</p>
+<p><strong>Capacité du nœud</strong> : 8 Gio d'<code>allocatable</code> (≈ 7 168 Mio). Dix pods demandent 6 500 Mio de requests (91 %, sans DaemonSets) et 9 800 Mio de limites (137 %). Un pic simultané à 800 Mio dépasse l'allocatable et déclenche reclaim/éviction. L'overcommit des limites est normal ; le risque, ce sont les <strong>pics corrélés</strong>.</p>
+<p><strong>Formule de capacité</strong> :</p>
+<pre><code class="language-text">allocatable ≈ capacity - system-reserved - kube-reserved - evictionHard
+</code></pre>
+<p>Exemple : 16 Gio (16 384 Mio) − 1 024 <code>system-reserved</code> − 1 024 <code>kube-reserved</code> − 200 <code>evictionHard</code> ≈ <strong>14 136 Mio</strong>. Après 1 200 Mio de DaemonSets et 15 % de marge, il reste ≈ 10 996 Mio de requests applicatives. Avec des pods à 650/980 Mio, on en place 16 par les requests (10 400 Mio), mais leurs limites totalisent 15 680 Mio : un pic corrélé (16 × 800 + 1 200 = 14 000 Mio) frôle l'allocatable → <code>MemoryPressure</code> et évictions.</p>
+<h3 id="preuves-à-conserver-avant-de-supprimer-le-pod">Preuves à conserver avant de supprimer le pod</h3>
+<p><code>kubectl describe pod</code>, <code>kubectl logs</code> (ou <code>--previous</code> si le conteneur a redémarré), <code>kubectl get pod -o yaml</code>, événements, ligne <code>dmesg</code>, et si possible une capture des courbes <code>working_set</code>, <code>usage</code>, <code>cache</code>, <code>rss</code>, <code>shmem</code>. <strong>Après recréation, l'UID et les compteurs cgroup repartent à zéro</strong> : sans preuve, l'incident devient impossible à reconstituer. Un <code>kubectl logs</code> vide ne prouve rien : <code>SIGKILL</code> ne vide pas les buffers.</p>
+<hr>
+<h2 id="73-isolation-multi-tenant-et-pièges">7.3 Isolation multi-tenant et pièges</h2>
+<ul>
+<li><strong>Nœuds partagés</strong> : la somme des limites peut dépasser la capacité (overcommit normal), mais en cas de saturation les pods sont évincés ou tués. Surveille l'usage réel et la PSI du nœud.</li>
+<li><strong>Sidecars et DaemonSets</strong> : les DaemonSets (CNI, logs, monitoring) consomment sur <strong>chaque</strong> nœud, souvent hors du budget des pods applicatifs ; compte-les dans la capacité et donne-leur des limites.</li>
+<li><strong>Sidecar et init containers</strong> : chaque conteneur a son cgroup et sa limite ; un sidecar <code>BestEffort</code> peut être tué sans affecter le principal, mais peut consommer la mémoire du nœud. Un init container peut réserver plus que le régime au démarrage ; les pages qu'il écrit dans un volume mémoire <strong>persistent</strong> après sa mort.</li>
+<li><strong>Mémoire noyau</strong> : slab, sockets, conntrack, buffers réseau ne sont pas toujours attribués aux pods ; le nœud peut manquer de mémoire sans qu'aucun pod n'atteigne sa limite.</li>
+<li><strong><code>/dev/shm</code> et volumes mémoire</strong> : <code>/dev/shm</code> par défaut est souvent un <code>emptyDir</code> mémoire de 64 Mio (variable selon runtime) ; <code>emptyDir: {medium: Memory, sizeLimit: ...}</code> compte dans le cgroup. Un <code>hostPath</code> vers <code>/dev/shm</code> de l'hôte expose la mémoire de l'hôte et casse l'isolation.</li>
+<li><strong><code>emptyDir</code> disque</strong> : sans <code>medium: Memory</code>, il écrit sur le disque du nœud et peut déclencher l'éviction <code>ephemeral-storage</code>, pas un OOM.</li>
+<li><strong>Huge pages</strong> : <code>resources.limits.hugepages-2Mi</code> consomme le pool pré-réservé du nœud ; le pod doit être planifié sur un nœud qui en a, et le pool est dimensionné en amont.</li>
+<li><strong><code>MemoryQoS</code> / <code>oom.group</code></strong> : selon la version de Kubernetes et les feature gates, le kubelet configure <code>memory.min</code>/<code>low</code>/<code>high</code> et <code>oom.group=1</code>. Vérifie la version et la configuration ; ne suppose pas que les requests protègent automatiquement.</li>
+<li><strong>Driver de cgroup</strong> : <code>systemd</code> est recommandé sur cgroup v2 ; <code>cgroupfs</code> complique la délégation. Vérifie <code>kubelet --cgroup-driver</code> et <code>stat -fc %T /sys/fs/cgroup</code>.</li>
+<li><strong>Sécurité</strong> : un conteneur privilégié ou avec des capabilities peut modifier les cgroups de l'hôte, monter des systèmes de fichiers, lire la mémoire d'autres processus. Exige <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>readOnlyRootFilesystem</code>, <code>capabilities.drop: ["ALL"]</code>, seccomp/AppArmor/SELinux, <code>cgroupns</code> privé ; vérifie-le dans les manifestes et dans le cluster.</li>
+</ul>
+<h3 id="diagnostic-dun-nœud-en-pression-pas-à-pas">Diagnostic d'un nœud en pression, pas à pas</h3>
+<p>Quand plusieurs pods sont tués ou évincés en même temps, commence par le <strong>nœud</strong>, pas par le pod.</p>
+<ol>
+<li><strong>Conditions et réservations</strong> : <code>kubectl describe node</code> → conditions (<code>MemoryPressure</code>), <code>Allocated resources</code> (requests et limits), <code>Capacity</code>/<code>Allocatable</code>, réservations <code>kube-reserved</code>/<code>system-reserved</code>. Vérifie les <code>evictionHard</code>/<code>evictionSoft</code> et <code>--enforce-node-allocatable</code>.</li>
+<li><strong>Somme des requests et des limites</strong> : requests proches de 100 % de l'<code>allocatable</code> → nœud planifié plein ; le moindre pic imprévu crée de la pression. Limites très supérieures à l'allocatable → overcommit assumé, risque de pics simultanés.</li>
+<li><strong>Usage réel par pod</strong> : additionne les working sets (hors cache inactif) et les <code>container_memory_usage_bytes</code> par conteneur, en incluant DaemonSets, sidecars et conteneurs d'infrastructure.</li>
+<li><strong>Mémoire non attribuée</strong> : mémoire noyau (slab, sockets, conntrack), volumes tmpfs, processus hors Kubernetes.</li>
+<li><strong>Qui a été tué et comment</strong> : distingue <code>Evicted</code> (kubelet), <code>OOMKilled</code> (noyau/memcg) et OOM global (<code>CONSTRAINT_NODE</code>). Regarde les priorités (<code>priorityClassName</code>), la QoS et l'ordre temporel.</li>
+<li><strong>Corriger à la bonne échelle</strong> : requests (réserver la vraie capacité), limites (plafonner les pics), réservations/eviction (préserver le nœud), répartition (anti-affinité, DaemonSets limités), volumes mémoire. Ajoute une marge N+1 et teste une saturation contrôlée.</li>
+</ol>
+<p><strong>Exemple chiffré</strong> : nœud de 8 Gio d'<code>allocatable</code>, requests totales 7,2 Gio (90 %), working sets réels 8,4 Gio (105 %) car plusieurs Burstable dépassent leurs requests. Un batch lance 2 Gio de lecture en cache et un pod monte à 1 Gio : <code>memory.available</code> passe sous <code>evictionHard</code>, le kubelet passe le nœud en <code>MemoryPressure</code> et évince des pods BestEffort/Burstable ; si la pression continue, le noyau peut déclencher un OOM global. <strong>Aucun conteneur n'a forcément dépassé son <code>memory.max</code></strong> : le problème est la somme des working sets par rapport à la capacité.</p>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : <code>kubectl top nodes</code> est échantillonné et incomplet ; la somme des <code>limits</code> ne dit pas si le nœud est surchargé (ce sont les requests, les working sets réels et les réservations qui comptent). Une éviction sans <code>OOMKilled</code> n'est <strong>pas</strong> un OOM de cgroup.</p>
+</blockquote>
+<h3 id="ce-que-les-cgroups-ne-protègent-pas">Ce que les cgroups ne protègent pas</h3>
+<p>L'isolation mémoire n'est pas une isolation complète : les conteneurs partagent le noyau, les canaux auxiliaires (KSM, THP, cache), et un conteneur privilégié, <code>hostPID</code>/<code>hostIPC</code> ou un <code>hostPath</code> vers <code>/dev/shm</code>/<code>/proc</code> peut lire la mémoire d'autrui. Les cgroups bornent la <strong>consommation</strong>, pas la <strong>confidentialité</strong> ni le noyau.</p>
+<hr>
+<h2 id="74-exercice-de-dimensionnement-et-de-saturation">7.4 Exercice de dimensionnement et de saturation</h2>
+<h3 id="étape-1--reproduire-un-oomkilled">Étape 1 — Reproduire un <code>OOMKilled</code></h3>
+<p>Manifeste prêt à copier (<code>mem-oom-demo.yaml</code>) : le conteneur alloue 64 blocs de 8 Mio (512 Mio) alors que sa limite est de 256 Mio. Il doit être tué par l'OOM du cgroup et finir en <code>OOMKilled</code>.</p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Pod
+metadata:
+  name: mem-oom-demo
+spec:
+  restartPolicy: Never
+  containers:
+  - name: app
+    image: python:3.12-alpine
+    command:
+    - python
+    - -c
+    - |
+      import time
+      blocks = []
+      for i in range(64):
+          blocks.append(bytearray(8 * 1024 * 1024))
+          print(f&quot;{i + 1} x 8 MiB alloués&quot;, flush=True)
+          time.sleep(0.05)
+    resources:
+      requests:
+        memory: &quot;64Mi&quot;
+      limits:
+        memory: &quot;256Mi&quot;
+</code></pre>
+<pre><code class="language-bash">kubectl apply -f mem-oom-demo.yaml
+kubectl get pod mem-oom-demo -w
+# dans un autre terminal, pendant ou après :
+kubectl describe pod mem-oom-demo
+kubectl get pod mem-oom-demo -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}{&quot;\n&quot;}'
+kubectl get pod mem-oom-demo -o jsonpath='{.status.qosClass}{&quot;\n&quot;}'
+kubectl logs mem-oom-demo
+kubectl delete pod mem-oom-demo
+</code></pre>
+<p><strong>Lecture du manifeste</strong> :</p>
+<ul>
+<li><code>restartPolicy: Never</code> fige l'état terminal pour observer <code>lastState.terminated.reason</code> (avec <code>Always</code>, le kubelet redémarre en boucle et l'état défile).</li>
+<li>Le script garde une référence à chaque bloc (<code>blocks.append</code>) pour empêcher le ramasse-miettes ; <code>bytearray(8 * 1024 * 1024)</code> écrit réellement 8 Mio (pas seulement virtuels) ; <code>flush=True</code> rend la progression visible ; <code>sleep(0.05)</code> ralentit la croissance pour laisser le temps d'observer.</li>
+<li><code>requests 64Mi</code> / <code>limits 256Mi</code> → QoS <strong>Burstable</strong>, car request ≠ limit (et pas de CPU déclaré).</li>
+<li>Attendu : <code>OOMKilled</code>, exit <code>137</code>, QoS <code>Burstable</code> ; la progression s'arrête vers le 32ᵉ bloc ; <code>dmesg</code> sur le nœud montre <code>CONSTRAINT_MEMCG</code>, <code>anon-rss</code> élevé.</li>
+</ul>
+<p><strong>Pour obtenir un <code>Guaranteed</code></strong> : remplace <code>requests.memory</code> par <code>"256Mi"</code> et ajoute <code>requests.cpu: "100m"</code> <strong>et</strong> <code>limits.cpu: "100m"</code> (mêmes valeurs). Sans la partie CPU, le pod reste <code>Burstable</code>. Pour un <code>BestEffort</code>, retire complètement <code>resources</code>.</p>
+<p><strong>Pour le volume mémoire</strong> (<code>emptyDir</code> avec <code>medium: Memory</code>) :</p>
+<pre><code class="language-yaml">    volumeMounts:
+    - name: data-memoire
+      mountPath: /data
+  volumes:
+  - name: data-memoire
+    emptyDir:
+      medium: Memory
+      sizeLimit: 64Mi
+</code></pre>
+<p>Ajoute un <code>sleep</code> pour que le conteneur reste vivant, puis :</p>
+<pre><code class="language-bash">kubectl exec mem-oom-demo -- dd if=/dev/zero of=/data/fill bs=1M count=200
+</code></pre>
+<p>Attendu : <code>No space left on device</code> (<code>ENOSPC</code>) vers 64 Mio <strong>sans OOM</strong> si le conteneur a encore de la marge ; si le conteneur a déjà consommé l'essentiel de sa limite en anonyme, l'écriture peut déclencher un OOM <strong>avant</strong> <code>ENOSPC</code>. <code>df -h /data</code> et <code>memory.current</code> ne mesurent pas la même chose.</p>
+<h3 id="étape-2--tableau-dobservations-à-consigner">Étape 2 — Tableau d'observations à consigner</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Pod Burstable (64Mi/256Mi)</th>
+<th>Pod Guaranteed (256Mi/256Mi)</th>
+<th>Volume <code>emptyDir</code> Memory (64Mi)</th>
+<th>Ce qu'il faut savoir expliquer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status.qosClass</code></td>
+<td><code>Burstable</code></td>
+<td><code>Guaranteed</code> (CPU <strong>et</strong> mémoire égaux)</td>
+<td>dépend du pod hôte</td>
+<td><code>Guaranteed</code> exige l'égalité mémoire <strong>et</strong> CPU pour tous les conteneurs</td>
+</tr>
+<tr>
+<td>Raison de fin</td>
+<td><code>OOMKilled</code></td>
+<td><code>OOMKilled</code> si dépassement de 256 Mio</td>
+<td>pas d'OOM si le volume est borné à 64 Mio</td>
+<td>un volume plein peut donner <code>ENOSPC</code> sans tuer le processus</td>
+</tr>
+<tr>
+<td>Code de sortie</td>
+<td><code>137</code></td>
+<td><code>137</code> (ou autre si sonde/delete)</td>
+<td>0 ou processus vivant</td>
+<td><code>137</code> seul ne prouve pas l'OOM : corréler avec <code>reason</code></td>
+</tr>
+<tr>
+<td><code>restartCount</code></td>
+<td>augmente (si <code>Always</code>/<code>OnFailure</code>) ; 0 avec <code>Never</code></td>
+<td>idem</td>
+<td>0 tant que le pod ne meurt pas</td>
+<td><code>Never</code> fige l'état pour l'observation</td>
+</tr>
+<tr>
+<td><code>describe</code> / événements</td>
+<td><code>OOMKilled</code>, éventuel <code>BackOff</code></td>
+<td><code>OOMKilled</code>, pas d'<code>Evicted</code> si le nœud va bien</td>
+<td>événements de volume/écriture</td>
+<td>les événements donnent la chronologie et la raison</td>
+</tr>
+<tr>
+<td><code>dmesg</code> nœud</td>
+<td><code>CONSTRAINT_MEMCG</code>, <code>oom_memcg</code></td>
+<td>idem ; la protection <code>min</code> peut changer le comportement</td>
+<td>pas de ligne OOM si <code>ENOSPC</code></td>
+<td><code>oom_memcg</code> et <code>task_memcg</code> peuvent différer</td>
+</tr>
+<tr>
+<td>Mémoire du pod</td>
+<td>working set ≈ 250 Mio au pic, usage ≈ limite</td>
+<td>working set ≈ 250 Mio, <code>min</code> ≈ request</td>
+<td><code>memory.current</code> monte avec les écritures tmpfs</td>
+<td><code>working_set</code> exclut le cache inactif, <strong>pas</strong> le shmem</td>
+</tr>
+<tr>
+<td>Occupation du volume</td>
+<td>n/a</td>
+<td>n/a</td>
+<td><code>df</code> ≈ 64 Mio pleins ; <code>ENOSPC</code> au-delà</td>
+<td><code>sizeLimit</code> borne le tmpfs, <code>memory.max</code> borne le cgroup</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="étape-3--comparer-les-qos-sous-pression-du-nœud">Étape 3 — Comparer les QoS sous pression du nœud</h3>
+<p>Avec un cluster de test (kind/minikube), compare un pod <code>Guaranteed</code> et un pod <code>Burstable</code> sous pression du nœud : ce n'est pas la limite qui change (chacun est tué s'il dépasse la sienne), c'est la <strong>protection et l'ordre d'éviction</strong>. Un pod <code>Guaranteed</code> avec <code>requests = limits</code> n'est pas immunisé contre un OOM de <strong>nœud</strong> si la capacité totale est insuffisante.</p>
+<h3 id="étape-4--rédiger-un-dimensionnement">Étape 4 — Rédiger un dimensionnement</h3>
+<p>Service : 250 Mio de working set anonyme en régime, pics à 400 Mio, 150 Mio de page cache utile, sidecar 60 Mio, traitement batch qui lit un CSV de 2 Gio <strong>en streaming</strong>. Justifie chaque valeur : request, limite du conteneur principal, limite du pod, <code>memory.high</code>, <code>/dev/shm</code>, marge du nœud. (Un corrigé détaillé est proposé dans l'annexe E et au module 8.)</p>
+<hr>
+<h2 id="-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi un pod peut-il être tué par OOM alors que son conteneur n'a pas atteint sa limite ?</li>
+<li>Quelles métriques regarder pour un <code>OOMKilled</code>, et pourquoi <code>container_memory_usage_bytes</code> seul peut tromper ?</li>
+<li>Pourquoi <code>/dev/shm</code> ou un <code>emptyDir</code> mémoire peuvent-ils provoquer un <code>OOMKilled</code> ?</li>
+<li>Pourquoi les DaemonSets et la mémoire noyau compliquent-ils le dimensionnement d'un nœud ?</li>
+<li>Pourquoi les requests ne protègent-elles pas toujours contre l'éviction ou l'OOM ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que la limite du <strong>pod</strong> (agrégée), celle du <strong>nœud</strong>, l'OOM global ou l'éviction du kubelet peuvent survenir avant la limite de son conteneur. Un sidecar ou un autre conteneur du pod peut aussi consommer le budget, et <code>oom_memcg</code> peut désigner un parent.</li>
+<li><code>container_memory_working_set_bytes</code> (working set), <code>container_memory_usage_bytes</code>, <code>container_memory_rss</code>, <code>container_memory_cache</code>, <code>container_spec_memory_limit_bytes</code>, <code>container_memory_swap</code>, les événements et <code>dmesg</code>. L'usage inclut le page cache récupérable : un usage proche de la limite peut être sain si le working set est bas ; à l'inverse un working set élevé peut cacher la pression.</li>
+<li>Parce que les fichiers tmpfs/shmem sont stockés en RAM et comptés dans la mémoire du conteneur/pod : écrire dans <code>/dev/shm</code> ou un volume <code>emptyDir</code> mémoire consomme le budget <code>memory.max</code> et peut déclencher reclaim/OOM.</li>
+<li>Parce que les DaemonSets s'exécutent sur chaque nœud et consomment hors des pods applicatifs ; la mémoire noyau (slab, sockets, conntrack) peut être importante et n'est pas entièrement attribuée aux pods. Il faut réserver (<code>kube-reserved</code>/<code>system-reserved</code>) et surveiller.</li>
+<li>Parce que les requests servent à la planification et à certaines protections (<code>memory.min/low</code>) mais pas à plafonner l'usage. En cas de pression du nœud, les pods Burstable/BestEffort peuvent être évincés, et les OOM de pod/nœud ou les dépassements de limites peuvent tuer des processus. Les requests ne sont pas des garanties absolues de mémoire physique.</li>
+</ol>
+</details>
+<hr>
+<h2 id="-les-pièges-du-module-7">⚠️ Les pièges du module 7</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piège</th>
+<th>Réalité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« <code>limits = requests</code> garantit l'absence d'OOM »</td>
+<td>non : la capacité du nœud, les pics corrélés et les réservations comptent</td>
+</tr>
+<tr>
+<td>« Le scheduler vérifie les limites »</td>
+<td>il ne regarde que les requests et l'allocatable</td>
+</tr>
+<tr>
+<td>« <code>OOMKilled</code> = limite du conteneur dépassée »</td>
+<td>pas toujours : pod, parent, nœud, ou éviction ; lire <code>oom_memcg</code>/<code>task_memcg</code></td>
+</tr>
+<tr>
+<td>« exit 137 = OOM »</td>
+<td>137 = SIGKILL ; une sonde, un delete ou une préemption le donnent aussi</td>
+</tr>
+<tr>
+<td>« <code>Evicted</code> = OOM »</td>
+<td>non : décision du kubelet sous <code>MemoryPressure</code></td>
+</tr>
+<tr>
+<td>« <code>Pending</code> = mémoire insuffisante sur le nœud »</td>
+<td>souvent : le scheduler ne trouve pas de nœud où la <strong>request</strong> tient</td>
+</tr>
+<tr>
+<td>« <code>kubectl top</code> montre tout »</td>
+<td>échantillonné, arrondi, agrégé, sans limite ni composition</td>
+</tr>
+<tr>
+<td>« <code>/dev/shm</code> plein = OOM »</td>
+<td><code>ENOSPC</code> si le tmpfs est borné ; l'OOM vient du cgroup</td>
+</tr>
+<tr>
+<td>« Un sidecar BestEffort est inoffensif »</td>
+<td>il peut consommer le nœud et être évincé sans prévenir</td>
+</tr>
+<tr>
+<td>« Les cgroups isolent tout »</td>
+<td>ils bornent la consommation, pas la confidentialité ni le noyau</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-ce-que-tu-sais-faire-à-la-fin-du-module-7">✅ Ce que tu sais faire à la fin du module 7</h2>
+<ul>
+<li>[x] Expliquer le trajet manifeste → scheduler → kubelet/CRI → cgroup → noyau.</li>
+<li>[x] Distinguer requests, limits, QoS, working set et usage.</li>
+<li>[x] Différencier <code>OOMKilled</code> de cgroup, OOM global, <code>Evicted</code>, <code>Pending</code> et exit 137.</li>
+<li>[x] Diagnostiquer un <code>OOMKilled</code> en cinq étapes et collecter les preuves.</li>
+<li>[x] Dimensionner un service et vérifier la capacité d'un nœud.</li>
+<li>[x] Reproduire et expliquer un OOM de cgroup et un volume mémoire en <code>ENOSPC</code>.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir</strong> : <strong>requests = planification/protection, limits = plafond dur</strong> ; le pod et le nœud ont aussi leurs limites. <code>OOMKilled</code> se diagnostique à <strong>trois niveaux</strong> (conteneur, pod, nœud), et le page cache, le shmem, les sidecars et le noyau comptent dans le budget.</p>
+</blockquote>
+<hr>
+<blockquote>
+<p><a href="07-module-6-partage-secrets.html">← Module 6</a> · <a href="index.html">Index</a> · <a href="09-module-8-dimensionner-auditer.html">Module 8 →</a></p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="07-module-6-partage-secrets.html"><small>Chapitre précédent</small>← Module 6 — Mémoire partagée, tmpfs, shmem et secrets</a><a class="next" href="09-module-8-dimensionner-auditer.html"><small>Chapitre suivant</small>Module 8 — Dimensionner, exploiter, sécuriser et auditer →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Mémoire Linux &amp; cgroups en pratique — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+<script src="../../assets/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      primaryColor: '#eef8f8',
+      primaryTextColor: '#172033',
+      primaryBorderColor: '#0e7c86',
+      lineColor: '#596579',
+      secondaryColor: '#fff7e8',
+      tertiaryColor: '#f7f9fc',
+      fontFamily: 'Segoe UI, Roboto, Arial, sans-serif',
+      fontSize: '14px'
+    }
+  });
+  mermaid.run({ querySelector: 'pre.mermaid' }).catch(function (err) {
+    console.error('Mermaid', err);
+  });
+})();
+</script>
+</body>
+</html>

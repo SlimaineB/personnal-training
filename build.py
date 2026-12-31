@@ -811,6 +811,10 @@ def render_catalog_cards():
         kind = escape(course["kind"])
         label = escape(category_label(course["category"]))
         stats = "".join(f'<span class="course-tag">{escape(s)}</span>' for s in course["stats"])
+        pedagogique = (
+            f'<a href="{escape_attr(course["pedagogique_href"])}">Formation pédagogique</a>'
+            if course.get("pedagogique_href") else ""
+        )
         out.append(
             f'<article class="course-card" data-category="{category}" data-search="{search}">'
             f'<span class="tag">{kind} &middot; {label}</span>'
@@ -821,6 +825,7 @@ def render_catalog_cards():
             f'<a class="primary" href="{escape_attr(course["condensed_href"])}">Version condensée (2-4 h)</a>'
             f'<a href="{escape_attr(course["href"])}">Ouvrir le sommaire</a>'
             f'<a href="{escape_attr(course["full_href"])}">Cours complet (une page)</a>'
+            f'{pedagogique}'
             f'</div></article>'
         )
     return "\n".join(out)

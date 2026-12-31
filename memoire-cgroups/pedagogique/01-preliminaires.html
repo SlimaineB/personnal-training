@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap, allocateurs, limites, PSI, OOM, Kubernetes et isolation.">
+<title>Chapitre 0 — Les bases indispensables de la mémoire Linux — Formation pédagogique Mémoire Linux &amp; cgroups en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+
+/* Formation pédagogique */
+.pedago-breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.pedago-breadcrumb a{color:var(--teal-d)}
+.content img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px;margin:12px 0}
+.content details.answer{margin:8px 0 16px;border:1px solid var(--line);border-left:4px solid var(--amber);
+  border-radius:8px;padding:8px 12px 8px 12px;background:var(--amber-l)}
+.content details.answer>summary{cursor:pointer;font-weight:700;color:var(--amber)}
+.content details.answer[open]>summary{margin-bottom:6px}
+.content details.answer p{margin:.35em 0}
+.content details.answer p:last-child{margin-bottom:.15em}
+.content pre.mermaid{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:8px;padding:14px;margin:16px 0;overflow-x:auto;text-align:center;white-space:pre-wrap}
+.content pre.mermaid svg{max-width:100%;height:auto}
+.pedago-index .content>h1{font-size:22pt}
+@media screen and (max-width:900px){
+  .pedago-breadcrumb{font-size:13px}
+  .content img{padding:4px;border-radius:6px}
+  .content pre.mermaid{padding:10px}
+}
+@media print{
+  .pedago-breadcrumb{display:none!important}
+  .content pre.mermaid{break-inside:avoid;page-break-inside:avoid}
+  .content details.answer{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Mémoire Linux &amp; cgroups <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-sécurité">⚠️ Avertissement sécurité</a></li>
+</ul>
+</li>
+<li><a href="#top">Chapitre 0 — Les bases indispensables de la mémoire Linux</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--lhôtel-et-les-chambres">🏠 L&#x27;analogie du prof : l&#x27;hôtel et les chambres</a></li>
+<li><a href="#p1-ce-que-lon-compte--bits-octets-kio-mio-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio, Gio</a></li>
+<li><a href="#p2-adresse-virtuelle-adresse-physique-et-bus-mémoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
+<li><a href="#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
+<li><a href="#p4-tables-de-pages-et-hiérarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
+<li><a href="#p5-page-fault--mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
+<li><a href="#p6-types-de-pages--anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
+<li><a href="#p7-processus-threads-espace-dadressage-et-frontière-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
+<li><a href="#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
+<li><a href="#p9-comptabilité--rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
+<li><a href="#p10-cgroup-v2-et-les-quatre-sources-de-vérité">P.10 cgroup v2 et les quatre sources de vérité</a></li>
+<li><a href="#-auto-évaluation-du-chapitre-0">🧠 Auto-évaluation du chapitre 0</a></li>
+<li><a href="#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-modele-memoire.html">Module 1 — Modèle mémoire Linux et comptabilité</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-modele-memoire.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-modele-memoire.html#-lanalogie-du-prof--la-chambre-dhôtel-partagée">🏨 L&#x27;analogie du prof : la chambre d&#x27;hôtel partagée</a></li>
+<li><a href="02-module-1-modele-memoire.html#11-de-ladresse-virtuelle-à-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
+<li><a href="02-module-1-modele-memoire.html#12-lire-la-mémoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
+<li><a href="02-module-1-modele-memoire.html#13-vue-système--procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
+<li><a href="02-module-1-modele-memoire.html#14-tp-1--mesurer-et-attribuer-la-mémoire-dun-processus">1.4 TP 1 — Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
+<li><a href="02-module-1-modele-memoire.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="02-module-1-modele-memoire.html#-les-pièges-du-module-1">⚠️ Les pièges du module 1</a></li>
+<li><a href="02-module-1-modele-memoire.html#-ce-que-tu-sais-faire-à-la-fin-du-module-1">✅ Ce que tu sais faire à la fin du module 1</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-page-cache-mmap.html">Module 2 — Page cache, mmap, writeback et swap</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-page-cache-mmap.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-lanalogie-du-prof--le-bureau-et-la-bibliothèque">📚 L&#x27;analogie du prof : le bureau et la bibliothèque</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#24-tp-2--mmap-page-cache-madvise-et-pression">2.4 TP 2 — mmap, page cache, madvise et pression</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-ce-que-tu-sais-faire-à-la-fin-du-module-2">✅ Ce que tu sais faire à la fin du module 2</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-allocateurs-fragmentation.html">Module 3 — Allocateurs, fragmentation, THP et hugetlbfs</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-allocateurs-fragmentation.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-lanalogie-du-prof--le-placard-et-les-valises">🧺 L&#x27;analogie du prof : le placard et les valises</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#32-fragmentation--trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#34-tp-3--fragmentation-thp-et-hugetlbfs">3.4 TP 3 — Fragmentation, THP et hugetlbfs</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-les-pièges-du-module-3">⚠️ Les pièges du module 3</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-ce-que-tu-sais-faire-à-la-fin-du-module-3">✅ Ce que tu sais faire à la fin du module 3</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-cgroups-v2.html">Module 4 — cgroups v2 : architecture, délégation et contrôleurs</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-cgroups-v2.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-lanalogie-du-prof--lentreprise-et-ses-budgets">🏢 L&#x27;analogie du prof : l&#x27;entreprise et ses budgets</a></li>
+<li><a href="05-module-4-cgroups-v2.html#41-hiérarchie-et-contrôleurs">4.1 Hiérarchie et contrôleurs</a></li>
+<li><a href="05-module-4-cgroups-v2.html#42-le-contrôleur-mémoire--fichiers-et-sémantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
+<li><a href="05-module-4-cgroups-v2.html#43-délégation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
+<li><a href="05-module-4-cgroups-v2.html#44-tp-4--créer-déléguer-et-limiter-un-cgroup-v2">4.4 TP 4 — Créer, déléguer et limiter un cgroup v2</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-les-pièges-du-module-4">⚠️ Les pièges du module 4</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-ce-que-tu-sais-faire-à-la-fin-du-module-4">✅ Ce que tu sais faire à la fin du module 4</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-limites-reclaim-oom.html">Module 5 — Limites mémoire, reclaim, pression et OOM</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-limites-reclaim-oom.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-lanalogie-du-prof--le-réservoir-les-vannes-et-le-trop-plein">🚰 L&#x27;analogie du prof : le réservoir, les vannes et le trop-plein</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#51-ce-que-fait-le-noyau-quand-la-mémoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#52-limites-de-cgroup--sémantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#53-pression--psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#54-oom--qui-est-tué-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#55-tp-5--pression-et-oom-dans-un-cgroup">5.5 TP 5 — Pression et OOM dans un cgroup</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-les-pièges-du-module-5">⚠️ Les pièges du module 5</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-ce-que-tu-sais-faire-à-la-fin-du-module-5">✅ Ce que tu sais faire à la fin du module 5</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-partage-secrets.html">Module 6 — Mémoire partagée, tmpfs, shmem et secrets</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-partage-secrets.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-partage-secrets.html#-lanalogie-du-prof--le-tableau-blanc-partagé">🤝 L&#x27;analogie du prof : le tableau blanc partagé</a></li>
+<li><a href="07-module-6-partage-secrets.html#61-mémoire-partagée--les-mécanismes">6.1 Mémoire partagée : les mécanismes</a></li>
+<li><a href="07-module-6-partage-secrets.html#63-secrets-en-mémoire--menaces-et-défenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
+<li><a href="07-module-6-partage-secrets.html#64-ksm-pages-zéro-et-déduplication">6.4 KSM, pages zéro et déduplication</a></li>
+<li><a href="07-module-6-partage-secrets.html#65-atelier-pratique--segment-partagé-et-inspection">6.5 Atelier pratique — segment partagé et inspection</a></li>
+<li><a href="07-module-6-partage-secrets.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="07-module-6-partage-secrets.html#-les-pièges-du-module-6">⚠️ Les pièges du module 6</a></li>
+<li><a href="07-module-6-partage-secrets.html#-ce-que-tu-sais-faire-à-la-fin-du-module-6">✅ Ce que tu sais faire à la fin du module 6</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-conteneurs-kubernetes.html">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-conteneurs-kubernetes.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-lanalogie-du-prof--limmeuble-et-le-bureau-de-logement">☸️ L&#x27;analogie du prof : l&#x27;immeuble et le bureau de logement</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#71-de-la-requête-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#73-isolation-multi-tenant-et-pièges">7.3 Isolation multi-tenant et pièges</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#74-exercice-de-dimensionnement-et-de-saturation">7.4 Exercice de dimensionnement et de saturation</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-les-pièges-du-module-7">⚠️ Les pièges du module 7</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-ce-que-tu-sais-faire-à-la-fin-du-module-7">✅ Ce que tu sais faire à la fin du module 7</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-dimensionner-auditer.html">Module 8 — Dimensionner, exploiter, sécuriser et auditer</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-dimensionner-auditer.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-lanalogie-du-prof--larchitecte-et-le-gardien-de-limmeuble">🏗️ L&#x27;analogie du prof : l&#x27;architecte et le gardien de l&#x27;immeuble</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#81-construire-un-budget-mémoire">8.1 Construire un budget mémoire</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#82-alertes-supervision-et-capacity-planning">8.2 Alertes, supervision et capacity planning</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#83-exploitation-incidents-et-sécurité-mémoire">8.3 Exploitation, incidents et sécurité mémoire</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#84-tp-6--audit-mémoire-et-dimensionnement-multi-tenant">8.4 TP 6 — Audit mémoire et dimensionnement multi-tenant</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-les-pièges-du-module-8">⚠️ Les pièges du module 8</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-ce-que-tu-sais-faire-à-la-fin-du-module-8">✅ Ce que tu sais faire à la fin du module 8</a></li>
+</ul>
+</li>
+<li><a href="10-examen-final.html">Examen final — Mémoire Linux, cgroups et Kubernetes</a>
+<ul class="toc-sub">
+<li><a href="10-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="10-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="10-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="10-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="10-examen-final.html#grille-dévaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="10-examen-final.html#-auto-contrôle-avant-de-rendre">✅ Auto-contrôle avant de rendre</a></li>
+<li><a href="10-examen-final.html#-pour-réviser">📚 Pour réviser</a></li>
+</ul>
+</li>
+<li><a href="11-annexes.html">Annexes — Glossaire, checklists, formulaire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="11-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="11-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="11-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="11-annexes.html#annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</a></li>
+<li><a href="11-annexes.html#annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</a></li>
+<li><a href="11-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Chapitre 0 — Les bases indispensables de la mémoire Linux</span></p>
+<h1 id="chapitre-0--les-bases-indispensables-de-la-mémoire-linux">Chapitre 0 — Les bases indispensables de la mémoire Linux</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--lhôtel-et-les-chambres">🏠 L&#x27;analogie du prof : l&#x27;hôtel et les chambres</a></li>
+<li><a href="#p1-ce-que-lon-compte--bits-octets-kio-mio-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio, Gio</a></li>
+<li><a href="#p2-adresse-virtuelle-adresse-physique-et-bus-mémoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
+<li><a href="#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
+<li><a href="#p4-tables-de-pages-et-hiérarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
+<li><a href="#p5-page-fault--mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
+<li><a href="#p6-types-de-pages--anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
+<li><a href="#p7-processus-threads-espace-dadressage-et-frontière-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
+<li><a href="#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
+<li><a href="#p9-comptabilité--rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
+<li><a href="#p10-cgroup-v2-et-les-quatre-sources-de-vérité">P.10 cgroup v2 et les quatre sources de vérité</a></li>
+<li><a href="#-auto-évaluation-du-chapitre-0">🧠 Auto-évaluation du chapitre 0</a></li>
+<li><a href="#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li></ul></details>
+<blockquote>
+<p><a href="index.html">Index</a> · <a href="02-module-1-modele-memoire.html">Module 1 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Objectif : pouvoir lire les modules suivants <strong>sans jamais bloquer sur un mot</strong>. Tu vas apprendre ce qu'est une page, comment le processeur traduit une adresse virtuelle, pourquoi <code>free</code> peut te mentir, ce que signifient RSS/PSS/USS et comment un cgroup facture la mémoire. Rien de tout cela n'est difficile si on part du problème concret.</p>
+<p><strong>Durée</strong> : ≈ 4 h en lecture active (2 h de lecture, 1 h de schémas personnels, 1 h d'expérimentations sur une machine de test).</p>
+<hr>
+<h2 id="-lanalogie-du-prof--lhôtel-et-les-chambres">🏠 L'analogie du prof : l'hôtel et les chambres</h2>
+<p>Imagine un <strong>hôtel</strong> (la RAM physique) avec des <strong>chambres</strong> de taille fixe (des pages de 4 Kio). Les clients (les processus) ne reçoivent pas directement un numéro de chambre : ils utilisent des <strong>numéros de porte virtuels</strong> (adresses virtuelles). À la réception, le <strong>concierge</strong> (la MMU, aidée de sa table de correspondance) traduit le numéro de porte virtuel en vrai numéro de chambre.</p>
+<ul>
+<li>Une <strong>page</strong> = une chambre de 4 Kio.</li>
+<li>Une <strong>VMA</strong> = une aile de l'hôtel réservée pour un usage donné (une aile « données du programme », une aile « bibliothèque partagée », une aile « pile »). L'aile est décrite sur le papier, mais les chambres ne sont attribuées qu'au fur et à mesure des visites.</li>
+<li>Le <strong>page fault</strong> = le client arrive devant une porte virtuelle qui ne correspond à aucune chambre réelle : le concierge ouvre une chambre, la prépare, puis met à jour la correspondance.</li>
+<li>Le <strong>page cache</strong> = les chambres où l'on garde les <strong>documents de l'hôtel</strong> (les fichiers) parce qu'un client vient de les lire et qu'un autre pourrait les redemander bientôt.</li>
+<li>Le <strong>swap</strong> = un garde-meubles au sous-sol (le disque) où l'on descend temporairement les bagages des clients peu utilisés.</li>
+<li>L'<strong>OOM killer</strong> = le videur qui, en dernier recours, met un client à la porte quand il n'y a plus une seule chambre libre ni au sous-sol.</li>
+</ul>
+<p>Et surtout : chaque chambre a <strong>une étiquette</strong> (quel type de client), <strong>un payeur</strong> (à quel cgroup la facturer) et <strong>une règle d'expulsion</strong> (récupérable ou non). C'est le fil rouge du cours.</p>
+<hr>
+<h2 id="p1-ce-que-lon-compte--bits-octets-kio-mio-gio">P.1 Ce que l'on compte : bits, octets, Kio, Mio, Gio</h2>
+<p>Avant de parler de mémoire, soyons précis sur les unités. Un <strong>bit</strong> vaut 0 ou 1 ; un <strong>octet</strong> (<em>byte</em>) vaut 8 bits. Une adresse mémoire désigne un <strong>octet</strong>.</p>
+<p>En mémoire, on compte presque toujours en puissances de 1 024, pas de 1 000. Deux familles de notation cohabitent — et c'est une source constante d'erreurs de dimensionnement :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Nom</th>
+<th style="text-align: right;">Symbole</th>
+<th style="text-align: right;">Valeur</th>
+<th>Usage typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kibi-octet</td>
+<td style="text-align: right;">Kio / KiB</td>
+<td style="text-align: right;">1 024 octets = 2¹⁰</td>
+<td>page mémoire, noyau Linux</td>
+</tr>
+<tr>
+<td>Méga-octet binaire</td>
+<td style="text-align: right;">Mio / MiB</td>
+<td style="text-align: right;">1 048 576 octets = 2²⁰</td>
+<td>cgroups, limites Kubernetes, <code>smaps</code></td>
+</tr>
+<tr>
+<td>Gibi-octet</td>
+<td style="text-align: right;">Gio / GiB</td>
+<td style="text-align: right;">1 073 741 824 octets = 2³⁰</td>
+<td>RAM d'un serveur, limites de pod</td>
+</tr>
+<tr>
+<td>Kilo-octet décimal</td>
+<td style="text-align: right;">ko / kB</td>
+<td style="text-align: right;">1 000 octets</td>
+<td>étiquetage disque</td>
+</tr>
+<tr>
+<td>Méga-octet décimal</td>
+<td style="text-align: right;">Mo / MB</td>
+<td style="text-align: right;">1 000 000 octets</td>
+<td>débits réseau</td>
+</tr>
+<tr>
+<td>Giga-octet décimal</td>
+<td style="text-align: right;">Go / GB</td>
+<td style="text-align: right;">1 000 000 000 octets</td>
+<td>disques, tailles commerciales</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : <code>256M</code> dans un fichier cgroup ou <code>256Mi</code> dans un manifeste Kubernetes valent <strong>268 435 456 octets</strong>, soit 256 Mio. <code>250 Go</code> sur une facture disque valent 250 000 000 000 octets. Un écart de 7,4 % entre les deux familles suffit à expliquer un « il me manque 15 Gio » sur un serveur de 200 Gio.</p>
+</blockquote>
+<p><strong>Repères à connaître par cœur</strong> :</p>
+<ul>
+<li>1 page standard = <strong>4 Kio</strong> = 4 096 octets ;</li>
+<li>1 Gio = <strong>262 144 pages</strong> de 4 Kio ;</li>
+<li>1 page géante THP = <strong>2 Mio</strong> = 512 pages de 4 Kio ;</li>
+<li>1 Gio = <strong>512 pages</strong> de 2 Mio ;</li>
+<li>1 Gio de pages de 4 Kio « coûte » environ 16 Mio de <code>struct page</code> de métadonnées (≈ 1,6 % de la RAM) ;</li>
+<li>un mapping linéaire de 1 Gio « coûte » environ 2 Mio de tables de pages PTE (≈ 0,2 %).</li>
+</ul>
+<hr>
+<h2 id="p2-adresse-virtuelle-adresse-physique-et-bus-mémoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</h2>
+<p>Un programme C ou Python ne manipule jamais une adresse physique de la RAM. Il manipule des <strong>adresses virtuelles</strong> : <code>0x7f3a2c000000</code>, <code>0x401000</code>, etc. Le processeur les traduit à chaque accès en <strong>adresses physiques</strong>, qui désignent un emplacement réel dans une barrette.</p>
+<p>Trois objets à ne pas confondre :</p>
+<ol>
+<li><strong>L'espace d'adressage virtuel</strong> : l'ensemble des adresses virtuelles qu'un processus a le droit d'utiliser. Chaque processus a le sien ; deux processus peuvent afficher la même adresse virtuelle <code>0x400000</code> sans partager la même donnée.</li>
+<li><strong>La mémoire physique</strong> : les octets réellement stockés dans les barrettes, numérotés de 0 à la capacité installée.</li>
+<li><strong>Le bus mémoire</strong> : le chemin matériel (contrôleur mémoire, bus DDR) qui transporte les requêtes entre processeur, caches, RAM et périphériques. Ce n'est pas un endroit où l'on stocke ; c'est un moyen de transport.</li>
+</ol>
+<pre><code class="language-text">Processus A            Processus B
+0x400000 ─┐            0x400000 ─┐
+          │ (table A)            │ (table B)
+          ▼                      ▼
+     Page physique 17       Page physique 42
+</code></pre>
+<p>Deux adresses virtuelles identiques peuvent donc pointer vers <strong>deux pages physiques différentes</strong> (isolation), et deux adresses virtuelles différentes peuvent pointer vers <strong>la même page physique</strong> (partage : bibliothèques, <code>mmap</code> partagé, COW, shmem).</p>
+<hr>
+<h2 id="p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</h2>
+<p>Le matériel et le noyau ne gèrent pas la mémoire octet par octet. Ils la découpent en <strong>pages</strong> de taille fixe, presque toujours <strong>4 Kio</strong> sur x86-64 et ARM64. La page est l'unité minimale de :</p>
+<ul>
+<li><strong>traduction</strong> dans la MMU (une entrée de table par page) ;</li>
+<li><strong>allocation</strong> par le noyau (le <em>buddy allocator</em> distribue des blocs de pages d'ordre 0, 1, 2…) ;</li>
+<li><strong>comptabilité</strong> et <strong>remplacement</strong> (reclaim, swap) ;</li>
+<li><strong>protection</strong> (lecture, écriture, exécution).</li>
+</ul>
+<p>Deux mots proches à distinguer :</p>
+<ul>
+<li><strong>Page / page frame</strong> : le bloc de 4 Kio en mémoire physique. Le noyau décrit chaque page physique par une structure de métadonnées (<code>struct page</code>, ou un <em>folio</em> pour un groupe de pages dans les noyaux récents) : compteur de références, état (sale, verrouillée, en swap), appartenance éventuelle à un cgroup.</li>
+<li><strong>VMA</strong> (<em>Virtual Memory Area</em>, <code>vm_area_struct</code>) : une plage <strong>contiguë d'adresses virtuelles</strong> ayant les mêmes protections et la même origine (fichier, anonyme, pile, tas, segment partagé). Une VMA est une <strong>règle de mappage</strong>, pas de la RAM. <code>cat /proc/&lt;pid&gt;/maps</code> les affiche.</li>
+</ul>
+<blockquote>
+<p>💡 <strong>À retenir</strong> : une VMA de 1 Gio ne consomme <strong>aucune RAM</strong> tant que ses pages ne sont pas touchées. C'est pour cela que <code>VmSize</code> (ou <code>VSZ</code>) peut être énorme sans aucun problème.</p>
+</blockquote>
+<hr>
+<h2 id="p4-tables-de-pages-et-hiérarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</h2>
+<p>La <strong>table de pages</strong> associe chaque adresse virtuelle à une adresse physique. Comme l'espace virtuel est immense et qu'un processus n'en utilise qu'une fraction, le noyau utilise un <strong>arbre à plusieurs niveaux</strong>. Sur x86-64 à 4 niveaux, une adresse virtuelle de 48 bits est découpée ainsi :</p>
+<pre><code class="language-text"> 47      39 38      30 29      21 20      12 11             0
+┌──────────┬──────────┬──────────┬──────────┬────────────────┐
+│  PGD idx │  PUD idx │  PMD idx │  PTE idx │ offset (4 Kio) │
+└──────────┴──────────┴──────────┴──────────┴────────────────┘
+     9 bits    9 bits     9 bits     9 bits        12 bits
+</code></pre>
+<p>Chaque table fait <strong>512 entrées de 8 octets = 4 Kio</strong>, exactement une page. Chaque entrée contient l'adresse physique de la table suivante (ou de la page finale) et des <strong>bits de contrôle</strong> : <code>present</code>, <code>rw</code>, <code>user</code>, <code>accessed</code>, <code>dirty</code>, <code>NX</code>, etc.</p>
+<p><strong>Exemple de lecture d'une adresse</strong> : <code>0x00007f3a2c001234</code>. Les bits 47–39 indexent la PGD, 38–30 la PUD, 29–21 la PMD, 20–12 la PTE, et les 12 derniers bits sont l'offset dans la page (2¹² = 4 096). Le processeur parcourt les quatre tables, trouve le numéro de page physique, ajoute l'offset, et accède à la donnée.</p>
+<p><strong>Le TLB</strong> (<em>Translation Lookaside Buffer</em>) est le cache matériel des traductions récentes. Sans lui, chaque accès mémoire exigerait quatre lectures de tables ! Quand le noyau modifie une PTE (COW, swap, <code>munmap</code>), il doit invalider le TLB des cœurs concernés : c'est le <strong>TLB shootdown</strong>, un coût invisible mais réel des allocations/libérations massives.</p>
+<p>📐 <strong><a href="diagrams/memoire-virtuelle.svg">Schéma : de l'adresse virtuelle à la page physique</a></strong></p>
+<pre class="mermaid">flowchart TD
+    VA[&quot;Adresse virtuelle&lt;br/&gt;0x7f3a2c001234&quot;] --&gt; TLB{&quot;Traduction&lt;br/&gt;dans le TLB ?&quot;}
+    TLB -- &quot;oui (hit)&quot; --&gt; PA[&quot;Adresse physique&lt;br/&gt;page + offset&quot;]
+    TLB -- &quot;non (miss)&quot; --&gt; WALK[&quot;Marche des tables&lt;br/&gt;PGD → PUD → PMD → PTE&quot;]
+    WALK --&gt; PRES{&quot;Entrée PTE&lt;br/&gt;present ?&quot;}
+    PRES -- &quot;oui&quot; --&gt; PA
+    PRES -- &quot;non&quot; --&gt; PF[&quot;#PF : page fault&quot;]
+    PF --&gt; KIND{&quot;Pourquoi ?&quot;}
+    KIND -- &quot;page déjà en RAM&quot; --&gt; MIN[&quot;Défaut mineur&lt;br/&gt;installer la PTE&quot;]
+    KIND -- &quot;I/O disque/swap&quot; --&gt; MAJ[&quot;Défaut majeur&lt;br/&gt;lire la page puis PTE&quot;]
+    KIND -- &quot;anon neuve&quot; --&gt; ANON[&quot;Allouer une page&lt;br/&gt;4 Kio, mise à zéro&quot;]
+    KIND -- &quot;écriture sur page COW&quot; --&gt; COW[&quot;Copier 4 Kio&lt;br/&gt;nouvelle page privée&quot;]
+    KIND -- &quot;accès interdit / hors VMA&quot; --&gt; SEGV[&quot;SIGSEGV&quot;]
+    MIN --&gt; PA
+    MAJ --&gt; PA
+    ANON --&gt; PA
+    COW --&gt; PA
+    PA --&gt; DATA[&quot;Donnée en RAM&quot;]
+    style TLB fill:#e8f1fb,stroke:#1d4ed8
+    style PF fill:#fff7e8,stroke:#9a5b06
+    style SEGV fill:#fdecec,stroke:#b91c1c</pre>
+<hr>
+<h2 id="p5-page-fault--mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</h2>
+<p>Un <strong>page fault</strong> (défaut de page) est une exception matérielle levée quand la traduction d'une adresse virtuelle n'est pas satisfaite. Ce n'est <strong>pas</strong> une erreur fatale : c'est le mécanisme normal par lequel le noyau crée les mappings à la demande. Le noyau intercepte l'exception, cherche la VMA, vérifie les droits, fabrique ou charge la page, puis relance l'instruction.</p>
+<p><strong>Déroulement pas à pas</strong> :</p>
+<ol>
+<li>Le processeur exécute une instruction qui lit ou écrit une adresse. La MMU ne trouve pas de traduction valide (entrée absente, bit <code>present</code> à zéro, protection incompatible).</li>
+<li>Bascule en mode noyau : le handler <code>do_page_fault()</code> prend le verrou de l'espace d'adressage (<code>mmap_lock</code>), cherche la VMA (<code>find_vma()</code>), vérifie la protection.</li>
+<li>S'il n'y a pas de VMA ou si l'accès est interdit → <code>SIGSEGV</code>.</li>
+<li>Sinon, selon le cas :
+   - <strong>anon</strong> : allouer une page physique, l'initialiser à zéro, installer la PTE (<code>do_anonymous_page()</code>) ;
+   - <strong>fichier</strong> : charger la page via le page cache (<code>filemap_fault()</code>, avec readahead éventuel) ;
+   - <strong>COW</strong> : si la page est partagée et qu'on écrit, allouer une nouvelle page, copier 4 Kio (<code>do_wp_page()</code>) ;
+   - <strong>swap</strong> : relire la page depuis le swap (défaut majeur).</li>
+<li>L'instruction fautive est relancée ; cette fois la traduction existe.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type de défaut</th>
+<th>Ce qui manque</th>
+<th>Coût typique</th>
+<th>Compteur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mineur</strong></td>
+<td>Seule la PTE (la page est déjà en RAM)</td>
+<td>centaines de ns à µs</td>
+<td><code>minflt</code>, <code>pgfault</code></td>
+</tr>
+<tr>
+<td><strong>Majeur</strong></td>
+<td>La page elle-même (disque ou swap)</td>
+<td>dizaines de µs à ms</td>
+<td><code>majflt</code>, <code>pgmajfault</code></td>
+</tr>
+<tr>
+<td><strong>COW</strong></td>
+<td>Une page privée après <code>fork</code></td>
+<td>proche d'un défaut mineur</td>
+<td><code>minflt</code></td>
+</tr>
+<tr>
+<td><strong>Allocation</strong></td>
+<td>Une page anonyme neuve</td>
+<td>proche d'un défaut mineur</td>
+<td><code>minflt</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exemple du COW</strong> : <code>fork()</code> copie les tables de pages du parent en pointant les deux processus vers les mêmes pages, en retirant le bit d'écriture et en incrémentant le compteur de références. Tant que personne n'écrit, le partage est réel : une seule page physique. Au premier accès en écriture, <code>do_wp_page()</code> alloue une nouvelle page, copie 4 Kio, met à jour la PTE du fautif, décrémente l'ancienne. Les pages ne deviennent privées qu'au rythme des écritures.</p>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : un <code>fork()</code> sur un processus qui a 1 Gio de tas ne duplique pas 1 Gio immédiatement. Mais si l'enfant écrit partout, il peut finir par coûter 1 Gio de plus, page par page — et faire exploser un cgroup dimensionné pour le seul processus père.</p>
+</blockquote>
+<hr>
+<h2 id="p6-types-de-pages--anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</h2>
+<p>Toute la comptabilité mémoire repose sur une distinction simple : <strong>d'où vient la page, et que peut-on en faire sous pression ?</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type de page</th>
+<th>Origine typique</th>
+<th>Adossée à quoi ?</th>
+<th>Récupérable sous pression ?</th>
+<th>Où la voir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Anonyme privée</strong></td>
+<td><code>malloc</code>/tas, pile, BSS, <code>mmap(MAP_PRIVATE\|MAP_ANONYMOUS)</code></td>
+<td>swap (ou rien si pas de swap)</td>
+<td>Oui si swap, sinon OOM</td>
+<td><code>Rss</code>, <code>AnonPages</code>, <code>memory.stat: anon</code></td>
+</tr>
+<tr>
+<td><strong>Anonyme partagée / shmem</strong></td>
+<td><code>mmap(MAP_SHARED\|MAP_ANONYMOUS)</code>, <code>shm_open</code>, tmpfs, <code>/dev/shm</code>, <code>memfd</code></td>
+<td>page cache + swap</td>
+<td>Oui via swap (tmpfs peut swapper)</td>
+<td><code>Shmem</code>, RSS des mappeurs, <code>memory.stat: shmem</code></td>
+</tr>
+<tr>
+<td><strong>Page cache fichier</strong></td>
+<td><code>read</code>/<code>write</code> sur fichier, <code>mmap</code> de fichier</td>
+<td>fichier sur stockage</td>
+<td>Oui : page propre évincée sans I/O, page sale après writeback</td>
+<td><code>Cached</code>, <code>Rss</code> si mappée, <code>memory.stat: file</code></td>
+</tr>
+<tr>
+<td><strong>Pages noyau / slab</strong></td>
+<td>structures noyau, dentry/inode, sockets, tables de pages, piles</td>
+<td>noyau</td>
+<td>Partiellement (<code>SReclaimable</code>), parfois non</td>
+<td><code>Slab</code>, <code>SReclaimable</code>, <code>SUnreclaim</code>, <code>KernelStack</code>, <code>PageTables</code></td>
+</tr>
+<tr>
+<td><strong>Huge pages</strong></td>
+<td>THP (anon/file/shmem) ou hugetlbfs</td>
+<td>comme leur type de base</td>
+<td>comme leur type de base ; hugetlb pré-réservé</td>
+<td><code>AnonHugePages</code>, <code>ShmemHugePages</code>, <code>HugePages_*</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="mermaid">flowchart LR
+    P[&quot;Une page physique&quot;] --&gt; A[&quot;Anonyme&quot;]
+    P --&gt; F[&quot;Page cache&lt;br/&gt;de fichier&quot;]
+    P --&gt; K[&quot;Noyau / slab&quot;]
+    A --&gt; A1[&quot;Privée&lt;br/&gt;malloc, pile, BSS&quot;]
+    A --&gt; A2[&quot;Partagée / shmem&lt;br/&gt;tmpfs, /dev/shm, memfd&quot;]
+    F --&gt; F1[&quot;Propre&lt;br/&gt;éviction gratuite&quot;]
+    F --&gt; F2[&quot;Sale&lt;br/&gt;writeback d&#x27;abord&quot;]
+    K --&gt; K1[&quot;Récupérable&lt;br/&gt;dentries, inodes&quot;]
+    K --&gt; K2[&quot;Non récupérable&lt;br/&gt;SUnreclaim&quot;]
+    style A2 fill:#e8f7f1,stroke:#047857
+    style F2 fill:#fff7e8,stroke:#9a5b06
+    style K2 fill:#fdecec,stroke:#b91c1c</pre>
+<p><strong>Trois subtilités capitales</strong> :</p>
+<ol>
+<li><strong><code>shmem ⊂ file</code></strong> dans <code>memory.stat</code> et <code>Shmem ⊂ Cached</code> dans <code>/proc/meminfo</code>. Un tmpfs est du « page cache sans disque », swappable. Le nom « tmpfs » ne veut pas dire « épinglé en RAM ».</li>
+<li><strong>La page shmem est facturée au cgroup qui l'a créée/allouée</strong> (premier écrivain), pas à celui qui la mappe. Elle apparaît pourtant dans le RSS de tous les mappeurs.</li>
+<li><strong><code>slab</code>, <code>sock</code>, <code>pagetables</code>, <code>kernel_stack</code> ⊂ <code>kernel</code></strong> dans <code>memory.stat</code>, et sont inclus dans <code>memory.current</code> — mais pas dans le RSS des processus.</li>
+</ol>
+<blockquote>
+<p>🧠 <strong>Exercice mental</strong> : un processus écrit 100 Mio dans un fichier de <code>/dev/shm</code>, puis un second processus mappe ce fichier. Qui paie les 100 Mio dans les cgroups ? Combien de pages physiques existent ? Et que voit le RSS de chacun ?</p>
+</blockquote>
+<details class="answer"><summary>Réponse</summary>
+<blockquote>
+<ul>
+<li>Les 100 Mio de pages shmem sont facturées au <strong>cgroup du premier processus</strong> (créateur/allocateur). Le second ne paie rien pour ces pages, même s'il les mappe.</li>
+<li>Il n'existe qu'<strong>une seule copie physique</strong> des pages : c'est du partage.</li>
+<li>Le <strong>RSS des deux processus</strong> compte environ 100 Mio chacun (le même contenu, deux fois dans la somme des RSS). C'est exactement pour cela que la somme des RSS n'est pas la RAM consommée.
+</li>
+</ul>
+</blockquote>
+</details>
+<hr>
+<h2 id="p7-processus-threads-espace-dadressage-et-frontière-noyauutilisateur">P.7 Processus, threads, espace d'adressage et frontière noyau/utilisateur</h2>
+<p>Un <strong>processus</strong> est une instance de programme en cours d'exécution. Le noyau le représente par une <code>task_struct</code> (PID/TGID), un <strong>espace d'adressage</strong> (<code>mm_struct</code>), des fichiers ouverts, des signaux, un cgroup… Un <strong>thread</strong> est une unité d'exécution qui <strong>partage l'espace d'adressage</strong> de son processus : mêmes variables globales, même tas, mêmes mappings, mais ses propres registres, sa pile utilisateur et sa pile noyau.</p>
+<p>Conséquences pour la mémoire :</p>
+<ul>
+<li>Les threads d'un même processus <strong>ne multiplient pas</strong> les pages anonymes : ils partagent le tas.</li>
+<li>Chaque thread ajoute une <strong>pile utilisateur</strong> (VMA souvent de 8 Mio réservée, quelques pages résidentes) et une <strong>pile noyau</strong> (de l'ordre de 16 Kio sur x86-64, comptée dans <code>KernelStack</code>).</li>
+<li>Un <code>fork()</code> crée un <strong>nouveau</strong> <code>mm_struct</code> (donc des tables de pages copiées), avec partage COW des pages. Un <code>clone()</code> avec <code>CLONE_VM</code> crée un thread qui partage le <code>mm_struct</code>.</li>
+</ul>
+<p>Le processus n'accède jamais directement au matériel : il passe par des <strong>appels système</strong>. Chaque appel système coûte un passage utilisateur → noyau (spectre/meltdown ont rendu ce passage plus cher avec les mitigations KPTI). Une page peut être « à toi » au sens virtuel, mais sa présence physique est gérée par le noyau.</p>
+<hr>
+<h2 id="p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</h2>
+<p>Quand la RAM disponible diminue, le noyau ne tue pas immédiatement : il tente d'abord de <strong>récupérer</strong> (<em>reclaim</em>) de la mémoire. « Récupérer » signifie « rendre une page physique disponible », pas forcément « détruire la donnée ».</p>
+<p><strong>Ordre général du reclaim</strong> :</p>
+<ol>
+<li><strong>Pages de fichier propres</strong> : éviction quasi gratuite (la donnée est déjà sur disque).</li>
+<li><strong>Pages de fichier sales</strong> : il faut d'abord les écrire (<strong>writeback</strong>) ; peut bloquer.</li>
+<li><strong>Pages anonymes et shmem</strong> : écriture dans le <strong>swap</strong> (ou compression via zswap/zram), puis libération de la page physique.</li>
+<li><strong>Slab récupérable</strong> (dentries, inodes) : selon <code>vfs_cache_pressure</code>.</li>
+<li>Si cela ne suffit pas : <strong>compaction</strong> (pour les grosses pages), <strong>reclaim direct</strong> dans le processus qui alloue (il attend), et en dernier recours l'<strong>OOM killer</strong>.</li>
+</ol>
+<p>Les pages en <strong>LRU</strong> (<em>Least Recently Used</em>) sont classées en <code>active_anon</code>, <code>inactive_anon</code>, <code>active_file</code>, <code>inactive_file</code> et <code>unevictable</code> (verrouillées par <code>mlock</code>/hugetlb). Une page récemment utilisée est promue ; une page froide est candidate à l'éviction.</p>
+<p><strong>Overcommit</strong> : le noyau accepte souvent des réservations virtuelles au-delà de la RAM (mode heuristique 0, « toujours » 1, ou strict 2 via <code>vm.overcommit_memory</code>). Le risque est la <strong>faute différée</strong> : le processus meurt au moment où il touche réellement la page, pas au moment du <code>malloc</code>. <code>Committed_AS</code> suit les octets promis, <code>CommitLimit</code> la limite comptable.</p>
+<p><strong>PSI</strong> (<em>Pressure Stall Information</em>) : <code>/proc/pressure/memory</code> (et <code>memory.pressure</code> par cgroup) mesure le <strong>temps perdu à attendre la mémoire</strong> :</p>
+<ul>
+<li><code>some</code> : au moins une tâche a été retardée ;</li>
+<li><code>full</code> : <strong>toutes</strong> les tâches non inactives ont été retardées.</li>
+</ul>
+<pre><code class="language-text">some avg10=12.40 avg60=8.10 avg300=2.35 total=184320000
+full avg10=3.10  avg60=1.20 avg300=0.30 total=41200000
+</code></pre>
+<p><code>avg10 = 12,40</code> veut dire que sur les 10 dernières secondes, 12,4 % du temps au moins une tâche a attendu. <code>full = 3,10</code> veut dire que pendant 3,1 % du temps, plus personne ne pouvait avancer. C'est souvent <strong>plus parlant</strong> qu'un pourcentage d'occupation : un serveur avec 90 % de cache et <code>full=0</code> se porte bien ; un serveur à 60 % d'usage avec <code>full</code> élevé est en crise.</p>
+<p><strong>Repères sur l'overcommit</strong> :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>vm.overcommit_memory</code></th>
+<th>Comportement</th>
+<th>Moment de l'échec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code> (heuristique, souvent défaut)</td>
+<td>accepte si la demande reste plausible</td>
+<td>parfois à l'appel, sinon au page fault</td>
+</tr>
+<tr>
+<td><code>1</code> (toujours)</td>
+<td>accepte presque tout</td>
+<td>au page fault : OOM ou <code>ENOMEM</code></td>
+</tr>
+<tr>
+<td><code>2</code> (strict)</td>
+<td>refuse si <code>Committed_AS + demande &gt; CommitLimit</code></td>
+<td>dès l'appel (<code>ENOMEM</code>), même si la RAM est libre</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="p9-comptabilité--rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</h2>
+<p>Les outils <code>ps</code>, <code>top</code> et <code>smaps</code> affichent plusieurs tailles qu'il ne faut <strong>jamais</strong> confondre. La bonne question avant de lire un chiffre : <strong>« ce chiffre compte-t-il les pages partagées, et combien de fois ? »</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Indicateur</th>
+<th>Définition simple</th>
+<th>Pages partagées</th>
+<th>Ce que cela mesure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>VmSize / VSZ</strong></td>
+<td>taille de l'espace virtuel (VMA)</td>
+<td>comptées pour chaque processus</td>
+<td>une réservation virtuelle, <strong>pas</strong> la RAM</td>
+</tr>
+<tr>
+<td><strong>RSS</strong></td>
+<td>pages résidentes mappées dans le processus</td>
+<td>comptées <strong>une fois par mappeur</strong></td>
+<td>ce qui est en RAM dans cet espace, partage inclus</td>
+</tr>
+<tr>
+<td><strong>PSS</strong></td>
+<td>RSS où chaque page partagée est divisée par le nombre de mappeurs</td>
+<td>réparties entre mappeurs</td>
+<td>contribution proportionnelle du processus</td>
+</tr>
+<tr>
+<td><strong>USS</strong></td>
+<td>pages privées uniquement</td>
+<td>exclues</td>
+<td>ce qui disparaîtrait si le processus mourait</td>
+</tr>
+<tr>
+<td><strong>RssAnon / RssFile / RssShmem</strong></td>
+<td>détail du RSS par type de page</td>
+<td>selon le type</td>
+<td>composition du RSS</td>
+</tr>
+<tr>
+<td><strong><code>memory.current</code></strong> (cgroup)</td>
+<td>mémoire facturée au cgroup (anon, fichier, shmem, noyau attribué), <strong>hors swap</strong></td>
+<td>une seule fois par page</td>
+<td>budget réel du groupe</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exemple des trois processus</strong> : une bibliothèque partagée occupe 100 Mio de pages résidentes, mappées par 3 processus. Une page anonyme privée de 50 Mio appartient au processus A.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Processus</th>
+<th style="text-align: right;">RSS</th>
+<th style="text-align: right;">PSS</th>
+<th style="text-align: right;">USS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A (bibliothèque + 50 Mio privés)</td>
+<td style="text-align: right;">150 Mio</td>
+<td style="text-align: right;">50 + 100/3 ≈ 83 Mio</td>
+<td style="text-align: right;">50 Mio</td>
+</tr>
+<tr>
+<td>B (bibliothèque seule)</td>
+<td style="text-align: right;">100 Mio</td>
+<td style="text-align: right;">100/3 ≈ 33 Mio</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>C (bibliothèque seule)</td>
+<td style="text-align: right;">100 Mio</td>
+<td style="text-align: right;">100/3 ≈ 33 Mio</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><strong>Somme</strong></td>
+<td style="text-align: right;"><strong>350 Mio</strong></td>
+<td style="text-align: right;"><strong>≈ 150 Mio</strong></td>
+<td style="text-align: right;"><strong>50 Mio</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>La somme des RSS (350 Mio) compte la bibliothèque <strong>trois fois</strong> ; la somme des PSS (≈ 150 Mio) correspond à la RAM réellement utilisée par ces trois processus (100 Mio de bibliothèque + 50 Mio privés). C'est pour cela qu'on ne dimensionne jamais un serveur en additionnant les RSS.</p>
+<p>📐 <strong><a href="diagrams/compteurs-rss-pss-uss.svg">Schéma : RSS, PSS et USS sur une page partagée</a></strong></p>
+<hr>
+<h2 id="p10-cgroup-v2-et-les-quatre-sources-de-vérité">P.10 cgroup v2 et les quatre sources de vérité</h2>
+<p>Un <strong>cgroup</strong> (<em>control group</em>) est un groupe de processus auquel le noyau applique des <strong>contrôleurs</strong> (mémoire, CPU, I/O, PIDs…) et dont il tient la comptabilité. En <strong>cgroup v2</strong>, il existe une <strong>hiérarchie unique</strong> montée sur <code>/sys/fs/cgroup</code> : chaque cgroup est un répertoire, ses processus sont dans <code>cgroup.procs</code>, ses enfants sont des sous-répertoires.</p>
+<p>Termes à distinguer :</p>
+<ul>
+<li><strong>Hiérarchie</strong> : l'arbre des cgroups. Les limites se cumulent le long du chemin : un enfant subit ses limites <strong>et</strong> celles de ses ancêtres.</li>
+<li><strong>Contrôleur</strong> : une fonction activable par cgroup (<code>memory</code>, <code>cpu</code>, <code>io</code>, <code>pids</code>, <code>cpuset</code>…). <code>cgroup.controllers</code> liste ce qui est <strong>disponible</strong> ; <code>cgroup.subtree_control</code> liste ce que le cgroup <strong>active pour ses enfants</strong>.</li>
+<li><strong>Règle no internal processes</strong> : un cgroup qui distribue un contrôleur à ses enfants ne peut pas contenir de processus directs (sinon on ne saurait pas à qui imputer sa consommation). On met les processus dans une feuille.</li>
+<li><strong>Délégation</strong> : donner à un service non-root le droit de gérer son propre sous-arbre (systemd <code>Delegate=yes</code>, <code>chown</code> des fichiers de contrôle).</li>
+</ul>
+<p>Les fichiers mémoire essentiels (tu les verras en détail au module 4) :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory.current</code></td>
+<td>usage facturé actuel (hors swap)</td>
+</tr>
+<tr>
+<td><code>memory.max</code></td>
+<td>limite dure → reclaim puis OOM de cgroup</td>
+</tr>
+<tr>
+<td><code>memory.high</code></td>
+<td>seuil de throttling (freine avant <code>max</code>)</td>
+</tr>
+<tr>
+<td><code>memory.low</code> / <code>memory.min</code></td>
+<td>protections best-effort / dure contre le reclaim des voisins</td>
+</tr>
+<tr>
+<td><code>memory.swap.max</code></td>
+<td>plafond de swap du cgroup</td>
+</tr>
+<tr>
+<td><code>memory.stat</code></td>
+<td>détail : <code>anon</code>, <code>file</code>, <code>shmem</code>, <code>slab</code>, <code>inactive_file</code>, <code>file_dirty</code>, <code>unevictable</code>…</td>
+</tr>
+<tr>
+<td><code>memory.events</code></td>
+<td>compteurs <code>low</code>, <code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>, <code>oom_group_kill</code> (cumulatifs, à lire en delta)</td>
+</tr>
+<tr>
+<td><code>memory.pressure</code></td>
+<td>PSI du cgroup (<code>some</code> / <code>full</code>)</td>
+</tr>
+<tr>
+<td><code>memory.peak</code></td>
+<td>pic observé depuis la création</td>
+</tr>
+<tr>
+<td><code>memory.reclaim</code></td>
+<td>fichier d'écriture : demander un reclaim proactif (noyau 6.1+)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="les-quatre-sources-de-vérité">Les quatre sources de vérité</h3>
+<p>Quand tu diagnostiques, ne regarde jamais une seule source. Croise :</p>
+<ol>
+<li><strong><code>free -h</code> / <code>/proc/meminfo</code></strong> → vue <strong>nœud</strong> : <code>MemTotal</code>, <code>MemAvailable</code>, <code>Cached</code>, <code>Shmem</code>, <code>Slab</code>, <code>SReclaimable</code>, <code>SUnreclaim</code>, <code>SwapTotal</code>, <code>Dirty</code>, <code>Writeback</code>. Retiens surtout <code>MemAvailable</code> (estimation de ce qui est mobilisable sans swap) plus que <code>free</code> ou <code>used</code>.</li>
+<li><strong><code>/proc/&lt;pid&gt;/smaps_rollup</code></strong> → vue <strong>processus</strong> : <code>Rss</code>, <code>Pss</code>, <code>Private_Clean</code>, <code>Private_Dirty</code>, <code>Shared_Clean</code>, <code>Shared_Dirty</code>, <code>Anonymous</code>, <code>Shmem</code>, <code>Swap</code>, <code>Locked</code>. <code>smaps</code> (sans <code>_rollup</code>) détaille par VMA.</li>
+<li><strong><code>/sys/fs/cgroup/.../memory.current</code> + <code>memory.stat</code></strong> → vue <strong>cgroup</strong> : ce que le noyau facture réellement, y compris page cache et noyau attribué, hors swap.</li>
+<li><strong><code>memory.pressure</code> / <code>/proc/pressure/memory</code> + <code>memory.events</code></strong> → vue <strong>pression</strong> : qui attend, combien de temps, et quelles interventions du noyau ont eu lieu.</li>
+</ol>
+<pre class="mermaid">flowchart LR
+    N[&quot;Nœud&lt;br/&gt;free, /proc/meminfo,&lt;br/&gt;/proc/pressure/memory&quot;] --&gt; Q[&quot;Ta question :&lt;br/&gt;où est la mémoire ?&lt;br/&gt;qui attend ?&quot;]
+    P[&quot;Processus&lt;br/&gt;smaps_rollup,&lt;br/&gt;status&quot;] --&gt; Q
+    C[&quot;Cgroup&lt;br/&gt;memory.current,&lt;br/&gt;memory.stat, events&quot;] --&gt; Q
+    Q --&gt; D[&quot;Décision :&lt;br/&gt;cache sain, pression réelle,&lt;br/&gt;fuite, limite trop basse&quot;]
+    style N fill:#e8f1fb,stroke:#1d4ed8
+    style P fill:#e8f7f1,stroke:#047857
+    style C fill:#fff7e8,stroke:#9a5b06
+    style Q fill:#f3e8ff,stroke:#6b21a8</pre>
+<blockquote>
+<p>⚠️ <strong>Les trois erreurs de débutant</strong> :
+1. croire que <code>free</code> bas = manque de RAM (regarder <code>MemAvailable</code> et PSI) ;
+2. additionner les RSS de tous les processus pour dimensionner un serveur (utiliser PSS, <code>memory.current</code>, le working set) ;
+3. confondre <code>VmSize</code> (virtuel) avec de la mémoire consommée.</p>
+</blockquote>
+<hr>
+<h2 id="-auto-évaluation-du-chapitre-0">🧠 Auto-évaluation du chapitre 0</h2>
+<ol>
+<li>Combien de pages de 4 Kio y a-t-il dans 1 Gio ? Et dans une THP de 2 Mio ?</li>
+<li>Un processus réserve 2 Gio avec <code>mmap</code> sans toucher les pages. Que valent <code>VmSize</code>, <code>Rss</code> et <code>memory.current</code> ?</li>
+<li>Pourquoi la somme des RSS des processus dépasse-t-elle souvent la RAM physique ?</li>
+<li>Où est comptée une page <code>/dev/shm</code> mappée par trois conteneurs ? Qui paie ?</li>
+<li>Que signifient <code>some</code> et <code>full</code> dans la PSI ?</li>
+<li>Pourquoi <code>memory.current</code> n'est-il pas la somme des RSS des processus du cgroup ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>1 Gio = 262 144 pages de 4 Kio ; une THP de 2 Mio = 512 pages de 4 Kio.</li>
+<li><code>VmSize</code> augmente de 2 Gio ; <code>Rss</code> reste ≈ 0 ; <code>memory.current</code> ne bouge quasiment pas (juste quelques tables de pages).</li>
+<li>Parce que les pages partagées (bibliothèques, page cache mappé, shmem, COW) sont comptées dans le RSS de <strong>chaque</strong> mappeur.</li>
+<li>Dans le cgroup qui a <strong>créé/alloué</strong> les pages (premier écrivain), pas dans ceux qui les mappent. Les trois conteneurs voient ces pages dans leur RSS, mais un seul les paie.</li>
+<li><code>some</code> = au moins une tâche retardée par un manque de mémoire ; <code>full</code> = toutes les tâches non inactives retardées. Ce sont des pourcentages du temps, en moyennes 10/60/300 s plus un cumul <code>total</code>.</li>
+<li>Parce que <code>memory.current</code> inclut le page cache (y compris shmem) et la mémoire noyau attribuée au cgroup, qui n'apparaissent pas dans le RSS des processus ; et il facture les pages shmem une seule fois, au créateur.</li>
+</ol>
+</details>
+<hr>
+<h2 id="-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</h2>
+<ul>
+<li>[x] Convertir Kio/Mio/Gio et repérer les confusions binaires/décimales.</li>
+<li>[x] Expliquer le trajet adresse virtuelle → MMU/TLB → tables PGD–PTE → page physique.</li>
+<li>[x] Distinguer page, VMA, page fault mineur/majeur, COW.</li>
+<li>[x] Classer une page par type (anon, shmem, file, slab, huge) et dire si elle est récupérable.</li>
+<li>[x] Lire RSS, PSS, USS et expliquer pourquoi leur somme diffère.</li>
+<li>[x] Citer les quatre sources de vérité et les fichiers <code>memory.*</code> essentiels.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir</strong> : toute page a un <strong>type</strong>, un <strong>propriétaire</strong> et une <strong>politique de reclaim</strong>. Savoir répondre à ces trois questions, c'est déjà faire 80 % du diagnostic.</p>
+</blockquote>
+<hr>
+<blockquote>
+<p><a href="index.html">Index</a> · <a href="02-module-1-modele-memoire.html">Module 1 →</a></p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="index.html"><small>Sommaire</small>← Formation pédagogique</a><a class="next" href="02-module-1-modele-memoire.html"><small>Chapitre suivant</small>Module 1 — Modèle mémoire Linux et comptabilité →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Mémoire Linux &amp; cgroups en pratique — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+<script src="../../assets/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      primaryColor: '#eef8f8',
+      primaryTextColor: '#172033',
+      primaryBorderColor: '#0e7c86',
+      lineColor: '#596579',
+      secondaryColor: '#fff7e8',
+      tertiaryColor: '#f7f9fc',
+      fontFamily: 'Segoe UI, Roboto, Arial, sans-serif',
+      fontSize: '14px'
+    }
+  });
+  mermaid.run({ querySelector: 'pre.mermaid' }).catch(function (err) {
+    console.error('Mermaid', err);
+  });
+})();
+</script>
+</body>
+</html>

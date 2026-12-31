@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="550" viewBox="0 0 960 550" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="550" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">De l'adresse virtuelle à la page physique</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">La MMU traduit chaque accès ; le page fault ne crée la page qu'au premier contact.</text>
+
+  <!-- Ligne 1 : traduction -->
+  <rect x="30" y="95" width="175" height="86" rx="10" fill="#e8f1fb" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="48" y="121" font-size="13" font-weight="700" fill="#0b1f3a">Processus A</text>
+  <text x="48" y="143" font-size="12" font-family="'DejaVu Sans Mono', monospace" fill="#172033">0x7f3a2c001234</text>
+  <text x="48" y="163" font-size="10.5" fill="#475569">adresse virtuelle</text>
+
+  <line x1="205" y1="138" x2="246" y2="138" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="250" y="95" width="140" height="86" rx="10" fill="#e8f7f1" stroke="#047857" stroke-width="1.5"/>
+  <text x="320" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">TLB</text>
+  <text x="320" y="143" text-anchor="middle" font-size="10.5" fill="#047857">hit → adresse physique</text>
+  <text x="320" y="162" text-anchor="middle" font-size="10.5" fill="#475569">miss → marche des tables</text>
+
+  <line x1="390" y1="138" x2="426" y2="138" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="408" y="128" text-anchor="middle" font-size="10" fill="#475569">miss</text>
+
+  <!-- Tables -->
+  <rect x="430" y="95" width="74" height="86" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.4"/>
+  <text x="467" y="122" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">PGD</text>
+  <text x="467" y="140" text-anchor="middle" font-size="9.5" fill="#475569">idx 9 bits</text>
+  <text x="467" y="158" text-anchor="middle" font-size="9.5" fill="#475569">4 Kio</text>
+
+  <line x1="504" y1="138" x2="512" y2="138" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="516" y="95" width="74" height="86" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.4"/>
+  <text x="553" y="122" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">PUD</text>
+  <text x="553" y="140" text-anchor="middle" font-size="9.5" fill="#475569">idx 9 bits</text>
+  <text x="553" y="158" text-anchor="middle" font-size="9.5" fill="#475569">4 Kio</text>
+
+  <line x1="590" y1="138" x2="598" y2="138" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="602" y="95" width="74" height="86" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.4"/>
+  <text x="639" y="122" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">PMD</text>
+  <text x="639" y="140" text-anchor="middle" font-size="9.5" fill="#475569">idx 9 bits</text>
+  <text x="639" y="158" text-anchor="middle" font-size="9.5" fill="#475569">4 Kio</text>
+
+  <line x1="676" y1="138" x2="684" y2="138" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="688" y="95" width="74" height="86" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.4"/>
+  <text x="725" y="122" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">PTE</text>
+  <text x="725" y="140" text-anchor="middle" font-size="9.5" fill="#475569">idx 9 bits</text>
+  <text x="725" y="158" text-anchor="middle" font-size="9.5" fill="#475569">present ?</text>
+
+  <line x1="762" y1="138" x2="800" y2="138" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="805" y="95" width="125" height="86" rx="10" fill="#e8f7f1" stroke="#047857" stroke-width="1.5"/>
+  <text x="867" y="122" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Page physique</text>
+  <text x="867" y="143" text-anchor="middle" font-size="11.5" fill="#047857">cadre n° 42</text>
+  <text x="867" y="161" text-anchor="middle" font-size="10" fill="#475569">+ offset 12 bits</text>
+
+  <text x="480" y="205" text-anchor="middle" font-size="11" fill="#475569">Hit : la MMU obtient directement le cadre. Miss : elle parcourt PGD → PUD → PMD → PTE, puis le TLB mémorise la traduction.</text>
+
+  <!-- Ligne 2 : fautes -->
+  <text x="30" y="242" font-size="12" font-weight="700" fill="#0a5b62">QUE SE PASSE-T-IL AU PAGE FAULT ?</text>
+
+  <rect x="30" y="254" width="172" height="140" rx="10" fill="#e8f1fb" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="116" y="279" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Anonyme neuve</text>
+  <text x="44" y="301" font-size="11" fill="#172033">Lecture : page zéro</text>
+  <text x="44" y="320" font-size="11" fill="#172033">Écriture : allouer 4 Kio,</text>
+  <text x="44" y="339" font-size="11" fill="#172033">mettre à zéro, installer PTE</text>
+  <text x="116" y="372" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">→ défaut mineur</text>
+
+  <rect x="212" y="254" width="172" height="140" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.4"/>
+  <text x="298" y="279" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Fichier froid</text>
+  <text x="226" y="301" font-size="11" fill="#172033">Lire le disque (ou</text>
+  <text x="226" y="320" font-size="11" fill="#172033">readahead), remplir</text>
+  <text x="226" y="339" font-size="11" fill="#172033">le page cache</text>
+  <text x="298" y="372" text-anchor="middle" font-size="11" font-weight="700" fill="#9a5b06">→ défaut majeur</text>
+
+  <rect x="394" y="254" width="172" height="140" rx="10" fill="#e8f7f1" stroke="#047857" stroke-width="1.4"/>
+  <text x="480" y="279" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Fichier chaud</text>
+  <text x="408" y="301" font-size="11" fill="#172033">Page déjà en RAM :</text>
+  <text x="408" y="320" font-size="11" fill="#172033">installer la PTE</text>
+  <text x="408" y="339" font-size="11" fill="#172033">seulement</text>
+  <text x="480" y="372" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">→ défaut mineur</text>
+
+  <rect x="576" y="254" width="172" height="140" rx="10" fill="#f3e8ff" stroke="#6b21a8" stroke-width="1.4"/>
+  <text x="662" y="279" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Écriture COW</text>
+  <text x="590" y="301" font-size="11" fill="#172033">Page partagée après fork</text>
+  <text x="590" y="320" font-size="11" fill="#172033">copier 4 Kio</text>
+  <text x="590" y="339" font-size="11" fill="#172033">créer une page privée</text>
+  <text x="662" y="372" text-anchor="middle" font-size="11" font-weight="700" fill="#6b21a8">→ défaut mineur</text>
+
+  <rect x="758" y="254" width="172" height="140" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="844" y="279" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Accès interdit</text>
+  <text x="772" y="301" font-size="11" fill="#172033">Hors VMA ou</text>
+  <text x="772" y="320" font-size="11" fill="#172033">protection incompatible</text>
+  <text x="772" y="339" font-size="11" fill="#172033">aucune page à créer</text>
+  <text x="844" y="372" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">→ SIGSEGV</text>
+
+  <!-- Bandeau des bits -->
+  <text x="60" y="424" font-size="11.5" font-weight="700" fill="#0b1f3a">Adresse virtuelle de 48 bits (x86-64, 4 niveaux)</text>
+  <rect x="60" y="434" width="158" height="44" fill="#e8f1fb" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="139" y="461" text-anchor="middle" font-size="11.5" fill="#172033">PGD · 9 bits</text>
+  <rect x="218" y="434" width="157" height="44" fill="#e8f7f1" stroke="#047857" stroke-width="1.2"/>
+  <text x="296" y="461" text-anchor="middle" font-size="11.5" fill="#172033">PUD · 9 bits</text>
+  <rect x="375" y="434" width="158" height="44" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.2"/>
+  <text x="454" y="461" text-anchor="middle" font-size="11.5" fill="#172033">PMD · 9 bits</text>
+  <rect x="533" y="434" width="157" height="44" fill="#f3e8ff" stroke="#6b21a8" stroke-width="1.2"/>
+  <text x="611" y="461" text-anchor="middle" font-size="11.5" fill="#172033">PTE · 9 bits</text>
+  <rect x="690" y="434" width="210" height="44" fill="#f1f5f9" stroke="#475569" stroke-width="1.2"/>
+  <text x="795" y="461" text-anchor="middle" font-size="11.5" fill="#172033">offset · 12 bits (0 à 4 095)</text>
+
+  <text x="480" y="505" text-anchor="middle" font-size="11.5" fill="#475569">Chaque table = 4 Kio = 512 entrées de 8 octets. Le TLB cache les traductions récentes et évite cette marche à chaque accès.</text>
+  <text x="480" y="527" text-anchor="middle" font-size="11.5" font-style="italic" fill="#596579">Modifier une PTE (COW, swap, munmap) impose un TLB shootdown sur les cœurs qui partagent le mm.</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0e7c86"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="620" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Du symptôme à la preuve : les instruments du diagnostic</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">Toujours du moins coûteux au plus intrusif : chaque niveau répond à une question précise.</text>
+
+  <!-- Échelle de coût -->
+  <text x="40" y="92" font-size="11" font-weight="700" fill="#0a5b62">COÛT FAIBLE · TOUJOURS ACTIF</text>
+  <line x1="40" y1="98" x2="920" y2="98" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="920" y="92" text-anchor="end" font-size="11" font-weight="700" fill="#a4261b">COÛT ÉLEVÉ · DÉCLENCHÉ</text>
+  <circle cx="40" cy="98" r="5" fill="#0e7c86"/>
+  <circle cx="920" cy="98" r="5" fill="#a4261b"/>
+
+  <!-- Ligne 1 -->
+  <rect x="40" y="116" width="880" height="76" rx="10" fill="#ffffff" stroke="#0e7c86" stroke-width="1.5"/>
+  <circle cx="72" cy="154" r="17" fill="#0e7c86"/>
+  <text x="72" y="159" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">1</text>
+  <text x="102" y="143" font-size="14" font-weight="700" fill="#0b1f3a">Compteurs NIC et noyau — le pouls</text>
+  <text x="102" y="163" font-size="11.5" fill="#172033">ethtool -S · ethtool -g/-c/-l/-x · /proc/interrupts · /proc/net/softnet_stat · ss -tin · nstat</text>
+  <text x="102" y="181" font-size="10.5" fill="#475569">Répond à : la trame est-elle arrivée ? Le ring déborde-t-il ? Quel cœur souffre ?</text>
+  <rect x="742" y="130" width="164" height="24" rx="12" fill="#e6f7f7" stroke="#0e7c86"/>
+  <text x="824" y="146" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0a5b62">quasi nul · 1–10 s</text>
+  <text x="742" y="176" font-size="10" fill="#475569">toujours actif, rétention longue</text>
+
+  <!-- Ligne 2 -->
+  <rect x="40" y="202" width="880" height="76" rx="10" fill="#ffffff" stroke="#0e7c86" stroke-width="1.5"/>
+  <circle cx="72" cy="240" r="17" fill="#0e7c86"/>
+  <text x="72" y="245" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">2</text>
+  <text x="102" y="229" font-size="14" font-weight="700" fill="#0b1f3a">Métriques applicatives — l'expérience réelle</text>
+  <text x="102" y="249" font-size="11.5" fill="#172033">latence par étage · profondeur de file · gaps de séquence · histogrammes p50/p99/p999 · offset PTP</text>
+  <text x="102" y="267" font-size="10.5" fill="#475569">Répond à : le paquet est-il traité à temps, et où attend-il ?</text>
+  <rect x="742" y="216" width="164" height="24" rx="12" fill="#f0fdfa" stroke="#0e7c86"/>
+  <text x="824" y="232" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0a5b62">faible · 100 ms–1 s</text>
+  <text x="742" y="262" font-size="10" fill="#475569">permanent, agrégé, borné</text>
+
+  <!-- Ligne 3 -->
+  <rect x="40" y="288" width="880" height="76" rx="10" fill="#ffffff" stroke="#9a5b06" stroke-width="1.5"/>
+  <circle cx="72" cy="326" r="17" fill="#9a5b06"/>
+  <text x="72" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">3</text>
+  <text x="102" y="315" font-size="14" font-weight="700" fill="#0b1f3a">Trace ciblée — quel chemin, quel appel ?</text>
+  <text x="102" y="335" font-size="11.5" fill="#172033">perf stat / record / sched · ftrace · bpftrace (tracepoints, kprobes, uprobes)</text>
+  <text x="102" y="353" font-size="10.5" fill="#475569">Répond à : où passe le CPU ? Quel réveil, quel verrou, quelle migration retardent CE paquet ?</text>
+  <rect x="742" y="302" width="164" height="24" rx="12" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="824" y="318" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9a5b06">moyen · 10–30 s</text>
+  <text x="742" y="348" font-size="10" fill="#475569">courte durée, filtre PID/fonction</text>
+
+  <!-- Ligne 4 -->
+  <rect x="40" y="374" width="880" height="76" rx="10" fill="#ffffff" stroke="#a4261b" stroke-width="1.5"/>
+  <circle cx="72" cy="412" r="17" fill="#a4261b"/>
+  <text x="72" y="417" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">4</text>
+  <text x="102" y="401" font-size="14" font-weight="700" fill="#0b1f3a">Capture de paquets — la preuve ultime, mais coûteuse</text>
+  <text x="102" y="421" font-size="11.5" fill="#172033">tcpdump / tshark : filtre strict, snaplen 64–128 o, rotation, durée et taille bornées, disque dédié</text>
+  <text x="102" y="439" font-size="10.5" fill="#475569">Répond à : quel paquet, dans quel ordre, avec quels numéros de séquence et quels timestamps ?</text>
+  <rect x="742" y="388" width="164" height="24" rx="12" fill="#fef2f2" stroke="#a4261b"/>
+  <text x="824" y="404" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a4261b">élevé · déclenchée</text>
+  <text x="742" y="434" font-size="10" fill="#475569">jamais illimitée sur un serveur critique</text>
+
+  <!-- Boucle méthode -->
+  <rect x="40" y="470" width="880" height="70" rx="10" fill="#0b1f3a"/>
+  <text x="62" y="499" font-size="13" font-weight="700" fill="#ffffff">LA MÉTHODE</text>
+  <text x="160" y="499" font-size="12.5" fill="#e2e8f0">Symptôme  →  hypothèse  →  instrument  →  même fenêtre, même horloge  →  preuve  →  décision</text>
+  <text x="160" y="521" font-size="11" fill="#cbd5e1">Une seule variable à la fois. Noter les valeurs avant/après. Ne pas redémarrer avant d'avoir conservé les preuves.</text>
+
+  <!-- Pied -->
+  <rect x="40" y="558" width="426" height="38" rx="8" fill="#f0fdfa" stroke="#0e7c86"/>
+  <text x="54" y="573" font-size="10.8" font-weight="700" fill="#0a5b62">Observer change le système</text>
+  <text x="54" y="589" font-size="10.3" fill="#0a5b62">Mesure toujours le coût de ton instrumentation.</text>
+  <rect x="494" y="558" width="426" height="38" rx="8" fill="#fff7e8" stroke="#d6a84b"/>
+  <text x="508" y="573" font-size="10.8" font-weight="700" fill="#9a5b06">Drop, perte, retard, attente</text>
+  <text x="508" y="589" font-size="10.3" fill="#9a5b06">Quatre mécanismes, quatre remédiations différentes.</text>
+</svg>

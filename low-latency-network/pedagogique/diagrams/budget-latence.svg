@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" font-family="'Segoe UI', Arial, sans-serif">
+  <rect width="960" height="440" fill="#f7f9fc"/>
+  <text x="480" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Budget de latence — exemple : 500 µs de bout en bout</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#475569">Répartir l'objectif par étage : chaque composant a son enveloppe, son propriétaire, sa mesure et une marge.</text>
+
+  <!-- barre : 800 px pour 500 µs -->
+  <rect x="80" y="100" width="96" height="64" fill="#0b5b66"/>
+  <rect x="176" y="100" width="128" height="64" fill="#0e7c86"/>
+  <rect x="304" y="100" width="144" height="64" fill="#26a1ab"/>
+  <rect x="448" y="100" width="320" height="64" fill="#f2b24c"/>
+  <rect x="768" y="100" width="64" height="64" fill="#9a5b06"/>
+  <rect x="832" y="100" width="48" height="64" fill="#94a3b8"/>
+
+  <text x="128" y="137" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">60 µs</text>
+  <text x="240" y="137" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">80 µs</text>
+  <text x="376" y="137" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">90 µs</text>
+  <text x="608" y="137" text-anchor="middle" font-size="13" font-weight="700" fill="#3d2a06">200 µs</text>
+
+  <!-- légende colonne 1 -->
+  <rect x="90" y="217" width="16" height="16" fill="#0b5b66"/>
+  <text x="116" y="230" font-size="13" fill="#172033">Propagation + traversée des switches (60 µs)</text>
+  <rect x="90" y="259" width="16" height="16" fill="#0e7c86"/>
+  <text x="116" y="272" font-size="13" fill="#172033">Réception NIC + PCIe : DMA, bus (80 µs)</text>
+  <rect x="90" y="301" width="16" height="16" fill="#26a1ab"/>
+  <text x="116" y="314" font-size="13" fill="#172033">Pile réseau + remontée vers l'application (90 µs)</text>
+
+  <!-- légende colonne 2 -->
+  <rect x="500" y="217" width="16" height="16" fill="#f2b24c"/>
+  <text x="526" y="230" font-size="13" fill="#172033">Logique applicative + contrôle des risques (200 µs)</text>
+  <rect x="500" y="259" width="16" height="16" fill="#9a5b06"/>
+  <text x="526" y="272" font-size="13" fill="#172033">Sérialisation + émission vers la NIC (40 µs)</text>
+  <rect x="500" y="301" width="16" height="16" fill="#94a3b8"/>
+  <text x="526" y="314" font-size="13" fill="#172033">Marge pour les rafales / imprévus (30 µs)</text>
+
+  <text x="480" y="384" text-anchor="middle" font-size="12.5" font-style="italic" fill="#596579">Sans budget commun, on optimise au hasard… et on déplace souvent le goulot d'étranglement.</text>
+  <text x="480" y="408" text-anchor="middle" font-size="12.5" fill="#596579">Le budget s'écrit en distribution : « p50 &lt; 150 µs, p99 &lt; 500 µs, p999 &lt; 1 ms », avec charge, fenêtre et topologie.</text>
+</svg>

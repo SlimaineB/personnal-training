@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure et conception d&#x27;un chemin critique.">
+<title>Module 10 — Concevoir et exploiter un chemin critique HFT — Formation pédagogique CPU &amp; HFT en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+
+/* Formation pédagogique */
+.pedago-breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.pedago-breadcrumb a{color:var(--teal-d)}
+.content img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px;margin:12px 0}
+.content details.answer{margin:8px 0 16px;border:1px solid var(--line);border-left:4px solid var(--amber);
+  border-radius:8px;padding:8px 12px 8px 12px;background:var(--amber-l)}
+.content details.answer>summary{cursor:pointer;font-weight:700;color:var(--amber)}
+.content details.answer[open]>summary{margin-bottom:6px}
+.content details.answer p{margin:.35em 0}
+.content details.answer p:last-child{margin-bottom:.15em}
+.content pre.mermaid{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:8px;padding:14px;margin:16px 0;overflow-x:auto;text-align:center;white-space:pre-wrap}
+.content pre.mermaid svg{max-width:100%;height:auto}
+.pedago-index .content>h1{font-size:22pt}
+@media screen and (max-width:900px){
+  .pedago-breadcrumb{font-size:13px}
+  .content img{padding:4px;border-radius:6px}
+  .content pre.mermaid{padding:10px}
+}
+@media print{
+  .pedago-breadcrumb{display:none!important}
+  .content pre.mermaid{break-inside:avoid;page-break-inside:avoid}
+  .content details.answer{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">CPU &amp; HFT en pratique <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-sécurité">⚠️ Avertissement sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Préliminaires : les bases CPU indispensables</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lusine-et-le-bibliothécaire">🏭 L&#x27;analogie du prof : l&#x27;usine et le bibliothécaire</a></li>
+<li><a href="01-preliminaires.html#01-binaire-hexadécimal-et-unités">0.1 Binaire, hexadécimal et unités</a></li>
+<li><a href="01-preliminaires.html#02-du-socket-au-thread--la-carte-du-processeur">0.2 Du socket au thread : la carte du processeur</a></li>
+<li><a href="01-preliminaires.html#03-registres-instructions-et-pipeline">0.3 Registres, instructions et pipeline</a></li>
+<li><a href="01-preliminaires.html#04-exécution-dans-le-désordre-et-prédiction-de-branches">0.4 Exécution dans le désordre et prédiction de branches</a></li>
+<li><a href="01-preliminaires.html#05-mémoire-et-hiérarchie-de-caches">0.5 Mémoire et hiérarchie de caches</a></li>
+<li><a href="01-preliminaires.html#06-pagination-tlb-et-mémoire-virtuelle">0.6 Pagination, TLB et mémoire virtuelle</a></li>
+<li><a href="01-preliminaires.html#07-noyau-utilisateur-interruptions-et-irq">0.7 Noyau, utilisateur, interruptions et IRQ</a></li>
+<li><a href="01-preliminaires.html#08-numa--mémoire-locale-et-distante">0.8 NUMA : mémoire locale et distante</a></li>
+<li><a href="01-preliminaires.html#09-lire-lscpu-numactl--h-et-perf-stat">0.9 Lire lscpu, numactl -H et perf stat</a></li>
+<li><a href="01-preliminaires.html#010-auto-évaluation-et-manipulations-guidées">0.10 Auto-évaluation et manipulations guidées</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-latence.html">Module 1 — Latence, débit et déterminisme</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-latence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-latence.html#-lanalogie-du-prof--le-péage-autoroutier">🛣️ L&#x27;analogie du prof : le péage autoroutier</a></li>
+<li><a href="02-module-1-latence.html#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
+<li><a href="02-module-1-latence.html#12-la-chaîne-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
+<li><a href="02-module-1-latence.html#13-les-métriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
+<li><a href="02-module-1-latence.html#14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</a></li>
+<li><a href="02-module-1-latence.html#15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</a></li>
+<li><a href="02-module-1-latence.html#16-tp-1--banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 — Banc de mesure de latence et d&#x27;histogramme</a></li>
+<li><a href="02-module-1-latence.html#17-les-pièges-du-module-1">1.7 Les pièges du module 1</a></li>
+<li><a href="02-module-1-latence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="02-module-1-latence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-microarchitecture.html">Module 2 — Microarchitecture et topologie</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-microarchitecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-microarchitecture.html#-lanalogie-du-prof--la-cuisine-de-restaurant">🎼 L&#x27;analogie du prof : la cuisine de restaurant</a></li>
+<li><a href="03-module-2-microarchitecture.html#21-où-passent-les-cycles--pipeline-µops-et-ports">2.1 Où passent les cycles : pipeline, µops et ports</a></li>
+<li><a href="03-module-2-microarchitecture.html#22-dépendances-exécution-dans-le-désordre-et-branches">2.2 Dépendances, exécution dans le désordre et branches</a></li>
+<li><a href="03-module-2-microarchitecture.html#23-ipc-fréquence-et-latence">2.3 IPC, fréquence et latence</a></li>
+<li><a href="03-module-2-microarchitecture.html#24-lire-la-topologie--sockets-numa-smt-llc">2.4 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
+<li><a href="03-module-2-microarchitecture.html#25-mitigations-matérielles-et-sécurité">2.5 Mitigations matérielles et sécurité</a></li>
+<li><a href="03-module-2-microarchitecture.html#26-bios-firmware-et-virtualisation">2.6 BIOS, firmware et virtualisation</a></li>
+<li><a href="03-module-2-microarchitecture.html#27-atelier-pratique--mesurer-ipc-et-dépendances">2.7 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="03-module-2-microarchitecture.html#28-les-pièges-du-module-2">2.8 Les pièges du module 2</a></li>
+<li><a href="03-module-2-microarchitecture.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-microarchitecture.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-caches.html">Module 3 — Caches et localité</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-caches.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-caches.html#-lanalogie-du-prof--le-bureau-de-létudiant-bien-rangé">🗄️ L&#x27;analogie du prof : le bureau de l&#x27;étudiant bien rangé</a></li>
+<li><a href="04-module-3-caches.html#31-la-hiérarchie-mémoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
+<li><a href="04-module-3-caches.html#32-la-ligne-de-cache--64-octets-lunité-de-tout">3.2 La ligne de cache : 64 octets, l&#x27;unité de tout</a></li>
+<li><a href="04-module-3-caches.html#33-ensembles-voies-et-conflits-dassociativité">3.3 Ensembles, voies et conflits d&#x27;associativité</a></li>
+<li><a href="04-module-3-caches.html#34-localité-temporelle-et-spatiale--les-deux-moteurs-du-cache">3.4 Localité temporelle et spatiale : les deux moteurs du cache</a></li>
+<li><a href="04-module-3-caches.html#35-cohérence-et-partage-entre-cœurs">3.5 Cohérence et partage entre cœurs</a></li>
+<li><a href="04-module-3-caches.html#36-concevoir-pour-le-cache--alignement-anneaux-structures">3.6 Concevoir pour le cache : alignement, anneaux, structures</a></li>
+<li><a href="04-module-3-caches.html#37-prefetch-et-écritures-non-temporelles">3.7 Prefetch et écritures non temporelles</a></li>
+<li><a href="04-module-3-caches.html#38-mesurer-les-caches-avec-perf">3.8 Mesurer les caches avec perf</a></li>
+<li><a href="04-module-3-caches.html#39-tp-2--cache-alignement-et-false-sharing">3.9 TP 2 — Cache, alignement et false sharing</a></li>
+<li><a href="04-module-3-caches.html#310-les-pièges-du-module-3">3.10 Les pièges du module 3</a></li>
+<li><a href="04-module-3-caches.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="04-module-3-caches.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-tlb.html">Module 4 — TLB, pagination et huge pages</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-tlb.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-tlb.html#-lanalogie-du-prof--lannuaire-à-quatre-niveaux">📇 L&#x27;analogie du prof : l&#x27;annuaire à quatre niveaux</a></li>
+<li><a href="05-module-4-tlb.html#41-pourquoi-la-pagination-coûte">4.1 Pourquoi la pagination coûte</a></li>
+<li><a href="05-module-4-tlb.html#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
+<li><a href="05-module-4-tlb.html#43-tlb-tlb-miss-et-portée">4.3 TLB, TLB miss et portée</a></li>
+<li><a href="05-module-4-tlb.html#44-tlb-shootdowns-pcid-et-changements-de-mapping">4.4 TLB shootdowns, PCID et changements de mapping</a></li>
+<li><a href="05-module-4-tlb.html#45-pages-géantes--thp-hugetlbfs-et-1-go">4.5 Pages géantes : THP, hugetlbfs et 1 Go</a></li>
+<li><a href="05-module-4-tlb.html#46-diagnostic-et-mesure">4.6 Diagnostic et mesure</a></li>
+<li><a href="05-module-4-tlb.html#47-tp-3--tlb--4-kio-2-mio-et-1-go">4.7 TP 3 — TLB : 4 Kio, 2 Mio et 1 Go</a></li>
+<li><a href="05-module-4-tlb.html#48-les-pièges-du-module-4">4.8 Les pièges du module 4</a></li>
+<li><a href="05-module-4-tlb.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="05-module-4-tlb.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-numa.html">Module 5 — NUMA, allocation et politiques mémoire</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-numa.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-numa.html#-lanalogie-du-prof--les-deux-entrepôts-du-libraire">🏭 L&#x27;analogie du prof : les deux entrepôts du libraire</a></li>
+<li><a href="06-module-5-numa.html#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
+<li><a href="06-module-5-numa.html#52-first-touch--la-règle-dor-de-lallocation">5.2 First-touch : la règle d&#x27;or de l&#x27;allocation</a></li>
+<li><a href="06-module-5-numa.html#53-les-politiques-mémoire-linux">5.3 Les politiques mémoire Linux</a></li>
+<li><a href="06-module-5-numa.html#54-allocateurs-pools-et-verrouillage-mémoire">5.4 Allocateurs, pools et verrouillage mémoire</a></li>
+<li><a href="06-module-5-numa.html#55-fichiers-mmap-et-page-cache">5.5 Fichiers, mmap et page cache</a></li>
+<li><a href="06-module-5-numa.html#56-tp-4--numa-first-touch-et-politiques-mémoire">5.6 TP 4 — NUMA, first-touch et politiques mémoire</a></li>
+<li><a href="06-module-5-numa.html#57-les-pièges-du-module-5">5.7 Les pièges du module 5</a></li>
+<li><a href="06-module-5-numa.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="06-module-5-numa.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-ordonnancement.html">Module 6 — Ordonnancement, isolation et interruptions</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-ordonnancement.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-ordonnancement.html#-lanalogie-du-prof--le-chirurgien-et-la-salle-dopération">🩺 L&#x27;analogie du prof : le chirurgien et la salle d&#x27;opération</a></li>
+<li><a href="07-module-6-ordonnancement.html#61-ce-qui-peut-interrompre-un-thread">6.1 Ce qui peut interrompre un thread</a></li>
+<li><a href="07-module-6-ordonnancement.html#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
+<li><a href="07-module-6-ordonnancement.html#63-isolation--isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
+<li><a href="07-module-6-ordonnancement.html#64-interruptions-réseau-et-routage-des-irq">6.4 Interruptions réseau et routage des IRQ</a></li>
+<li><a href="07-module-6-ordonnancement.html#65-mesurer-les-perturbations">6.5 Mesurer les perturbations</a></li>
+<li><a href="07-module-6-ordonnancement.html#66-tp-5--isoler-un-cœur-et-mesurer-le-bruit">6.6 TP 5 — Isoler un cœur et mesurer le bruit</a></li>
+<li><a href="07-module-6-ordonnancement.html#67-les-pièges-du-module-6">6.7 Les pièges du module 6</a></li>
+<li><a href="07-module-6-ordonnancement.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-ordonnancement.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-frequence-bios.html">Module 7 — Fréquence, énergie, BIOS et politiques CPU</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-frequence-bios.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-frequence-bios.html#-lanalogie-du-prof--la-voiture-de-course-et-son-régulateur">🏎️ L&#x27;analogie du prof : la voiture de course et son régulateur</a></li>
+<li><a href="08-module-7-frequence-bios.html#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
+<li><a href="08-module-7-frequence-bios.html#72-governors-et-réglages">7.2 Governors et réglages</a></li>
+<li><a href="08-module-7-frequence-bios.html#73-biosuefi--les-réglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
+<li><a href="08-module-7-frequence-bios.html#74-mitigations-cpu-et-sécurité">7.4 Mitigations CPU et sécurité</a></li>
+<li><a href="08-module-7-frequence-bios.html#75-mesurer-fréquence-énergie-et-stabilité">7.5 Mesurer fréquence, énergie et stabilité</a></li>
+<li><a href="08-module-7-frequence-bios.html#76-les-pièges-du-module-7">7.6 Les pièges du module 7</a></li>
+<li><a href="08-module-7-frequence-bios.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-frequence-bios.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-coherence.html">Module 8 — Cohérence, concurrence et communication inter-cœurs</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-coherence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-coherence.html#-lanalogie-du-prof--les-deux-bureaux-et-le-carnet-partagé">📮 L&#x27;analogie du prof : les deux bureaux et le carnet partagé</a></li>
+<li><a href="09-module-8-coherence.html#81-le-modèle-mémoire-du-matériel-au-langage">8.1 Le modèle mémoire, du matériel au langage</a></li>
+<li><a href="09-module-8-coherence.html#82-verrous-atomiques-et-files">8.2 Verrous, atomiques et files</a></li>
+<li><a href="09-module-8-coherence.html#83-anneau-spsc-en-pratique">8.3 Anneau SPSC en pratique</a></li>
+<li><a href="09-module-8-coherence.html#84-latence-et-débit-de-communication-entre-cœurs">8.4 Latence et débit de communication entre cœurs</a></li>
+<li><a href="09-module-8-coherence.html#85-tp--mesurer-un-anneau-spsc">8.5 TP — Mesurer un anneau SPSC</a></li>
+<li><a href="09-module-8-coherence.html#86-les-pièges-du-module-8">8.6 Les pièges du module 8</a></li>
+<li><a href="09-module-8-coherence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-coherence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-module-9-mesure.html">Module 9 — Mesure, profilage et chasse aux latences</a>
+<ul class="toc-sub">
+<li><a href="10-module-9-mesure.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="10-module-9-mesure.html#-lanalogie-du-prof--le-photographe-au-bord-de-la-piste">📷 L&#x27;analogie du prof : le photographe au bord de la piste</a></li>
+<li><a href="10-module-9-mesure.html#91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu&#x27;on mesure et comment le mesurer</a></li>
+<li><a href="10-module-9-mesure.html#92-boîte-à-outils">9.2 Boîte à outils</a></li>
+<li><a href="10-module-9-mesure.html#93-méthode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
+<li><a href="10-module-9-mesure.html#94-investigation-guidée--un-système-qui--a-des-pics-">9.4 Investigation guidée : un système qui « a des pics »</a></li>
+<li><a href="10-module-9-mesure.html#95-atelier-pratique--préparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="10-module-9-mesure.html#96-les-pièges-du-module-9">9.6 Les pièges du module 9</a></li>
+<li><a href="10-module-9-mesure.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="10-module-9-mesure.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-relais-4100-mètres">🏁 L&#x27;analogie du prof : le relais 4×100 mètres</a></li>
+<li><a href="#101-du-besoin-métier-au-budget-tick-to-trade">10.1 Du besoin métier au budget tick-to-trade</a></li>
+<li><a href="#102-architecture-de-référence">10.2 Architecture de référence</a></li>
+<li><a href="#103-tp-6--audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</a></li>
+<li><a href="#104-exploitation-validation-et-sécurité">10.4 Exploitation, validation et sécurité</a></li>
+<li><a href="#105-les-pièges-du-module-10">10.5 Les pièges du module 10</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="12-examen-final.html">Examen final — CPU &amp; HFT en pratique</a>
+<ul class="toc-sub">
+<li><a href="12-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="12-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="12-examen-final.html#grille-dévaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="12-examen-final.html#-auto-contrôle-avant-de-rendre">✅ Auto-contrôle avant de rendre</a></li>
+<li><a href="12-examen-final.html#-pour-réviser">📚 Pour réviser</a></li>
+</ul>
+</li>
+<li><a href="13-annexes.html">Annexes — Glossaire, checklists, formulaire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="13-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="13-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="13-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="13-annexes.html#annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</a></li>
+<li><a href="13-annexes.html#annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</a></li>
+<li><a href="13-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 10 — Concevoir et exploiter un chemin critique HFT</span></p>
+<h1 id="module-10--concevoir-et-exploiter-un-chemin-critique-hft">Module 10 — Concevoir et exploiter un chemin critique HFT</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-relais-4100-mètres">🏁 L&#x27;analogie du prof : le relais 4×100 mètres</a></li>
+<li><a href="#101-du-besoin-métier-au-budget-tick-to-trade">10.1 Du besoin métier au budget tick-to-trade</a></li>
+<li><a href="#102-architecture-de-référence">10.2 Architecture de référence</a></li>
+<li><a href="#103-tp-6--audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</a></li>
+<li><a href="#104-exploitation-validation-et-sécurité">10.4 Exploitation, validation et sécurité</a></li>
+<li><a href="#105-les-pièges-du-module-10">10.5 Les pièges du module 10</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li></ul></details>
+<blockquote>
+<p><a href="10-module-9-mesure.html">← Module 9</a> · <a href="index.html">Index</a> · <a href="12-examen-final.html">Examen final →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu vas apprendre à transformer une exigence (« nous voulons être rapides ») en <strong>architecture</strong> : un budget de latence par étage, un pipeline déterministe, des files bornées, une séparation stricte entre chemin chaud et chemin froid, et des preuves reproductibles. Puis tu réaliseras le <strong>TP 6</strong> : un audit serveur et un budget tick-to-trade mesuré, avec commandes, lecture et rapport. Enfin, tu verras que la <strong>correction</strong>, la <strong>reprise</strong>, la <strong>validation</strong> et la <strong>sécurité</strong> font partie du système au même titre que le parseur.</p>
+<p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 1 à 9 · <strong>TP associé</strong> : TP 6.</p>
+<p>📐 <strong><a href="diagrams/diagnostic-latence-cpu.svg">Schéma : carte de diagnostic de latence CPU</a></strong></p>
+<hr>
+<h2 id="-lanalogie-du-prof--le-relais-4100-mètres">🏁 L'analogie du prof : le relais 4×100 mètres</h2>
+<p>Une équipe de relais ne gagne pas en empilant quatre sprinteurs rapides : elle gagne parce que <strong>chaque passage de témoin est préparé</strong>.</p>
+<ul>
+<li><strong>La piste et la distance</strong> imposent un plancher physique (propagation, switch, colocation) : le logiciel ne peut pas le réduire, seulement ne pas ajouter un ordre de grandeur par-dessus.</li>
+<li><strong>Le passage de témoin</strong> est la frontière entre deux étages. Lancé, il coûte quelques dizaines à quelques centaines de nanosecondes ; à l'arrêt, des microsecondes — voire plus si le relayeur se réveille en sursaut. Trop d'étages ou des files qui endorment le consommateur ajoutent des attentes invisibles dans le total.</li>
+<li><strong>Le meilleur temps de chaque coureur</strong> ne s'additionne pas : le temps du relais n'est pas la somme des meilleurs tours, et le p99.9 du relais n'est pas la somme des p99.9 individuels. Les à-coups ne tombent pas au même endroit ; mesure le relais <strong>de bout en bout</strong>.</li>
+<li><strong>Le bâton ne doit pas tomber</strong> : un message perdu, un ordre appliqué deux fois ou une position fausse coûtent plus cher qu'un pic de latence. Reprise et réconciliation font partie de la course.</li>
+<li><strong>L'équipe technique au bord de la piste</strong> (journalisation, supervision, sauvegardes, calculs lourds) travaille dans un couloir voisin, sur des cœurs dédiés, avec des buffers asynchrones. Si son carnet de notes est plein, le relayeur ne doit pas s'arrêter pour l'attendre.</li>
+<li><strong>Le coureur ne porte pas son sac à dos</strong> : tout ce qui est nécessaire au hot path est pré-alloué, pré-touché et initialisé avant le coup de pistolet.</li>
+</ul>
+<p>Retiens la phrase du module : <strong>un chemin critique HFT est une architecture dont chaque étage a une propriété claire</strong> — propriétaire de la donnée, budget de latence, mode de défaillance, mesure.</p>
+<hr>
+<h2 id="101-du-besoin-métier-au-budget-tick-to-trade">10.1 Du besoin métier au budget tick-to-trade</h2>
+<h3 id="traduire-une-exigence-vague-en-contraintes-mesurables">Traduire une exigence vague en contraintes mesurables</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contrainte</th>
+<th>Exemple d'expression</th>
+<th>Remarque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Latence cible</strong></td>
+<td>p50 ≤ 5 µs, p99 ≤ 20 µs, p99.9 ≤ 100 µs pour le tick-to-trade</td>
+<td>des exemples, pas des promesses : la faisabilité dépend du matériel, du réseau, du venue, du protocole et du budget</td>
+</tr>
+<tr>
+<td><strong>Débit</strong></td>
+<td>messages de marché par seconde en pointe (Mpps), ordres/s, taille des rafales</td>
+<td>le débit nominal ne suffit pas</td>
+</tr>
+<tr>
+<td><strong>Déterminisme</strong></td>
+<td>taux de pics, latence maximale, comportement en rafale ou en panne</td>
+<td>ce qui compte, c'est la queue et le pire cas</td>
+</tr>
+<tr>
+<td><strong>Fiabilité</strong></td>
+<td>perte tolérée ? reprise après crash ? réconciliation ? limites de risque ?</td>
+<td>la latence ne doit pas sacrifier la correction</td>
+</tr>
+<tr>
+<td><strong>Coût</strong></td>
+<td>cœurs, sockets, NIC, colocation, énergie, maintenance</td>
+<td>une optimisation qui ajoute un service à maintenir se justifie</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="les-huit-étages-du-tick-to-trade">Les huit étages du tick-to-trade</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étage</th>
+<th>Ce qui se passe</th>
+<th>Sources de latence</th>
+<th>Leviers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Réseau physique</td>
+<td>fibre, switch, câblage, distance</td>
+<td>propagation (~5 µs/km dans la fibre), commutation</td>
+<td>colocation, câblage, switches à faible latence</td>
+</tr>
+<tr>
+<td>2. Réception NIC</td>
+<td>DMA, classification, timestamp matériel</td>
+<td>PCIe, pilote, buffers, coalescence</td>
+<td>kernel bypass, timestamps HW, polling, RSS/flow steering</td>
+</tr>
+<tr>
+<td>3. Décodage</td>
+<td>parsing du protocole (ITCH/OUCH, SBE, FIX binaire)</td>
+<td>branches, copies, allocations, cache</td>
+<td>parseur zéro-copie, messages mappés, décodage paresseux, pré-allocation</td>
+</tr>
+<tr>
+<td>4. Carnet / état</td>
+<td>mise à jour du carnet, indexation</td>
+<td>localité, taille des structures, cohérence</td>
+<td>structures compactes, pool, sharding, un écrivain par livre</td>
+</tr>
+<tr>
+<td>5. Signal / décision</td>
+<td>calcul du signal, règles, risque pré-trade</td>
+<td>calculs, branches, verrous, appels</td>
+<td>pré-calcul, branches prévisibles, pas d'allocation, risque en ligne minimal</td>
+</tr>
+<tr>
+<td>6. Émission</td>
+<td>encodage de l'ordre, envoi</td>
+<td>sérialisation, syscalls, confirmations</td>
+<td>encodage dans un buffer pré-alloué, <code>sendmmsg</code>/TX ring, contournement du noyau</td>
+</tr>
+<tr>
+<td>7. Confirmation</td>
+<td>ack, exécution</td>
+<td>aller-retour réseau</td>
+<td>mesure séparée ; ne pas confondre avec le tick-to-trade</td>
+</tr>
+<tr>
+<td>8. Journalisation</td>
+<td>audit, persistance</td>
+<td>I/O, copies, verrous</td>
+<td>hors hot path, buffer asynchrone, cœur dédié</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>💡 <strong>Idée clé</strong> : le budget se construit <strong>de bas en haut</strong>. Mesure chaque étage sur ta plateforme, puis alloue des marges. Un budget théorique qui ne laisse aucune place aux rafales et aux IRQ est un budget faux. La propagation réseau et les switches imposent souvent un plancher que le logiciel ne peut pas réduire : l'objectif est de ne pas ajouter un ordre de grandeur au-dessus.</p>
+</blockquote>
+<h3 id="exemple-chiffré--un-budget-avec-marges">Exemple chiffré : un budget avec marges</h3>
+<p>Prenons six étages mesurés, médiane / p99 : réception <strong>400 / 900 ns</strong>, décodage <strong>350 / 1 200 ns</strong>, carnet <strong>500 / 1 500 ns</strong>, décision <strong>250 / 600 ns</strong>, risque <strong>100 / 300 ns</strong>, émission <strong>450 / 1 100 ns</strong>. La somme des médianes vaut <strong>2 050 ns</strong> ; la somme des p99 vaut <strong>5 600 ns</strong>.</p>
+<ul>
+<li>Cette somme des p99 est une <strong>borne supérieure pessimiste</strong> si les queues étaient parfaitement corrélées, et une borne très conservatrice si elles étaient indépendantes. La réalité se situe entre les deux : <strong>seule la mesure de bout en bout la donne</strong>.</li>
+<li>Pour viser un objectif <strong>p99.9 de 20 µs</strong>, il reste environ <strong>14 µs de marge</strong> au-dessus de la somme des p99, de quoi absorber quelques événements rares (IRQ, défaut de page, rafale) sans dépasser la cible.</li>
+<li>Si la mesure de bout en bout montre un <strong>p99.9 de 35 µs</strong> alors que les étages totalisent 5,6 µs, le problème n'est <strong>pas dans le calcul</strong> : c'est un événement non comptabilisé par les étages — attente dans une file, réveil, migration, I/O ou biais de mesure. Le budget devient alors un <strong>outil de diagnostic</strong> : l'écart désigne précisément où chercher.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Deux latences à ne pas mélanger</strong> : le <strong>tick-to-trade</strong> va de l'arrivée d'un événement de marché à l'envoi de l'ordre ; l'<strong>order-to-ack</strong> va de l'envoi à la confirmation boursière, en incluant l'aller-retour réseau et la file du venue — typiquement des <strong>dizaines à des centaines de microsecondes</strong>. Le second ne doit pas être mélangé au budget logiciel.</p>
+</blockquote>
+<p><strong>Ordres de grandeur (illustratifs, à remplacer par tes mesures)</strong> : sur un chemin colocalisé avec kernel bypass, on peut viser quelques microsecondes pour la réception et le décodage, quelques microsecondes pour la décision, quelques microsecondes pour l'émission — soit un tick-to-trade logiciel de l'ordre de <strong>10 à 30 µs p99</strong> avec des matériels et des implémentations maîtrisés. Sans kernel bypass, les syscalls, le noyau, les IRQ et les copies ajoutent souvent des <strong>dizaines à des centaines de microsecondes</strong>. Ces chiffres servent à discuter, pas à garantir.</p>
+<pre class="mermaid">flowchart LR
+    A[&quot;Besoin métier&lt;br/&gt;p50, p99, p99.9&lt;br/&gt;débit, rafales&quot;] --&gt; B[&quot;Mesurer chaque étage&lt;br/&gt;sur la plateforme&quot;]
+    B --&gt; C[&quot;Allouer les marges&lt;br/&gt;rafales, IRQ, page faults&quot;]
+    C --&gt; D[&quot;Budget mesuré&lt;br/&gt;de bout en bout&quot;]
+    D --&gt; E{&quot;Écart avec&lt;br/&gt;la cible ?&quot;}
+    E --&gt;|&quot;oui&quot;| F[&quot;Localiser l&#x27;étage&lt;br/&gt;ou l&#x27;événement non compté&quot;]
+    F --&gt; B
+    E --&gt;|&quot;non&quot;| G[&quot;Documenter, versionner,&lt;br/&gt;surveiller en exploitation&quot;]
+    style A fill:#e8f1fb,stroke:#1d4ed8
+    style B fill:#e8f7f1,stroke:#047857
+    style C fill:#fff7e8,stroke:#9a5b06
+    style D fill:#f3e8ff,stroke:#6b21a8
+    style E fill:#fdecec,stroke:#b91c1c
+    style F fill:#fdecec,stroke:#b91c1c
+    style G fill:#e8f7f1,stroke:#047857</pre>
+<hr>
+<h2 id="102-architecture-de-référence">10.2 Architecture de référence</h2>
+<pre class="mermaid">flowchart LR
+    NIC[&quot;NIC + timestamp HW&quot;] --&gt; RX[&quot;Réception&lt;br/&gt;kernel bypass, polling&quot;]
+    RX --&gt; DEC[&quot;Décodage&lt;br/&gt;zéro copie, sans allocation&quot;]
+    DEC --&gt; BOOK[&quot;Carnet&lt;br/&gt;un écrivain, structures compactes&quot;]
+    BOOK --&gt; SIG[&quot;Décision&lt;br/&gt;branches prévisibles, pré-calcul&quot;]
+    SIG --&gt; RISK[&quot;Risque pré-trade&quot;]
+    RISK --&gt; TX[&quot;Émission&lt;br/&gt;buffer pré-alloué, TX ring&quot;]
+    TX --&gt; NET[&quot;Réseau&lt;br/&gt;venue, ack&quot;]
+
+    RX -.-&gt; LOG[&quot;Journalisation&lt;br/&gt;anneau SPSC, asynchrone&quot;]
+    BOOK -.-&gt; TEL[&quot;Télémétrie&lt;br/&gt;compteurs agrégés, cœur dédié&quot;]
+    RISK -.-&gt; SAFE[&quot;Reprise, réconciliation,&lt;br/&gt;mode sûr&quot;]
+    style NIC fill:#e8f1fb,stroke:#1d4ed8
+    style RX fill:#e8f7f1,stroke:#047857
+    style DEC fill:#fff7e8,stroke:#9a5b06
+    style BOOK fill:#f3e8ff,stroke:#6b21a8
+    style SIG fill:#fdecec,stroke:#b91c1c
+    style RISK fill:#e8f1fb,stroke:#1d4ed8
+    style TX fill:#e8f7f1,stroke:#047857
+    style NET fill:#e8f7f1,stroke:#047857
+    style LOG fill:#fff7e8,stroke:#9a5b06
+    style TEL fill:#f3e8ff,stroke:#6b21a8
+    style SAFE fill:#fdecec,stroke:#b91c1c</pre>
+<h3 id="les-dix-principes-de-conception">Les dix principes de conception</h3>
+<ol>
+<li><strong>Un thread propriétaire par flux de données</strong> (par instrument, livre ou shard), épinglé sur un cœur isolé, avec ses buffers locaux <strong>NUMA</strong>.</li>
+<li><strong>Pipeline par messages</strong> : chaque étage reçoit des messages d'une file, les traite, les transmet ; les files sont <strong>bornées</strong> et la politique de saturation est <strong>explicite</strong> (bloquer, abandonner, alerter).</li>
+<li><strong>Chemins chaud et froid séparés</strong> : le hot path ne fait que le strict nécessaire ; persistance, télémétrie, réconciliation, logs, reprise et calculs lourds sont hors du thread critique.</li>
+<li><strong>Pré-allocation et pools</strong> : tout est réservé, initialisé et touché au démarrage ; <strong>pas de <code>malloc</code>, <code>mmap</code>, <code>munmap</code>, <code>fork</code>, exceptions ni I/O</strong> dans le hot path.</li>
+<li><strong>Zéro copie autant que possible</strong> : les messages décodés pointent dans les buffers reçus ou dans des pools ; chaque copie est mesurée et justifiée.</li>
+<li><strong>Un écrivain par donnée</strong> : carnets et positions sont mis à jour par un thread ; les autres reçoivent mises à jour ou snapshots.</li>
+<li><strong>Simplicité du contrôle</strong> : branches prévisibles, pas de chaînes de conditions complexes ni de virtualisation excessive ; tables de dispatch et fonctions en ligne peuvent aider, à condition de mesurer.</li>
+<li><strong>Dégradation contrôlée</strong> : file pleine, donnée manquante ou échec de risque → on sait quoi faire (rejeter l'ordre, passer en mode sûr, alerter) sans bloquer le pipeline.</li>
+<li><strong>Reprise et cohérence</strong> : journal d'entrée/sortie, numéros de séquence, snapshots, réconciliation des positions et des ordres ouverts ; la latence ne sacrifie jamais la correction.</li>
+<li><strong>Observabilité hors chemin</strong> : métriques agrégées en mémoire (compteurs par cœur), exportées par un thread dédié ; traces échantillonnées, jamais de log synchrone dans le hot path.</li>
+</ol>
+<h3 id="le-vrai-coût-des-files-et-du-découpage">Le vrai coût des files et du découpage</h3>
+<p>Un pipeline par messages ajoute de la latence à chaque étage : copie ou déplacement, puis traitement par l'étage suivant. Si le consommateur <strong>poll</strong> sa file, la latence ajoutée est de l'ordre de <strong>quelques dizaines à quelques centaines de nanosecondes par étage</strong> ; s'il <strong>dort et est réveillé</strong>, elle monte en <strong>microsecondes</strong> et devient variable. Le nombre d'étages doit donc rester petit sur le chemin critique. Chaque file doit avoir une taille et une politique de saturation explicites : <strong>bloquer le producteur</strong> (contre-pression), <strong>abandonner le message le plus ancien</strong>, <strong>rejeter le nouveau</strong> ou <strong>passer en mode dégradé</strong>. « Augmenter la file » repousse le problème et <strong>augmente la latence de queue</strong> : plus la file est longue, plus un message attend, et plus le cache et la mémoire consommés augmentent.</p>
+<h3 id="la-séparation-chaudfroid-est-une-propriété-de-conception">La séparation chaud/froid est une propriété de conception</h3>
+<p>Le thread critique ne doit pas partager son cache avec des logs ou des structures de supervision ; il ne doit pas allouer ni bloquer ; toute opération dont la durée n'est pas bornée est déportée. Écrire ses événements dans un <strong>anneau SPSC</strong> (module 8) qu'un thread dédié journalise est plus déterministe qu'un log synchrone, mais introduit une responsabilité : <strong>que se passe-t-il si l'anneau est plein ?</strong> Si « <strong>on attend</strong> », le hot path dépend à nouveau de l'I/O ; si « <strong>on abandonne</strong> », il faut accepter et documenter une perte d'audit. Et la reprise et la réconciliation ne sont pas des détails hors performance : un système qui perd un message ou applique deux fois un ordre pour gagner quelques microsecondes crée un risque financier bien plus grand qu'un pic de latence. Pour chaque file et chaque état partagé, explicite : <strong>propriétaire</strong>, <strong>politique de saturation</strong>, <strong>mécanisme de reprise</strong>, <strong>vérification de la correction</strong>.</p>
+<h3 id="kernel-bypass-ou-pile-noyau-">Kernel bypass ou pile noyau ?</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Ce qu'elle apporte</th>
+<th>Ce qu'elle coûte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Kernel bypass</strong> : DPDK, AF_XDP zéro-copie (<code>XDP_TX</code>/<code>XDP_REDIRECT</code>), Solarflare/Onload, <code>ef_vi</code>, RDMA RoCE, polling de pilote</td>
+<td>moins d'interruptions, moins de copies, moins de couches noyau</td>
+<td>complexité, NIC compatible, IOMMU, huge pages, CPU pinnés, compétences d'exploitation, observabilité à repenser</td>
+</tr>
+<tr>
+<td><strong>Pile noyau bien réglée</strong> : polling, IRQ steering, <code>io_uring</code>, <code>SO_BUSY_POLL</code>, réglage des buffers</td>
+<td>simplicité opérationnelle, outils standards</td>
+<td>plafond de performance plus bas, dépendance aux IRQ et au scheduling</td>
+</tr>
+<tr>
+<td><strong>FPGA / NIC programmable</strong></td>
+<td>réduction supplémentaire, parsing dans le matériel</td>
+<td>tout un autre cycle de développement et de validation</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>💡 <strong>Idée clé</strong> : pour beaucoup de cas, une pile noyau bien réglée suffit. Le choix se fait <strong>par la mesure et la maîtrise opérationnelle</strong>, pas par la mode. Un système rapide mais difficile à observer ou à faire basculer n'est pas un bon système de production.</p>
+</blockquote>
+<h3 id="colocation-et-temps">Colocation et temps</h3>
+<p>La distance au matching engine, le choix du fournisseur et du switch comptent souvent plus que des micro-optimisations logicielles. Synchronise des horloges (<strong>PTP</strong>, <strong>GPS</strong>, <strong>PPS</strong>) et documente leur précision ; les timestamps matériels de la NIC et du switch aident à mesurer chaque segment. Méfie-toi des <strong>dérives de fréquence</strong> et des <strong>sauts d'horloge</strong> dans les mesures.</p>
+<hr>
+<h2 id="103-tp-6--audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</h2>
+<p><strong>Objectif</strong> : produire un <strong>rapport d'audit reproductible</strong> d'un serveur de test et un <strong>budget de latence tick-to-trade mesuré</strong>, avec les commandes et les résultats.</p>
+<h3 id="étape-1--inventaire-matériel-et-firmware">Étape 1 — Inventaire matériel et firmware</h3>
+<blockquote>
+<p>🛠️ <strong>Commande — inventaire</strong></p>
+</blockquote>
+<pre><code class="language-bash">lscpu
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+numactl -H
+lspci -vvv | grep -E &#x27;Ethernet|Network|InfiniBand&#x27; -A3
+ethtool -i &lt;if&gt;
+ethtool -k &lt;if&gt; | head
+dmidecode -t bios -t system   # droits root
+cat /proc/cmdline
+uname -a
+grep -i microcode /proc/cpuinfo | head -1
+cat /sys/devices/system/cpu/vulnerabilities/*</code></pre>
+<p><strong>À consigner</strong> : modèle de CPU (cœurs, SMT), sockets, nœuds NUMA, topologie NIC (quel socket/CCD PCIe), version BIOS et microcode, modèle de NIC et pilote, options de boot, mitigations.</p>
+<p><strong>Lecture</strong> : <code>lscpu -e</code> associe chaque CPU logique à son cœur physique, son socket et son nœud ; <code>numactl -H</code> montre les distances et la mémoire libre par nœud ; <code>lspci -vvv</code> dit si la NIC est rattachée au bon socket ; <code>ethtool -i</code> donne le pilote et le firmware ; <code>/proc/cmdline</code> dit quelles options d'isolation sont actives <strong>pour de vrai</strong> ; les fichiers <code>vulnerabilities/*</code> indiquent quelles mitigations sont appliquées.</p>
+<h3 id="étape-2--configuration-système">Étape 2 — Configuration système</h3>
+<blockquote>
+<p>🛠️ <strong>Commande — configuration</strong></p>
+</blockquote>
+<pre><code class="language-bash">tuned-adm active 2&gt;/dev/null || true
+cpupower frequency-info | head -30
+cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | sort | uniq -c
+cat /sys/devices/system/cpu/intel_pstate/no_turbo 2&gt;/dev/null
+cat /sys/kernel/mm/transparent_hugepage/enabled
+cat /sys/kernel/mm/transparent_hugepage/defrag
+cat /proc/sys/kernel/numa_balancing
+cat /proc/sys/vm/swappiness
+cat /proc/meminfo | grep -E &#x27;Huge|MemTotal|MemAvailable&#x27;
+systemctl status irqbalance --no-pager 2&gt;/dev/null | head
+ps -eo pid,psr,cls,rtprio,comm --sort=-rtprio | head -20</code></pre>
+<p><strong>À consigner</strong> : les écarts par rapport à la politique cible : gouverneur, turbo, C-states, THP, NUMA balancing, swap, <code>HugePages</code>, IRQ, SMT.</p>
+<p><strong>Lecture</strong> : <code>tuned-adm</code> et le gouverneur disent si la fréquence est laissée à l'économie d'énergie ; <code>transparent_hugepage/enabled</code> montre la valeur active entre crochets ; <code>numa_balancing</code> et <code>swappiness</code> disent si le noyau déplace des pages ou swappe ; <code>ps -eo ... rtprio</code> repère les threads temps réel ; <code>irqbalance</code> dit si les IRQ sont réparties automatiquement ou devront être routées à la main.</p>
+<h3 id="étape-3--isolation-et-bruit">Étape 3 — Isolation et bruit</h3>
+<blockquote>
+<p>🛠️ <strong>Commande — isolation</strong></p>
+</blockquote>
+<pre><code class="language-bash">cat /sys/devices/system/cpu/isolated
+cat /sys/devices/system/cpu/nohz_full
+cat /proc/interrupts | head -20
+cat /proc/softirqs | head -20
+sudo cyclictest -t 1 -p 80 -a &lt;cpu_isolé&gt; -i 1000 -m -n -D 60</code></pre>
+<p><strong>À consigner</strong> : IRQ/softirqs sur le cœur critique, distribution de <code>cyclictest</code> (min/avg/max, nombre de pics), présence de kthreads sur le cœur (<code>ps -eo psr,cls,comm | awk '$1==&lt;cpu&gt;'</code>).</p>
+<p><strong>Lecture</strong> : <code>isolated</code> et <code>nohz_full</code> doivent refléter ce que tu crois avoir configuré (et non ce que tu espères). <code>/proc/interrupts</code> se lit en <strong>delta</strong> : une IRQ qui augmente sur le cœur critique est un suspect direct. <code>cyclictest</code> mesure la latence de réveil d'un thread ; il faut le comparer <strong>avec et sans charge</strong>, et se méfier d'une VM où l'hyperviseur domine la mesure.</p>
+<h3 id="étape-4--mesure-du-pipeline">Étape 4 — Mesure du pipeline</h3>
+<p>Utilise une application de test ou ton service en mode simulation, instrumenté aux étapes clés (arrivée, décodage, décision, émission) avec des horodatages TSC ou <code>CLOCK_MONOTONIC_RAW</code>. Mesure sur au moins <strong>30 minutes</strong>, avec des charges <strong>calme</strong>, <strong>nominale</strong> et <strong>en rafale</strong>. Calcule <strong>p50, p99, p99.9, p99.99 et max</strong> par étage et de bout en bout. Vérifie la <strong>coordinated omission</strong>.</p>
+<blockquote>
+<p>🛠️ <strong>Commande — mesure du pipeline</strong></p>
+</blockquote>
+<pre><code class="language-bash">perf stat -e cycles,instructions,branches,branch-misses,\
+cache-misses,LLC-load-misses,dTLB-load-misses,context-switches,cpu-migrations \
+taskset -c &lt;cpu&gt; ./pipeline_sim --duration 1800 --load nominal</code></pre>
+<p><strong>Lecture</strong> : <code>--duration 1800</code> couvre 30 minutes ; <code>taskset -c &lt;cpu&gt;</code> fixe le cœur ; les compteurs disent si la queue s'explique par un IPC effondré, des misses LLC/TLB, des migrations ou des context switches. Répète sur les trois régimes de charge et conserve les <strong>données brutes</strong> (histogrammes, échantillons) et pas seulement les agrégats.</p>
+<h3 id="étape-5--le-rapport-daudit">Étape 5 — Le rapport d'audit</h3>
+<p>Un document d'environ <strong>2 à 4 pages</strong> contenant :</p>
+<ul>
+<li><strong>résumé exécutif</strong> : configuration, points forts, risques, écarts ;</li>
+<li><strong>topologie et chemins</strong> : cœur ↔ NIC ↔ nœud mémoire ↔ consommateur ;</li>
+<li><strong>tableau de configuration</strong> : cible vs réel ;</li>
+<li><strong>budget de latence</strong> par étage : valeurs mesurées, écarts, pics ;</li>
+<li><strong>analyse des queues</strong> : causes identifiées, hypothèses restantes ;</li>
+<li><strong>recommandations priorisées</strong> (impact vs effort), avec commandes de vérification ;</li>
+<li><strong>limites</strong> : ce qui n'a pas été mesuré (VM, autre trafic, charge réelle, etc.).</li>
+</ul>
+<p><strong>Critères de réussite</strong> : le rapport est <strong>reproductible par un tiers</strong> avec les commandes fournies ; le budget est cohérent avec les mesures ; les risques (IRQ, throttling, NUMA, SMT, THP, dépendances) sont identifiés ; aucune optimisation n'est affirmée sans mesure.</p>
+<h3 id="script-daudit-prêt-à-copier">Script d'audit prêt à copier</h3>
+<blockquote>
+<p>🛠️ <strong>Commande — script d'audit</strong> (à lancer sur une machine de test, interface critique en argument)</p>
+</blockquote>
+<pre><code class="language-bash">cat &gt; /tmp/audit-hft.sh &lt;&lt;&#x27;EOF&#x27;
+#!/usr/bin/env bash
+set -u
+IFACE=&quot;${1:-}&quot;
+OUT=&quot;${2:-/tmp/audit-hft-$(date +%F-%H%M%S).txt}&quot;
+{
+  echo &quot;== Date ==&quot;; date -Is
+  echo &quot;== Noyau ==&quot;; uname -a
+  echo &quot;== CPU ==&quot;; lscpu; lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+  echo &quot;== NUMA ==&quot;; numactl -H; numastat -m 2&gt;/dev/null || true
+  echo &quot;== Mémoire ==&quot;; grep -E &#x27;MemTotal|MemAvailable|Huge|AnonHuge&#x27; /proc/meminfo
+  echo &quot;== Boot ==&quot;; cat /proc/cmdline
+  echo &quot;== Microcode ==&quot;; grep -m1 microcode /proc/cpuinfo
+  echo &quot;== Vulnérabilités ==&quot;; cat /sys/devices/system/cpu/vulnerabilities/* 2&gt;/dev/null || true
+  echo &quot;== Fréquence ==&quot;; cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2&gt;/dev/null | sort | uniq -c
+  grep -E &#x27;MHz&#x27; /proc/cpuinfo | sort -u | head
+  echo &quot;== THP ==&quot;; cat /sys/kernel/mm/transparent_hugepage/enabled 2&gt;/dev/null || true
+  cat /sys/kernel/mm/transparent_hugepage/defrag 2&gt;/dev/null || true
+  echo &quot;== Isolation ==&quot;; cat /sys/devices/system/cpu/isolated 2&gt;/dev/null || true
+  cat /sys/devices/system/cpu/nohz_full 2&gt;/dev/null || true
+  echo &quot;== PCI réseau ==&quot;; lspci -nn | grep -Ei &#x27;ethernet|network|infiniband&#x27; || true
+  if [ -n &quot;$IFACE&quot; ]; then
+    echo &quot;== Interface $IFACE ==&quot;
+    ethtool -i &quot;$IFACE&quot; 2&gt;/dev/null || true
+    ethtool -k &quot;$IFACE&quot; 2&gt;/dev/null | head -40 || true
+    ethtool -l &quot;$IFACE&quot; 2&gt;/dev/null || true
+    ethtool -x &quot;$IFACE&quot; 2&gt;/dev/null || true
+  fi
+  echo &quot;== IRQ ==&quot;; grep -Ei &#x27;eth|mlx|nvme|nmi|timer&#x27; /proc/interrupts | head -40
+  echo &quot;== Processus RT ==&quot;; ps -eo pid,psr,cls,rtprio,comm --sort=-rtprio | head -20
+} &gt;&quot;$OUT&quot;
+echo &quot;Rapport écrit dans $OUT&quot;
+EOF
+chmod +x /tmp/audit-hft.sh
+/tmp/audit-hft.sh eth0</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ol>
+<li><code>set -u</code> échoue sur une variable non définie ; <code>IFACE</code> reçoit l'interface en argument (<code>eth0</code>), <code>OUT</code> un fichier horodaté.</li>
+<li>Le bloc <code>{ ... } &gt;"$OUT"</code> redirige <strong>toute</strong> la sortie vers le fichier : le rapport est autoportant.</li>
+<li>Chaque section rend le rapport <strong>reproductible</strong> : versions, topologie, boot, microcode, mitigations, fréquence, THP, isolation, NIC, IRQ, threads RT.</li>
+<li><code>2&gt;/dev/null || true</code> évite qu'une commande absente interrompe la collecte — mais <strong>note ce qui a échoué</strong> : une section vide est une limite du rapport.</li>
+<li>Le script <strong>ne modifie rien</strong> (hors création de <code>/tmp/audit-hft-*.txt</code>) ; <code>sudo</code> n'est utile que pour certaines lectures comme <code>dmidecode</code> ou pour <code>cyclictest</code> séparément.</li>
+</ol>
+<h3 id="calcul-du-budget">Calcul du budget</h3>
+<blockquote>
+<p>🛠️ <strong>Commande — budget tick-to-trade</strong> (remplacer les valeurs par tes p99.9 mesurés)</p>
+</blockquote>
+<pre><code class="language-python">#!/usr/bin/env python3
+etages = {
+    &quot;nic_rx&quot;: 3.0,
+    &quot;decode&quot;: 2.0,
+    &quot;strategie&quot;: 8.0,
+    &quot;emission&quot;: 2.0,
+    &quot;nic_tx&quot;: 2.0,
+}
+budget_us = 50.0
+marge_pct = 0.20
+
+somme = sum(etages.values())
+marge = somme * marge_pct
+total = somme + marge
+for nom, valeur in etages.items():
+    print(f&quot;{nom:12s} {valeur:6.1f} us  ({valeur / budget_us:.1%})&quot;)
+print(f&quot;sous-total mesuré : {somme:.1f} us&quot;)
+print(f&quot;marge             : {marge:.1f} us ({marge_pct:.0%})&quot;)
+print(f&quot;total avec marge  : {total:.1f} us&quot;)
+print(f&quot;budget            : {budget_us:.1f} us&quot;)
+print(f&quot;disponible        : {budget_us - total:.1f} us&quot;)
+if total &gt; budget_us:
+    print(&quot;ALERTE : le budget est dépassé, réduire ou déporter un étage&quot;)</code></pre>
+<p><strong>Lecture</strong> : avec les valeurs d'exemple, le sous-total vaut <strong>17,0 µs</strong>, la marge de 20 % vaut <strong>3,4 µs</strong>, le total <strong>20,4 µs</strong>, et il reste <strong>29,6 µs</strong> sur un budget de 50 µs. Remplace les valeurs par tes <strong>p99.9</strong> et garde les brutes pour recalculer. Si le total dépasse le budget, revois d'abord <strong>la marge et les étages d'architecture</strong> avant d'optimiser le code ligne par ligne.</p>
+<h3 id="dépannage-du-tp">Dépannage du TP</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dmidecode</code>/<code>ethtool</code> refusent</td>
+<td>droits insuffisants</td>
+<td>utiliser <code>sudo</code> sur machine de test ; ne pas élargir les droits en production</td>
+</tr>
+<tr>
+<td>Budget incohérent avec les mesures</td>
+<td>horodatages biaisés, étages mal définis, charge irréaliste</td>
+<td>revoir les points de mesure, synchroniser les horloges, randomiser</td>
+</tr>
+<tr>
+<td>Pics non expliqués</td>
+<td>IRQ, throttling, hyperviseur, autre service</td>
+<td>corréler avec <code>ftrace</code>/<code>turbostat</code>/monitoring, isoler davantage</td>
+</tr>
+<tr>
+<td>Impossible d'isoler (VM)</td>
+<td>hyperviseur, co-tenants</td>
+<td>documenter la limite, utiliser une machine physique pour les mesures de référence</td>
+</tr>
+<tr>
+<td>Résultats non reproductibles</td>
+<td>fréquence, cache, charge de fond, ordre des tests</td>
+<td>fixer la fréquence, A/B/B/A, plusieurs runs, documenter l'environnement</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pourquoi tant insister sur la reproductibilité ?</strong> Un audit est relu des mois plus tard, après un changement de firmware, de noyau ou de charge : « pourquoi cette machine était-elle plus lente en mars qu'en janvier ? ». Un rapport qui ne contient que « p99 = 12 µs » ne permet pas de répondre ; BIOS, microcode, <code>/proc/cmdline</code>, gouverneur, topologie NUMA, versions, charge exacte et commandes le permettent. Conserve les <strong>données brutes</strong>, utiles si la métrique change. Méfie-toi de deux pièges : mesurer une machine <strong>propre</strong> puis déployer sur une machine qui exécute supervision, sauvegardes et collecteur sur les mêmes cœurs ; et conclure sur <strong>un seul run</strong> (un p99.9 sur 30 minutes peut être dominé par un ou deux événements). Indique durée, nombre d'événements, nombre de runs et écart observé. Priorise par <strong>impact mesuré et coût opérationnel</strong> : corriger des pics de 5 ms dus à une IRQ mal routée passe avant un gain de 2 % sur le p50 qui ajoute un service à maintenir.</p>
+<h3 id="-commandes-système--risques-valeurs-par-défaut-et-rollback">⚠️ Commandes système : risques, valeurs par défaut et rollback</h3>
+<p>Le TP 6 est un <strong>audit en lecture</strong> : il ne modifie pas la configuration. Les réglages ci-dessous sont ceux que l'audit peut conduire à discuter ; <strong>ne les applique jamais en production sans mesure, sans périmètre et sans plan de retour</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Réglage évoqué</th>
+<th>Commande / emplacement</th>
+<th>Risque</th>
+<th>Valeur par défaut et rollback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gouverneur de fréquence</td>
+<td><code>cpupower frequency-set -g performance</code></td>
+<td>chauffe, consommation, baisse du turbo selon l'enveloppe ; peut être écrasé par <code>tuned</code></td>
+<td>relever le gouverneur initial (<code>cpupower frequency-info</code>, <code>scaling_governor</code>) ; rollback : remettre ce gouverneur ou <code>systemctl restart tuned</code></td>
+</tr>
+<tr>
+<td>Turbo</td>
+<td><code>/sys/devices/system/cpu/intel_pstate/no_turbo</code>, BIOS</td>
+<td>perte de performance en pointe, changement thermique</td>
+<td>relever la valeur initiale ; rollback : réécrire la valeur ou restaurer le réglage BIOS</td>
+</tr>
+<tr>
+<td>THP</td>
+<td><code>/sys/kernel/mm/transparent_hugepage/enabled</code>, <code>defrag</code></td>
+<td>pics de compaction, <code>khugepaged</code>, fragmentation, compte dans le cgroup</td>
+<td>relever la valeur active entre crochets (souvent <code>[madvise]</code>) ; rollback : réécrire la valeur relevée ; préférer <code>madvise</code> à <code>always</code></td>
+</tr>
+<tr>
+<td><code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code></td>
+<td><code>/etc/default/grub</code> puis <code>update-grub</code> et reboot</td>
+<td>cœur isolé sans ticks, IRQ/timers/RCU mal placés, machine moins réactive ; besoin de cœurs « housekeeping »</td>
+<td>sauvegarder <code>GRUB_CMDLINE_LINUX</code> (<code>cp /etc/default/grub /etc/default/grub.bak</code>) ; rollback : restaurer, <code>update-grub</code>, reboot ; ne pas bricoler à distance sans accès console</td>
+</tr>
+<tr>
+<td><code>mitigations=off</code></td>
+<td>ligne de boot</td>
+<td><strong>décision de sécurité</strong> : expose la machine aux attaques par canaux auxiliaires ; inacceptable sur serveur multi-clients</td>
+<td>défaut : mitigations activées (<code>auto</code>) ; rollback : retirer le paramètre et rebooter ; sur périmètre dédié, documenter et compenser</td>
+</tr>
+<tr>
+<td><code>irqbalance</code></td>
+<td><code>systemctl stop/disable irqbalance</code></td>
+<td>IRQ qui s'accumulent sur un cœur, oubli de routage manuel</td>
+<td>relevé : <code>systemctl status irqbalance</code> ; rollback : <code>systemctl enable --now irqbalance</code> ; pour une IRQ donnée, lire puis restaurer <code>/proc/irq/&lt;N&gt;/smp_affinity_list</code></td>
+</tr>
+<tr>
+<td><code>numa_balancing</code></td>
+<td><code>sysctl -w kernel.numa_balancing=0</code> ou <code>/proc/sys/kernel/numa_balancing</code></td>
+<td>pages qui ne migrent plus vers le nœud consommateur, remote access</td>
+<td>défaut généralement <code>1</code> ; rollback : réécrire <code>1</code> (ou la valeur relevée) ; persistance dans <code>/etc/sysctl.d/</code> à retirer</td>
+</tr>
+<tr>
+<td><code>vm.swappiness</code></td>
+<td><code>sysctl -w vm.swappiness=…</code></td>
+<td>swap agressif ou absence de swap sous pression</td>
+<td>défaut courant <code>60</code> ; rollback : remettre la valeur relevée ; ne pas désactiver le swap « pour voir »</td>
+</tr>
+<tr>
+<td><code>irqbalance</code>/services de supervision</td>
+<td><code>systemctl disable …</code></td>
+<td>perte de supervision, de sécurité ou de mise à jour</td>
+<td>ne désactive jamais sans inventaire ; rollback : <code>systemctl enable --now &lt;service&gt;</code></td>
+</tr>
+<tr>
+<td><code>cyclictest</code> (charge de test)</td>
+<td><code>cyclictest -t 1 -p 80 -a &lt;cpu&gt; -m -n -D 60</code></td>
+<td>charge temps réel sur le cœur ciblé, fausse les mesures voisines</td>
+<td>machine de test uniquement ; rollback : <code>Ctrl-C</code> ou borne <code>-D</code></td>
+</tr>
+<tr>
+<td>MSR, C-states profonds, SMT</td>
+<td><code>wrmsr</code>/<code>rdmsr</code>, BIOS/UEFI</td>
+<td>crash, perte de fonctionnalité, risque sécurité (SMT), perte de certification</td>
+<td><strong>hors périmètre du TP</strong> ; réservé à une machine de test dédiée ; noter la valeur BIOS d'origine et la restaurer physiquement</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>⚠️ <strong>Piège classique</strong> : un audit qui recommande dix réglages d'un coup ne permet plus d'attribuer le gain à un levier. Applique <strong>un changement à la fois</strong>, mesure avant/après avec la même charge et la même horloge, et conserve le rollback à portée de main.</p>
+</blockquote>
+<hr>
+<h2 id="104-exploitation-validation-et-sécurité">10.4 Exploitation, validation et sécurité</h2>
+<h3 id="déploiement-et-vérification-post-démarrage">Déploiement et vérification post-démarrage</h3>
+<p>Déploie des <strong>versions reproductibles</strong> : binaire, bibliothèques, configuration, modèle de CPU, noyau, firmware. Le déploiement est automatisé, testé, et possède un <strong>rollback</strong>. Après chaque démarrage, un script vérifie avant d'autoriser la connexion au marché : cœurs critiques <strong>isolés</strong> et threads <strong>épinglés</strong> dessus ; pages critiques <strong>résidentes et verrouillées</strong> (<code>mlock</code>) ; buffers sur le <strong>bon nœud NUMA</strong> ; IRQ de la NIC <strong>hors</strong> du cœur critique ; fréquence dans la plage attendue et C-states profonds désactivés ; mitigations conformes à la politique documentée ; horloge synchronisée dans la tolérance.</p>
+<p>Chaque vérification renvoie un <strong>code de sortie non nul</strong> en cas d'écart, et le déploiement <strong>refuse de démarrer en trading</strong> tant que les vérifications bloquantes ne sont pas passées. Pour un rollout, procède par <strong>canari</strong> (une machine ou un flux secondaire), compare les distributions de latence et les compteurs avec la version précédente, et garde un retour arrière simple. Un changement de <strong>BIOS ou de microcode</strong> est un changement de version à part entière : il peut modifier fréquences, mitigations et même la topologie NUMA exposée, et se teste avec le même protocole.</p>
+<h3 id="supervision-et-incidents">Supervision et incidents</h3>
+<p>Surveille des <strong>indicateurs par cœur</strong> (latence, occupation, pertes, profondeur des files) et la <strong>santé système</strong> (température, fréquence, throttling, erreurs NIC, drops), avec des <strong>alertes sur dérives et seuils</strong>. Les métriques sont collectées <strong>hors des cœurs critiques</strong> (thread dédié, carte dédiée, push asynchrone) et leur coût est mesuré. Les <strong>logs</strong> sont structurés, limités en volume, <strong>jamais de secrets</strong> ; les journaux d'audit sont intègres et horodatés.</p>
+<p><strong>Gestion des incidents</strong> : procédures de désactivation, de passage en mode sûr, de réconciliation, de redémarrage et de post-mortem. Conserve le minimum de traces nécessaires (échantillons, compteurs, journaux d'événements) sans stocker de données sensibles inutiles. Le temps passé à réagir à un incident coûte souvent plus cher qu'une micro-optimisation.</p>
+<h3 id="validation-risque-et-sécurité">Validation, risque et sécurité</h3>
+<ul>
+<li><strong>Validation</strong> : tests de charge, injection de pannes, test de rollback, comparaison avec la baseline. La validation fait partie de l'architecture au même titre que le choix du parseur.</li>
+<li><strong>Sécurité et latence s'arbitrent explicitement</strong> : désactiver une mitigation, le SMT ou un C-state peut gagner des microsecondes mais change le risque et la stabilité. Documente la décision, le périmètre, la compensation et la date de réexamen.</li>
+<li><strong>Kernel bypass et moindre privilège</strong> : ces chemins contournent parfois le pare-feu et les outils d'observation ; isole le serveur au niveau réseau, restreins l'accès aux devices et aux pilotes, n'ouvre pas de droits « pour dépanner ». Utilise des firmwares signés et testés avant généralisation.</li>
+<li><strong>Pistes avancées</strong> : FPGA/NIC programmable pour le parsing et le pré-traitement, timestamps matériels, kernel bypass, tuning du bus et de la mémoire, placement des IRQ et des flows, <code>SCHED_DEADLINE</code> pour des tâches périodiques, cohérence de bout en bout avec le risque et les référentiels. Chaque piste se justifie par un <strong>gain mesuré</strong> et un <strong>coût opérationnel maîtrisé</strong>.</li>
+</ul>
+<hr>
+<h2 id="105-les-pièges-du-module-10">10.5 Les pièges du module 10</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piège</th>
+<th>Réalité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« Un budget théorique suffit »</td>
+<td>il faut mesurer chaque étage sur la plateforme et ajouter des marges pour les rafales, IRQ et défauts de page</td>
+</tr>
+<tr>
+<td>« Le p99.9 du total est la somme des p99.9 des étages »</td>
+<td>faux en général : les queues se corrèlent plus ou moins ; seule la mesure de bout en bout tranche</td>
+</tr>
+<tr>
+<td>« Tick-to-trade et order-to-ack, c'est pareil »</td>
+<td>non : l'order-to-ack inclut l'aller-retour réseau et la file du venue (dizaines à centaines de µs)</td>
+</tr>
+<tr>
+<td>« Une file plus longue absorbe la rafale »</td>
+<td>elle repousse le problème et ajoute de la latence de queue et de la pression cache</td>
+</tr>
+<tr>
+<td>« Un log synchrone, c'est plus sûr »</td>
+<td>I/O, verrous et copies bloquent le thread critique ; la journalisation va hors hot path, avec une politique explicite si l'anneau est plein</td>
+</tr>
+<tr>
+<td>« On allouera à la demande »</td>
+<td><code>malloc</code>, <code>mmap</code>, <code>munmap</code>, <code>fork</code>, exceptions et I/O dans le hot path créent défauts de page, compaction, shootdowns et verrous</td>
+</tr>
+<tr>
+<td>« La machine de test propre représente la production »</td>
+<td>supervision, sauvegardes et collecteurs tournent sur les mêmes cœurs en production</td>
+</tr>
+<tr>
+<td>« Un run suffit »</td>
+<td>un p99.9 sur 30 minutes peut être dominé par un ou deux événements ; répète et rapporte l'écart</td>
+</tr>
+<tr>
+<td>« On optimise d'abord, on mesurera après »</td>
+<td>sans budget mesuré, on ne sait ni où agir ni si le gain est réel</td>
+</tr>
+<tr>
+<td>« Le kernel bypass, c'est toujours mieux »</td>
+<td>complexité, contraintes matérielles et angles morts d'observabilité ; décide par la mesure</td>
+</tr>
+<tr>
+<td>« On désactive les mitigations pour gagner 5 % »</td>
+<td>décision de sécurité : non sur un serveur multi-clients ; sur périmètre dédié, documente et compense</td>
+</tr>
+<tr>
+<td>« La supervision peut tourner sur le cœur critique »</td>
+<td>son coût est réel et variable ; collecte depuis un cœur ou une carte dédiés</td>
+</tr>
+<tr>
+<td>« La latence passe avant la correction »</td>
+<td>perdre un message ou appliquer deux fois un ordre coûte plus cher qu'un pic de latence</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</h2>
+<ol>
+<li>Pourquoi un budget de latence doit-il être mesuré étage par étage plutôt que global ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce qu'un budget global ne dit pas où agir. La décomposition identifie l'étage dominant, les pics et les leviers, et permet de valider chaque hypothèse par la mesure. L'écart entre la somme des étages et le bout en bout révèle en plus un événement non comptabilisé (file, réveil, migration, I/O, biais).</p>
+</details>
+<ol start="2">
+<li>Quels éléments du hot path doivent être absolument pré-alloués ou pré-touchés, et pourquoi ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Buffers, files, structures de carnet, pools, pages de sortie, journaux. Cela évite les défauts de page, allocations, <code>mmap</code>/<code>munmap</code>, TLB shootdowns, compaction et contention au moment critique.</p>
+</details>
+<ol start="3">
+<li>Pourquoi la journalisation synchrone dans le thread critique est-elle une mauvaise idée ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que l'I/O, les verrous, les copies et les syscalls introduisent des latences imprévisibles et bloquent le thread critique. La journalisation doit être asynchrone, bufferisée, hors hot path, avec récupération et durabilité gérées séparément — et une politique explicite si le buffer est plein.</p>
+</details>
+<ol start="4">
+<li>Quels compromis implique le kernel bypass, et comment décider s'il est pertinent ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Il réduit interruptions, copies et couches noyau, mais impose du matériel et des pilotes compatibles, plus de complexité, des contraintes d'isolation (huge pages, IOMMU, CPU pinnés) et des compétences d'exploitation. Il se justifie par un gain mesuré et une maîtrise opérationnelle ; sinon, une pile noyau bien réglée suffit souvent.</p>
+</details>
+<ol start="5">
+<li>Pourquoi la colocation et le choix du switch peuvent-ils dominer les optimisations logicielles ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que la latence de propagation et de commutation est un plancher physique que le logiciel ne peut pas réduire. Être plus proche du venue et sur un switch à faible latence peut dominer des gains de quelques microsecondes dans le code.</p>
+</details>
+<ol start="6">
+<li>Que doit contenir un rapport d'audit pour être reproductible ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>L'inventaire matériel et firmware, la configuration système, la topologie, les commandes exécutées, la charge et la durée, les résultats détaillés (distributions, compteurs, données brutes), les limites et les recommandations priorisées, le tout daté et versionné.</p>
+</details>
+<hr>
+<h2 id="-synthèse">✅ Synthèse</h2>
+<ul>
+<li>[x] Je traduis une exigence métier en <strong>budget mesurable</strong> par étage, avec marges, et je ne confonds pas tick-to-trade et order-to-ack.</li>
+<li>[x] Je connais les <strong>huit étages</strong> du tick-to-trade et les leviers associés.</li>
+<li>[x] Je conçois un pipeline avec <strong>un écrivain par donnée</strong>, files <strong>bornées</strong>, politique de saturation explicite et <strong>séparation chaud/froid</strong>.</li>
+<li>[x] Je sais arbitrer <strong>kernel bypass vs pile noyau</strong> par la mesure et la maîtrise opérationnelle.</li>
+<li>[x] Je réalise le <strong>TP 6</strong> : inventaire, configuration, isolation, mesure du pipeline sur 30 minutes, rapport reproductible avec données brutes.</li>
+<li>[x] Je prévois <strong>vérifications post-démarrage</strong>, déploiement canari, rollback, supervision hors cœurs critiques et gestion d'incident.</li>
+<li>[x] Je traite la <strong>sécurité</strong> (mitigations, moindre privilège, secrets, firmware) comme un arbitrage documenté, pas comme un réglage caché.</li>
+<li>[x] Je sais quels réglages système sont risqués, quelle valeur relever avant et comment <strong>revenir en arrière</strong>.</li>
+</ul>
+<blockquote>
+<p>✅ <strong>À retenir</strong>
+- <strong>Un budget mesuré, pas une intuition</strong> : chaque étage, chaque pic, chaque marge.
+- <strong>Hot path minimal et pré-alloué</strong> ; tout le reste (logs, supervision, persistance) sur des chemins et des cœurs dédiés.
+- <strong>La correction et la reprise</strong> font partie du système ; la latence ne justifie pas de perdre des messages ou de fausser les positions.
+- <strong>Le réseau et la colocation</strong> fixent souvent le plancher ; optimise le logiciel en connaissance de cause.
+- <strong>Un audit est un document daté, versionné et reproductible</strong>, pas une capture d'écran.</p>
+<p><a href="10-module-9-mesure.html">← Module 9</a> · <a href="index.html">Index</a> · <a href="12-examen-final.html">Examen final →</a></p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="10-module-9-mesure.html"><small>Chapitre précédent</small>← Module 9 — Mesure, profilage et chasse aux latences</a><a class="next" href="12-examen-final.html"><small>Chapitre suivant</small>Examen final — CPU &amp; HFT en pratique →</a></nav>
+  </main>
+  <p class="print-hint"><strong>CPU &amp; HFT en pratique — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+<script src="../../assets/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      primaryColor: '#eef8f8',
+      primaryTextColor: '#172033',
+      primaryBorderColor: '#0e7c86',
+      lineColor: '#596579',
+      secondaryColor: '#fff7e8',
+      tertiaryColor: '#f7f9fc',
+      fontFamily: 'Segoe UI, Roboto, Arial, sans-serif',
+      fontSize: '14px'
+    }
+  });
+  mermaid.run({ querySelector: 'pre.mermaid' }).catch(function (err) {
+    console.error('Mermaid', err);
+  });
+})();
+</script>
+</body>
+</html>

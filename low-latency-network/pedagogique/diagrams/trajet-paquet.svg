@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="800" viewBox="0 0 960 800" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0e7c86"/>
+    </marker>
+  </defs>
+  <rect width="960" height="800" fill="#f7f9fc"/>
+  <text x="480" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Trajet d'un paquet — de la fibre à l'application</text>
+  <text x="36" y="220" transform="rotate(-90 36 220)" text-anchor="middle" font-size="13" font-weight="700" fill="#14375f" letter-spacing="2">CÔTÉ MATÉRIEL</text>
+  <text x="36" y="560" transform="rotate(-90 36 560)" text-anchor="middle" font-size="13" font-weight="700" fill="#0a5b62" letter-spacing="2">CÔTÉ LOGICIEL</text>
+
+  <!-- 0 FIBRE -->
+  <rect x="270" y="62" width="420" height="44" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="480" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">FIBRE</text>
+  <text x="480" y="97" text-anchor="middle" font-size="11.5" fill="#475569">signal optique / électrique</text>
+  <line x1="480" y1="106" x2="480" y2="128" stroke="#0e7c86" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 1 PHY -->
+  <rect x="270" y="130" width="420" height="44" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="480" y="149" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">PHY</text>
+  <text x="480" y="165" text-anchor="middle" font-size="11.5" fill="#475569">désérialise les bits, corrige les erreurs (FEC)</text>
+  <line x1="480" y1="174" x2="480" y2="196" stroke="#0e7c86" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 2 MAC -->
+  <rect x="270" y="198" width="420" height="44" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="480" y="217" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">MAC</text>
+  <text x="480" y="233" text-anchor="middle" font-size="11.5" fill="#475569">vérifie le CRC, filtre, calcule le hash RSS</text>
+  <line x1="480" y1="242" x2="480" y2="264" stroke="#0e7c86" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 3 DMA -->
+  <rect x="270" y="266" width="420" height="44" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="480" y="285" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">MOTEUR DMA</text>
+  <text x="480" y="301" text-anchor="middle" font-size="11.5" fill="#475569">écrit la trame en RAM, sans le CPU</text>
+  <line x1="480" y1="310" x2="480" y2="332" stroke="#0e7c86" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 4 RING -->
+  <rect x="270" y="334" width="420" height="44" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="480" y="353" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">RING Rx + BUFFER</text>
+  <text x="480" y="369" text-anchor="middle" font-size="11.5" fill="#475569">le descripteur est mis à jour : « paquet prêt »</text>
+  <line x1="480" y1="378" x2="480" y2="400" stroke="#0e7c86" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 5 SIGNALEMENT -->
+  <rect x="270" y="402" width="420" height="44" rx="8" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="480" y="421" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">SIGNALEMENT</text>
+  <text x="480" y="437" text-anchor="middle" font-size="11.5" fill="#475569">MSI-X (interruption) ou polling</text>
+  <line x1="480" y1="446" x2="480" y2="468" stroke="#0e7c86" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 6 PILOTE + NAPI -->
+  <rect x="270" y="470" width="420" height="44" rx="8" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="480" y="489" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">PILOTE + NAPI</text>
+  <text x="480" y="505" text-anchor="middle" font-size="11.5" fill="#475569">softirq, construit un sk_buff</text>
+  <line x1="480" y1="514" x2="480" y2="536" stroke="#0e7c86" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 7 PILE IP/TCP -->
+  <rect x="270" y="538" width="420" height="44" rx="8" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="480" y="557" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">PILE IP / TCP-UDP</text>
+  <text x="480" y="573" text-anchor="middle" font-size="11.5" fill="#475569">en-têtes, routage, ACK, fenêtres</text>
+  <line x1="480" y1="582" x2="480" y2="604" stroke="#0e7c86" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 8 SOCKET BUFFER -->
+  <rect x="270" y="606" width="420" height="44" rx="8" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="480" y="625" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">SOCKET BUFFER</text>
+  <text x="480" y="641" text-anchor="middle" font-size="11.5" fill="#475569">les données attendent votre processus</text>
+  <line x1="480" y1="650" x2="480" y2="672" stroke="#0e7c86" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 9 recv() -->
+  <rect x="270" y="674" width="420" height="44" rx="8" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="480" y="693" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">recv() — APPLICATION</text>
+  <text x="480" y="709" text-anchor="middle" font-size="11.5" fill="#475569">votre code voit enfin le paquet</text>
+
+  <text x="480" y="752" text-anchor="middle" font-size="13" font-weight="600" fill="#0b1f3a">Émission = chemin inverse : send() → pile TCP/IP → qdisc → ring Tx → DMA → NIC → fibre</text>
+  <text x="480" y="776" text-anchor="middle" font-size="12" fill="#596579">Le paquet est en RAM avant que le CPU ne le sache : tout le trajet est une succession de files d'attente.</text>
+</svg>

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrBlue" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#14375f"/>
+    </marker>
+    <marker id="arrTeal" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0e7c86"/>
+    </marker>
+    <marker id="arrRed" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#a4261b"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="660" fill="#f7f9fc"/>
+
+  <text x="480" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">TCP et UDP : deux contrats de transport</text>
+  <text x="480" y="64" text-anchor="middle" font-size="13" fill="#475569">« Plus rapide » n'a de sens qu'à garanties comparables : TCP fournit le contrat, UDP le laisse à ton application.</text>
+
+  <!-- ============ PANNEAU TCP ============ -->
+  <rect x="28" y="86" width="444" height="452" rx="12" fill="#ffffff" stroke="#14375f" stroke-width="1.8"/>
+  <rect x="28" y="86" width="444" height="46" rx="12" fill="#14375f"/>
+  <rect x="28" y="112" width="444" height="20" fill="#14375f"/>
+  <text x="48" y="115" font-size="16" font-weight="700" fill="#ffffff">TCP — le recommandé avec accusé de réception</text>
+
+  <text x="48" y="158" font-size="12.5" font-weight="600" fill="#14375f">Contrat : flux fiable, ordonné, avec contrôle de congestion</text>
+
+  <!-- handshake -->
+  <text x="48" y="188" font-size="11" font-weight="700" fill="#475569">ÉTABLISSEMENT (1 aller-retour)</text>
+  <rect x="48" y="198" width="64" height="26" rx="5" fill="#e8f1fb" stroke="#14375f"/>
+  <text x="80" y="215" text-anchor="middle" font-size="11" font-weight="700" fill="#14375f">Client</text>
+  <rect x="384" y="198" width="68" height="26" rx="5" fill="#e8f1fb" stroke="#14375f"/>
+  <text x="418" y="215" text-anchor="middle" font-size="11" font-weight="700" fill="#14375f">Serveur</text>
+
+  <line x1="116" y1="246" x2="378" y2="246" stroke="#14375f" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+  <text x="247" y="240" text-anchor="middle" font-size="10.5" fill="#172033">SYN</text>
+  <line x1="380" y1="266" x2="118" y2="266" stroke="#14375f" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+  <text x="247" y="260" text-anchor="middle" font-size="10.5" fill="#172033">SYN-ACK</text>
+  <line x1="116" y1="286" x2="378" y2="286" stroke="#14375f" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+  <text x="247" y="280" text-anchor="middle" font-size="10.5" fill="#172033">ACK</text>
+  <text x="247" y="303" text-anchor="middle" font-size="10.5" font-style="italic" fill="#475569">le premier octet utile part après ce cycle</text>
+
+  <!-- ordered stream + HOL -->
+  <text x="48" y="332" font-size="11" font-weight="700" fill="#475569">FLUX ORDONNÉ : UNE PERTE BLOQUE TOUT CE QUI SUIT</text>
+  <rect x="48" y="344" width="62" height="34" rx="5" fill="#e6f7f7" stroke="#0e7c86"/>
+  <text x="79" y="360" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0a5b62">S1</text>
+  <text x="79" y="372" text-anchor="middle" font-size="9.5" fill="#475569">reçu</text>
+
+  <rect x="120" y="344" width="62" height="34" rx="5" fill="#fef2f2" stroke="#a4261b" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="151" y="360" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a4261b">S2</text>
+  <text x="151" y="372" text-anchor="middle" font-size="9.5" fill="#a4261b">perdu !</text>
+
+  <rect x="192" y="344" width="62" height="34" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="223" y="360" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">S3</text>
+  <text x="223" y="372" text-anchor="middle" font-size="9.5" fill="#64748b">reçu</text>
+
+  <rect x="264" y="344" width="62" height="34" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="295" y="360" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">S4</text>
+  <text x="295" y="372" text-anchor="middle" font-size="9.5" fill="#64748b">reçu</text>
+
+  <rect x="336" y="344" width="116" height="34" rx="5" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="394" y="359" text-anchor="middle" font-size="10" font-weight="700" fill="#9a5b06">S5… en attente</text>
+  <text x="394" y="371" text-anchor="middle" font-size="9" fill="#9a5b06">head-of-line</text>
+
+  <path d="M151 380 C151 394 223 394 223 382" fill="none" stroke="#a4261b" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrRed)"/>
+  <text x="187" y="408" text-anchor="middle" font-size="9.5" fill="#a4261b">S3 et S4 bloqués jusqu'à la retransmission de S2</text>
+
+  <rect x="48" y="424" width="404" height="96" rx="8" fill="#eef4fb" stroke="#cbd5e1"/>
+  <text x="62" y="446" font-size="11.5" font-weight="700" fill="#14375f">Ce que TCP t'apporte</text>
+  <text x="62" y="466" font-size="11" fill="#172033">• retransmission et livraison dans l'ordre</text>
+  <text x="62" y="484" font-size="11" fill="#172033">• congestion, fenêtres, ACK, contrôle de flux</text>
+  <text x="62" y="502" font-size="11" fill="#172033">• usage : ordres, sessions FIX, données critiques</text>
+
+  <!-- ============ PANNEAU UDP ============ -->
+  <rect x="488" y="86" width="444" height="452" rx="12" fill="#ffffff" stroke="#0e7c86" stroke-width="1.8"/>
+  <rect x="488" y="86" width="444" height="46" rx="12" fill="#0e7c86"/>
+  <rect x="488" y="112" width="444" height="20" fill="#0e7c86"/>
+  <text x="508" y="115" font-size="16" font-weight="700" fill="#ffffff">UDP — la carte postale</text>
+
+  <text x="508" y="158" font-size="12.5" font-weight="600" fill="#0a5b62">Contrat : datagrammes indépendants, sans garantie</text>
+
+  <!-- UDP datagrams sequence -->
+  <text x="508" y="188" font-size="11" font-weight="700" fill="#475569">DATAGRAMMES : L'APPLICATION DÉTECTE LE TROU</text>
+  <rect x="508" y="202" width="62" height="36" rx="5" fill="#e6f7f7" stroke="#0e7c86"/>
+  <text x="539" y="219" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0a5b62">seq 1</text>
+  <text x="539" y="232" text-anchor="middle" font-size="9.5" fill="#475569">reçu</text>
+
+  <rect x="578" y="202" width="62" height="36" rx="5" fill="#e6f7f7" stroke="#0e7c86"/>
+  <text x="609" y="219" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0a5b62">seq 2</text>
+  <text x="609" y="232" text-anchor="middle" font-size="9.5" fill="#475569">reçu</text>
+
+  <rect x="648" y="202" width="62" height="36" rx="5" fill="#fef2f2" stroke="#a4261b" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="679" y="219" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a4261b">seq 3</text>
+  <text x="679" y="232" text-anchor="middle" font-size="9.5" fill="#a4261b">perdu</text>
+
+  <rect x="718" y="202" width="62" height="36" rx="5" fill="#e6f7f7" stroke="#0e7c86"/>
+  <text x="749" y="219" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0a5b62">seq 4</text>
+  <text x="749" y="232" text-anchor="middle" font-size="9.5" fill="#475569">reçu</text>
+
+  <rect x="788" y="202" width="62" height="36" rx="5" fill="#e6f7f7" stroke="#0e7c86"/>
+  <text x="819" y="219" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0a5b62">seq 5</text>
+  <text x="819" y="232" text-anchor="middle" font-size="9.5" fill="#475569">reçu</text>
+
+  <rect x="508" y="260" width="404" height="80" rx="8" fill="#f0fdfa" stroke="#0e7c86"/>
+  <text x="522" y="282" font-size="11.5" font-weight="700" fill="#0a5b62">Séquence 3 manquante → gap détecté</text>
+  <text x="522" y="301" font-size="11" fill="#172033">• les séquences 4 et 5 sont traitées sans attendre</text>
+  <text x="522" y="318" font-size="11" fill="#172033">• l'application déclenche snapshot, replay ou abandon</text>
+  <text x="522" y="334" font-size="10.5" font-style="italic" fill="#475569">En market data, on préfère souvent perdre un prix que bloquer tous les suivants.</text>
+
+  <!-- UDP role and tradeoff -->
+  <rect x="508" y="356" width="404" height="64" rx="8" fill="#fff7e8" stroke="#d6a84b"/>
+  <text x="522" y="378" font-size="11.5" font-weight="700" fill="#9a5b06">Ce que ton application doit réimplémenter</text>
+  <text x="522" y="396" font-size="11" fill="#172033">numéro de séquence, détection de gaps, doublons,</text>
+  <text x="522" y="411" font-size="11" fill="#172033">récupération (snapshot / replay), contrôle de débit</text>
+
+  <text x="508" y="446" font-size="11.5" font-weight="700" fill="#0a5b62">Usage typique</text>
+  <text x="508" y="465" font-size="11" fill="#172033">• market data multicast, temps réel tolérant à la perte encadrée</text>
+  <text x="508" y="483" font-size="11" fill="#172033">• métriques, découverte, protocoles applicatifs simples</text>
+  <text x="508" y="503" font-size="10.5" font-style="italic" fill="#a4261b">UDP n'est pas « meilleur » : il ne fournit simplement pas les garanties de TCP.</text>
+
+  <!-- ============ BANDEAU BAS ============ -->
+  <rect x="28" y="558" width="904" height="72" rx="10" fill="#0b1f3a"/>
+  <text x="480" y="586" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">Choisir, c'est choisir un contrat : fiabilité et ordre (TCP) ou liberté et réactivité (UDP).</text>
+  <text x="480" y="609" text-anchor="middle" font-size="12" fill="#cbd5e1">Dans les deux cas, la latence réelle se joue aussi dans les buffers, la congestion, les réveils et l'application.</text>
+</svg>

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="660" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Échelle des latences CPU — et budget tick-to-trade</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">À 3 GHz, 1 cycle = 0,33 ns ; 300 cycles = 100 ns ; 3 000 cycles = 1 µs. La hiérarchie mémoire se paie en cycles.</text>
+
+  <!-- Panneau échelle -->
+  <rect x="30" y="84" width="900" height="252" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="48" y="106" font-size="11.5" font-weight="700" fill="#0a5b62">ORDRE DE GRANDEUR D'UN ACCÈS (INDICATIF, ÉCHELLE NON LINÉAIRE)</text>
+
+  <!-- En-têtes -->
+  <text x="48" y="130" font-size="9.6" font-weight="700" fill="#475569">NIVEAU</text>
+  <text x="300" y="130" font-size="9.6" font-weight="700" fill="#475569">LATENCE</text>
+  <text x="520" y="130" font-size="9.6" font-weight="700" fill="#475569">CYCLES À 3 GHz</text>
+  <text x="690" y="130" font-size="9.6" font-weight="700" fill="#475569">ORDRE DE GRANDEUR</text>
+  <line x1="48" y1="137" x2="912" y2="137" stroke="#cbd5e1"/>
+
+  <!-- Lignes -->
+  <text x="48" y="158" font-size="10.6" font-weight="700" fill="#0b1f3a">Registres</text>
+  <text x="300" y="158" font-size="10.6" fill="#172033">0–1 cycle</text>
+  <text x="520" y="158" font-size="10.6" fill="#172033">&lt; 0,3 ns</text>
+  <rect x="690" y="148" width="22" height="13" rx="3" fill="#1d4ed8"/>
+  <text x="720" y="158" font-size="9.8" fill="#475569">immédiat</text>
+
+  <text x="48" y="181" font-size="10.6" font-weight="700" fill="#0b1f3a">L1 data / instr</text>
+  <text x="300" y="181" font-size="10.6" fill="#172033">4–6 cycles · 32–64 Ko</text>
+  <text x="520" y="181" font-size="10.6" fill="#172033">≈ 1–2 ns</text>
+  <rect x="690" y="171" width="40" height="13" rx="3" fill="#34d399"/>
+  <text x="738" y="181" font-size="9.8" fill="#475569">le plus proche</text>
+
+  <text x="48" y="204" font-size="10.6" font-weight="700" fill="#0b1f3a">L2</text>
+  <text x="300" y="204" font-size="10.6" fill="#172033">12–18 cycles · 0,5–2 Mo</text>
+  <text x="520" y="204" font-size="10.6" fill="#172033">≈ 4–6 ns</text>
+  <rect x="690" y="194" width="70" height="13" rx="3" fill="#34d399"/>
+  <text x="768" y="204" font-size="9.8" fill="#475569">local au cœur</text>
+
+  <text x="48" y="227" font-size="10.6" font-weight="700" fill="#0b1f3a">L3 / LLC</text>
+  <text x="300" y="227" font-size="10.6" fill="#172033">40–80 cycles · 16–128 Mo</text>
+  <text x="520" y="227" font-size="10.6" fill="#172033">≈ 13–27 ns</text>
+  <rect x="690" y="217" width="120" height="13" rx="3" fill="#60a5fa"/>
+  <text x="818" y="227" font-size="9.8" fill="#475569">socket / CCD</text>
+
+  <text x="48" y="250" font-size="10.6" font-weight="700" fill="#0b1f3a">DRAM locale</text>
+  <text x="300" y="250" font-size="10.6" fill="#172033">80–130 ns</text>
+  <text x="520" y="250" font-size="10.6" fill="#172033">≈ 240–390 cycles</text>
+  <rect x="690" y="240" width="185" height="13" rx="3" fill="#f2b24c"/>
+  <text x="883" y="250" font-size="9.8" fill="#475569">local</text>
+
+  <text x="48" y="273" font-size="10.6" font-weight="700" fill="#0b1f3a">DRAM distante</text>
+  <text x="300" y="273" font-size="10.6" fill="#172033">130–250 ns</text>
+  <text x="520" y="273" font-size="10.6" fill="#172033">≈ 390–750 cycles</text>
+  <rect x="690" y="263" width="215" height="13" rx="3" fill="#f2b24c"/>
+  <text x="690" y="287" font-size="9.2" fill="#9a5b06">traverse l'interconnexion inter-sockets</text>
+
+  <text x="48" y="304" font-size="10.6" font-weight="700" fill="#0b1f3a">TLB miss / page walk</text>
+  <text x="300" y="304" font-size="10.6" fill="#172033">dizaines à centaines de cycles</text>
+  <text x="520" y="304" font-size="10.6" fill="#172033">+ 20 ns à &gt; 100 ns</text>
+  <rect x="690" y="294" width="150" height="13" rx="3" fill="#c084fc"/>
+  <text x="848" y="304" font-size="9.8" fill="#475569">selon tables en cache</text>
+
+  <text x="48" y="324" font-size="9.6" font-style="italic" fill="#596579">Un miss DRAM coûte ~100× un accès L1 ; une page fault ou un réveil noyau se compte en µs. Les valeurs varient selon le CPU, la génération et le BIOS.</text>
+
+  <!-- Panneau budget -->
+  <rect x="30" y="352" width="900" height="200" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="48" y="374" font-size="11.5" font-weight="700" fill="#0a5b62">EXEMPLE DE BUDGET TICK-TO-TRADE — CHEMIN KERNEL BYPASS COLOCALISÉ (À REMPLACER PAR TES MESURES)</text>
+
+  <!-- barre empilée : total 2350 ns sur 840px -> 0.3574 px/ns -->
+  <!-- 350 -> 125.1 ; 250 -> 89.4 ; 300 -> 107.2 ; 500 -> 178.7 ; 400 -> 142.9 ; 150 -> 53.6 ; 400 -> 142.9 -->
+  <rect x="60" y="392" width="125" height="42" fill="#1d4ed8"/>
+  <text x="122" y="410" text-anchor="middle" font-size="9.6" font-weight="700" fill="#ffffff">NIC/PCIe</text>
+  <text x="122" y="424" text-anchor="middle" font-size="9.6" fill="#dbeafe">350 ns</text>
+
+  <rect x="185" y="392" width="89" height="42" fill="#60a5fa"/>
+  <text x="230" y="410" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0b1f3a">bypass</text>
+  <text x="230" y="424" text-anchor="middle" font-size="9.6" fill="#0b1f3a">250 ns</text>
+
+  <rect x="274" y="392" width="107" height="42" fill="#34d399"/>
+  <text x="328" y="410" text-anchor="middle" font-size="9.6" font-weight="700" fill="#064e3b">décodage</text>
+  <text x="328" y="424" text-anchor="middle" font-size="9.6" fill="#064e3b">300 ns</text>
+
+  <rect x="381" y="392" width="179" height="42" fill="#0b5b66"/>
+  <text x="470" y="410" text-anchor="middle" font-size="9.6" font-weight="700" fill="#ffffff">carnet</text>
+  <text x="470" y="424" text-anchor="middle" font-size="9.6" fill="#d7f1f3">500 ns</text>
+
+  <rect x="560" y="392" width="143" height="42" fill="#f2b24c"/>
+  <text x="631" y="410" text-anchor="middle" font-size="9.6" font-weight="700" fill="#3d2a06">stratégie</text>
+  <text x="631" y="424" text-anchor="middle" font-size="9.6" fill="#3d2a06">400 ns</text>
+
+  <rect x="703" y="392" width="54" height="42" fill="#c084fc"/>
+  <text x="730" y="410" text-anchor="middle" font-size="9" font-weight="700" fill="#0b1f3a">risque</text>
+  <text x="730" y="424" text-anchor="middle" font-size="9" fill="#0b1f3a">150</text>
+
+  <rect x="757" y="392" width="143" height="42" fill="#9a5b06"/>
+  <text x="828" y="410" text-anchor="middle" font-size="9.6" font-weight="700" fill="#ffffff">émission</text>
+  <text x="828" y="424" text-anchor="middle" font-size="9.6" fill="#fde68a">400 ns</text>
+
+  <text x="60" y="456" font-size="10.5" fill="#172033">Somme de l'exemple : ≈ 2,35 µs de médiane. Un budget réaliste se situe souvent entre 1 et 5 µs optimisé,</text>
+  <text x="60" y="472" font-size="10.5" fill="#172033">et entre 10 et 100 µs pour un système classique en espace utilisateur avec pile noyau et copies.</text>
+
+  <rect x="60" y="486" width="270" height="46" rx="8" fill="#e8f7f1" stroke="#047857"/>
+  <text x="74" y="504" font-size="10.2" font-weight="700" fill="#047857">Latence centrale (p50)</text>
+  <text x="74" y="521" font-size="10" fill="#172033">coût typique du chemin critique</text>
+
+  <rect x="345" y="486" width="270" height="46" rx="8" fill="#fdecec" stroke="#b91c1c"/>
+  <text x="359" y="504" font-size="10.2" font-weight="700" fill="#b91c1c">Queue (p99, p99.9, max)</text>
+  <text x="359" y="521" font-size="10" fill="#172033">IRQ, migrations, page faults, cache misses</text>
+
+  <rect x="630" y="486" width="280" height="46" rx="8" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="644" y="504" font-size="10.2" font-weight="700" fill="#9a5b06">Débit ≠ latence</text>
+  <text x="644" y="521" font-size="10" fill="#172033">batching : plus de débit, plus d'attente</text>
+
+  <!-- Bandeau final -->
+  <rect x="30" y="570" width="900" height="52" rx="10" fill="#0b1f3a"/>
+  <text x="48" y="593" font-size="11.5" font-weight="700" fill="#ffffff">À RETENIR</text>
+  <text x="150" y="593" font-size="11" fill="#e2e8f0">Un budget se construit de bas en haut : mesure chaque étage, ajoute des marges, puis vérifie le pire cas sur une rafale.</text>
+  <text x="150" y="611" font-size="11" fill="#cbd5e1">Les µs gagnées par un réglage sont invisibles si la queue n'est pas mesurée avec assez d'échantillons et sans coordinated omission.</text>
+
+  <text x="480" y="646" text-anchor="middle" font-size="10.5" font-style="italic" fill="#596579">TSC : le compteur de référence n'avance pas forcément à la fréquence instantanée du cœur. Valide-le avant de convertir des ticks en ns.</text>
+</svg>

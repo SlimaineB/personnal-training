@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="700" viewBox="0 0 960 700" font-family="'Segoe UI', Arial, sans-serif">
+  <rect width="960" height="700" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Fréquence, énergie, C-states — la latence qui change toute seule</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">Un même code ne coûte pas le même temps en ns si le turbo redescend, si un C-state profond se réveille ou si l'uncore ralentit.</text>
+
+  <!-- Panneau P-states -->
+  <rect x="30" y="82" width="440" height="272" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="104" font-size="11.5" font-weight="700" fill="#0a5b62">P-STATES : FRÉQUENCE × TENSION</text>
+
+  <text x="46" y="128" font-size="9" fill="#475569">Exemple d'un cœur à 4,8 GHz turbo · 3,5 GHz base (chiffres illustratifs)</text>
+
+  <!-- barres de fréquence -->
+  <text x="46" y="154" font-size="9.4" font-weight="700" fill="#0b1f3a">P0 · turbo</text>
+  <rect x="150" y="142" width="280" height="16" rx="3" fill="#fdecec" stroke="#b91c1c"/>
+  <text x="438" y="154" font-size="9.2" fill="#b91c1c">4,8 GHz</text>
+
+  <text x="46" y="180" font-size="9.4" font-weight="700" fill="#0b1f3a">P1</text>
+  <rect x="150" y="168" width="230" height="16" rx="3" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="388" y="180" font-size="9.2" fill="#9a5b06">4,1 GHz</text>
+
+  <text x="46" y="206" font-size="9.4" font-weight="700" fill="#0b1f3a">P2 · base</text>
+  <rect x="150" y="194" width="190" height="16" rx="3" fill="#e8f7f1" stroke="#047857"/>
+  <text x="348" y="206" font-size="9.2" fill="#047857">3,5 GHz</text>
+
+  <text x="46" y="232" font-size="9.4" font-weight="700" fill="#0b1f3a">P3</text>
+  <rect x="150" y="220" width="140" height="16" rx="3" fill="#e8f1fb" stroke="#1d4ed8"/>
+  <text x="298" y="232" font-size="9.2" fill="#1d4ed8">2,8 GHz</text>
+
+  <text x="46" y="258" font-size="9.4" font-weight="700" fill="#0b1f3a">P4 · idle</text>
+  <rect x="150" y="246" width="90" height="16" rx="3" fill="#f1f5f9" stroke="#475569"/>
+  <text x="248" y="258" font-size="9.2" fill="#475569">1,6 GHz</text>
+
+  <text x="46" y="286" font-size="9.2" fill="#172033">Le turbo est opportuniste : il dépend du nombre de cœurs actifs,</text>
+  <text x="46" y="301" font-size="9.2" fill="#172033">de la température et du courant. Tous les cœurs ne turbinent pas</text>
+  <text x="46" y="316" font-size="9.2" fill="#172033">au maximum en même temps.</text>
+  <text x="46" y="338" font-size="9" font-style="italic" fill="#b91c1c">Conséquence : 1 000 cycles ≠ toujours 208 ns. Le « même » code varie avec la fréquence.</text>
+
+  <!-- Panneau C-states -->
+  <rect x="484" y="82" width="446" height="272" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="500" y="104" font-size="11.5" font-weight="700" fill="#0a5b62">C-STATES : DORMIR PLUS PROFOND, SE RÉVEILLER PLUS TARD</text>
+
+  <text x="500" y="128" font-size="9" fill="#475569">Profondeur du sommeil (→) vs latence de réveil (→)</text>
+
+  <!-- escalier C-states -->
+  <rect x="500" y="142" width="92" height="86" rx="6" fill="#e8f7f1" stroke="#047857"/>
+  <text x="546" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">C0</text>
+  <text x="546" y="180" text-anchor="middle" font-size="8.8" fill="#172033">actif</text>
+  <text x="546" y="196" text-anchor="middle" font-size="8.8" fill="#172033">exécute</text>
+  <text x="546" y="216" text-anchor="middle" font-size="8.6" fill="#596579">latence ≈ 0</text>
+
+  <rect x="600" y="154" width="92" height="74" rx="6" fill="#e8f1fb" stroke="#1d4ed8"/>
+  <text x="646" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">C1</text>
+  <text x="646" y="191" text-anchor="middle" font-size="8.8" fill="#172033">halt</text>
+  <text x="646" y="207" text-anchor="middle" font-size="8.6" fill="#596579">réveil µs</text>
+
+  <rect x="700" y="168" width="92" height="60" rx="6" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="746" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="#9a5b06">C3</text>
+  <text x="746" y="205" text-anchor="middle" font-size="8.8" fill="#172033">clock gated</text>
+  <text x="746" y="220" text-anchor="middle" font-size="8.6" fill="#596579">quelques µs</text>
+
+  <rect x="800" y="184" width="100" height="44" rx="6" fill="#fdecec" stroke="#b91c1c"/>
+  <text x="850" y="202" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">C6 / deep</text>
+  <text x="850" y="218" text-anchor="middle" font-size="8.6" fill="#b91c1c">réveil 100 µs+</text>
+
+  <text x="500" y="252" font-size="9.2" fill="#172033">Quand un cœur est oisif, le matériel descend vers un C-state profond :</text>
+  <text x="500" y="267" font-size="9.2" fill="#172033">la tension chute, mais le cache et l'état interne sont perdus.</text>
+  <text x="500" y="287" font-size="9.2" fill="#172033">Le thread métier qui arrive « à froid » paie ce réveil.</text>
+  <text x="500" y="307" font-size="9.2" fill="#172033">Sur un cœur dédié, il tourne ou veille en C1 ; désactiver les</text>
+  <text x="500" y="322" font-size="9.2" fill="#172033">C-states profonds se teste, se mesure — et se révoque si chaleur.</text>
+  <text x="500" y="342" font-size="8.8" font-style="italic" fill="#596579">Options : processor.max_cstate=1 · intel_idle.max_cstate=0 (rollback : retirer, redémarrer).</text>
+
+  <!-- Panneau gouvernants -->
+  <rect x="30" y="370" width="286" height="196" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="392" font-size="11.5" font-weight="700" fill="#0a5b62">GOUVERNEURS ET OUTILS</text>
+
+  <text x="46" y="414" font-size="9.2" fill="#172033">performance : fréquence haute, turbo possible.</text>
+  <text x="46" y="432" font-size="9.2" fill="#172033">powersave : privilégie l'économie d'énergie.</text>
+  <text x="46" y="450" font-size="9.2" fill="#172033">schedutil / ondemand : suit la charge ;</text>
+  <text x="46" y="464" font-size="9.2" fill="#172033">   changements asynchrones = jitter.</text>
+
+  <text x="46" y="492" font-size="8.8" fill="#475569">cpupower frequency-info</text>
+  <text x="46" y="506" font-size="8.8" fill="#475569">cpupower frequency-set -g performance</text>
+  <text x="46" y="520" font-size="8.8" fill="#475569">turbostat --interval 1 · /sys/devices/system/cpu/cpu*/cpufreq/</text>
+  <text x="46" y="540" font-size="8.6" fill="#b91c1c">Rollback : governor d'origine (ex. schedutil) et redémarrage.</text>
+
+  <!-- Panneau uncore -->
+  <rect x="332" y="370" width="300" height="196" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="348" y="392" font-size="11.5" font-weight="700" fill="#0a5b62">UNCORE, MESH ET MÉMOIRE</text>
+
+  <text x="348" y="414" font-size="9.2" fill="#172033">• Les cœurs peuvent turboïser pendant que l'uncore</text>
+  <text x="348" y="428" font-size="9.2" fill="#172033">  (ring bus / mesh, LLC, contrôleur mémoire) reste bas.</text>
+  <text x="348" y="444" font-size="9.2" fill="#172033">  → latence L3 et DRAM qui ne baisse pas.</text>
+  <text x="348" y="462" font-size="9.2" fill="#172033">• Fréquence mémoire / timings (BIOS, XMP/EXPO) :</text>
+  <text x="348" y="476" font-size="9.2" fill="#172033">  mesurer, vérifier la stabilité (WHEA, memtest).</text>
+  <text x="348" y="494" font-size="9.2" fill="#172033">• Overclocking : dérive thermique, fiabilité, perte de</text>
+  <text x="348" y="508" font-size="9.2" fill="#172033">  turbo sous charge, contraire au déterminisme.</text>
+  <text x="348" y="528" font-size="9.2" fill="#172033">• Énergie : P-states/C-states bien réglés = moins de</text>
+  <text x="348" y="542" font-size="9.2" fill="#172033">  chaleur → moins de throttling → latence plus stable.</text>
+  <text x="348" y="558" font-size="8.6" font-style="italic" fill="#596579">Lire les MSR (MSR_PKG_PERF_STATUS, APC) : réservé au labo.</text>
+
+  <!-- Panneau impact -->
+  <rect x="646" y="370" width="284" height="196" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="662" y="392" font-size="11.5" font-weight="700" fill="#0a5b62">IMPACT SUR LA LATENCE DE QUEUE</text>
+
+  <text x="662" y="414" font-size="9.2" fill="#172033">1. Le turbo tombe quand la charge monte ou que</text>
+  <text x="662" y="428" font-size="9.2" fill="#172033">   la température approche la limite.</text>
+  <text x="662" y="446" font-size="9.2" fill="#172033">2. Un réveil de C-state profond ajoute des µs</text>
+  <text x="662" y="460" font-size="9.2" fill="#172033">   exactement au mauvais moment.</text>
+  <text x="662" y="478" font-size="9.2" fill="#172033">3. Un governor qui réagit en retard laisse le</text>
+  <text x="662" y="492" font-size="9.2" fill="#172033">   cœur à basse fréquence pendant la rafale.</text>
+  <text x="662" y="512" font-size="9.2" font-weight="700" fill="#047857">Règle : mesurer en cycles ET en ns,</text>
+  <text x="662" y="527" font-size="9.2" fill="#172033">avec turbostat lancé pendant le bench,</text>
+  <text x="662" y="541" font-size="9.2" fill="#172033">et fixer une fréquence en labo pour comparer.</text>
+  <text x="662" y="558" font-size="8.6" font-style="italic" fill="#596579">SMT + mitigations : coût variable selon le modèle.</text>
+
+  <!-- Bandeau final -->
+  <rect x="30" y="582" width="900" height="54" rx="10" fill="#0b1f3a"/>
+  <text x="48" y="605" font-size="11.5" font-weight="700" fill="#ffffff">À RETENIR</text>
+  <text x="146" y="605" font-size="11" fill="#e2e8f0">Avant de comparer deux versions d'un code, vérifie que la fréquence, les C-states et la charge étaient les mêmes.</text>
+  <text x="146" y="623" font-size="10.6" fill="#cbd5e1">Un gain de 10 % qui vient du turbo n'est pas un gain de code. Documente chaque réglage BIOS/noyau et son rollback.</text>
+
+  <text x="480" y="664" text-anchor="middle" font-size="10.2" font-style="italic" fill="#596579">Valeurs indicatives : les plages de fréquence, les C-states et leur latence varient fortement selon le CPU, le microcode et le BIOS.</text>
+</svg>

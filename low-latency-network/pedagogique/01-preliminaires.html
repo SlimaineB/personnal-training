@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité, capacité et runbook pour le trading.">
+<title>0 — Préliminaires : les bases réseau et kernel indispensables — Formation pédagogique Low-Latency Networking &amp; Kernel Bypass en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+
+/* Formation pédagogique */
+.pedago-breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.pedago-breadcrumb a{color:var(--teal-d)}
+.content img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px;margin:12px 0}
+.content details.answer{margin:8px 0 16px;border:1px solid var(--line);border-left:4px solid var(--amber);
+  border-radius:8px;padding:8px 12px 8px 12px;background:var(--amber-l)}
+.content details.answer>summary{cursor:pointer;font-weight:700;color:var(--amber)}
+.content details.answer[open]>summary{margin-bottom:6px}
+.content details.answer p{margin:.35em 0}
+.content details.answer p:last-child{margin-bottom:.15em}
+.content pre.mermaid{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:8px;padding:14px;margin:16px 0;overflow-x:auto;text-align:center;white-space:pre-wrap}
+.content pre.mermaid svg{max-width:100%;height:auto}
+.pedago-index .content>h1{font-size:22pt}
+@media screen and (max-width:900px){
+  .pedago-breadcrumb{font-size:13px}
+  .content img{padding:4px;border-radius:6px}
+  .content pre.mermaid{padding:10px}
+}
+@media print{
+  .pedago-breadcrumb{display:none!important}
+  .content pre.mermaid{break-inside:avoid;page-break-inside:avoid}
+  .content details.answer{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Low-Latency Networking &amp; Kernel Bypass <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement">⚠️ Avertissement</a></li>
+</ul>
+</li>
+<li><a href="#top">0 — Préliminaires : les bases réseau et kernel indispensables</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-le-trajet-dun-paquet-p1">🛣️ Le trajet d&#x27;un paquet (P.1)</a></li>
+<li><a href="#-le-vocabulaire-en-clair-p2">📖 Le vocabulaire en clair (P.2)</a></li>
+<li><a href="#-compter-comme-un-réseau--débits-tailles-pps-et-latence-p3">🧮 Compter comme un réseau : débits, tailles, pps et latence (P.3)</a></li>
+<li><a href="#-la-carte-réseau-le-dma-et-le-bus-pcie-p4">🖧 La carte réseau, le DMA et le bus PCIe (P.4)</a></li>
+<li><a href="#-queues-rss-et-irq-p5">🔀 Queues, RSS et IRQ (P.5)</a></li>
+<li><a href="#-le-noyau--la-douane-et-le-centre-de-tri-p6">🏛️ Le noyau : la douane et le centre de tri (P.6)</a></li>
+<li><a href="#-mémoire--pages-tlb-hugepages-et-numa-p7">🧠 Mémoire : pages, TLB, hugepages et NUMA (P.7)</a></li>
+<li><a href="#-le-kernel-bypass-en-une-page-p8">⚡ Le kernel bypass en une page (P.8)</a></li>
+<li><a href="#-lire-les-outils-sans-être-expert-p9">🔧 Lire les outils sans être expert (P.9)</a></li>
+<li><a href="#-manipulation-guidée--30-minutes-p10">🛠️ Manipulation guidée — 30 minutes (P.10)</a></li>
+<li><a href="#-auto-évaluation-p11p12">🤔 Auto-évaluation (P.11–P.12)</a></li>
+<li><a href="#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-budget-latence.html">Module 1 — Fondations et budget de latence</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-budget-latence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-budget-latence.html#-lanalogie-du-prof--le-service-de-livraison">🚚 L&#x27;analogie du prof : le service de livraison</a></li>
+<li><a href="02-module-1-budget-latence.html#-ce-que-mesurent-vraiment-latence-débit-et-jitter-1011">📐 Ce que mesurent vraiment latence, débit et jitter (1.0–1.1)</a></li>
+<li><a href="02-module-1-budget-latence.html#-décomposer-le-chemin-et-poser-un-budget-11">🎯 Décomposer le chemin et poser un budget (1.1)</a></li>
+<li><a href="02-module-1-budget-latence.html#-files-dattente-loi-de-little-et-intuition-des-percentiles-12">🧮 Files d&#x27;attente, loi de Little et intuition des percentiles (1.2)</a></li>
+<li><a href="02-module-1-budget-latence.html#-mesurer-sans-se-tromper-1315">📏 Mesurer sans se tromper (1.3–1.5)</a></li>
+<li><a href="02-module-1-budget-latence.html#-exercices-mentaux">🧠 Exercices mentaux</a></li>
+<li><a href="02-module-1-budget-latence.html#-pièges-classiques">⚠️ Pièges classiques</a></li>
+<li><a href="02-module-1-budget-latence.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-nic-pcie-irq.html">Module 2 — NIC, PCIe, DMA, queues et interruptions</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-nic-pcie-irq.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-le-problème-de-départ--où-va-le-paquet-avant-que-ton-code-le-voie-">❓ Le problème de départ : où va le paquet avant que ton code le voie ?</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-1-la-nic-est-un-pipeline-pas-une-prise">🔧 1. La NIC est un pipeline, pas une prise</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-2-descripteurs-rings-et-buffers--ne-pas-confondre">🎯 2. Descripteurs, rings et buffers : ne pas confondre</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-3-rss-rps-rfs-xps--qui-choisit-la-file-et-le-cœur-">🧭 3. RSS, RPS, RFS, XPS : qui choisit la file et le cœur ?</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-4-irq-msi-x-napi-coalescing-et-busy-polling">🔔 4. IRQ, MSI-X, NAPI, coalescing et busy polling</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-5-pcie-numa-et-iommu--le-matériel-autour-de-la-nic">🏭 5. PCIe, NUMA et IOMMU : le matériel autour de la NIC</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-6-diagnostiquer--les-commandes-et-leur-lecture">🩺 6. Diagnostiquer : les commandes et leur lecture</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-7-tp-2--auditer-la-répartition-des-queues-et-des-irq">🧪 7. TP 2 — Auditer la répartition des queues et des IRQ</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-pièges-classiques">⚠️ Pièges classiques</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-tcp-udp.html">Module 3 — TCP/UDP et tuning socket</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-tcp-udp.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-tcp-udp.html#-1-le-problème--pourquoi-tcp-peut-retarder-un-message-minuscule">🧩 1. Le problème : pourquoi TCP peut retarder un message minuscule</a></li>
+<li><a href="04-module-3-tcp-udp.html#-2-tcp-vs-udp--deux-contrats-pas-deux-vitesses">📜 2. TCP vs UDP : deux contrats, pas deux vitesses</a></li>
+<li><a href="04-module-3-tcp-udp.html#-3-le-coût-caché-du-handshake-et-des-connexions">🤝 3. Le coût caché du handshake et des connexions</a></li>
+<li><a href="04-module-3-tcp-udp.html#-4-bdp-fenêtres-et-congestion--pourquoi--le-lien-est-rapide-mais-le-débit-est-bas-">🚚 4. BDP, fenêtres et congestion : pourquoi « le lien est rapide mais le débit est bas »</a></li>
+<li><a href="04-module-3-tcp-udp.html#-5-les-options-socket-qui-changent-la-latence">⚙️ 5. Les options socket qui changent la latence</a></li>
+<li><a href="04-module-3-tcp-udp.html#-6-pacing-tsq-zerocopy-et-offloads">🧱 6. Pacing, TSQ, zerocopy et offloads</a></li>
+<li><a href="04-module-3-tcp-udp.html#-7-timestamping--mesurer-sans-se-mentir">📡 7. Timestamping : mesurer sans se mentir</a></li>
+<li><a href="04-module-3-tcp-udp.html#-8-diagnostiquer-un-flux-tcp-qui-déçoit">🩺 8. Diagnostiquer un flux TCP qui déçoit</a></li>
+<li><a href="04-module-3-tcp-udp.html#-9-tp-3--calculer-le-bdp-et-dimensionner-les-buffers">🧮 9. TP 3 — Calculer le BDP et dimensionner les buffers</a></li>
+<li><a href="04-module-3-tcp-udp.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="04-module-3-tcp-udp.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="04-module-3-tcp-udp.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-kernel-bypass.html">Module 4 — Kernel bypass et frameworks</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-kernel-bypass.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-le-problème-de-départ--où-part-le-temps-entre-la-nic-et-ton-code-">❓ Le problème de départ : où part le temps entre la NIC et ton code ?</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-1-ce-quon-gagne-ce-quon-perd">⚖️ 1. Ce qu&#x27;on gagne, ce qu&#x27;on perd</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-2-le-poll-mode--regarder-le-tapis-au-lieu-dattendre-la-sonnette">⚡ 2. Le poll mode : regarder le tapis au lieu d&#x27;attendre la sonnette</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-3-les-grandes-familles-de-frameworks">🧰 3. Les grandes familles de frameworks</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-4-mémoire-hugepages-mempool-et-batch">🧠 4. Mémoire, hugepages, mempool et batch</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-5-flow-steering-et-placement-des-flux">🎛️ 5. Flow steering et placement des flux</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-6-capacité--combien-de-cœurs-combien-de-paquets-">📊 6. Capacité : combien de cœurs, combien de paquets ?</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-7-tp-4--comparer-des-profils-de-capacité">🧪 7. TP 4 — Comparer des profils de capacité</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-8-observabilité-et-sécurité-dun-chemin-bypass">🩺 8. Observabilité et sécurité d&#x27;un chemin bypass</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-9-matrice-de-sélection">🧭 9. Matrice de sélection</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-10-concevoir-un-benchmark-qui-tient">🧾 10. Concevoir un benchmark qui tient</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-11-pièges-classiques">⚠️ 11. Pièges classiques</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-ptp.html">Module 5 — Horodatage, PTP et synchronisation</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-ptp.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-ptp.html#-1-le-problème---lheure--nexiste-pas-il-ny-a-que-des-horloges">🕰️ 1. Le problème : « l&#x27;heure » n&#x27;existe pas, il n&#x27;y a que des horloges</a></li>
+<li><a href="06-module-5-ptp.html#-2-comment-ptp-calcule-lécart--léchange-à-quatre-timestamps">🧮 2. Comment PTP calcule l&#x27;écart : l&#x27;échange à quatre timestamps</a></li>
+<li><a href="06-module-5-ptp.html#-3-bmca-transparent-clocks-et-boundary-clocks">🏆 3. BMCA, transparent clocks et boundary clocks</a></li>
+<li><a href="06-module-5-ptp.html#-4-phc-et-timestamping-matériel--dater-au-plus-près-du-fil">🎯 4. PHC et timestamping matériel : dater au plus près du fil</a></li>
+<li><a href="06-module-5-ptp.html#-5-holdover-pannes-et-sécurité">⏳ 5. Holdover, pannes et sécurité</a></li>
+<li><a href="06-module-5-ptp.html#-6-ptp-vs-ntp--ce-nest-pas--la-même-chose-en-mieux-">🆚 6. PTP vs NTP : ce n&#x27;est pas « la même chose en mieux »</a></li>
+<li><a href="06-module-5-ptp.html#-7-tp-5--lire-des-offsets-calculer-une-dérive-décider">🧪 7. TP 5 — Lire des offsets, calculer une dérive, décider</a></li>
+<li><a href="06-module-5-ptp.html#-8-mesurer-et-vérifier-sans-se-tromper">🩺 8. Mesurer et vérifier sans se tromper</a></li>
+<li><a href="06-module-5-ptp.html#-9-pièges-classiques">⚠️ 9. Pièges classiques</a></li>
+<li><a href="06-module-5-ptp.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="06-module-5-ptp.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-diagnostic.html">Module 6 — Capture, observabilité et diagnostic</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-diagnostic.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-diagnostic.html#-1-le-problème--un-symptôme-plusieurs-suspects">🕵️ 1. Le problème : un symptôme, plusieurs suspects</a></li>
+<li><a href="07-module-6-diagnostic.html#-2-les-niveaux-dobservabilité-et-leur-coût">🧱 2. Les niveaux d&#x27;observabilité et leur coût</a></li>
+<li><a href="07-module-6-diagnostic.html#-3-les-compteurs--que-regarder-comment-les-lire">🩺 3. Les compteurs : que regarder, comment les lire</a></li>
+<li><a href="07-module-6-diagnostic.html#-4-capturer-des-paquets-sans-se-tirer-une-balle-dans-le-pied">🧰 4. Capturer des paquets sans se tirer une balle dans le pied</a></li>
+<li><a href="07-module-6-diagnostic.html#-5-perf-ftrace-et-ebpf--voir-le-noyau-sans-le-noyer">🔬 5. perf, ftrace et eBPF : voir le noyau sans le noyer</a></li>
+<li><a href="07-module-6-diagnostic.html#-6-du-symptôme-à-la-preuve--la-méthode">🧭 6. Du symptôme à la preuve : la méthode</a></li>
+<li><a href="07-module-6-diagnostic.html#-7-playbooks-dincident-ciblés">📋 7. Playbooks d&#x27;incident ciblés</a></li>
+<li><a href="07-module-6-diagnostic.html#-8-atelier--analyser-une-trace-synthétique">🧪 8. Atelier — analyser une trace synthétique</a></li>
+<li><a href="07-module-6-diagnostic.html#-9-pièges-classiques">⚠️ 9. Pièges classiques</a></li>
+<li><a href="07-module-6-diagnostic.html#-10-quiz-de-sortie">🧠 10. Quiz de sortie</a></li>
+<li><a href="07-module-6-diagnostic.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-architecture.html">Module 7 — Architecture du chemin critique</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-architecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-architecture.html#-1-le-problème--le-chemin-le-plus-court-nest-pas-toujours-le-meilleur">🗺️ 1. Le problème : le chemin le plus court n&#x27;est pas toujours le meilleur</a></li>
+<li><a href="08-module-7-architecture.html#-2-les-briques-du-chemin-critique">🧩 2. Les briques du chemin critique</a></li>
+<li><a href="08-module-7-architecture.html#-3-architectures-de-référence-et-compromis">🏗️ 3. Architectures de référence et compromis</a></li>
+<li><a href="08-module-7-architecture.html#-4-redondance-et-domaines-de-panne--le-piège-des-fausses-garanties">🛡️ 4. Redondance et domaines de panne : le piège des fausses garanties</a></li>
+<li><a href="08-module-7-architecture.html#-5-multicast-de-production">📡 5. Multicast de production</a></li>
+<li><a href="08-module-7-architecture.html#-6-firewall-et-contrôle--hors-du-chemin-pas-dedans">🧱 6. Firewall et contrôle : hors du chemin, pas dedans</a></li>
+<li><a href="08-module-7-architecture.html#-7-temps-capacité-et-supervision-intégrés">⏱️ 7. Temps, capacité et supervision intégrés</a></li>
+<li><a href="08-module-7-architecture.html#-8-budget-de-latence-et-slo">🧮 8. Budget de latence et SLO</a></li>
+<li><a href="08-module-7-architecture.html#-9-atelier--auditer-une-conception">🧪 9. Atelier — auditer une conception</a></li>
+<li><a href="08-module-7-architecture.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="08-module-7-architecture.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="08-module-7-architecture.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-securite.html">Module 8 — Sécurité, isolation et durcissement</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-securite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-securite.html#-1-le-problème--penser-en-zones-et-en-frontières-pas-en-outils">🏰 1. Le problème : penser en zones et en frontières, pas en outils</a></li>
+<li><a href="09-module-8-securite.html#-2-isolation-en-profondeur--du-matériel-à-lapplication">🧅 2. Isolation en profondeur : du matériel à l&#x27;application</a></li>
+<li><a href="09-module-8-securite.html#-3-segmentation-réseau-et-plan-de-management">🌐 3. Segmentation réseau et plan de management</a></li>
+<li><a href="09-module-8-securite.html#-4-secrets-sessions-et-journalisation">🔐 4. Secrets, sessions et journalisation</a></li>
+<li><a href="09-module-8-securite.html#-5-chaîne-dapprovisionnement-ddos-et-kill-switch">📦 5. Chaîne d&#x27;approvisionnement, DDoS et kill switch</a></li>
+<li><a href="09-module-8-securite.html#-6-réponse-à-incident">🚨 6. Réponse à incident</a></li>
+<li><a href="09-module-8-securite.html#-7-atelier--auditer-une-configuration">🧪 7. Atelier — auditer une configuration</a></li>
+<li><a href="09-module-8-securite.html#-8-pièges-classiques">⚠️ 8. Pièges classiques</a></li>
+<li><a href="09-module-8-securite.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="09-module-8-securite.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="10-module-9-capacite.html">Module 9 — Capacité, benchmarks et validation</a>
+<ul class="toc-sub">
+<li><a href="10-module-9-capacite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="10-module-9-capacite.html#-1-le-problème--la-capacité-dun-restaurant-nest-pas--500-clients-">🍽️ 1. Le problème : la capacité d&#x27;un restaurant n&#x27;est pas « 500 clients »</a></li>
+<li><a href="10-module-9-capacite.html#-2-charge-ouverte-vs-charge-fermée--le-piège-numéro-un">🔁 2. Charge ouverte vs charge fermée : le piège numéro un</a></li>
+<li><a href="10-module-9-capacite.html#-3-lomission-coordonnée-coordinated-omission">🕳️ 3. L&#x27;omission coordonnée (coordinated omission)</a></li>
+<li><a href="10-module-9-capacite.html#-4-lire-les-percentiles-sans-se-raconter-dhistoires">📊 4. Lire les percentiles sans se raconter d&#x27;histoires</a></li>
+<li><a href="10-module-9-capacite.html#-5-théorie-des-files--pourquoi-ça-explose-près-de-100-">📐 5. Théorie des files : pourquoi ça explose près de 100 %</a></li>
+<li><a href="10-module-9-capacite.html#-6-capacité-sûre-marge-et-saturation-locale">🎯 6. Capacité sûre, marge et saturation locale</a></li>
+<li><a href="10-module-9-capacite.html#-7-construire-un-benchmark-reproductible">🧪 7. Construire un benchmark reproductible</a></li>
+<li><a href="10-module-9-capacite.html#-8-tp-6--modéliser-la-latence-de-queue-et-choisir-une-cible">🧮 8. TP 6 — Modéliser la latence de queue et choisir une cible</a></li>
+<li><a href="10-module-9-capacite.html#-9-exercices-supplémentaires">🧮 9. Exercices supplémentaires</a></li>
+<li><a href="10-module-9-capacite.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="10-module-9-capacite.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="10-module-9-capacite.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="11-module-10-runbook.html">Module 10 — Projet réel et runbook</a>
+<ul class="toc-sub">
+<li><a href="11-module-10-runbook.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="11-module-10-runbook.html#-1-le-problème--un-beau-système-que-personne-ne-sait-exploiter">✈️ 1. Le problème : un beau système que personne ne sait exploiter</a></li>
+<li><a href="11-module-10-runbook.html#-2-le-dossier-de-conception-et-ses-livrables">📦 2. Le dossier de conception et ses livrables</a></li>
+<li><a href="11-module-10-runbook.html#-3-sli-slo-budget-derreur-et-burn-rate">🎯 3. SLI, SLO, budget d&#x27;erreur et burn rate</a></li>
+<li><a href="11-module-10-runbook.html#-4-le-runbook-exploitable">📘 4. Le runbook exploitable</a></li>
+<li><a href="11-module-10-runbook.html#-5-gestion-dincident">🚨 5. Gestion d&#x27;incident</a></li>
+<li><a href="11-module-10-runbook.html#-6-rollback-migration-et-réversibilité">🔄 6. Rollback, migration et réversibilité</a></li>
+<li><a href="11-module-10-runbook.html#-7-coût-total-et-arbitrages">💰 7. Coût total et arbitrages</a></li>
+<li><a href="11-module-10-runbook.html#-8-post-mortem-et-amélioration-continue">📝 8. Post-mortem et amélioration continue</a></li>
+<li><a href="11-module-10-runbook.html#-9-atelier--valider-un-dossier-et-un-runbook">🧪 9. Atelier — valider un dossier et un runbook</a></li>
+<li><a href="11-module-10-runbook.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="11-module-10-runbook.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="11-module-10-runbook.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="12-examen-annexes.html">Examen final et annexes — s&#x27;entraîner et réviser</a>
+<ul class="toc-sub">
+<li><a href="12-examen-annexes.html#-mode-demploi">📖 Mode d&#x27;emploi</a></li>
+<li><a href="12-examen-annexes.html#-1-format-et-stratégie">🎯 1. Format et stratégie</a></li>
+<li><a href="12-examen-annexes.html#-2-partie-1--questions-de-compréhension-corrigé">🧠 2. Partie 1 — Questions de compréhension (corrigé)</a></li>
+<li><a href="12-examen-annexes.html#-3-partie-2--analyse-et-calcul-corrigés">🧮 3. Partie 2 — Analyse et calcul (corrigés)</a></li>
+<li><a href="12-examen-annexes.html#-4-partie-3--études-de-cas-corrigés">🧩 4. Partie 3 — Études de cas (corrigés)</a></li>
+<li><a href="12-examen-annexes.html#-5-annexe-a--glossaire-essentiel">📚 5. Annexe A — Glossaire essentiel</a></li>
+<li><a href="12-examen-annexes.html#-6-annexe-b--checklists">✅ 6. Annexe B — Checklists</a></li>
+<li><a href="12-examen-annexes.html#-7-annexe-c--aide-mémoire-commandes">🛠️ 7. Annexe C — Aide-mémoire commandes</a></li>
+<li><a href="12-examen-annexes.html#-8-plan-de-révision-sur-7-jours">🗓️ 8. Plan de révision sur 7 jours</a></li>
+<li><a href="12-examen-annexes.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>0 — Préliminaires : les bases réseau et kernel indispensables</span></p>
+<h1 id="0--préliminaires--les-bases-réseau-et-kernel-indispensables">0 — Préliminaires : les bases réseau et kernel indispensables</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-le-trajet-dun-paquet-p1">🛣️ Le trajet d&#x27;un paquet (P.1)</a></li>
+<li><a href="#-le-vocabulaire-en-clair-p2">📖 Le vocabulaire en clair (P.2)</a></li>
+<li><a href="#-compter-comme-un-réseau--débits-tailles-pps-et-latence-p3">🧮 Compter comme un réseau : débits, tailles, pps et latence (P.3)</a></li>
+<li><a href="#-la-carte-réseau-le-dma-et-le-bus-pcie-p4">🖧 La carte réseau, le DMA et le bus PCIe (P.4)</a></li>
+<li><a href="#-queues-rss-et-irq-p5">🔀 Queues, RSS et IRQ (P.5)</a></li>
+<li><a href="#-le-noyau--la-douane-et-le-centre-de-tri-p6">🏛️ Le noyau : la douane et le centre de tri (P.6)</a></li>
+<li><a href="#-mémoire--pages-tlb-hugepages-et-numa-p7">🧠 Mémoire : pages, TLB, hugepages et NUMA (P.7)</a></li>
+<li><a href="#-le-kernel-bypass-en-une-page-p8">⚡ Le kernel bypass en une page (P.8)</a></li>
+<li><a href="#-lire-les-outils-sans-être-expert-p9">🔧 Lire les outils sans être expert (P.9)</a></li>
+<li><a href="#-manipulation-guidée--30-minutes-p10">🛠️ Manipulation guidée — 30 minutes (P.10)</a></li>
+<li><a href="#-auto-évaluation-p11p12">🤔 Auto-évaluation (P.11–P.12)</a></li>
+<li><a href="#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li></ul></details>
+<blockquote>
+<p><a href="index.html">← Index</a> · <a href="02-module-1-budget-latence.html">Module 1 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Avant de parler de vitesse, il faut comprendre <strong>ce qui arrive à un paquet réseau</strong> depuis la fibre jusqu'à ton programme. Ce chapitre est ton dictionnaire : pas besoin de tout mémoriser d'un coup, reviens-y quand un sigle te bloque (DMA, RSS, NAPI, NUMA, IOMMU…).</p>
+<p><strong>Durée conseillée</strong> : 1 h 30 à 2 h de lecture, plus 30 min de manipulation.</p>
+<hr>
+<h2 id="-le-trajet-dun-paquet-p1">🛣️ Le trajet d'un paquet (P.1)</h2>
+<h3 id="lanalogie-du-prof--le-colis-et-lentrepôt">L'analogie du prof : le colis et l'entrepôt</h3>
+<p>Imagine que tu commandes un colis sur internet :</p>
+<ul>
+<li><strong>La fibre / le câble</strong> = le camion de livraison.</li>
+<li><strong>La carte réseau (NIC)</strong> = le quai de déchargement.</li>
+<li><strong>Le PHY</strong> = l'ouvrier qui transforme le camion en colis individuel (signaux → bits).</li>
+<li><strong>Le MAC</strong> = le contrôleur qui vérifie l'étiquette (CRC, adresse MAC, filtres) et décide sur quel tapis envoyer le colis (hash RSS).</li>
+<li><strong>Le DMA</strong> = un chariot autonome qui range le colis directement dans les rayonnages (la RAM), sans que l'employé (le CPU) porte quoi que ce soit.</li>
+<li><strong>Le ring</strong> = un tapis roulant circulaire où chaque emplacement a une <strong>fiche de dépôt (descripteur)</strong> : « ici il y a un colis de tant d'octets, il est prêt ».</li>
+<li><strong>L'interruption (IRQ / MSI-X)</strong> = la sonnette qui dit à l'employé : « hé, il y a du nouveau sur le tapis 3 ! ».</li>
+<li><strong>NAPI</strong> = l'agent qui, après la première sonnette, <strong>coupe la sonnette</strong> et vide le tapis par lots pour ne pas être dérangé toutes les deux secondes.</li>
+</ul>
+<p><strong>L'idée la plus importante du cours :</strong> le colis est déjà rangé dans les rayonnages <strong>avant</strong> que l'employé ne soit prévenu. En informatique : <strong>le paquet est écrit en RAM par la carte réseau avant que le noyau Linux ne sache qu'il existe.</strong></p>
+<h3 id="schéma-mermaid">Schéma Mermaid</h3>
+<pre class="mermaid">flowchart TD
+    F[&quot;Fibre&lt;br/&gt;signal optique / électrique&quot;] --&gt; PHY[&quot;PHY&lt;br/&gt;désérialise, corrige les erreurs&quot;]
+    PHY --&gt; MAC[&quot;MAC&lt;br/&gt;CRC, filtres, hash RSS&quot;]
+    MAC --&gt; DMA[&quot;Moteur DMA&lt;br/&gt;écrit la trame en RAM, sans le CPU&quot;]
+    DMA --&gt; RING[&quot;Ring Rx + buffer&lt;br/&gt;descripteur mis à jour : paquet prêt&quot;]
+    RING --&gt;|&quot;MSI-X (interruption) ou polling&quot;| NAPI[&quot;Pilote + NAPI&lt;br/&gt;softirq, sk_buff&quot;]
+    NAPI --&gt; IP[&quot;Pile IP / TCP-UDP&lt;br/&gt;en-têtes, routage, ACK&quot;]
+    IP --&gt; SOCK[&quot;Socket buffer&lt;br/&gt;données prêtes&quot;]
+    SOCK --&gt; APP[&quot;recv() — application&lt;br/&gt;votre code voit le paquet&quot;]
+    style DMA fill:#e8f1fb,stroke:#14375f
+    style RING fill:#e8f1fb,stroke:#14375f
+    style NAPI fill:#e6f7f7,stroke:#0e7c86
+    style IP fill:#e6f7f7,stroke:#0e7c86</pre>
+<p><img alt="Trajet d'un paquet — de la fibre à l'application" src="diagrams/trajet-paquet.svg"></p>
+<h3 id="-les-3-idées-à-retenir">💡 Les 3 idées à retenir</h3>
+<ol>
+<li><strong>Le paquet est en mémoire avant que le CPU ne le sache.</strong> La NIC écrit par DMA. Tout ce qui se passe avant l'interruption ou le polling fait déjà partie de la latence.</li>
+<li><strong>Chaque flèche est une file d'attente potentielle.</strong> Un ring plein, un softirq qui ne suit pas, un socket buffer gonflé : c'est là que se cache le p99 (le pire 1 % des cas).</li>
+<li><strong>Le chemin n'est pas symétrique.</strong> À l'émission, tu contrôles le moment (<code>send()</code>). À la réception, c'est le matériel et le noyau qui décident quand ton application voit le paquet.</li>
+</ol>
+<h3 id="-piège-classique">⚠️ Piège classique</h3>
+<p>Croire que « le réseau est lent » sans se demander <strong>où</strong> le paquet attend, <strong>qui</strong> le retient et <strong>combien de copies</strong> il subit. Les 3 questions à poser systématiquement.</p>
+<hr>
+<h2 id="-le-vocabulaire-en-clair-p2">📖 Le vocabulaire en clair (P.2)</h2>
+<p>Ne lis pas ce tableau d'un bloc : sers-t'en comme d'un dictionnaire.</p>
+<h3 id="réseau-et-mesures">Réseau et mesures</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Image simple</th>
+<th>Définition précise</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Débit</strong></td>
+<td>nombre de voitures par heure</td>
+<td>événements ou octets par seconde</td>
+<td>croire que débit élevé = latence faible</td>
+</tr>
+<tr>
+<td><strong>Latence</strong></td>
+<td>durée d'un trajet</td>
+<td>temps entre un événement et son effet</td>
+<td>ne pas dire <em>quelle</em> latence on mesure</td>
+</tr>
+<tr>
+<td><strong>Jitter</strong></td>
+<td>irrégularité du trajet</td>
+<td>variation rapide de la latence</td>
+<td>une moyenne stable peut cacher un gros jitter</td>
+</tr>
+<tr>
+<td><strong>p99 / p99.9</strong></td>
+<td>« le pire 1 % / 0,1 % »</td>
+<td>seuil sous lequel tombent 99 % / 99,9 % des mesures</td>
+<td>calculer un p99.9 sur 500 échantillons</td>
+</tr>
+<tr>
+<td><strong>Trame</strong></td>
+<td>le colis vu par Ethernet</td>
+<td>unité de niveau 2 (L2)</td>
+<td>confondre trame et paquet</td>
+</tr>
+<tr>
+<td><strong>Paquet</strong></td>
+<td>le colis vu par IP</td>
+<td>unité de niveau 3 (L3)</td>
+<td>oublier l'en-tête Ethernet dans les calculs</td>
+</tr>
+<tr>
+<td><strong>MTU</strong></td>
+<td>taille maximale du colis</td>
+<td>MTU 1 500 → trames de 1 518 o (1 538 sur le fil)</td>
+<td>oublier les 20 o de surcoût « fil »</td>
+</tr>
+<tr>
+<td><strong>socket</strong></td>
+<td>la boîte aux lettres de l'appli</td>
+<td>couple d'adresses + ports</td>
+<td>croire que c'est un objet matériel</td>
+</tr>
+<tr>
+<td><strong>TCP</strong></td>
+<td>recommandé avec accusé de réception</td>
+<td>flux fiable, ordonné, retransmission</td>
+<td>croire que TCP est « gratuit »</td>
+</tr>
+<tr>
+<td><strong>UDP</strong></td>
+<td>carte postale</td>
+<td>datagramme sans garantie ni ordre</td>
+<td>oublier que l'appli gère pertes et séquences</td>
+</tr>
+<tr>
+<td><strong>BDP</strong></td>
+<td>nombre de colis à faire tenir sur la route</td>
+<td><code>débit × RTT</code></td>
+<td>dimensionner un buffer sans regarder le BDP</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="matériel-et-noyau">Matériel et noyau</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Image simple</th>
+<th>Définition précise</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NIC</strong></td>
+<td>le quai de déchargement</td>
+<td>PHY, MAC, DMA, queues, filtres, horloge</td>
+<td>croire que c'est un simple convertisseur</td>
+</tr>
+<tr>
+<td><strong>DMA</strong></td>
+<td>chariot autonome vers la RAM</td>
+<td>accès mémoire direct sans le CPU</td>
+<td>oublier que le CPU ne voit rien sans synchronisation</td>
+</tr>
+<tr>
+<td><strong>Descripteur</strong></td>
+<td>fiche de dépôt (16–32 o)</td>
+<td>décrit un buffer</td>
+<td>confondre descripteur et buffer</td>
+</tr>
+<tr>
+<td><strong>Ring</strong></td>
+<td>tapis roulant circulaire</td>
+<td>tableau circulaire de descripteurs, producteur/consommateur</td>
+<td>croire que sa taille = sa latence</td>
+</tr>
+<tr>
+<td><strong>IRQ / MSI-X</strong></td>
+<td>sonnette associée à une file</td>
+<td>signal matériel qui réveille un cœur</td>
+<td>tout laisser sur le CPU 0</td>
+</tr>
+<tr>
+<td><strong>NAPI</strong></td>
+<td>agent qui vide le tapis en boucle</td>
+<td>après la 1re IRQ, polling borné du ring</td>
+<td>ignorer <code>time_squeeze</code></td>
+</tr>
+<tr>
+<td><strong>Coalescing</strong></td>
+<td>attendre quelques colis avant d'appeler</td>
+<td>la NIC diffère son interruption pour regrouper</td>
+<td>l'activer sur un flux critique</td>
+</tr>
+<tr>
+<td><strong>RSS</strong></td>
+<td>répartiteur par hash</td>
+<td>la NIC choisit la file via un hash des en-têtes</td>
+<td>croire qu'un flux unique utilise plusieurs cœurs</td>
+</tr>
+<tr>
+<td><strong>RETA</strong></td>
+<td>tableau d'affectation</td>
+<td>table hash → n° de file dans la NIC</td>
+<td>une table biaisée concentre les flux</td>
+</tr>
+<tr>
+<td><strong>Poll mode</strong></td>
+<td>guetter le tapis en continu</td>
+<td>le thread regarde les descripteurs sans IRQ</td>
+<td>oublier de dédier le cœur et la supervision</td>
+</tr>
+<tr>
+<td><strong>NUMA</strong></td>
+<td>deux entrepôts séparés</td>
+<td>mémoire locale à un socket, distante via l'interco</td>
+<td>NIC et buffers sur des nœuds différents</td>
+</tr>
+<tr>
+<td><strong>IOMMU</strong></td>
+<td>gardien des accès DMA</td>
+<td>traduit et protège les adresses DMA</td>
+<td>le désactiver « pour gagner »</td>
+</tr>
+<tr>
+<td><strong>Hugepages</strong></td>
+<td>pages de cahier plus grandes</td>
+<td>2 Mo ou 1 Go au lieu de 4 Ko</td>
+<td>oublier de réserver au démarrage</td>
+</tr>
+<tr>
+<td><strong>Kernel bypass</strong></td>
+<td>livrer en direct sans centre de tri</td>
+<td>traiter les paquets en espace utilisateur</td>
+<td>oublier la perte de routage, pare-feu, observabilité</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-compter-comme-un-réseau--débits-tailles-pps-et-latence-p3">🧮 Compter comme un réseau : débits, tailles, pps et latence (P.3)</h2>
+<h3 id="les-unités-qui-piègent-tout-le-monde">Les unités qui piègent tout le monde</h3>
+<p>En réseau, on compte en <strong>bits</strong> ; en mémoire, en <strong>octets</strong> (1 octet = 8 bits).</p>
+<pre><code>10 Gbit/s  ÷ 8  =  1,25 Go/s utiles au maximum
+25 Gbit/s  ÷ 8  =  3,125 Go/s
+100 Gbit/s ÷ 8  =  12,5 Go/s
+</code></pre>
+<p>Ce qui limite souvent, c'est le <strong>nombre de paquets par seconde (pps)</strong>, pas les bits : un petit paquet occupe presque autant de place sur le fil qu'un gros à cause des en-têtes et des espacements.</p>
+<h3 id="le-coût-dun-paquet-sur-le-fil">Le coût d'un paquet sur le fil</h3>
+<pre><code>trame Ethernet = en-tête L2 (14) + charge utile (46 à 1500) + FCS (4)
+sur le fil     = préambule/SFD (8) + trame + IFG (12) = trame + 20 octets
+
+petit paquet : charge utile 46  → trame 64   → 84 octets sur le fil
+MTU 1500     : charge utile 1500 → trame 1518 → 1538 octets sur le fil
+</code></pre>
+<h3 id="formule-du-débit-en-paquets">Formule du débit en paquets</h3>
+<pre><code>pps ≈ débit_en_bits_par_seconde / (8 × (taille_trame + 20))
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lien</th>
+<th style="text-align: right;">Trame 64 o</th>
+<th style="text-align: right;">Trame 256 o</th>
+<th style="text-align: right;">Trame 1 500 o</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 Gbit/s</td>
+<td style="text-align: right;">14,88 Mpps</td>
+<td style="text-align: right;">4,53 Mpps</td>
+<td style="text-align: right;">0,81 Mpps</td>
+</tr>
+<tr>
+<td>25 Gbit/s</td>
+<td style="text-align: right;">37,20 Mpps</td>
+<td style="text-align: right;">11,33 Mpps</td>
+<td style="text-align: right;">2,03 Mpps</td>
+</tr>
+<tr>
+<td>100 Gbit/s</td>
+<td style="text-align: right;">148,81 Mpps</td>
+<td style="text-align: right;">45,32 Mpps</td>
+<td style="text-align: right;">8,13 Mpps</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exercice mental :</strong> « 14 Mpps de trames de 1 500 octets » sur un lien 10 G ? Non : <code>14 × 10⁶ × 1520 × 8 ≈ 170 Gbit/s</code> sur le fil. Le « 100 G » du marketing ne tient que ~8 Mpps en gros paquets.</p>
+<h3 id="le-bdp--tenir-la-route">Le BDP : tenir la route</h3>
+<pre><code>BDP = débit × temps d'aller-retour (RTT)
+exemple : 10 Gbit/s × 80 µs = 100 000 octets ≈ 70 segments de 1 448 o
+</code></pre>
+<ul>
+<li>Fenêtre TCP plus petite que le BDP → le débit plafonne même si le lien est libre.</li>
+<li>Buffers beaucoup plus grands que le BDP → les paquets s'accumulent : c'est le <strong>bufferbloat</strong>.</li>
+</ul>
+<h3 id="léchelle-des-temps">L'échelle des temps</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Événement</th>
+<th>Ordre de grandeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un cycle CPU à 3 GHz</td>
+<td>0,33 ns</td>
+</tr>
+<tr>
+<td>Paquet de 64 o sur 10 Gbit/s</td>
+<td>~67 ns</td>
+</tr>
+<tr>
+<td>Traversée d'un switch en colocation</td>
+<td>centaines de ns à qq µs</td>
+</tr>
+<tr>
+<td>DMA + écriture descripteur</td>
+<td>centaines de ns à qq µs</td>
+</tr>
+<tr>
+<td>Appel système <code>recv()</code> / <code>send()</code></td>
+<td>~0,1 à 1 µs</td>
+</tr>
+<tr>
+<td>IRQ + softirq + pile réseau</td>
+<td>qq µs à dizaines de µs</td>
+</tr>
+<tr>
+<td>Réveil d'un processus + changement de contexte</td>
+<td>qq µs à ms selon la charge</td>
+</tr>
+<tr>
+<td>Retransmission TCP (RTO min Linux)</td>
+<td>~200 ms</td>
+</tr>
+<tr>
+<td>Nagle + ACK différé mal combinés</td>
+<td>jusqu'à ~40 ms</td>
+</tr>
+<tr>
+<td>Précision PTP matérielle</td>
+<td>dizaines de ns à qq µs</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>À retenir :</strong> un budget en microsecondes se compare toujours à des <strong>nanosecondes matérielles</strong>. Une optimisation de code qui gagne 1 µs peut être annulée par une seule retransmission TCP ou une page non touchée.</p>
+</blockquote>
+<hr>
+<h2 id="-la-carte-réseau-le-dma-et-le-bus-pcie-p4">🖧 La carte réseau, le DMA et le bus PCIe (P.4)</h2>
+<h3 id="la-nic-est-un-pipeline-pas-une-prise">La NIC est un pipeline, pas une prise</h3>
+<pre class="mermaid">flowchart LR
+    F[&quot;Fibre&quot;] --&gt; PHY[&quot;PHY&lt;br/&gt;signaux → bits&quot;]
+    PHY --&gt; MAC[&quot;MAC&lt;br/&gt;trame, CRC, filtres&quot;]
+    MAC --&gt; RSS[&quot;Moteur RSS&lt;br/&gt;hash → file&quot;]
+    RSS --&gt; DMA[&quot;DMA&lt;br/&gt;écrit en RAM&quot;]
+    DMA --&gt; BUF[&quot;Buffers&lt;br/&gt;en RAM&quot;]
+    DMA --&gt; DESC[&quot;Descripteur&lt;br/&gt;dans le ring Rx&quot;]
+    DESC --&gt;|&quot;MSI-X ou polling&quot;| CPU[&quot;CPU&quot;]
+    style DMA fill:#e8f1fb,stroke:#14375f
+    style DESC fill:#e8f1fb,stroke:#14375f</pre>
+<p><strong>Comment lire le ring :</strong></p>
+<ol>
+<li>Le pilote a préparé des buffers vides et rempli les descripteurs.</li>
+<li>La NIC écrit la trame par DMA dans le prochain buffer, met à jour le descripteur (longueur, statut) et avance l'index « tête ».</li>
+<li>Le CPU, après une IRQ ou en polling, lit les descripteurs jusqu'à la tête, traite et rend les descripteurs à la NIC (<em>refill</em>).</li>
+<li>Si le CPU ne rend pas assez vite : le ring se remplit et la NIC <strong>jette</strong> les paquets suivants (drops matériels, souvent invisibles pour l'application).</li>
+</ol>
+<h3 id="deux-tailles-deux-rôles">Deux tailles, deux rôles</h3>
+<ul>
+<li><strong>Ring de descripteurs</strong> : N fiches de 16–32 o → 4 096 entrées ≈ 64–128 Ko.</li>
+<li><strong>Buffers</strong> : 4 096 × 2 Ko = 8 Mo.</li>
+</ul>
+<blockquote>
+<p>Un « ring de 4 096 » ne veut pas dire 4 096 octets. Demande toujours de quoi on parle.</p>
+</blockquote>
+<p><strong>Compromis du dimensionnement :</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Taille du ring</th>
+<th>Avantage</th>
+<th>Inconvénient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Petit (512–1 024)</td>
+<td>peu de paquets en attente → bonne latence</td>
+<td>supporte mal les rafales → drops</td>
+</tr>
+<tr>
+<td>Grand (4 096+)</td>
+<td>absorbe les rafales</td>
+<td>transforme un drop en <strong>ms de latence cachée</strong> (bufferbloat)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="pcie--le-couloir-entre-la-nic-et-la-ram">PCIe : le couloir entre la NIC et la RAM</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lien PCIe</th>
+<th>Débit utile approx. par direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gen3 x8</td>
+<td>~7,9 Go/s</td>
+</tr>
+<tr>
+<td>Gen4 x8</td>
+<td>~15,8 Go/s</td>
+</tr>
+<tr>
+<td>Gen4 x16</td>
+<td>~31,5 Go/s</td>
+</tr>
+<tr>
+<td>Gen5 x4</td>
+<td>~15,8 Go/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un lien 100 Gbit/s demande 12,5 Go/s par direction → au moins Gen4 x8 ou Gen5 x4. Vérifie la vitesse <strong>réellement négociée</strong> (<code>LnkSta</code> dans <code>lspci -vv</code>), pas le maximum du connecteur. Un GPU ou du stockage bavard sur la même racine PCIe ajoute du jitter.</p>
+<h3 id="numa--la-nic-est-attachée-à-un-côté-du-serveur">NUMA : la NIC est attachée à un côté du serveur</h3>
+<p>Sur un serveur à deux sockets, chaque socket a ses propres canaux mémoire. La NIC est branchée sur le contrôleur PCIe d'<strong>un</strong> socket.</p>
+<pre><code class="language-bash">cat /sys/class/net/eth0/device/numa_node
+numactl -H
+lstopo --of console
+</code></pre>
+<p>Si la NIC est sur le nœud 0 et ton application sur le nœud 1, chaque accès mémoire traverse l'interconnexion : quelques dizaines de ns de plus par accès, et de la bande passante consommée pour rien.</p>
+<blockquote>
+<p><strong>Règle de conception :</strong> une file, un cœur, un nœud NUMA.</p>
+</blockquote>
+<h3 id="iommu--le-gardien-des-accès-dma">IOMMU : le gardien des accès DMA</h3>
+<p>L'IOMMU joue le rôle de la MMU pour les périphériques : il traduit les adresses fournies par la NIC vers les vraies adresses physiques et vérifie les droits.</p>
+<ul>
+<li><strong>Sécurité</strong> : un périphérique ne peut pas lire ou écrire hors de la zone autorisée.</li>
+<li><strong>VFIO</strong> : permet de donner une carte réseau à un processus utilisateur (base du kernel bypass).</li>
+<li><strong>Prix</strong> : une traduction supplémentaire (cache IOTLB). Le mode <code>iommu=pt</code> réduit le coût mais retire une partie de la protection — ce n'est pas anodin.</li>
+</ul>
+<blockquote>
+<p>Une faute IOMMU dans <code>dmesg</code> est un bug de mapping ou une attaque, jamais « un détail de performance ».</p>
+</blockquote>
+<hr>
+<h2 id="-queues-rss-et-irq-p5">🔀 Queues, RSS et IRQ (P.5)</h2>
+<h3 id="limage-du-supermarché">L'image du supermarché</h3>
+<p>Une NIC moderne a plusieurs <strong>queues</strong> (parfois 64, 128…). Chaque queue a sa propre <strong>sonnette MSI-X</strong>, associée à un cœur par le système. Pour répartir, la NIC calcule un <strong>hash</strong> sur les en-têtes (souvent le quadruplet IP source/destination + port source/destination) et utilise une table, la <strong>RETA</strong>, pour transformer ce hash en numéro de file.</p>
+<pre class="mermaid">flowchart TD
+    P[&quot;Paquet entrant&quot;] --&gt; H[&quot;hash(IP src, IP dst, port src, port dst, protocole)&quot;]
+    H --&gt;|&quot;même résultat pour tous les paquets d&#x27;un même flux&quot;| R[&quot;RETA : hash → numéro de file&quot;]
+    R --&gt; F0[&quot;file 0 → IRQ 37 → cœur 0&quot;]
+    R --&gt; F1[&quot;file 1 → IRQ 38 → cœur 1&quot;]
+    R --&gt; F2[&quot;file 2 → IRQ 39 → cœur 2&quot;]
+    R --&gt; F3[&quot;file 3 → IRQ 40 → cœur 3&quot;]</pre>
+<p><strong>Conséquence capitale, souvent mal comprise :</strong> RSS répartit des <strong>flux</strong>, pas des paquets d'un même flux. Un flux TCP/UDP unique reste sur la même file (donc le même cœur) tant que la RETA ne change pas.</p>
+<blockquote>
+<p>Huit queues ne donnent pas huit cœurs à un flux : elles donnent huit cœurs à huit flux.</p>
+</blockquote>
+<h3 id="les-rôles-des-sigles-voisins">Les rôles des sigles voisins</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mécanisme</th>
+<th>Où il agit</th>
+<th>En une phrase</th>
+<th>Quand s'en servir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RSS</strong></td>
+<td>NIC, matériel</td>
+<td>hash matériel + RETA vers les files</td>
+<td>par défaut sur NIC multi-queues</td>
+</tr>
+<tr>
+<td><strong>RPS</strong></td>
+<td>noyau</td>
+<td>répartit les paquets d'une file vers d'autres cœurs</td>
+<td>quand la NIC a trop peu de queues ; coûte un passage entre cœurs</td>
+</tr>
+<tr>
+<td><strong>RFS</strong></td>
+<td>noyau</td>
+<td>envoie le flux vers le cœur qui l'a traité récemment</td>
+<td>localité cache pour beaucoup de flux</td>
+</tr>
+<tr>
+<td><strong>XPS</strong></td>
+<td>émission</td>
+<td>choisit la file Tx et le cœur selon le socket émetteur</td>
+<td>aligner émission et nœud NUMA</td>
+</tr>
+<tr>
+<td><strong>aRFS</strong></td>
+<td>NIC + noyau</td>
+<td>version matérielle de RFS</td>
+<td>si la NIC et le pilote le supportent</td>
+</tr>
+<tr>
+<td><strong>NAPI</strong></td>
+<td>pilote/noyau</td>
+<td>après la 1re IRQ, vide le ring par polling borné</td>
+<td>toujours, pour éviter la tempête d'IRQ</td>
+</tr>
+<tr>
+<td><strong>coalescing</strong></td>
+<td>NIC</td>
+<td>attend un délai ou N paquets avant l'IRQ</td>
+<td>débit bulk ; à réduire sur un flux critique</td>
+</tr>
+<tr>
+<td><strong>busy poll</strong></td>
+<td>socket/noyau</td>
+<td>le thread attend les paquets sans dormir</td>
+<td>cœur dédié, latence critique</td>
+</tr>
+</tbody>
+</table></div>
+<p>Vérifie la répartition avec <code>grep eth0 /proc/interrupts</code> :</p>
+<pre><code>           CPU0       CPU1       CPU2       CPU3
+ 37:  1 200 000          0          0          0   PCI-MSI-edge      eth0-TxRx-0
+ 38:          0    150 000          0          0   PCI-MSI-edge      eth0-TxRx-1
+ 39:          0          0    120 000          0   PCI-MSI-edge      eth0-TxRx-2
+ 40:          0          0          0    110 000   PCI-MSI-edge      eth0-TxRx-3
+</code></pre>
+<p>Ici, la file 0 concentre 1,2 million de paquets sur le CPU 0 : la NIC a 4 files, mais le répartiteur amont ou l'affinité des IRQ concentre tout sur un cœur.</p>
+<blockquote>
+<p><strong>Piège :</strong> <code>irqbalance</code> déplace périodiquement les IRQ pour équilibrer la charge. Sur un cœur critique, il peut défaire un placement soigneux en pleine session. Désactive-le pour les IRQ concernées ou exile-les explicitement.</p>
+</blockquote>
+<h3 id="napi-coalescing-et-busy-polling-en-trois-images">NAPI, coalescing et busy polling en trois images</h3>
+<ul>
+<li><strong>Sans NAPI</strong> : chaque paquet sonne à la porte → beaucoup d'IRQ, beaucoup de réveils, un CPU saturé pour rien.</li>
+<li><strong>Avec NAPI</strong> : la 1re sonnette fait entrer l'agent ; il coupe la sonnette et vide le tapis en boucle jusqu'à un budget (<code>net.core.netdev_budget</code>, ~300 paquets) puis rend la sonnette. Si le tapis n'est pas vide quand le budget est épuisé, <code>time_squeeze</code> augmente.</li>
+<li><strong>Coalescing</strong> : « je sonne quand j'ai 8 paquets ou après 50 µs ». Le débit et le CPU y gagnent, mais le premier paquet attend.</li>
+<li><strong>Busy polling</strong> : le thread regarde lui-même le tapis en boucle pendant un temps borné. Latence excellente, mais un cœur est occupé même sans trafic.</li>
+</ul>
+<hr>
+<h2 id="-le-noyau--la-douane-et-le-centre-de-tri-p6">🏛️ Le noyau : la douane et le centre de tri (P.6)</h2>
+<h3 id="ce-que-le-noyau-fait-pour-toi">Ce que le noyau fait pour toi</h3>
+<p>Quand tu utilises un socket classique, le noyau enchaîne pour chaque paquet : valider les en-têtes, chercher la route, appliquer les règles de pare-feu, tenir la connexion TCP (séquence, ACK, fenêtre, retransmission), copier les données dans le bon buffer, réveiller le processus.</p>
+<pre><code>chemin classique : plusieurs copies et plusieurs réveils
+
+ NIC ──DMA──► buffer Rx ──copie──► sk_buff ──IP/TCP──► socket buffer ──copie──► buffer applicatif
+</code></pre>
+<p>Chaque copie coûte de la bande passante mémoire et du temps CPU ; chaque changement de contexte coûte des caches froids et un TLB à recharger.</p>
+<h3 id="les-appels-système-et-les-réveils">Les appels système et les réveils</h3>
+<ul>
+<li><code>recv()</code> bloquant : si aucune donnée n'est prête, le processus s'endort ; à l'arrivée d'un paquet, le noyau le réveille via l'ordonnanceur (qui peut retarder ou migrer).</li>
+<li><code>recv()</code> avec <code>SO_BUSY_POLL</code> : le processus tourne dans le noyau en interrogeant la file pendant un temps borné, sans s'endormir.</li>
+<li><code>send()</code> : copie dans le buffer du socket, passage par la discipline de file (<code>qdisc</code>) et le pilote, puis DMA. Sur TCP, le noyau peut attendre un ACK, segmenter selon MSS ou retarder à cause de Nagle.</li>
+</ul>
+<h3 id="tcp-et-udp-sans-mythologie">TCP et UDP, sans mythologie</h3>
+<ul>
+<li><strong>TCP</strong> = contrat de fiabilité : ordre, ACK, retransmission, contrôle de congestion. Ce confort se paie en état par connexion, en ACK, en fenêtres et en délais de récupération. Pour un ordre de trading, on le garde souvent, mais on prépare les connexions à l'avance et on désactive Nagle (<code>TCP_NODELAY</code>).</li>
+<li><strong>UDP</strong> = carte postale : pas de connexion, pas de garantie, pas d'ordre. Parfait pour le market data multicast où l'application détecte un trou de séquence et récupère un snapshot. Ce n'est pas « plus rapide par magie » : c'est <strong>moins de travail garanti par le transport</strong>.</li>
+</ul>
+<h3 id="pourquoi-le-kernel-bypass-existe">Pourquoi le kernel bypass existe</h3>
+<p>Si le noyau coûte cher, pourquoi ne pas s'en passer ? Parce qu'il rend aussi des services : routage, pare-feu, TCP, sockets, comptabilité, sécurité, diagnostic. Le kernel bypass est donc un <strong>choix d'architecture</strong> : on gagne des microsecondes en échange de la responsabilité de ces services.</p>
+<hr>
+<h2 id="-mémoire--pages-tlb-hugepages-et-numa-p7">🧠 Mémoire : pages, TLB, hugepages et NUMA (P.7)</h2>
+<pre><code> adresse virtuelle                      table de pages                     adresse physique
+ 0x7f3a...  ──► [MMU] ──► PML4 → PUD → PMD → PTE ──►  DRAM (nœud 0 ou 1)
+                  ▲
+                  │
+               [ TLB : cache des traductions récentes ]
+</code></pre>
+<ul>
+<li><strong>Page</strong> standard = 4 Ko ; <strong>hugepage</strong> = 2 Mo ou 1 Go.</li>
+<li><strong>TLB</strong> : cache de traductions. Avec 512 entrées de 4 Ko → 2 Mo couverts ; avec 512 entrées de 2 Mo → 1 Go ; avec 512 entrées de 1 Go → 512 Go.</li>
+<li><strong>First-touch</strong> : une page physique est attribuée au nœud NUMA du cœur qui la touche <strong>la première fois</strong>. Alloue et touche tes buffers depuis le thread qui les utilisera.</li>
+<li><code>mlock</code> / <code>mlockall</code> empêchent le swap et le reclaim, mais ne choisissent pas le nœud NUMA.</li>
+<li><strong>Hugepages</strong> : à réserver tôt (<code>vm.nr_hugepages</code> ou paramètres de boot <code>default_hugepagesz=1G hugepagesz=1G hugepages=8</code>), puis vérifier <code>/proc/meminfo</code> (<code>HugePages_Total</code>, <code>HugePages_Free</code>).</li>
+</ul>
+<blockquote>
+<p>Un défaut de page ou un <em>page walk</em> sur le chemin critique coûte des centaines à des milliers de cycles.</p>
+</blockquote>
+<hr>
+<h2 id="-le-kernel-bypass-en-une-page-p8">⚡ Le kernel bypass en une page (P.8)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Chemin kernel (simple, observable, sécurisé)</th>
+<th>Chemin bypass (rapide, à construire)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NIC → DMA → ring → IRQ/NAPI → softirq → IP/TCP → socket → réveil → appli</td>
+<td>NIC → DMA → ring → polling → application (votre boucle)</td>
+</tr>
+<tr>
+<td>routage, pare-feu, TCP, outils inclus</td>
+<td>pas de routage, pas de pare-feu, pas de TCP : à vous</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="Chemin classique vs kernel bypass" src="diagrams/chemin-bypass.svg"></p>
+<h3 id="les-familles-doutils">Les familles d'outils</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approche</th>
+<th>Image</th>
+<th>Reste dans le kernel ?</th>
+<th>TCP fourni ?</th>
+<th>Effort</th>
+<th>Quand y penser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AF_XDP</strong></td>
+<td>guichet spécial avec rings partagés</td>
+<td>oui, via socket + XDP</td>
+<td>non</td>
+<td>moyen</td>
+<td>compromis perf/intégration</td>
+</tr>
+<tr>
+<td><strong>DPDK</strong></td>
+<td>vous devenez le chauffeur : pilote poll-mode en espace utilisateur</td>
+<td>non</td>
+<td>non</td>
+<td>très fort</td>
+<td>débit et latence max, équipe dédiée</td>
+</tr>
+<tr>
+<td><strong>RDMA / RoCE</strong></td>
+<td>écrire directement dans la mémoire d'une autre machine</td>
+<td>non (matériel dédié)</td>
+<td>non (verbs)</td>
+<td>très fort</td>
+<td>cluster maîtrisé, réseau dédié</td>
+</tr>
+<tr>
+<td><strong>Onload</strong></td>
+<td>bibliothèque qui imite les sockets et court-circuite le kernel</td>
+<td>partiellement</td>
+<td>oui (API socket)</td>
+<td>moyen</td>
+<td>appli déjà en sockets</td>
+</tr>
+<tr>
+<td><strong>eBPF / XDP</strong></td>
+<td>videur programmable à l'entrée</td>
+<td>oui, très tôt</td>
+<td>non</td>
+<td>moyen</td>
+<td>filtrage, politique, redirection, observabilité</td>
+</tr>
+<tr>
+<td><strong>io_uring</strong></td>
+<td>guichet plus rapide, mais toujours dans le kernel</td>
+<td>oui</td>
+<td>oui</td>
+<td>faible à moyen</td>
+<td>I/O et requêtes, rarement un paquet critique</td>
+</tr>
+<tr>
+<td><strong>VFIO</strong></td>
+<td>donner les clés de la NIC à un processus, sous garde IOMMU</td>
+<td>non</td>
+<td>non</td>
+<td>fort</td>
+<td>base technique de DPDK ou VM passthrough</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Le poll mode</strong> (commun à DPDK et certaines configs AF_XDP) : plus d'interruption, un cœur dédié vérifie en boucle les descripteurs. On gagne la latence de réveil, on paie un cœur consommé en permanence et de la chaleur.</p>
+<blockquote>
+<p><strong>Ce qu'un ingénieur expérimenté retient :</strong> le kernel bypass n'est pas « le réseau sans le noyau » : c'est un <strong>déplacement de responsabilités</strong> vers ton application. La bonne question n'est jamais « quel framework est le plus rapide ? » mais « quel budget de latence je dois tenir, avec quelles compétences, quelle observabilité et quel plan de secours ? ».</p>
+</blockquote>
+<hr>
+<h2 id="-lire-les-outils-sans-être-expert-p9">🔧 Lire les outils sans être expert (P.9)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Question à laquelle elle répond</th>
+<th>Ce qu'il faut regarder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ip -br link</code></td>
+<td>quelles interfaces, quel état ?</td>
+<td>UP/DOWN, vitesse</td>
+</tr>
+<tr>
+<td><code>ip -s link</code></td>
+<td>combien d'erreurs et de drops ?</td>
+<td>deltas de <code>RX/TX errors</code>, <code>dropped</code></td>
+</tr>
+<tr>
+<td><code>ethtool eth0</code></td>
+<td>vitesse, duplex, lien ?</td>
+<td><code>Speed</code>, <code>Duplex</code>, <code>Link detected</code></td>
+</tr>
+<tr>
+<td><code>ethtool -i eth0</code></td>
+<td>quel pilote, quel firmware ?</td>
+<td>version à archiver</td>
+</tr>
+<tr>
+<td><code>ethtool -l eth0</code></td>
+<td>combien de queues ?</td>
+<td><code>Combined</code> actuel vs max</td>
+</tr>
+<tr>
+<td><code>ethtool -x eth0</code></td>
+<td>comment le hash est-il réparti ?</td>
+<td>RETA, taille des files</td>
+</tr>
+<tr>
+<td><code>ethtool -g eth0</code></td>
+<td>quelle taille de ring ?</td>
+<td>actuel vs max</td>
+</tr>
+<tr>
+<td><code>ethtool -c eth0</code></td>
+<td>quel coalescing ?</td>
+<td><code>rx-usecs</code>, <code>adaptive-rx</code></td>
+</tr>
+<tr>
+<td><code>ethtool -S eth0</code></td>
+<td>compteurs du pilote</td>
+<td><strong>deltas</strong> de drops, misses, erreurs</td>
+</tr>
+<tr>
+<td><code>grep eth0 /proc/interrupts</code></td>
+<td>quelle file sur quel cœur ?</td>
+<td>déséquilibre évident</td>
+</tr>
+<tr>
+<td><code>cat /proc/net/softnet_stat</code></td>
+<td>le noyau suit-il le débit ?</td>
+<td>colonnes <code>dropped</code>, <code>time_squeeze</code> (hexadécimal)</td>
+</tr>
+<tr>
+<td><code>ss -tin</code></td>
+<td>état des sockets TCP</td>
+<td><code>cwnd</code>, <code>rtt</code>, <code>retrans</code>, <code>unacked</code></td>
+</tr>
+<tr>
+<td><code>numactl -H</code></td>
+<td>topologie NUMA</td>
+<td>nœuds, distances, mémoire libre</td>
+</tr>
+<tr>
+<td><code>cat /sys/class/net/eth0/device/numa_node</code></td>
+<td>nœud de la NIC</td>
+<td>doit correspondre à tes buffers</td>
+</tr>
+<tr>
+<td><code>perf stat -e cycles,instructions,cache-misses</code></td>
+<td>où passe le CPU ?</td>
+<td>ratios (IPC, misses), pas valeurs brutes</td>
+</tr>
+<tr>
+<td><code>tcpdump -i eth0 -c 100</code></td>
+<td>quels paquets circulent ?</td>
+<td>aveugle sur un chemin bypass</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Deux réflexes de lecture :</strong></p>
+<ol>
+<li><strong>Lis des deltas, pas des valeurs absolues.</strong> Un drop à 12 depuis le démarrage est bénin ; un drop qui passe de 12 à 12 500 en une minute est un incident.</li>
+<li><strong>Corrèle toujours un compteur avec le débit et le CPU au même instant.</strong> Un <code>time_squeeze</code> qui augmente pendant une rafale désigne un CPU qui ne vide pas le ring assez vite.</li>
+</ol>
+<hr>
+<h2 id="-manipulation-guidée--30-minutes-p10">🛠️ Manipulation guidée — 30 minutes (P.10)</h2>
+<p>Sur une machine Linux de test (VM ou machine dédiée, <strong>pas</strong> de production) :</p>
+<pre><code class="language-bash">IF=eth0   # remplacez par le nom de votre interface (voir ip -br link)
+
+# 1. Topologie matérielle
+lscpu | head -30
+lstopo --of console 2&gt;/dev/null || echo &quot;lstopo absent&quot;
+numactl -H
+cat &quot;/sys/class/net/$IF/device/numa_node&quot; 2&gt;/dev/null
+
+# 2. Interface et pilote
+ip -br link
+ip -s link
+ethtool &quot;$IF&quot; 2&gt;/dev/null | head -20
+ethtool -i &quot;$IF&quot; 2&gt;/dev/null
+ethtool -l &quot;$IF&quot; 2&gt;/dev/null
+ethtool -g &quot;$IF&quot; 2&gt;/dev/null
+ethtool -c &quot;$IF&quot; 2&gt;/dev/null
+ethtool -x &quot;$IF&quot; 2&gt;/dev/null | head -20
+
+# 3. Interruptions et noyau
+grep -E &quot;$IF|eth|mlx|ixgbe|ice&quot; /proc/interrupts
+cat /proc/net/softnet_stat
+ss -tin state established | head -20
+
+# 4. CPU et mémoire
+cat /proc/meminfo | grep -i huge
+cat /proc/cpuinfo | grep -m1 -E 'model name|flags' | cut -c1-160
+</code></pre>
+<p><strong>Questions à te poser après :</strong></p>
+<ol>
+<li>Combien de queues la NIC expose-t-elle, et combien de cœurs ?</li>
+<li>Sur quel cœur tombent les IRQ ? Y a-t-il un déséquilibre ?</li>
+<li>La NIC est-elle sur le même nœud NUMA que ta mémoire ?</li>
+<li>Le ring actuel est-il loin du maximum ? Le coalescing est-il activé ?</li>
+<li>Les hugepages sont-elles réservées ? Combien, sur quel nœud ?</li>
+<li>Si tu devais isoler un flux critique, quels cœurs réserverais-tu à l'IRQ, au polling, à l'appli et au système ?</li>
+</ol>
+<hr>
+<h2 id="-auto-évaluation-p11p12">🤔 Auto-évaluation (P.11–P.12)</h2>
+<p>Réponds sans regarder, puis vérifie.</p>
+<ol>
+<li>Pourquoi un paquet est-il déjà en mémoire avant que le noyau ne le sache ?</li>
+<li>Quelle est la différence entre un descripteur et un buffer ?</li>
+<li>Que se passe-t-il si le CPU ne rend pas les descripteurs assez vite ?</li>
+<li>Pourquoi un flux TCP unique n'utilise-t-il qu'un seul cœur même avec RSS ?</li>
+<li>Que signifie <code>time_squeeze</code> dans <code>/proc/net/softnet_stat</code> ?</li>
+<li>Pourquoi le coalescing peut-il améliorer le débit et dégrader le p99 ?</li>
+<li>Combien d'octets utiles par seconde transporte un lien 25 Gbit/s ?</li>
+<li>Combien de paquets par seconde de 64 octets tient un lien 10 Gbit/s ?</li>
+<li>Que calcule le BDP, et pourquoi un buffer trop petit plafonne-t-il le débit TCP ?</li>
+<li>Pourquoi le first-touch détermine-t-il le placement NUMA d'une page ?</li>
+<li>Que supprime et que fait perdre un kernel bypass ?</li>
+<li>Pourquoi l'IOMMU est-il indispensable au VFIO ?</li>
+<li>Quel est le piège de <code>irqbalance</code> sur un flux critique ?</li>
+<li>Pourquoi <code>tcpdump</code> est-il aveugle sur un chemin kernel bypass ?</li>
+</ol>
+<details class="answer"><summary>Voir les réponses</summary>
+<ol>
+<li>La NIC écrit la trame par <strong>DMA</strong>, puis met à jour un descripteur et avance l'index ; le noyau ne l'apprend qu'à l'IRQ suivante ou lors de son polling.</li>
+<li>Le <strong>descripteur</strong> est une petite fiche (16–32 o) qui décrit le buffer ; le <strong>buffer</strong> est la zone mémoire où la trame est écrite (souvent 2 Ko).</li>
+<li>Le ring se remplit ; la NIC n'a plus de buffer libre et <strong>jette</strong> les paquets suivants (drops matériels : <code>rx_missed_errors</code>, <code>rx_no_buffer_count</code>…).</li>
+<li>Le hash RSS se calcule sur le quadruplet du flux ; tous les paquets d'un même flux ont le même hash → même file → même cœur tant que la RETA ne change pas.</li>
+<li>Le pilote a atteint son budget de polling (<code>netdev_budget</code>) sans vider le ring : le CPU n'absorbe pas le débit ou les rafales.</li>
+<li>Le coalescing regroupe les interruptions (débit et CPU), mais retarde la notification du <strong>premier</strong> paquet du groupe → latence et p99 en hausse sur un flux peu dense.</li>
+<li><code>25 / 8 = 3,125 Go/s</code> = 3 125 000 000 octets utiles/s au maximum.</li>
+<li><code>10¹⁰ / (8 × 84) ≈ 14,88 Mpps</code> (84 = 64 o de trame + 20 o de surcoût sur le fil).</li>
+<li>Le BDP = débit × RTT, la quantité d'octets « en vol » nécessaire pour remplir le lien. Si la fenêtre est plus petite, l'émetteur attend les ACK et le débit est plafonné.</li>
+<li>La première écriture dans une page virtuelle attribue une page physique sur le nœud NUMA du cœur qui fait ce premier accès ; les accès suivants héritent de ce placement.</li>
+<li>Il supprime interruptions, changements de contexte et copies mémoire ; il fait perdre la pile TCP, le routage, le pare-feu, <code>tcpdump</code> et les compteurs standards, et déplace l'exploitation et la sécurité vers l'application.</li>
+<li>Parce que sans traduction IOMMU, un processus utilisateur qui pilote la NIC par DMA peut lire et écrire n'importe quelle adresse physique : ce serait un accès équivalent à root.</li>
+<li>Il déplace périodiquement les IRQ pour équilibrer la charge et peut détruire un placement soigneux en pleine session : désactive-le pour les IRQ critiques ou exile-les explicitement.</li>
+<li>Il capture les paquets qui traversent la pile réseau du noyau ; ceux qui sont traités en espace utilisateur par DPDK/AF_XDP ne passent pas par là.</li>
+</ol>
+</details>
+<hr>
+<h2 id="-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</h2>
+<ul>
+<li>Décrire le trajet d'un paquet de la fibre jusqu'à <code>recv()</code>.</li>
+<li>Expliquer le rôle de la NIC, du DMA, du ring, du descripteur, du buffer, de RSS, des IRQ, de NAPI, de NUMA et de l'IOMMU.</li>
+<li>Calculer un pps théorique et un BDP.</li>
+<li>Lire les commandes de base (<code>ethtool</code>, <code>/proc/interrupts</code>, <code>ss</code>, <code>numactl</code>) et savoir quoi regarder.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir (P.12) :</strong>
+- Un paquet est écrit en RAM par la NIC <strong>avant</strong> toute intervention du CPU ; le trajet est une succession de files, et le p99 est souvent la somme de leurs attentes.
+- RSS répartit des <strong>flux</strong> entre des files et des cœurs ; un flux unique reste sur un cœur, avec une IRQ, un ring et un nœud NUMA.
+- Le noyau fournit des services coûteux (copies, réveils, TCP, routage, sécurité) ; le kernel bypass les échange contre de la latence, à condition de les reconstruire et de les superviser.
+- Trois questions : <strong>où le paquet attend-il, qui le retient, combien de fois est-il copié ?</strong></p>
+</blockquote>
+<hr>
+<p><a href="index.html">← Index</a> · <a href="02-module-1-budget-latence.html">Module 1 →</a></p>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="index.html"><small>Sommaire</small>← Formation pédagogique</a><a class="next" href="02-module-1-budget-latence.html"><small>Chapitre suivant</small>Module 1 — Fondations et budget de latence →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass en pratique — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+<script src="../../assets/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      primaryColor: '#eef8f8',
+      primaryTextColor: '#172033',
+      primaryBorderColor: '#0e7c86',
+      lineColor: '#596579',
+      secondaryColor: '#fff7e8',
+      tertiaryColor: '#f7f9fc',
+      fontFamily: 'Segoe UI, Roboto, Arial, sans-serif',
+      fontSize: '14px'
+    }
+  });
+  mermaid.run({ querySelector: 'pre.mermaid' }).catch(function (err) {
+    console.error('Mermaid', err);
+  });
+})();
+</script>
+</body>
+</html>

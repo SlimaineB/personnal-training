@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité, capacité et runbook pour le trading.">
+<title>Module 1 — Fondations et budget de latence — Formation pédagogique Low-Latency Networking &amp; Kernel Bypass en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+
+/* Formation pédagogique */
+.pedago-breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.pedago-breadcrumb a{color:var(--teal-d)}
+.content img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px;margin:12px 0}
+.content details.answer{margin:8px 0 16px;border:1px solid var(--line);border-left:4px solid var(--amber);
+  border-radius:8px;padding:8px 12px 8px 12px;background:var(--amber-l)}
+.content details.answer>summary{cursor:pointer;font-weight:700;color:var(--amber)}
+.content details.answer[open]>summary{margin-bottom:6px}
+.content details.answer p{margin:.35em 0}
+.content details.answer p:last-child{margin-bottom:.15em}
+.content pre.mermaid{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:8px;padding:14px;margin:16px 0;overflow-x:auto;text-align:center;white-space:pre-wrap}
+.content pre.mermaid svg{max-width:100%;height:auto}
+.pedago-index .content>h1{font-size:22pt}
+@media screen and (max-width:900px){
+  .pedago-breadcrumb{font-size:13px}
+  .content img{padding:4px;border-radius:6px}
+  .content pre.mermaid{padding:10px}
+}
+@media print{
+  .pedago-breadcrumb{display:none!important}
+  .content pre.mermaid{break-inside:avoid;page-break-inside:avoid}
+  .content details.answer{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Low-Latency Networking &amp; Kernel Bypass <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement">⚠️ Avertissement</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">0 — Préliminaires : les bases réseau et kernel indispensables</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-le-trajet-dun-paquet-p1">🛣️ Le trajet d&#x27;un paquet (P.1)</a></li>
+<li><a href="01-preliminaires.html#-le-vocabulaire-en-clair-p2">📖 Le vocabulaire en clair (P.2)</a></li>
+<li><a href="01-preliminaires.html#-compter-comme-un-réseau--débits-tailles-pps-et-latence-p3">🧮 Compter comme un réseau : débits, tailles, pps et latence (P.3)</a></li>
+<li><a href="01-preliminaires.html#-la-carte-réseau-le-dma-et-le-bus-pcie-p4">🖧 La carte réseau, le DMA et le bus PCIe (P.4)</a></li>
+<li><a href="01-preliminaires.html#-queues-rss-et-irq-p5">🔀 Queues, RSS et IRQ (P.5)</a></li>
+<li><a href="01-preliminaires.html#-le-noyau--la-douane-et-le-centre-de-tri-p6">🏛️ Le noyau : la douane et le centre de tri (P.6)</a></li>
+<li><a href="01-preliminaires.html#-mémoire--pages-tlb-hugepages-et-numa-p7">🧠 Mémoire : pages, TLB, hugepages et NUMA (P.7)</a></li>
+<li><a href="01-preliminaires.html#-le-kernel-bypass-en-une-page-p8">⚡ Le kernel bypass en une page (P.8)</a></li>
+<li><a href="01-preliminaires.html#-lire-les-outils-sans-être-expert-p9">🔧 Lire les outils sans être expert (P.9)</a></li>
+<li><a href="01-preliminaires.html#-manipulation-guidée--30-minutes-p10">🛠️ Manipulation guidée — 30 minutes (P.10)</a></li>
+<li><a href="01-preliminaires.html#-auto-évaluation-p11p12">🤔 Auto-évaluation (P.11–P.12)</a></li>
+<li><a href="01-preliminaires.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 1 — Fondations et budget de latence</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-service-de-livraison">🚚 L&#x27;analogie du prof : le service de livraison</a></li>
+<li><a href="#-ce-que-mesurent-vraiment-latence-débit-et-jitter-1011">📐 Ce que mesurent vraiment latence, débit et jitter (1.0–1.1)</a></li>
+<li><a href="#-décomposer-le-chemin-et-poser-un-budget-11">🎯 Décomposer le chemin et poser un budget (1.1)</a></li>
+<li><a href="#-files-dattente-loi-de-little-et-intuition-des-percentiles-12">🧮 Files d&#x27;attente, loi de Little et intuition des percentiles (1.2)</a></li>
+<li><a href="#-mesurer-sans-se-tromper-1315">📏 Mesurer sans se tromper (1.3–1.5)</a></li>
+<li><a href="#-exercices-mentaux">🧠 Exercices mentaux</a></li>
+<li><a href="#-pièges-classiques">⚠️ Pièges classiques</a></li>
+<li><a href="#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-nic-pcie-irq.html">Module 2 — NIC, PCIe, DMA, queues et interruptions</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-nic-pcie-irq.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-le-problème-de-départ--où-va-le-paquet-avant-que-ton-code-le-voie-">❓ Le problème de départ : où va le paquet avant que ton code le voie ?</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-1-la-nic-est-un-pipeline-pas-une-prise">🔧 1. La NIC est un pipeline, pas une prise</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-2-descripteurs-rings-et-buffers--ne-pas-confondre">🎯 2. Descripteurs, rings et buffers : ne pas confondre</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-3-rss-rps-rfs-xps--qui-choisit-la-file-et-le-cœur-">🧭 3. RSS, RPS, RFS, XPS : qui choisit la file et le cœur ?</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-4-irq-msi-x-napi-coalescing-et-busy-polling">🔔 4. IRQ, MSI-X, NAPI, coalescing et busy polling</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-5-pcie-numa-et-iommu--le-matériel-autour-de-la-nic">🏭 5. PCIe, NUMA et IOMMU : le matériel autour de la NIC</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-6-diagnostiquer--les-commandes-et-leur-lecture">🩺 6. Diagnostiquer : les commandes et leur lecture</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-7-tp-2--auditer-la-répartition-des-queues-et-des-irq">🧪 7. TP 2 — Auditer la répartition des queues et des IRQ</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-pièges-classiques">⚠️ Pièges classiques</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-tcp-udp.html">Module 3 — TCP/UDP et tuning socket</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-tcp-udp.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-tcp-udp.html#-1-le-problème--pourquoi-tcp-peut-retarder-un-message-minuscule">🧩 1. Le problème : pourquoi TCP peut retarder un message minuscule</a></li>
+<li><a href="04-module-3-tcp-udp.html#-2-tcp-vs-udp--deux-contrats-pas-deux-vitesses">📜 2. TCP vs UDP : deux contrats, pas deux vitesses</a></li>
+<li><a href="04-module-3-tcp-udp.html#-3-le-coût-caché-du-handshake-et-des-connexions">🤝 3. Le coût caché du handshake et des connexions</a></li>
+<li><a href="04-module-3-tcp-udp.html#-4-bdp-fenêtres-et-congestion--pourquoi--le-lien-est-rapide-mais-le-débit-est-bas-">🚚 4. BDP, fenêtres et congestion : pourquoi « le lien est rapide mais le débit est bas »</a></li>
+<li><a href="04-module-3-tcp-udp.html#-5-les-options-socket-qui-changent-la-latence">⚙️ 5. Les options socket qui changent la latence</a></li>
+<li><a href="04-module-3-tcp-udp.html#-6-pacing-tsq-zerocopy-et-offloads">🧱 6. Pacing, TSQ, zerocopy et offloads</a></li>
+<li><a href="04-module-3-tcp-udp.html#-7-timestamping--mesurer-sans-se-mentir">📡 7. Timestamping : mesurer sans se mentir</a></li>
+<li><a href="04-module-3-tcp-udp.html#-8-diagnostiquer-un-flux-tcp-qui-déçoit">🩺 8. Diagnostiquer un flux TCP qui déçoit</a></li>
+<li><a href="04-module-3-tcp-udp.html#-9-tp-3--calculer-le-bdp-et-dimensionner-les-buffers">🧮 9. TP 3 — Calculer le BDP et dimensionner les buffers</a></li>
+<li><a href="04-module-3-tcp-udp.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="04-module-3-tcp-udp.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="04-module-3-tcp-udp.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-kernel-bypass.html">Module 4 — Kernel bypass et frameworks</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-kernel-bypass.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-le-problème-de-départ--où-part-le-temps-entre-la-nic-et-ton-code-">❓ Le problème de départ : où part le temps entre la NIC et ton code ?</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-1-ce-quon-gagne-ce-quon-perd">⚖️ 1. Ce qu&#x27;on gagne, ce qu&#x27;on perd</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-2-le-poll-mode--regarder-le-tapis-au-lieu-dattendre-la-sonnette">⚡ 2. Le poll mode : regarder le tapis au lieu d&#x27;attendre la sonnette</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-3-les-grandes-familles-de-frameworks">🧰 3. Les grandes familles de frameworks</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-4-mémoire-hugepages-mempool-et-batch">🧠 4. Mémoire, hugepages, mempool et batch</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-5-flow-steering-et-placement-des-flux">🎛️ 5. Flow steering et placement des flux</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-6-capacité--combien-de-cœurs-combien-de-paquets-">📊 6. Capacité : combien de cœurs, combien de paquets ?</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-7-tp-4--comparer-des-profils-de-capacité">🧪 7. TP 4 — Comparer des profils de capacité</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-8-observabilité-et-sécurité-dun-chemin-bypass">🩺 8. Observabilité et sécurité d&#x27;un chemin bypass</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-9-matrice-de-sélection">🧭 9. Matrice de sélection</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-10-concevoir-un-benchmark-qui-tient">🧾 10. Concevoir un benchmark qui tient</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-11-pièges-classiques">⚠️ 11. Pièges classiques</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="05-module-4-kernel-bypass.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-ptp.html">Module 5 — Horodatage, PTP et synchronisation</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-ptp.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-ptp.html#-1-le-problème---lheure--nexiste-pas-il-ny-a-que-des-horloges">🕰️ 1. Le problème : « l&#x27;heure » n&#x27;existe pas, il n&#x27;y a que des horloges</a></li>
+<li><a href="06-module-5-ptp.html#-2-comment-ptp-calcule-lécart--léchange-à-quatre-timestamps">🧮 2. Comment PTP calcule l&#x27;écart : l&#x27;échange à quatre timestamps</a></li>
+<li><a href="06-module-5-ptp.html#-3-bmca-transparent-clocks-et-boundary-clocks">🏆 3. BMCA, transparent clocks et boundary clocks</a></li>
+<li><a href="06-module-5-ptp.html#-4-phc-et-timestamping-matériel--dater-au-plus-près-du-fil">🎯 4. PHC et timestamping matériel : dater au plus près du fil</a></li>
+<li><a href="06-module-5-ptp.html#-5-holdover-pannes-et-sécurité">⏳ 5. Holdover, pannes et sécurité</a></li>
+<li><a href="06-module-5-ptp.html#-6-ptp-vs-ntp--ce-nest-pas--la-même-chose-en-mieux-">🆚 6. PTP vs NTP : ce n&#x27;est pas « la même chose en mieux »</a></li>
+<li><a href="06-module-5-ptp.html#-7-tp-5--lire-des-offsets-calculer-une-dérive-décider">🧪 7. TP 5 — Lire des offsets, calculer une dérive, décider</a></li>
+<li><a href="06-module-5-ptp.html#-8-mesurer-et-vérifier-sans-se-tromper">🩺 8. Mesurer et vérifier sans se tromper</a></li>
+<li><a href="06-module-5-ptp.html#-9-pièges-classiques">⚠️ 9. Pièges classiques</a></li>
+<li><a href="06-module-5-ptp.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="06-module-5-ptp.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-diagnostic.html">Module 6 — Capture, observabilité et diagnostic</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-diagnostic.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-diagnostic.html#-1-le-problème--un-symptôme-plusieurs-suspects">🕵️ 1. Le problème : un symptôme, plusieurs suspects</a></li>
+<li><a href="07-module-6-diagnostic.html#-2-les-niveaux-dobservabilité-et-leur-coût">🧱 2. Les niveaux d&#x27;observabilité et leur coût</a></li>
+<li><a href="07-module-6-diagnostic.html#-3-les-compteurs--que-regarder-comment-les-lire">🩺 3. Les compteurs : que regarder, comment les lire</a></li>
+<li><a href="07-module-6-diagnostic.html#-4-capturer-des-paquets-sans-se-tirer-une-balle-dans-le-pied">🧰 4. Capturer des paquets sans se tirer une balle dans le pied</a></li>
+<li><a href="07-module-6-diagnostic.html#-5-perf-ftrace-et-ebpf--voir-le-noyau-sans-le-noyer">🔬 5. perf, ftrace et eBPF : voir le noyau sans le noyer</a></li>
+<li><a href="07-module-6-diagnostic.html#-6-du-symptôme-à-la-preuve--la-méthode">🧭 6. Du symptôme à la preuve : la méthode</a></li>
+<li><a href="07-module-6-diagnostic.html#-7-playbooks-dincident-ciblés">📋 7. Playbooks d&#x27;incident ciblés</a></li>
+<li><a href="07-module-6-diagnostic.html#-8-atelier--analyser-une-trace-synthétique">🧪 8. Atelier — analyser une trace synthétique</a></li>
+<li><a href="07-module-6-diagnostic.html#-9-pièges-classiques">⚠️ 9. Pièges classiques</a></li>
+<li><a href="07-module-6-diagnostic.html#-10-quiz-de-sortie">🧠 10. Quiz de sortie</a></li>
+<li><a href="07-module-6-diagnostic.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-architecture.html">Module 7 — Architecture du chemin critique</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-architecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-architecture.html#-1-le-problème--le-chemin-le-plus-court-nest-pas-toujours-le-meilleur">🗺️ 1. Le problème : le chemin le plus court n&#x27;est pas toujours le meilleur</a></li>
+<li><a href="08-module-7-architecture.html#-2-les-briques-du-chemin-critique">🧩 2. Les briques du chemin critique</a></li>
+<li><a href="08-module-7-architecture.html#-3-architectures-de-référence-et-compromis">🏗️ 3. Architectures de référence et compromis</a></li>
+<li><a href="08-module-7-architecture.html#-4-redondance-et-domaines-de-panne--le-piège-des-fausses-garanties">🛡️ 4. Redondance et domaines de panne : le piège des fausses garanties</a></li>
+<li><a href="08-module-7-architecture.html#-5-multicast-de-production">📡 5. Multicast de production</a></li>
+<li><a href="08-module-7-architecture.html#-6-firewall-et-contrôle--hors-du-chemin-pas-dedans">🧱 6. Firewall et contrôle : hors du chemin, pas dedans</a></li>
+<li><a href="08-module-7-architecture.html#-7-temps-capacité-et-supervision-intégrés">⏱️ 7. Temps, capacité et supervision intégrés</a></li>
+<li><a href="08-module-7-architecture.html#-8-budget-de-latence-et-slo">🧮 8. Budget de latence et SLO</a></li>
+<li><a href="08-module-7-architecture.html#-9-atelier--auditer-une-conception">🧪 9. Atelier — auditer une conception</a></li>
+<li><a href="08-module-7-architecture.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="08-module-7-architecture.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="08-module-7-architecture.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-securite.html">Module 8 — Sécurité, isolation et durcissement</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-securite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-securite.html#-1-le-problème--penser-en-zones-et-en-frontières-pas-en-outils">🏰 1. Le problème : penser en zones et en frontières, pas en outils</a></li>
+<li><a href="09-module-8-securite.html#-2-isolation-en-profondeur--du-matériel-à-lapplication">🧅 2. Isolation en profondeur : du matériel à l&#x27;application</a></li>
+<li><a href="09-module-8-securite.html#-3-segmentation-réseau-et-plan-de-management">🌐 3. Segmentation réseau et plan de management</a></li>
+<li><a href="09-module-8-securite.html#-4-secrets-sessions-et-journalisation">🔐 4. Secrets, sessions et journalisation</a></li>
+<li><a href="09-module-8-securite.html#-5-chaîne-dapprovisionnement-ddos-et-kill-switch">📦 5. Chaîne d&#x27;approvisionnement, DDoS et kill switch</a></li>
+<li><a href="09-module-8-securite.html#-6-réponse-à-incident">🚨 6. Réponse à incident</a></li>
+<li><a href="09-module-8-securite.html#-7-atelier--auditer-une-configuration">🧪 7. Atelier — auditer une configuration</a></li>
+<li><a href="09-module-8-securite.html#-8-pièges-classiques">⚠️ 8. Pièges classiques</a></li>
+<li><a href="09-module-8-securite.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="09-module-8-securite.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="10-module-9-capacite.html">Module 9 — Capacité, benchmarks et validation</a>
+<ul class="toc-sub">
+<li><a href="10-module-9-capacite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="10-module-9-capacite.html#-1-le-problème--la-capacité-dun-restaurant-nest-pas--500-clients-">🍽️ 1. Le problème : la capacité d&#x27;un restaurant n&#x27;est pas « 500 clients »</a></li>
+<li><a href="10-module-9-capacite.html#-2-charge-ouverte-vs-charge-fermée--le-piège-numéro-un">🔁 2. Charge ouverte vs charge fermée : le piège numéro un</a></li>
+<li><a href="10-module-9-capacite.html#-3-lomission-coordonnée-coordinated-omission">🕳️ 3. L&#x27;omission coordonnée (coordinated omission)</a></li>
+<li><a href="10-module-9-capacite.html#-4-lire-les-percentiles-sans-se-raconter-dhistoires">📊 4. Lire les percentiles sans se raconter d&#x27;histoires</a></li>
+<li><a href="10-module-9-capacite.html#-5-théorie-des-files--pourquoi-ça-explose-près-de-100-">📐 5. Théorie des files : pourquoi ça explose près de 100 %</a></li>
+<li><a href="10-module-9-capacite.html#-6-capacité-sûre-marge-et-saturation-locale">🎯 6. Capacité sûre, marge et saturation locale</a></li>
+<li><a href="10-module-9-capacite.html#-7-construire-un-benchmark-reproductible">🧪 7. Construire un benchmark reproductible</a></li>
+<li><a href="10-module-9-capacite.html#-8-tp-6--modéliser-la-latence-de-queue-et-choisir-une-cible">🧮 8. TP 6 — Modéliser la latence de queue et choisir une cible</a></li>
+<li><a href="10-module-9-capacite.html#-9-exercices-supplémentaires">🧮 9. Exercices supplémentaires</a></li>
+<li><a href="10-module-9-capacite.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="10-module-9-capacite.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="10-module-9-capacite.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="11-module-10-runbook.html">Module 10 — Projet réel et runbook</a>
+<ul class="toc-sub">
+<li><a href="11-module-10-runbook.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="11-module-10-runbook.html#-1-le-problème--un-beau-système-que-personne-ne-sait-exploiter">✈️ 1. Le problème : un beau système que personne ne sait exploiter</a></li>
+<li><a href="11-module-10-runbook.html#-2-le-dossier-de-conception-et-ses-livrables">📦 2. Le dossier de conception et ses livrables</a></li>
+<li><a href="11-module-10-runbook.html#-3-sli-slo-budget-derreur-et-burn-rate">🎯 3. SLI, SLO, budget d&#x27;erreur et burn rate</a></li>
+<li><a href="11-module-10-runbook.html#-4-le-runbook-exploitable">📘 4. Le runbook exploitable</a></li>
+<li><a href="11-module-10-runbook.html#-5-gestion-dincident">🚨 5. Gestion d&#x27;incident</a></li>
+<li><a href="11-module-10-runbook.html#-6-rollback-migration-et-réversibilité">🔄 6. Rollback, migration et réversibilité</a></li>
+<li><a href="11-module-10-runbook.html#-7-coût-total-et-arbitrages">💰 7. Coût total et arbitrages</a></li>
+<li><a href="11-module-10-runbook.html#-8-post-mortem-et-amélioration-continue">📝 8. Post-mortem et amélioration continue</a></li>
+<li><a href="11-module-10-runbook.html#-9-atelier--valider-un-dossier-et-un-runbook">🧪 9. Atelier — valider un dossier et un runbook</a></li>
+<li><a href="11-module-10-runbook.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="11-module-10-runbook.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="11-module-10-runbook.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="12-examen-annexes.html">Examen final et annexes — s&#x27;entraîner et réviser</a>
+<ul class="toc-sub">
+<li><a href="12-examen-annexes.html#-mode-demploi">📖 Mode d&#x27;emploi</a></li>
+<li><a href="12-examen-annexes.html#-1-format-et-stratégie">🎯 1. Format et stratégie</a></li>
+<li><a href="12-examen-annexes.html#-2-partie-1--questions-de-compréhension-corrigé">🧠 2. Partie 1 — Questions de compréhension (corrigé)</a></li>
+<li><a href="12-examen-annexes.html#-3-partie-2--analyse-et-calcul-corrigés">🧮 3. Partie 2 — Analyse et calcul (corrigés)</a></li>
+<li><a href="12-examen-annexes.html#-4-partie-3--études-de-cas-corrigés">🧩 4. Partie 3 — Études de cas (corrigés)</a></li>
+<li><a href="12-examen-annexes.html#-5-annexe-a--glossaire-essentiel">📚 5. Annexe A — Glossaire essentiel</a></li>
+<li><a href="12-examen-annexes.html#-6-annexe-b--checklists">✅ 6. Annexe B — Checklists</a></li>
+<li><a href="12-examen-annexes.html#-7-annexe-c--aide-mémoire-commandes">🛠️ 7. Annexe C — Aide-mémoire commandes</a></li>
+<li><a href="12-examen-annexes.html#-8-plan-de-révision-sur-7-jours">🗓️ 8. Plan de révision sur 7 jours</a></li>
+<li><a href="12-examen-annexes.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 1 — Fondations et budget de latence</span></p>
+<h1 id="module-1--fondations-et-budget-de-latence">Module 1 — Fondations et budget de latence</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-service-de-livraison">🚚 L&#x27;analogie du prof : le service de livraison</a></li>
+<li><a href="#-ce-que-mesurent-vraiment-latence-débit-et-jitter-1011">📐 Ce que mesurent vraiment latence, débit et jitter (1.0–1.1)</a></li>
+<li><a href="#-décomposer-le-chemin-et-poser-un-budget-11">🎯 Décomposer le chemin et poser un budget (1.1)</a></li>
+<li><a href="#-files-dattente-loi-de-little-et-intuition-des-percentiles-12">🧮 Files d&#x27;attente, loi de Little et intuition des percentiles (1.2)</a></li>
+<li><a href="#-mesurer-sans-se-tromper-1315">📏 Mesurer sans se tromper (1.3–1.5)</a></li>
+<li><a href="#-exercices-mentaux">🧠 Exercices mentaux</a></li>
+<li><a href="#-pièges-classiques">⚠️ Pièges classiques</a></li>
+<li><a href="#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li></ul></details>
+<blockquote>
+<p><a href="01-preliminaires.html">← Chapitre 0</a> · <a href="index.html">Index</a> · <a href="03-module-2-nic-pcie-irq.html">Module 2 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu vas apprendre à <strong>décomposer une latence</strong> en étapes mesurables, à distinguer <strong>latence, débit, jitter et tail latency</strong>, et à construire un <strong>budget de latence</strong> par composant. Objectif : ne plus optimiser au hasard.</p>
+<p><strong>Durée</strong> : 4 h · <strong>TP associé</strong> : TP 1 (budget et percentiles).</p>
+<hr>
+<h2 id="-lanalogie-du-prof--le-service-de-livraison">🚚 L'analogie du prof : le service de livraison</h2>
+<p>Imagine un service de livraison de colis :</p>
+<ul>
+<li><strong>Préparer</strong> un colis (emballer, étiqueter) prend 5 minutes → c'est le <strong>temps de service</strong>.</li>
+<li>Mais si 200 colis attendent devant l'ouvrier, le client attendra peut-être 2 heures → c'est le <strong>temps d'attente dans une file</strong>.</li>
+<li>La moyenne de préparation (5 minutes) ne dit rien de ce que vit le client (2 heures).</li>
+</ul>
+<p>En réseau, c'est pareil : un paquet subit des <strong>services</strong> (décodage, décision) et des <strong>attentes</strong> (dans le ring de la NIC, dans le socket, dans la file applicative). La latence totale = <strong>somme des services + somme des attentes</strong>.</p>
+<pre class="mermaid">flowchart LR
+    S1[&quot;Service&lt;br/&gt;décodage&lt;br/&gt;qq µs&quot;] --&gt; W1[&quot;Attente&lt;br/&gt;dans le ring&lt;br/&gt;µs à ms&quot;]
+    W1 --&gt; S2[&quot;Service&lt;br/&gt;décision&lt;br/&gt;qq µs&quot;]
+    S2 --&gt; W2[&quot;Attente&lt;br/&gt;buffer socket&lt;br/&gt;µs à ms&quot;]
+    W2 --&gt; S3[&quot;Service&lt;br/&gt;émission&lt;br/&gt;qq µs&quot;]
+    style W1 fill:#fff7e8,stroke:#9a5b06
+    style W2 fill:#fff7e8,stroke:#9a5b06</pre>
+<blockquote>
+<p>Le p99 raconte les moments où une file s'est formée. C'est souvent l'addition de plusieurs petites attentes qui domine le total.</p>
+</blockquote>
+<hr>
+<h2 id="-ce-que-mesurent-vraiment-latence-débit-et-jitter-1011">📐 Ce que mesurent vraiment latence, débit et jitter (1.0–1.1)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Grandeur</th>
+<th>Définition simple</th>
+<th>Exemple</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Latence</strong></td>
+<td>Temps entre un événement et son effet observable</td>
+<td>tick reçu → ordre envoyé</td>
+<td>ne pas dire <em>laquelle</em> on mesure</td>
+</tr>
+<tr>
+<td><strong>Débit</strong></td>
+<td>Événements ou octets traités par seconde</td>
+<td>1 Mpps, 10 Gbit/s</td>
+<td>un débit énorme peut cacher une latence pourrie</td>
+</tr>
+<tr>
+<td><strong>Jitter</strong></td>
+<td>Variation rapide de la latence autour de sa tendance</td>
+<td>100 µs de moyenne, entre 80 et 800 µs</td>
+<td>une moyenne stable peut cacher un gros jitter</td>
+</tr>
+<tr>
+<td><strong>Tail latency</strong></td>
+<td>Latence des percentiles élevés (p99, p999, p9999)</td>
+<td>p99 = 10 ms</td>
+<td>une moyenne de 100 µs n'est pas « un système à 100 µs »</td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>Temps de traitement effectif</td>
+<td>décodage 5 µs</td>
+<td>optimiser le code si la file domine = mauvais poste</td>
+</tr>
+<tr>
+<td><strong>Attente</strong></td>
+<td>Temps passé dans une file</td>
+<td>2 ms dans un socket buffer</td>
+<td>c'est souvent là que se joue le p99</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="le-p99-expliqué-simplement">Le p99, expliqué simplement</h3>
+<p>Le <strong>p99</strong> est le délai en dessous duquel tombent 99 % des mesures. Si un système a 100 µs de moyenne et 10 ms au p99, alors <strong>une fois sur cent</strong>, l'ordre part avec 10 ms de retard : inacceptable pour un trader.</p>
+<pre class="mermaid">xychart-beta
+    title &quot;Distribution de latence — la moyenne cache la queue&quot;
+    x-axis &quot;Latence&quot; [&quot;50µs&quot;, &quot;100µs&quot;, &quot;200µs&quot;, &quot;500µs&quot;, &quot;1ms&quot;, &quot;2ms&quot;, &quot;5ms&quot;, &quot;10ms&quot;]
+    y-axis &quot;Part des paquets (%)&quot; 0 --&gt; 60
+    bar [5, 50, 25, 12, 5, 2, 0.9, 0.1]</pre>
+<hr>
+<h2 id="-décomposer-le-chemin-et-poser-un-budget-11">🎯 Décomposer le chemin et poser un budget (1.1)</h2>
+<p>Un événement de marché traverse une chaîne de domaines : support physique et switches, carte réseau, bus PCIe, noyau ou chemin de contournement, puis application (décodage, carnet d'ordres, décision, risque, sérialisation, émission).</p>
+<p>Poser un <strong>budget de latence</strong>, c'est attribuer à chaque étage une enveloppe chiffrée, un propriétaire, un instrument de mesure et une marge, puis vérifier que la somme reste sous l'objectif global.</p>
+<h3 id="exemple-chiffré--budget-de-500-µs-pour-un-flux-dordres">Exemple chiffré : budget de 500 µs pour un flux d'ordres</h3>
+<pre class="mermaid">gantt
+    title Budget de latence — 500 µs entre réception du tick et envoi de l&#x27;ordre
+    dateFormat X
+    axisFormat %L µs
+    section Chemin
+    Propagation + switches :a1, 0, 60
+    Réception NIC + PCIe   :a2, after a1, 80
+    Pile réseau + remontée :a3, after a2, 90
+    Logique applicative    :a4, after a3, 200
+    Sérialisation + émission :a5, after a4, 40
+    Marge rafales          :a6, after a5, 30</pre>
+<p><img alt="Budget de latence — exemple de 500 µs" src="diagrams/budget-latence.svg"></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étage</th>
+<th style="text-align: right;">Budget</th>
+<th>Ce qui s'y passe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Propagation + switches</td>
+<td style="text-align: right;">60 µs</td>
+<td>signal dans les câbles et switchs</td>
+</tr>
+<tr>
+<td>Réception NIC + PCIe</td>
+<td style="text-align: right;">80 µs</td>
+<td>DMA, écriture en RAM, bus PCIe</td>
+</tr>
+<tr>
+<td>Pile réseau + remontée</td>
+<td style="text-align: right;">90 µs</td>
+<td>noyau, socket, réveil du processus</td>
+</tr>
+<tr>
+<td>Logique applicative + risque</td>
+<td style="text-align: right;">200 µs</td>
+<td>décodage, carnet, décision, contrôle des risques</td>
+</tr>
+<tr>
+<td>Sérialisation + émission</td>
+<td style="text-align: right;">40 µs</td>
+<td>préparation du paquet, envoi vers la NIC</td>
+</tr>
+<tr>
+<td><strong>Marge rafales</strong></td>
+<td style="text-align: right;"><strong>30 µs</strong></td>
+<td>imprévus</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>500 µs</strong></td>
+<td>objectif de bout en bout</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pourquoi c'est utile :</strong> si le p99 passe de 450 µs à 1,2 ms, tu peux interroger chaque étage avec <strong>sa</strong> métrique et voir lequel a consommé la marge. Sans budget, on optimise au hasard et on déplace souvent le goulot.</p>
+<p>Un budget s'écrit en <strong>distribution</strong>, pas seulement en moyenne :</p>
+<blockquote>
+<p>« p50 &lt; 150 µs, p99 &lt; 500 µs, p999 &lt; 1 ms », avec la charge, la fenêtre et la topologie associées.</p>
+</blockquote>
+<hr>
+<h2 id="-files-dattente-loi-de-little-et-intuition-des-percentiles-12">🧮 Files d'attente, loi de Little et intuition des percentiles (1.2)</h2>
+<h3 id="loi-de-little">Loi de Little</h3>
+<pre><code>L = λ × W
+</code></pre>
+<ul>
+<li><code>L</code> : nombre moyen d'éléments dans le système ;</li>
+<li><code>λ</code> : débit moyen (événements/s) ;</li>
+<li><code>W</code> : temps moyen passé dans le système.</li>
+</ul>
+<p><strong>Exemple de cohérence :</strong> une file de réception contient 4 Mo et le débit est de 1,25 Go/s (10 Gbit/s) → temps moyen de vidange ≈ <code>4 Mo / 1,25 Go/s ≈ 3,2 ms</code>. Si l'application prétend traiter en 300 µs, il y a contradiction : soit le débit réel est plus faible, soit la file n'est pas vidée au rythme annoncé, soit la mesure ne couvre pas le même périmètre.</p>
+<p>La loi de Little ne prouve pas la cause, mais elle signale vite une incohérence.</p>
+<h3 id="théorie-des-files--pourquoi-ça-explose-près-de-100-">Théorie des files : pourquoi ça explose près de 100 %</h3>
+<p>Notons <code>ρ</code> (rho) l'utilisation moyenne d'un serveur = débit / capacité de service. Dans le modèle simple M/M/1 :</p>
+<pre><code>Wq = ρ / (1 − ρ) × (1/μ)
+</code></pre>
+<p>où <code>1/μ</code> est le temps de service moyen. Avec un service de 10 µs :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Utilisation ρ</th>
+<th style="text-align: right;">Attente moyenne</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">50 %</td>
+<td style="text-align: right;">10 µs</td>
+</tr>
+<tr>
+<td style="text-align: right;">90 %</td>
+<td style="text-align: right;">90 µs</td>
+</tr>
+<tr>
+<td style="text-align: right;">95 %</td>
+<td style="text-align: right;">190 µs</td>
+</tr>
+<tr>
+<td style="text-align: right;">99 %</td>
+<td style="text-align: right;">990 µs</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="mermaid">xychart-beta
+    title &quot;Attente moyenne vs utilisation (service = 10 µs)&quot;
+    x-axis &quot;Utilisation (%)&quot; [50, 75, 90, 95, 99]
+    y-axis &quot;Attente (µs)&quot; 0 --&gt; 1000
+    line [10, 30, 90, 190, 990]</pre>
+<p><strong>Le modèle M/D/1</strong> (temps de service constant) divise l'attente par environ 2 : 45 µs à 90 % au lieu de 90 µs. Leçon d'ingénierie : <strong>réduire la variance du temps de service</strong> (préallocation, pas d'allocation dynamique, lots bornés) rapporte souvent plus qu'augmenter le débit nominal.</p>
+<h3 id="files-en-cascade">Files en cascade</h3>
+<pre><code>paquet ──► [ ring NIC ] ──► [ file noyau ] ──► [ socket buffer ] ──► [ file appli ]
+</code></pre>
+<p>Le p99 final reflète le <strong>premier étage saturé</strong>. Mesurer la profondeur de chaque file et son débit est souvent plus instructif qu'un profil CPU.</p>
+<hr>
+<h2 id="-mesurer-sans-se-tromper-1315">📏 Mesurer sans se tromper (1.3–1.5)</h2>
+<h3 id="combien-déchantillons-">Combien d'échantillons ?</h3>
+<p>La précision d'un percentile dépend du nombre d'observations :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Objectif</th>
+<th>Ordre de grandeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p99</td>
+<td>au moins quelques milliers d'échantillons ; 100 c'est très bruité</td>
+</tr>
+<tr>
+<td>p99.9</td>
+<td>viser ~1 million d'échantillons pour une garantie sérieuse</td>
+</tr>
+</tbody>
+</table></div>
+<p>Conserve toujours <strong>l'effectif</strong> à côté du percentile : un p99 calculé minute par minute sur 6 000 messages est bruité ; un p99 horaire lisse un incident de 30 secondes.</p>
+<h3 id="le-piège-majeur--la-coordinated-omission">Le piège majeur : la coordinated omission</h3>
+<p>Un générateur en boucle <strong>fermée</strong> envoie une requête, attend la réponse, puis envoie la suivante. Si le système gèle 100 ms, aucune requête n'est planifiée pendant ce gel : les requêtes qui <strong>auraient dû</strong> partir ne sont jamais comptées, et la queue est sous-estimée de plusieurs ordres de grandeur.</p>
+<pre class="mermaid">sequenceDiagram
+    participant G as Générateur fermé
+    participant S as Système
+    Note over G,S: t = 0 ms
+    G-&gt;&gt;S: requête 1
+    S--&gt;&gt;G: réponse en 1 ms
+    G-&gt;&gt;S: requête 2
+    S--&gt;&gt;G: réponse en 1 ms
+    Note over S: gel de 100 ms (aucune requête envoyée !)
+    G-&gt;&gt;S: requête 3 après le gel
+    S--&gt;&gt;G: réponse en 1 ms
+    Note over G: La mesure naïve annonce p99 = 1 ms.
+    Note over G: En réalité, des requêtes auraient attendu ~100 ms.</pre>
+<p><strong>Le remède : la charge ouverte.</strong> Le générateur planifie les envois à des instants fixes :</p>
+<pre><code>t_i = t_0 + i / λ
+</code></pre>
+<p>indépendamment des réponses. Si le service ralentit, les requêtes continuent d'arriver et la file grandit → la vraie dégradation est révélée.</p>
+<p>Vérifie aussi que le générateur tient sa propre cadence (CPU, dérive d'émission, ses propres files). Documente toujours si un percentile est <strong>corrigé</strong> ou <strong>brut</strong>, et ne compare jamais un chiffre corrigé avec un chiffre brut.</p>
+<h3 id="les-pièges-statistiques-classiques">Les pièges statistiques classiques</h3>
+<ul>
+<li>❌ <strong>Moyenner des percentiles</strong> : le p99 moyen de dix machines n'est pas le p99 global. Seuls des histogrammes fusionnables (HDRHistogram, DDSketch, t-digest, buckets identiques) le permettent.</li>
+<li>❌ <strong>Comparer des fenêtres ou des charges différentes.</strong></li>
+<li>❌ <strong>Oublier le warm-up</strong> (montée en charge où caches, connexions et JIT se stabilisent).</li>
+<li>❌ <strong>Confondre corrélation et causalité</strong> : un gain peut venir d'un changement de charge, pas du réglage.</li>
+</ul>
+<h3 id="les-quatre-domaines-de-temps">Les quatre domaines de temps</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Horloge</th>
+<th>Usage</th>
+<th>Attention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>TSC</strong></td>
+<td>compteur de cycles CPU</td>
+<td>vérifier constance et synchro entre sockets</td>
+</tr>
+<tr>
+<td><strong>CLOCK_MONOTONIC</strong></td>
+<td>durées locales</td>
+<td>ne saute pas</td>
+</tr>
+<tr>
+<td><strong>CLOCK_REALTIME</strong></td>
+<td>heure murale</td>
+<td>peut sauter (NTP, leap second)</td>
+</tr>
+<tr>
+<td><strong>PHC</strong></td>
+<td>horloge matérielle de la NIC</td>
+<td>détaillée au module 5</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Comparer deux temps issus de domaines différents sans conversion produit des <strong>latences négatives</strong> ou des distributions absurdes.</p>
+</blockquote>
+<h3 id="protocole-de-mesure-minimal-7-points">Protocole de mesure minimal (7 points)</h3>
+<ol>
+<li>Définir exactement la latence mesurée (service, ingestion, aller-retour) et ses bornes.</li>
+<li>Nommer chaque point de capture (timestamp NIC, entrée noyau, entrée/sortie applicative, réponse).</li>
+<li>Documenter la charge (débit, profil de rafale, tailles, mélange, pertes, durée des paliers).</li>
+<li>Documenter les horloges (source, offset, dérive, holdover).</li>
+<li>Fixer boucle ouverte, fréquence, durée, warm-up et répétitions.</li>
+<li>Archiver les versions (noyau, pilote, firmware, CPU, Turbo, NUMA, IRQ, switch, MTU).</li>
+<li>Publier percentiles, histogramme, dépassements, distribution par cœur/queue/flux, et <strong>incertitude</strong>.</li>
+</ol>
+<blockquote>
+<p>Un même débit moyen injecté selon trois profils (régulier, poissonnien, rafales d'1 ms) donne des p99 très différents. Caractérise les <strong>profils</strong>, pas seulement la moyenne.</p>
+</blockquote>
+<hr>
+<h2 id="-exercices-mentaux">🧠 Exercices mentaux</h2>
+<p><strong>1.</strong> Un système a une latence moyenne de 100 µs et un p99 de 10 ms. Un trader dit « mon système est à 100 µs ». A-t-il raison ?</p>
+<blockquote>
+<p><strong>Réponse :</strong> Non. Une fois sur cent, l'ordre part avec 10 ms de retard. Le p99 raconte la vraie expérience.</p>
+</blockquote>
+<p><strong>2.</strong> Un service de 10 µs tourne à 90 % d'utilisation. Quelle est l'attente moyenne (modèle M/M/1) ? Et à 95 % ?</p>
+<blockquote>
+<p><strong>Réponse :</strong> À 90 % : 90 µs. À 95 % : 190 µs. Chaque point au-delà de 90 % coûte de plus en plus cher.</p>
+</blockquote>
+<p><strong>3.</strong> Combien d'échantillons pour un p999 sérieux ? Et pourquoi un p99 sur 100 messages est-il trompeur ?</p>
+<blockquote>
+<p><strong>Réponse :</strong> De l'ordre d'un million pour un p999 avec une bonne garantie. Sur 100 messages, un p99 repose sur ~1 point : c'est du bruit.</p>
+</blockquote>
+<p><strong>4.</strong> Pourquoi un générateur en boucle fermée sous-estime-t-il la queue ?</p>
+<blockquote>
+<p><strong>Réponse :</strong> Pendant un gel, il n'envoie rien. Il ne compte donc pas les requêtes qui auraient dû attendre. C'est l'omission coordonnée (coordinated omission). La charge ouverte corrige cela.</p>
+</blockquote>
+<p><strong>5.</strong> Tu mesures une latence avec une horloge CLOCK_REALTIME pendant un ajustement NTP. Que peux-tu obtenir ?</p>
+<blockquote>
+<p><strong>Réponse :</strong> Des latences négatives ! Il faut utiliser une horloge monotone pour les durées, ou un domaine de temps cohérent.</p>
+</blockquote>
+<hr>
+<h2 id="-pièges-classiques">⚠️ Pièges classiques</h2>
+<ul>
+<li>Optimiser le code de 20 µs alors qu'un message attend 2 ms dans un buffer de socket.</li>
+<li>Moyenner des percentiles ou comparer des mesures dont on ignore l'effectif.</li>
+<li>Utiliser une charge en boucle fermée sans s'en rendre compte.</li>
+<li>Additionner des p99 entre étages : on additionne des temps <strong>sur un même message</strong>, pas des percentiles.</li>
+<li>Oublier le warm-up, ou comparer un p99 minute à un p99 horaire.</li>
+</ul>
+<hr>
+<h2 id="-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</h2>
+<ul>
+<li>Décomposer une latence de bout en bout et poser un budget par étage avec marge.</li>
+<li>Expliquer la différence entre service et attente, et pourquoi le p99 compte plus que la moyenne.</li>
+<li>Utiliser la loi de Little comme contrôle de cohérence et la théorie des files pour anticiper l'explosion près de 100 %.</li>
+<li>Mesurer honnêtement : charge ouverte, échantillons suffisants, horloges cohérentes, protocole documenté.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir :</strong>
+La latence est une distribution et un budget de bout en bout. Sépare temps de service et temps d'attente, surveille la profondeur des files, mesure en charge ouverte avec des timestamps prévus pour corriger l'omission coordonnée, et documente horloges, effectifs et versions avant de comparer quoi que ce soit.</p>
+</blockquote>
+<hr>
+<p><a href="01-preliminaires.html">← Chapitre 0</a> · <a href="index.html">Index</a> · <a href="03-module-2-nic-pcie-irq.html">Module 2 →</a></p>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="01-preliminaires.html"><small>Chapitre précédent</small>← 0 — Préliminaires : les bases réseau et kernel indispensables</a><a class="next" href="03-module-2-nic-pcie-irq.html"><small>Chapitre suivant</small>Module 2 — NIC, PCIe, DMA, queues et interruptions →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass en pratique — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+<script src="../../assets/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      primaryColor: '#eef8f8',
+      primaryTextColor: '#172033',
+      primaryBorderColor: '#0e7c86',
+      lineColor: '#596579',
+      secondaryColor: '#fff7e8',
+      tertiaryColor: '#f7f9fc',
+      fontFamily: 'Segoe UI, Roboto, Arial, sans-serif',
+      fontSize: '14px'
+    }
+  });
+  mermaid.run({ querySelector: 'pre.mermaid' }).catch(function (err) {
+    console.error('Mermaid', err);
+  });
+})();
+</script>
+</body>
+</html>

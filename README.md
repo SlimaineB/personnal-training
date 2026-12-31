@@ -2,7 +2,7 @@
 
 Site : https://slimaineb.github.io/personnal-training/
 
-Seize cours approfondis en français, chacun disponible en version condensée (parcours essentiel de 2 à 4 heures), en version complète imprimable (une page) et en version éclatée par chapitre, avec TP guidés, examen final et annexes. Le portail s'appuie sur un catalogue unique, catégorisé et recherchable, conçu pour accueillir des centaines de contenus.
+Seize cours approfondis en français, chacun disponible en version condensée (parcours essentiel de 2 à 4 heures), en version complète imprimable (une page) et en version éclatée par chapitre, avec TP guidés, examen final et annexes. Les cours déjà migrés disposent aussi d'une **formation pédagogique illustrée** (analogies, exemples chiffrés, exercices, diagrammes Mermaid et SVG), accessible par un bouton dédié. Le portail s'appuie sur un catalogue unique, catégorisé et recherchable, conçu pour accueillir des centaines de contenus.
 
 ## Cours disponibles
 
@@ -33,6 +33,12 @@ Chaque cours comporte une version condensée pensée comme un parcours essentiel
 
 Le portail propose une recherche plein texte, des filtres par catégorie et un menu latéral groupé et recherchable. Le catalogue est exporté dans `catalog.json`.
 
+Formations pédagogiques disponibles pour l'instant (les autres cours seront migrés progressivement) :
+
+- [CPU & HFT — formation pédagogique](https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/index.html)
+- [Low-Latency Networking & Kernel Bypass — formation pédagogique](https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/index.html)
+- [Mémoire Linux & cgroups — formation pédagogique](https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/index.html)
+
 ## Structure du dépôt
 
 - `catalog.py` : source de vérité du catalogue (cours, catégories, métadonnées du portail, configs de build, recherche et export JSON). Ajouter un contenu ici le publie dans les cartes, filtres et menus.
@@ -40,6 +46,8 @@ Le portail propose une recherche plein texte, des filtres par catégorie et un m
 - `catalog.json` : export JSON du catalogue (généré).
 - `build.py` : génère le cours DevSecOps (`formation-devsecops.html`, `formation-devsecops-condense.html`, `formation-devsecops.md`, `modules/`), le portail `index.html` et `catalog.json`.
 - `build_course.py` : génère les cours multi-chapitres déclarés dans `catalog.py` (`hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups`, `linux-reseau`, `ia-aiops`, `monitoring-sre`, `python`, `rust`, `cpp-hft`, `ckne`, `cks`, `identites-pki`, `securite-runtime-ebpf`, `iac-policy`) : page d'accueil, version condensée, pages par chapitre et version complète.
+- `build_pedagogique.py` : génère les pages HTML des formations pédagogiques à partir des sources `<cours>/pedagogique/*.md` (diagrammes Mermaid rendus côté navigateur avec `assets/mermaid.min.js`, liens SVG relatifs, encadrés d'exercices).
+- `<cours>/pedagogique/` : sources Markdown, SVG (`diagrams/`) et pages HTML générées de la formation pédagogique (présente pour `hft-cpu`, `low-latency-network` et `memoire-cgroups` ; le champ `pedagogique_href` de `catalog.py` active le bouton sur les cartes et dans les pages du cours).
 - `<cours>/src/*.md` : sources Markdown, un H1 par fichier (avant-propos, module, examen ou annexe).
 - `<cours>/condense.md` : source Markdown de la version condensée ; les liens pointent vers les ancres de `cours-complet.html`.
 - `<cours>/condense.html` : version condensée générée.
@@ -56,6 +64,8 @@ Prérequis : Python 3, module `markdown` (`pip install markdown`), Node.js pour 
 ```bash
 python3 build_course.py                 # reconstruit tous les cours déclarés dans catalog.py
 python3 build_course.py cks             # reconstruit un seul cours
+python3 build_pedagogique.py            # reconstruit les formations pédagogiques déclarées
+python3 build_pedagogique.py hft-cpu    # reconstruit une seule formation pédagogique
 python3 build.py                        # reconstruit DevSecOps, le portail et catalog.json
 ```
 
@@ -85,7 +95,7 @@ MD   : formation-devsecops.md (623 Ko)
 
 ## Vérifications
 
-- `python3 -m py_compile build.py build_course.py catalog.py`
+- `python3 -m py_compile build.py build_course.py build_pedagogique.py catalog.py`
 - Vérifier que chaque page HTML n'a pas d'ID dupliqué, de lien local cassé, d'ancre manquante, de balise non équilibrée ni de fence Markdown brute.
 - Extraire chaque bloc `<script>` inline et le valider avec `node --check`.
 - Vérifier les sources : un seul H1 par fichier pour les cours `hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups`, `linux-reseau`, `ia-aiops`, `monitoring-sre`, `python`, `rust`, `cpp-hft`, `ckne`, `cks`, `identites-pki`, `securite-runtime-ebpf`, `iac-policy`, fences équilibrées, pas de caractères CJK parasites.

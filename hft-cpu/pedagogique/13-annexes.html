@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure et conception d&#x27;un chemin critique.">
+<title>Annexes — Glossaire, checklists, formulaire et corrigés — Formation pédagogique CPU &amp; HFT en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+
+/* Formation pédagogique */
+.pedago-breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.pedago-breadcrumb a{color:var(--teal-d)}
+.content img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px;margin:12px 0}
+.content details.answer{margin:8px 0 16px;border:1px solid var(--line);border-left:4px solid var(--amber);
+  border-radius:8px;padding:8px 12px 8px 12px;background:var(--amber-l)}
+.content details.answer>summary{cursor:pointer;font-weight:700;color:var(--amber)}
+.content details.answer[open]>summary{margin-bottom:6px}
+.content details.answer p{margin:.35em 0}
+.content details.answer p:last-child{margin-bottom:.15em}
+.content pre.mermaid{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:8px;padding:14px;margin:16px 0;overflow-x:auto;text-align:center;white-space:pre-wrap}
+.content pre.mermaid svg{max-width:100%;height:auto}
+.pedago-index .content>h1{font-size:22pt}
+@media screen and (max-width:900px){
+  .pedago-breadcrumb{font-size:13px}
+  .content img{padding:4px;border-radius:6px}
+  .content pre.mermaid{padding:10px}
+}
+@media print{
+  .pedago-breadcrumb{display:none!important}
+  .content pre.mermaid{break-inside:avoid;page-break-inside:avoid}
+  .content details.answer{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">CPU &amp; HFT en pratique <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-sécurité">⚠️ Avertissement sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Préliminaires : les bases CPU indispensables</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lusine-et-le-bibliothécaire">🏭 L&#x27;analogie du prof : l&#x27;usine et le bibliothécaire</a></li>
+<li><a href="01-preliminaires.html#01-binaire-hexadécimal-et-unités">0.1 Binaire, hexadécimal et unités</a></li>
+<li><a href="01-preliminaires.html#02-du-socket-au-thread--la-carte-du-processeur">0.2 Du socket au thread : la carte du processeur</a></li>
+<li><a href="01-preliminaires.html#03-registres-instructions-et-pipeline">0.3 Registres, instructions et pipeline</a></li>
+<li><a href="01-preliminaires.html#04-exécution-dans-le-désordre-et-prédiction-de-branches">0.4 Exécution dans le désordre et prédiction de branches</a></li>
+<li><a href="01-preliminaires.html#05-mémoire-et-hiérarchie-de-caches">0.5 Mémoire et hiérarchie de caches</a></li>
+<li><a href="01-preliminaires.html#06-pagination-tlb-et-mémoire-virtuelle">0.6 Pagination, TLB et mémoire virtuelle</a></li>
+<li><a href="01-preliminaires.html#07-noyau-utilisateur-interruptions-et-irq">0.7 Noyau, utilisateur, interruptions et IRQ</a></li>
+<li><a href="01-preliminaires.html#08-numa--mémoire-locale-et-distante">0.8 NUMA : mémoire locale et distante</a></li>
+<li><a href="01-preliminaires.html#09-lire-lscpu-numactl--h-et-perf-stat">0.9 Lire lscpu, numactl -H et perf stat</a></li>
+<li><a href="01-preliminaires.html#010-auto-évaluation-et-manipulations-guidées">0.10 Auto-évaluation et manipulations guidées</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-latence.html">Module 1 — Latence, débit et déterminisme</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-latence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-latence.html#-lanalogie-du-prof--le-péage-autoroutier">🛣️ L&#x27;analogie du prof : le péage autoroutier</a></li>
+<li><a href="02-module-1-latence.html#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
+<li><a href="02-module-1-latence.html#12-la-chaîne-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
+<li><a href="02-module-1-latence.html#13-les-métriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
+<li><a href="02-module-1-latence.html#14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</a></li>
+<li><a href="02-module-1-latence.html#15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</a></li>
+<li><a href="02-module-1-latence.html#16-tp-1--banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 — Banc de mesure de latence et d&#x27;histogramme</a></li>
+<li><a href="02-module-1-latence.html#17-les-pièges-du-module-1">1.7 Les pièges du module 1</a></li>
+<li><a href="02-module-1-latence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="02-module-1-latence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-microarchitecture.html">Module 2 — Microarchitecture et topologie</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-microarchitecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-microarchitecture.html#-lanalogie-du-prof--la-cuisine-de-restaurant">🎼 L&#x27;analogie du prof : la cuisine de restaurant</a></li>
+<li><a href="03-module-2-microarchitecture.html#21-où-passent-les-cycles--pipeline-µops-et-ports">2.1 Où passent les cycles : pipeline, µops et ports</a></li>
+<li><a href="03-module-2-microarchitecture.html#22-dépendances-exécution-dans-le-désordre-et-branches">2.2 Dépendances, exécution dans le désordre et branches</a></li>
+<li><a href="03-module-2-microarchitecture.html#23-ipc-fréquence-et-latence">2.3 IPC, fréquence et latence</a></li>
+<li><a href="03-module-2-microarchitecture.html#24-lire-la-topologie--sockets-numa-smt-llc">2.4 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
+<li><a href="03-module-2-microarchitecture.html#25-mitigations-matérielles-et-sécurité">2.5 Mitigations matérielles et sécurité</a></li>
+<li><a href="03-module-2-microarchitecture.html#26-bios-firmware-et-virtualisation">2.6 BIOS, firmware et virtualisation</a></li>
+<li><a href="03-module-2-microarchitecture.html#27-atelier-pratique--mesurer-ipc-et-dépendances">2.7 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="03-module-2-microarchitecture.html#28-les-pièges-du-module-2">2.8 Les pièges du module 2</a></li>
+<li><a href="03-module-2-microarchitecture.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-microarchitecture.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-caches.html">Module 3 — Caches et localité</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-caches.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-caches.html#-lanalogie-du-prof--le-bureau-de-létudiant-bien-rangé">🗄️ L&#x27;analogie du prof : le bureau de l&#x27;étudiant bien rangé</a></li>
+<li><a href="04-module-3-caches.html#31-la-hiérarchie-mémoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
+<li><a href="04-module-3-caches.html#32-la-ligne-de-cache--64-octets-lunité-de-tout">3.2 La ligne de cache : 64 octets, l&#x27;unité de tout</a></li>
+<li><a href="04-module-3-caches.html#33-ensembles-voies-et-conflits-dassociativité">3.3 Ensembles, voies et conflits d&#x27;associativité</a></li>
+<li><a href="04-module-3-caches.html#34-localité-temporelle-et-spatiale--les-deux-moteurs-du-cache">3.4 Localité temporelle et spatiale : les deux moteurs du cache</a></li>
+<li><a href="04-module-3-caches.html#35-cohérence-et-partage-entre-cœurs">3.5 Cohérence et partage entre cœurs</a></li>
+<li><a href="04-module-3-caches.html#36-concevoir-pour-le-cache--alignement-anneaux-structures">3.6 Concevoir pour le cache : alignement, anneaux, structures</a></li>
+<li><a href="04-module-3-caches.html#37-prefetch-et-écritures-non-temporelles">3.7 Prefetch et écritures non temporelles</a></li>
+<li><a href="04-module-3-caches.html#38-mesurer-les-caches-avec-perf">3.8 Mesurer les caches avec perf</a></li>
+<li><a href="04-module-3-caches.html#39-tp-2--cache-alignement-et-false-sharing">3.9 TP 2 — Cache, alignement et false sharing</a></li>
+<li><a href="04-module-3-caches.html#310-les-pièges-du-module-3">3.10 Les pièges du module 3</a></li>
+<li><a href="04-module-3-caches.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="04-module-3-caches.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-tlb.html">Module 4 — TLB, pagination et huge pages</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-tlb.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-tlb.html#-lanalogie-du-prof--lannuaire-à-quatre-niveaux">📇 L&#x27;analogie du prof : l&#x27;annuaire à quatre niveaux</a></li>
+<li><a href="05-module-4-tlb.html#41-pourquoi-la-pagination-coûte">4.1 Pourquoi la pagination coûte</a></li>
+<li><a href="05-module-4-tlb.html#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
+<li><a href="05-module-4-tlb.html#43-tlb-tlb-miss-et-portée">4.3 TLB, TLB miss et portée</a></li>
+<li><a href="05-module-4-tlb.html#44-tlb-shootdowns-pcid-et-changements-de-mapping">4.4 TLB shootdowns, PCID et changements de mapping</a></li>
+<li><a href="05-module-4-tlb.html#45-pages-géantes--thp-hugetlbfs-et-1-go">4.5 Pages géantes : THP, hugetlbfs et 1 Go</a></li>
+<li><a href="05-module-4-tlb.html#46-diagnostic-et-mesure">4.6 Diagnostic et mesure</a></li>
+<li><a href="05-module-4-tlb.html#47-tp-3--tlb--4-kio-2-mio-et-1-go">4.7 TP 3 — TLB : 4 Kio, 2 Mio et 1 Go</a></li>
+<li><a href="05-module-4-tlb.html#48-les-pièges-du-module-4">4.8 Les pièges du module 4</a></li>
+<li><a href="05-module-4-tlb.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="05-module-4-tlb.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-numa.html">Module 5 — NUMA, allocation et politiques mémoire</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-numa.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-numa.html#-lanalogie-du-prof--les-deux-entrepôts-du-libraire">🏭 L&#x27;analogie du prof : les deux entrepôts du libraire</a></li>
+<li><a href="06-module-5-numa.html#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
+<li><a href="06-module-5-numa.html#52-first-touch--la-règle-dor-de-lallocation">5.2 First-touch : la règle d&#x27;or de l&#x27;allocation</a></li>
+<li><a href="06-module-5-numa.html#53-les-politiques-mémoire-linux">5.3 Les politiques mémoire Linux</a></li>
+<li><a href="06-module-5-numa.html#54-allocateurs-pools-et-verrouillage-mémoire">5.4 Allocateurs, pools et verrouillage mémoire</a></li>
+<li><a href="06-module-5-numa.html#55-fichiers-mmap-et-page-cache">5.5 Fichiers, mmap et page cache</a></li>
+<li><a href="06-module-5-numa.html#56-tp-4--numa-first-touch-et-politiques-mémoire">5.6 TP 4 — NUMA, first-touch et politiques mémoire</a></li>
+<li><a href="06-module-5-numa.html#57-les-pièges-du-module-5">5.7 Les pièges du module 5</a></li>
+<li><a href="06-module-5-numa.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="06-module-5-numa.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-ordonnancement.html">Module 6 — Ordonnancement, isolation et interruptions</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-ordonnancement.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-ordonnancement.html#-lanalogie-du-prof--le-chirurgien-et-la-salle-dopération">🩺 L&#x27;analogie du prof : le chirurgien et la salle d&#x27;opération</a></li>
+<li><a href="07-module-6-ordonnancement.html#61-ce-qui-peut-interrompre-un-thread">6.1 Ce qui peut interrompre un thread</a></li>
+<li><a href="07-module-6-ordonnancement.html#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
+<li><a href="07-module-6-ordonnancement.html#63-isolation--isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
+<li><a href="07-module-6-ordonnancement.html#64-interruptions-réseau-et-routage-des-irq">6.4 Interruptions réseau et routage des IRQ</a></li>
+<li><a href="07-module-6-ordonnancement.html#65-mesurer-les-perturbations">6.5 Mesurer les perturbations</a></li>
+<li><a href="07-module-6-ordonnancement.html#66-tp-5--isoler-un-cœur-et-mesurer-le-bruit">6.6 TP 5 — Isoler un cœur et mesurer le bruit</a></li>
+<li><a href="07-module-6-ordonnancement.html#67-les-pièges-du-module-6">6.7 Les pièges du module 6</a></li>
+<li><a href="07-module-6-ordonnancement.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-ordonnancement.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-frequence-bios.html">Module 7 — Fréquence, énergie, BIOS et politiques CPU</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-frequence-bios.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-frequence-bios.html#-lanalogie-du-prof--la-voiture-de-course-et-son-régulateur">🏎️ L&#x27;analogie du prof : la voiture de course et son régulateur</a></li>
+<li><a href="08-module-7-frequence-bios.html#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
+<li><a href="08-module-7-frequence-bios.html#72-governors-et-réglages">7.2 Governors et réglages</a></li>
+<li><a href="08-module-7-frequence-bios.html#73-biosuefi--les-réglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
+<li><a href="08-module-7-frequence-bios.html#74-mitigations-cpu-et-sécurité">7.4 Mitigations CPU et sécurité</a></li>
+<li><a href="08-module-7-frequence-bios.html#75-mesurer-fréquence-énergie-et-stabilité">7.5 Mesurer fréquence, énergie et stabilité</a></li>
+<li><a href="08-module-7-frequence-bios.html#76-les-pièges-du-module-7">7.6 Les pièges du module 7</a></li>
+<li><a href="08-module-7-frequence-bios.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-frequence-bios.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-coherence.html">Module 8 — Cohérence, concurrence et communication inter-cœurs</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-coherence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-coherence.html#-lanalogie-du-prof--les-deux-bureaux-et-le-carnet-partagé">📮 L&#x27;analogie du prof : les deux bureaux et le carnet partagé</a></li>
+<li><a href="09-module-8-coherence.html#81-le-modèle-mémoire-du-matériel-au-langage">8.1 Le modèle mémoire, du matériel au langage</a></li>
+<li><a href="09-module-8-coherence.html#82-verrous-atomiques-et-files">8.2 Verrous, atomiques et files</a></li>
+<li><a href="09-module-8-coherence.html#83-anneau-spsc-en-pratique">8.3 Anneau SPSC en pratique</a></li>
+<li><a href="09-module-8-coherence.html#84-latence-et-débit-de-communication-entre-cœurs">8.4 Latence et débit de communication entre cœurs</a></li>
+<li><a href="09-module-8-coherence.html#85-tp--mesurer-un-anneau-spsc">8.5 TP — Mesurer un anneau SPSC</a></li>
+<li><a href="09-module-8-coherence.html#86-les-pièges-du-module-8">8.6 Les pièges du module 8</a></li>
+<li><a href="09-module-8-coherence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-coherence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-module-9-mesure.html">Module 9 — Mesure, profilage et chasse aux latences</a>
+<ul class="toc-sub">
+<li><a href="10-module-9-mesure.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="10-module-9-mesure.html#-lanalogie-du-prof--le-photographe-au-bord-de-la-piste">📷 L&#x27;analogie du prof : le photographe au bord de la piste</a></li>
+<li><a href="10-module-9-mesure.html#91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu&#x27;on mesure et comment le mesurer</a></li>
+<li><a href="10-module-9-mesure.html#92-boîte-à-outils">9.2 Boîte à outils</a></li>
+<li><a href="10-module-9-mesure.html#93-méthode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
+<li><a href="10-module-9-mesure.html#94-investigation-guidée--un-système-qui--a-des-pics-">9.4 Investigation guidée : un système qui « a des pics »</a></li>
+<li><a href="10-module-9-mesure.html#95-atelier-pratique--préparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="10-module-9-mesure.html#96-les-pièges-du-module-9">9.6 Les pièges du module 9</a></li>
+<li><a href="10-module-9-mesure.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="10-module-9-mesure.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="11-module-10-architecture.html">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
+<ul class="toc-sub">
+<li><a href="11-module-10-architecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="11-module-10-architecture.html#-lanalogie-du-prof--le-relais-4100-mètres">🏁 L&#x27;analogie du prof : le relais 4×100 mètres</a></li>
+<li><a href="11-module-10-architecture.html#101-du-besoin-métier-au-budget-tick-to-trade">10.1 Du besoin métier au budget tick-to-trade</a></li>
+<li><a href="11-module-10-architecture.html#102-architecture-de-référence">10.2 Architecture de référence</a></li>
+<li><a href="11-module-10-architecture.html#103-tp-6--audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</a></li>
+<li><a href="11-module-10-architecture.html#104-exploitation-validation-et-sécurité">10.4 Exploitation, validation et sécurité</a></li>
+<li><a href="11-module-10-architecture.html#105-les-pièges-du-module-10">10.5 Les pièges du module 10</a></li>
+<li><a href="11-module-10-architecture.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="11-module-10-architecture.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="12-examen-final.html">Examen final — CPU &amp; HFT en pratique</a>
+<ul class="toc-sub">
+<li><a href="12-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="12-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="12-examen-final.html#grille-dévaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="12-examen-final.html#-auto-contrôle-avant-de-rendre">✅ Auto-contrôle avant de rendre</a></li>
+<li><a href="12-examen-final.html#-pour-réviser">📚 Pour réviser</a></li>
+</ul>
+</li>
+<li><a href="#top">Annexes — Glossaire, checklists, formulaire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="#annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</a></li>
+<li><a href="#annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</a></li>
+<li><a href="#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Annexes — Glossaire, checklists, formulaire et corrigés</span></p>
+<h1 id="annexes--glossaire-checklists-formulaire-et-corrigés">Annexes — Glossaire, checklists, formulaire et corrigés</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="#annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</a></li>
+<li><a href="#annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</a></li>
+<li><a href="#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li></ul></details>
+<blockquote>
+<p><a href="12-examen-final.html">← Examen final</a> · <a href="index.html">Index</a></p>
+</blockquote>
+<h2 id="-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</h2>
+<ul>
+<li><strong>Annexe A</strong> : le dictionnaire de poche de la latence et du déterminisme. Si un terme te bloque en relisant un module, reviens ici.</li>
+<li><strong>Annexe B</strong> : les checklists et modèles à copier avant un audit serveur, un audit de chemin critique, un dimensionnement ou un post-mortem d'incident.</li>
+<li><strong>Annexe C</strong> : les sources primaires (manuels constructeurs, documentation noyau, livres, articles) pour vérifier un comportement selon ta génération de CPU et ta version de noyau.</li>
+<li><strong>Annexe D</strong> : le formulaire, les ordres de grandeur, l'aide-mémoire des commandes par thème et les règles de décision à relire la veille de l'examen.</li>
+<li><strong>Annexe E</strong> : les corrigés des six TP, des trois parties de l'examen final et des deux études de cas.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Avertissement</strong> : les valeurs chiffrées (cycles, ns, µs, tailles de cache, portée du TLB, fréquences) sont des <strong>ordres de grandeur</strong> qui dépendent du CPU, du microcode, du BIOS, du noyau, de la charge et de la configuration. Les commandes et réglages (<code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>, IRQ, governor, THP, MSR, BIOS) se manipulent <strong>sur un serveur de test dédié</strong>, jamais à l'aveugle sur une machine de production ou mutualisée. Les corrigés donnent la <strong>démarche</strong> et le <strong>raisonnement</strong> ; adapte toujours au matériel que tu mesures.</p>
+</blockquote>
+<hr>
+<h2 id="annexe-a--glossaire">Annexe A — Glossaire</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Acquire / Release</strong></td>
+<td>Ordres mémoire C++ : <code>release</code> publie les écritures précédentes ; <code>acquire</code> garantit que les écritures publiées sont visibles avant les accès suivants.</td>
+</tr>
+<tr>
+<td><strong>Affinité (CPU)</strong></td>
+<td>Contrainte imposant qu'un thread s'exécute sur un ensemble de CPU donnés (<code>sched_setaffinity</code>, <code>taskset</code>).</td>
+</tr>
+<tr>
+<td><strong>Anneau (ring buffer)</strong></td>
+<td>File circulaire de taille fixe ; en version SPSC, un seul producteur et un seul consommateur évitent les verrous.</td>
+</tr>
+<tr>
+<td><strong>Backpressure</strong></td>
+<td>Politique appliquée quand une file est pleine : bloquer, abandonner des messages, ralentir l'amont ou alerter.</td>
+</tr>
+<tr>
+<td><strong>Bandwidth (bande passante mémoire)</strong></td>
+<td>Débit de transfert entre mémoire et CPU ; à ne pas confondre avec la latence.</td>
+</tr>
+<tr>
+<td><strong>Batch</strong></td>
+<td>Regroupement de plusieurs messages ou opérations pour amortir un coût fixe (publication, syscall, branche).</td>
+</tr>
+<tr>
+<td><strong>Bimodal</strong></td>
+<td>Distribution de latence présentant deux modes (par exemple rapide et lent), souvent révélatrice d'un chemin alternatif ou d'un événement périodique.</td>
+</tr>
+<tr>
+<td><strong>Branche imprévisible</strong></td>
+<td>Branche dont le résultat ne peut être prédit par le prédicteur matériel, provoquant un vidage partiel du pipeline.</td>
+</tr>
+<tr>
+<td><strong>Busy-poll</strong></td>
+<td>Attente active d'un événement (paquet, message) sans dormir, pour supprimer le coût de réveil et d'ordonnancement.</td>
+</tr>
+<tr>
+<td><strong>Cache line (ligne de cache)</strong></td>
+<td>Unité de transfert des caches, généralement 64 octets sur x86 ; deux variables sur la même ligne peuvent se partager involontairement.</td>
+</tr>
+<tr>
+<td><strong>Carnet d'ordres (order book)</strong></td>
+<td>Structure de données maintenant les ordres d'achat et de vente par prix ; sa mise à jour est souvent le cœur du hot path HFT.</td>
+</tr>
+<tr>
+<td><strong>C-state</strong></td>
+<td>État de veille d'un cœur (C0 actif, C1 halt, C6 profond) ; plus l'état est profond, plus le réveil est lent.</td>
+</tr>
+<tr>
+<td><strong>CCD / CCX</strong></td>
+<td>Bloc de cœurs partageant notamment la LLC chez AMD ; la localité intra-CCD est meilleure.</td>
+</tr>
+<tr>
+<td><strong>CFS / EEVDF</strong></td>
+<td>Ordonnanceur Linux pour les tâches normales (<code>SCHED_OTHER</code>) ; EEVDF a succédé à CFS dans les noyaux récents.</td>
+</tr>
+<tr>
+<td><strong>Cache cohérence</strong></td>
+<td>Ensemble de protocoles (MESI, MOESI, etc.) garantissant une vue cohérente de la mémoire malgré les caches privés.</td>
+</tr>
+<tr>
+<td><strong>Colocation</strong></td>
+<td>Placement d'un serveur à proximité physique de l'infrastructure de marché (même centre de données, même cage).</td>
+</tr>
+<tr>
+<td><strong>Compaction mémoire</strong></td>
+<td>Réorganisation des pages pour former des blocs contigus (utile pour les huge pages) ; peut bloquer et créer des pics.</td>
+</tr>
+<tr>
+<td><strong>Coordinated omission</strong></td>
+<td>Biais de mesure où les événements retardés ou manqués ne sont pas comptés dans la distribution, ce qui flatte la queue.</td>
+</tr>
+<tr>
+<td><strong>COW (copy-on-write)</strong></td>
+<td>Copie paresseuse d'une page mémoire lors d'une écriture après <code>fork</code> ; provoque des défauts de page au premier accès.</td>
+</tr>
+<tr>
+<td><strong>Déterminisme</strong></td>
+<td>Propriété d'un système dont la latence reste bornée et reproductible malgré les perturbations ; jamais absolue sur un OS généraliste.</td>
+</tr>
+<tr>
+<td><strong>DPDK / kernel bypass</strong></td>
+<td>Bibliothèques ou modes permettant de piloter la NIC depuis l'espace utilisateur en contournant une partie de la pile noyau.</td>
+</tr>
+<tr>
+<td><strong>False sharing</strong></td>
+<td>Accès concurrents à des variables <em>différentes</em> situées sur la même ligne de cache, provoquant des invalidations mutuelles.</td>
+</tr>
+<tr>
+<td><strong>First-touch</strong></td>
+<td>Allocation physique d'une page au premier accès, sur le nœud NUMA du CPU qui écrit ; détermine le placement réel.</td>
+</tr>
+<tr>
+<td><strong>Fréquence de base / boost</strong></td>
+<td>Fréquence nominale garantie et fréquence maximale dynamique (turbo/boost), dépendante de la charge, de la température et des limites de puissance.</td>
+</tr>
+<tr>
+<td><strong>Huge page (2 Mo / 1 Go)</strong></td>
+<td>Page mémoire de grande taille qui réduit le nombre d'entrées TLB nécessaires et donc les TLB misses.</td>
+</tr>
+<tr>
+<td><strong>HugeTLB / hugetlbfs</strong></td>
+<td>Pool de pages géantes pré-réservées et mappées explicitement, plus déterministe que THP.</td>
+</tr>
+<tr>
+<td><strong>Interrupt (IRQ)</strong></td>
+<td>Signal matériel provoquant l'exécution d'un gestionnaire d'interruption sur un CPU ; déplaçable via l'affinité d'IRQ.</td>
+</tr>
+<tr>
+<td><strong>IOMMU</strong></td>
+<td>Unité de traduction des adresses DMA ; <code>iommu=pt</code> permet un mode passthrough pour certains périphériques.</td>
+</tr>
+<tr>
+<td><strong>IPC (instructions par cycle)</strong></td>
+<td>Rapport instructions/cycles ; utile mais ambigu (dépend de la charge, des dépendances et de la fréquence).</td>
+</tr>
+<tr>
+<td><strong>Jitter</strong></td>
+<td>Variation de la latence autour de sa valeur attendue ; la queue et le jitter comptent plus que la moyenne.</td>
+</tr>
+<tr>
+<td><strong>Kernel bypass</strong></td>
+<td>Voir DPDK / kernel bypass.</td>
+</tr>
+<tr>
+<td><strong>KPTI</strong></td>
+<td><em>Kernel Page Table Isolation</em> : séparation des tables de pages noyau/utilisateur contre Meltdown ; coût sur les transitions et appels système.</td>
+</tr>
+<tr>
+<td><strong>LLC</strong></td>
+<td><em>Last-level cache</em>, souvent L3, partagé par plusieurs cœurs ; sa portée et son inclusivité varient selon le CPU.</td>
+</tr>
+<tr>
+<td><strong><code>MADV_HUGEPAGE</code> / <code>MADV_COLLAPSE</code></strong></td>
+<td>Conseils THP : promotion d'une plage en pages de 2 Mo, et repliement synchrone explicite (coûteux) via <code>madvise(2)</code>.</td>
+</tr>
+<tr>
+<td><strong><code>mbind</code> / <code>set_mempolicy</code></strong></td>
+<td>Appels Linux fixant la politique NUMA d'une plage ou du thread (<code>MPOL_BIND</code>, <code>MPOL_PREFERRED</code>, <code>MPOL_INTERLEAVE</code>, etc.).</td>
+</tr>
+<tr>
+<td><strong>MESI / MOESI</strong></td>
+<td>Protocoles d'états de lignes de cache (Modified, Exclusive, Shared, Invalid, Owned).</td>
+</tr>
+<tr>
+<td><strong>Mitigations</strong></td>
+<td>Correctifs matériels/logiciels contre les attaques de type Spectre/Meltdown (KPTI, IBRS, retpoline, etc.) ; coût variable sur les transitions.</td>
+</tr>
+<tr>
+<td><strong><code>mlock</code> / <code>mlockall</code></strong></td>
+<td>Verrouillage de pages en RAM pour empêcher le swap et l'expulsion ; ne fixe pas le placement NUMA.</td>
+</tr>
+<tr>
+<td><strong>mmap</strong></td>
+<td>Projection d'un fichier ou de mémoire anonyme dans l'espace virtuel ; défauts de page et page cache possibles.</td>
+</tr>
+<tr>
+<td><strong>NIC</strong></td>
+<td>Carte réseau ; son placement PCIe, son pilote, ses files et son mode de polling/IRQ déterminent la latence d'ingestion.</td>
+</tr>
+<tr>
+<td><strong>NMI</strong></td>
+<td><em>Non-maskable interrupt</em> : interruption matérielle que le CPU ne peut pas masquer (watchdog, profiling, erreurs) ; source de bruit difficile à éliminer.</td>
+</tr>
+<tr>
+<td><strong><code>nohz_full</code></strong></td>
+<td>Mode sans tick pour des CPU isolés exécutant un seul thread ; réduit les interruptions de timer.</td>
+</tr>
+<tr>
+<td><strong>NPS / SNC</strong></td>
+<td>Modes de découpage NUMA d'un socket (AMD NPS, Intel SNC) qui changent la granularité et les distances mémoire.</td>
+</tr>
+<tr>
+<td><strong>NUMA</strong></td>
+<td>Architecture mémoire non uniforme : chaque socket a ses contrôleurs et banques ; les accès distants sont plus lents.</td>
+</tr>
+<tr>
+<td><strong>Page fault</strong></td>
+<td>Exception déclenchée lors d'un accès à une page non mappée ou non résidente ; mineur (résidence à établir) ou majeur (I/O disque).</td>
+</tr>
+<tr>
+<td><strong>Page walk</strong></td>
+<td>Parcours des tables de pages par le matériel pour traduire une adresse virtuelle en l'absence d'entrée TLB.</td>
+</tr>
+<tr>
+<td><strong>Percentile (p99, p99.9)</strong></td>
+<td>Valeur en dessous de laquelle se situent 99 % / 99,9 % des observations ; mesure de la queue d'une distribution.</td>
+</tr>
+<tr>
+<td><strong>PMU / PEBS</strong></td>
+<td>Compteurs matériels de performance du CPU / échantillonnage précis des événements (mémoire, branches) exploité par <code>perf</code>.</td>
+</tr>
+<tr>
+<td><strong>Prefetch</strong></td>
+<td>Chargement anticipé d'une ligne de cache, par le matériel (motifs réguliers) ou par instruction logicielle.</td>
+</tr>
+<tr>
+<td><strong>P-state / HWP</strong></td>
+<td>État fréquence/tension ; HWP (Intel Speed Shift) permet au matériel de gérer les transitions plus finement.</td>
+</tr>
+<tr>
+<td><strong><code>rcu_nocbs</code></strong></td>
+<td>Déport des callbacks RCU hors des CPU listés, pour éviter des réveils sur les cœurs isolés.</td>
+</tr>
+<tr>
+<td><strong>RFO</strong></td>
+<td><em>Read For Ownership</em> : lecture d'une ligne en vue de l'écrire exclusivement, déclenchant l'invalidation des autres copies.</td>
+</tr>
+<tr>
+<td><strong>RPS / XPS</strong></td>
+<td>Répartition logicielle des paquets reçus (RPS) et des émissions (XPS) entre files/cœurs, configurables par <code>sysfs</code>.</td>
+</tr>
+<tr>
+<td><strong>SCHED_DEADLINE</strong></td>
+<td>Classe d'ordonnancement Linux basée sur un budget d'exécution et une échéance par période.</td>
+</tr>
+<tr>
+<td><strong>SCHED_FIFO</strong></td>
+<td>Ordonnancement temps réel POSIX : un thread de priorité donnée s'exécute jusqu'à ce qu'il bloque ou cède à une priorité supérieure.</td>
+</tr>
+<tr>
+<td><strong>SMT</strong></td>
+<td>Simultaneous multithreading : deux threads logiques partagent les ressources d'un cœur physique.</td>
+</tr>
+<tr>
+<td><strong>SPSC / MPMC</strong></td>
+<td>Single-producer single-consumer / multi-producer multi-consumer : modèles de files concurrentes de complexités très différentes.</td>
+</tr>
+<tr>
+<td><strong>Steal time</strong></td>
+<td>Temps CPU volé à une machine virtuelle par l'hyperviseur ; explique une partie du jitter en VM/cloud.</td>
+</tr>
+<tr>
+<td><strong>Swap</strong></td>
+<td>Espace d'échange sur disque ; indésirable pour un système à faible latence (défauts majeurs, latence imprévisible).</td>
+</tr>
+<tr>
+<td><strong>TMA (top-down)</strong></td>
+<td>Méthode d'analyse des compteurs CPU classant le temps en frontend, backend, bad speculation, retiring.</td>
+</tr>
+<tr>
+<td><strong>THP</strong></td>
+<td><em>Transparent Huge Pages</em> : allocation automatique par le noyau de pages de 2 Mo lorsque c'est possible.</td>
+</tr>
+<tr>
+<td><strong>Tick</strong></td>
+<td>Interruption périodique de l'ordonnanceur ; <code>nohz</code>/<code>nohz_full</code> la suppriment sur les CPU inactifs ou isolés.</td>
+</tr>
+<tr>
+<td><strong>Tick-to-trade</strong></td>
+<td>Latence entre la réception d'un signal marché et l'envoi effectif de l'ordre ; la métrique de bout en bout du cours.</td>
+</tr>
+<tr>
+<td><strong>TLB</strong></td>
+<td>Cache matériel des traductions d'adresses ; sa portée est limitée, d'où l'intérêt des huge pages.</td>
+</tr>
+<tr>
+<td><strong>TLB shootdown</strong></td>
+<td>Invalidation des traductions TLB sur plusieurs cœurs via IPI après modification des tables de pages.</td>
+</tr>
+<tr>
+<td><strong>TSC</strong></td>
+<td><em>Time Stamp Counter</em> x86, compteur de cycles ; utile pour mesurer, à condition de vérifier stabilité et synchronisation.</td>
+</tr>
+<tr>
+<td><strong>Turbo / throttling</strong></td>
+<td>Augmentation opportuniste de fréquence puis réduction sous contraintes thermiques/électriques ; source d'incertitude.</td>
+</tr>
+<tr>
+<td><strong><code>turbostat</code></strong></td>
+<td>Outil Intel mesurant fréquences réelles, C-states, consommation et températures.</td>
+</tr>
+<tr>
+<td><strong>TX ring / RX ring</strong></td>
+<td>Anneaux de descripteurs de la NIC pour l'émission et la réception ; leur taille et leur état expliquent attentes et drops.</td>
+</tr>
+<tr>
+<td><strong>Uncore</strong></td>
+<td>Partie du CPU hors cœurs (LLC, contrôleurs mémoire, interconnexions) ; sa fréquence influe aussi sur la latence.</td>
+</tr>
+<tr>
+<td><strong>Volatile</strong></td>
+<td>Qualificatif C/C++ empêchant certaines optimisations d'accès, mais sans garantie d'atomicité ni de synchronisation inter-threads.</td>
+</tr>
+<tr>
+<td><strong>Warm-up</strong></td>
+<td>Phase d'échauffement des caches, du TLB, du code et des files avant de mesurer ou de trader.</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</h2>
+<h3 id="b1-checklist-daudit-dun-serveur-de-latence">B.1 Checklist d'audit d'un serveur de latence</h3>
+<p><strong>Matériel et firmware</strong></p>
+<ul>
+<li>[ ] Modèle CPU exact, nombre de cœurs/threads, SMT actif ou non, microcode, révision.</li>
+<li>[ ] Nombre de sockets, topologie NUMA (<code>numactl -H</code>), mode NPS/SNC, distances.</li>
+<li>[ ] Fréquence de base, fréquence maximale, enveloppe thermique, refroidissement.</li>
+<li>[ ] Mémoire : quantité, canaux peuplés, vitesse, erreurs ECC, alignement des barrettes.</li>
+<li>[ ] Cartes réseau : modèle, firmware, pilote, interface PCIe (socket/CCD), SR-IOV/VF.</li>
+<li>[ ] BIOS/UEFI : version, profil d'alimentation, turbo, C-states, SMT, VT-d/IOMMU, Secure Boot, ventilation.</li>
+<li>[ ] Accès BMC/IPMI : réseau dédié, authentification forte, journalisation, firmware à jour.</li>
+</ul>
+<p><strong>Noyau et système</strong></p>
+<ul>
+<li>[ ] Version du noyau, paramètres de boot (<code>/proc/cmdline</code>), <code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>, <code>irqaffinity</code>, C-states.</li>
+<li>[ ] Governor, <code>intel_pstate</code>/<code>amd-pstate</code>, EPP, turbo, fréquence observée sous charge.</li>
+<li>[ ] THP (mode, defrag), <code>khugepaged</code>, HugePages (pool total/libre/par nœud), overcommit.</li>
+<li>[ ] Swap activé ? <code>swappiness</code>, limites <code>mlock</code> (<code>RLIMIT_MEMLOCK</code>, systemd), <code>numa_balancing</code>.</li>
+<li>[ ] <code>irqbalance</code> actif ou configuré ; affinité des IRQ de la NIC, du stockage, des timers.</li>
+<li>[ ] Tâches système et kthreads susceptibles de s'exécuter sur les cœurs critiques.</li>
+<li>[ ] Profils <code>tuned</code>, limites systemd, services non essentiels désactivés.</li>
+<li>[ ] Journalisation, sauvegardes, supervision : coût et placement.</li>
+<li>[ ] État des mitigations CPU, politique de sécurité, mises à jour.</li>
+</ul>
+<p><strong>Application</strong></p>
+<ul>
+<li>[ ] Affinité des threads, priorités, politique d'ordonnancement, <code>mlock</code>.</li>
+<li>[ ] Placement NUMA des buffers, first-touch, pools pré-alloués, absence d'allocation dynamique dans le hot path.</li>
+<li>[ ] Taille et alignement des structures chaudes, absence de false sharing, files SPSC bornées.</li>
+<li>[ ] Appels système sur le hot path, E/S, logs, exceptions, verrous.</li>
+<li>[ ] Horodatage, mesure bout en bout, coordinated omission, warm-up, gestion des pics.</li>
+<li>[ ] Mécanisme de backpressure, reprise, réconciliation, limites de risque.</li>
+<li>[ ] Plan de déploiement/rollback, version du binaire et de la configuration, tests post-démarrage.</li>
+</ul>
+<h3 id="b2-checklist-daudit-dun-chemin-critique">B.2 Checklist d'audit d'un chemin critique</h3>
+<p><strong>De la NIC au thread</strong></p>
+<ul>
+<li>[ ] Modèle/firmware/pilote NIC, emplacement PCIe et proximité socket/CCD, SR-IOV/VF documentés.</li>
+<li>[ ] Taille des RX/TX rings, coalescence/interrupt moderation, mode polling ou IRQ, RSS/RPS/XPS.</li>
+<li>[ ] IRQ de la NIC, du stockage et des timers routées hors des cœurs critiques (<code>/proc/interrupts</code>) ; <code>irqbalance</code> maîtrisé.</li>
+<li>[ ] Threads épinglés sur les bons cœurs, SMT maîtrisé, priorités et politique d'ordonnancement explicites, <code>mlock</code> effectif.</li>
+<li>[ ] Démarrage : pages pré-touchées, buffers pré-alloués, warm-up terminé, aucune allocation ni défaut de page ensuite.</li>
+</ul>
+<p><strong>Chemin mémoire et données</strong></p>
+<ul>
+<li>[ ] Placement NUMA des buffers et des files vérifié (<code>numa_maps</code>), first-touch local ou politique <code>mbind</code> explicite.</li>
+<li>[ ] Structures chaudes compactes, alignées, sans false sharing ; compteurs par cœur ou par shard.</li>
+<li>[ ] Files SPSC bornées, politique de backpressure explicite, pas de verrou dans le hot path.</li>
+<li>[ ] Stratégie TLB : pages de 4 Ko, THP ou hugetlbfs, pré-touche, répartition par nœud, pic de compaction testé.</li>
+<li>[ ] Appels système, logs, I/O, exceptions et libérations mémoire absents du hot path.</li>
+</ul>
+<p><strong>Temps et mesure</strong></p>
+<ul>
+<li>[ ] TSC stable (<code>constant_tsc</code>, <code>nonstop_tsc</code>) ou horloge monotone ; coût de l'horodatage mesuré.</li>
+<li>[ ] Synchronisation des horloges (PTP/NTP) et définition des points de mesure (timestamp NIC matériel vs logiciel).</li>
+<li>[ ] Latence bout en bout mesurée, pas seulement par étage ; coordinated omission exclue (générateur ouvert) ; histogrammes et queue.</li>
+</ul>
+<p><strong>Exploitation</strong></p>
+<ul>
+<li>[ ] Supervision et logs sur des cœurs dédiés ; alertes p99.9, files, pertes, fréquence, température.</li>
+<li>[ ] Runbook d'incident, procédure de mode sûr et rollback testés ; version binaire/configuration tracée.</li>
+</ul>
+<h3 id="b3-checklist-de-dimensionnement-et-de-validation">B.3 Checklist de dimensionnement et de validation</h3>
+<ul>
+<li>[ ] Définir le SLO : p50, p99, p99.9, p99.99 et max, par étage <strong>et</strong> bout en bout, avec la définition exacte des points de mesure.</li>
+<li>[ ] Identifier le plancher physique (propagation, réseau, colocation) avant de fixer la marge logicielle.</li>
+<li>[ ] Établir une baseline reproductible : même CPU/microcode/BIOS/noyau, même governor/fréquence, même charge, même warm-up.</li>
+<li>[ ] Répartir un budget par étage avec une marge explicite pour les rafales, les événements système et la variabilité matérielle ; ne jamais sommer des percentiles par étage.</li>
+<li>[ ] Dimensionner files et rings sur le pic, pas sur la moyenne : débit × temps de séjour (Little), taux d'occupation, backpressure.</li>
+<li>[ ] Tester par paliers (×2, ×4) jusqu'à saturation ; mesurer latence, débit, pertes, occupation des files et stabilité.</li>
+<li>[ ] Répéter les runs, comparer les histogrammes et les compteurs (<code>IPC</code>, <code>LLC-load-misses</code>, <code>dTLB-load-misses</code>, <code>page-faults</code>, migrations, context switches), vérifier fréquence et température.</li>
+<li>[ ] Ne changer qu'un facteur à la fois, valider en pré-production, documenter le gain, le coût, le risque et le rollback.</li>
+<li>[ ] Vérifier la dérive sur 24 h (fuite, fragmentation, thermique) et intégrer la sécurité (mitigations, BIOS, BMC, IOMMU) à l'audit.</li>
+</ul>
+<h3 id="b4-runbook-dincident--pics-de-latence-">B.4 Runbook d'incident « pics de latence »</h3>
+<ol>
+<li><strong>Qualifier</strong> : depuis quand, à quelle fréquence, quelle métrique, quel impact (ordres retardés/rejetés, perte, dégradation), corréler avec les changements récents.</li>
+<li><strong>Sécuriser</strong> : si un risque de trading existe, appliquer la politique de mode sûr et préserver les journaux et les traces minimales.</li>
+<li><strong>Collecter sans aggraver</strong> : métriques agrégées par cœur, <code>turbostat</code>, <code>perf stat</code> court, <code>trace-cmd</code>/<code>bpftrace</code> ciblé, <code>dmesg</code>, état réseau, sans lancer de profileur lourd sur le hot path.</li>
+<li><strong>Identifier la couche</strong> : réseau/venue, IRQ/ordonnanceur, fréquence/thermique, mémoire/TLB/THP, allocation, verrou, code applicatif, mesure biaisée.</li>
+<li><strong>Hypothèse et test</strong> : un seul changement à la fois si possible, comparer avec une baseline, répéter.</li>
+<li><strong>Corriger/mitiger</strong> : appliquer le correctif ou la mitigation (routage IRQ, rollback, redémarrage contrôlé, ajustement de configuration), avec validation.</li>
+<li><strong>Clore</strong> : cause racine, chronologie, impact, actions, prévention, mise à jour des runbooks et des tests.</li>
+</ol>
+<h3 id="b5-modèle-de-rapport-dincident-de-latence">B.5 Modèle de rapport d'incident de latence</h3>
+<pre><code class="language-text">Titre / date / auteur / sévérité / service / machine / version :
+
+1. Symptôme et impact
+   - Depuis quand, fréquence, métrique (p50/p99/p99.9/max), ordres retardés/rejetés, perte.
+   - Chronologie et corrélation avec les changements récents, déploiements, sauvegardes, charge.
+
+2. Question et hypothèse
+   - Ce que l'on cherche à prouver ; hypothèses retenues et écartées.
+
+3. Environnement
+   - Machine / VM, CPU, microcode, BIOS, noyau, versions des bibliothèques.
+   - Topologie NUMA, SMT, NIC, pilotes, PCIe.
+   - Configuration : governor, turbo, C-states, isolcpus/nohz_full/rcu_nocbs, THP, IRQ, tuned.
+
+4. Charge et protocole
+   - Type, taille des messages, débit moyen/pointe, durée, warm-up, données.
+   - Points de mesure, horloge, ordonnancement des variantes, répétitions.
+   - Outils et surcoût estimé de l'instrumentation.
+
+5. Résultats
+   - Tableaux : p50, p99, p99.9, p99.99, max par étage et de bout en bout.
+   - Débit, pertes, occupation des files.
+   - Compteurs CPU/mémoire/IRQ/ordonnanceur significatifs (IPC, LLC, dTLB, page-faults, migrations).
+
+6. Analyse
+   - Où est la queue ? Causes identifiées, preuves, hypothèses restantes.
+   - Limites de la mesure, facteurs non contrôlés.
+
+7. Décision et suites
+   - Action, gain observé, coût, risque, réversibilité, rollback.
+   - Prévention, mise à jour des runbooks et des tests, prochaine expérience.
+</code></pre>
+<h3 id="b6-modèle-de-budget-tick-to-trade">B.6 Modèle de budget tick-to-trade</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étage</th>
+<th style="text-align: right;">p50 cible</th>
+<th style="text-align: right;">p99 cible</th>
+<th style="text-align: right;">p99.9 cible</th>
+<th style="text-align: right;">Mesuré p50</th>
+<th style="text-align: right;">Mesuré p99</th>
+<th style="text-align: right;">Mesuré p99.9</th>
+<th>Écart / cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Propagation + switch</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr>
+<td>Réception NIC</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr>
+<td>Décodage</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr>
+<td>Carnet / état</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr>
+<td>Décision / risque</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr>
+<td>Encodage + émission</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Bout en bout</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Règles</strong> : les cibles par étage ne s'additionnent pas arithmétiquement pour donner un percentile global ; mesure toujours le total de bout en bout. Laisse une marge explicite pour les rafales, les événements système et la variabilité matérielle. Documente la définition exacte des points de mesure (timestamp matériel NIC, timestamp logiciel, etc.).</p>
+<hr>
+<h2 id="annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</h2>
+<p>Les sources primaires (manuels constructeurs, documentation du noyau, spécifications) priment sur les articles de blog, souvent datés ou simplifiés. Vérifie toujours la version et la date.</p>
+<h3 id="manuels-et-documentation-constructeur">Manuels et documentation constructeur</h3>
+<ul>
+<li><strong>Intel 64 and IA-32 Architectures Software Developer's Manual</strong> (SDM), volumes 3A/3B/3C : pagination, caches, cohérence, MSR, performances. Publication et mises à jour régulières sur le site Intel Developer.</li>
+<li><strong>Intel Intrinsics Guide</strong> : référence des instructions SIMD et des intrinsics ; utile pour le prefetch, les stores non temporels, <code>rdtscp</code>.</li>
+<li><strong>AMD64 Architecture Programmer's Manual</strong>, volumes 1-3 : architecture, pagination, caches, <code>MONITOR</code>/<code>MWAIT</code>, MSR ; les modes NPS et la topologie EPYC sont aussi documentés dans les guides de tuning AMD (EPYC Tuning Guide, selon génération).</li>
+<li><strong>ARM Architecture Reference Manual</strong> et <em>Arm Neoverse</em> tuning guides, pour les architectures ARM et le modèle mémoire faible.</li>
+<li><strong>Documentation des cartes réseau</strong> (Mellanox/NVIDIA ConnectX, Intel E810, Solarflare/Xilinx Onload) : timestamps matériels, RSS/RFS, SR-IOV, VFIO, modes de polling ; les manuels et release notes du pilote sont la référence.</li>
+</ul>
+<h3 id="livres">Livres</h3>
+<ul>
+<li><strong>Brendan Gregg</strong>, <em>Systems Performance: Enterprise and the Cloud</em>, 2e édition, Pearson, 2020. Méthodologie USE, CPU, mémoire, réseau, outils Linux, traces.</li>
+<li><strong>Brendan Gregg</strong>, <em>BPF Performance Tools</em>, Addison-Wesley, 2019. <code>bpftrace</code>, eBPF, traçage en production.</li>
+<li><strong>Ulrich Drepper</strong>, <em>What Every Programmer Should Know About Memory</em>, 2007. Référence classique sur la hiérarchie mémoire, caches, cohérence, prefetch ; certaines parties (matériel, coûts) ont évolué depuis, mais les mécanismes restent utiles.</li>
+<li><strong>Agner Fog</strong>, manuels de microarchitecture, optimisation C++ et instruction tables (agner.org/optimize). Très détaillés sur les caches, le pipeline et les latences d'instructions.</li>
+<li><strong>Denis Bakhvalov</strong>, <em>Performance Analysis and Tuning on Modern CPUs</em>, 2020 (édition en ligne). Méthodes top-down, compteurs, étude de cas.</li>
+<li><strong>Anthony Williams</strong>, <em>C++ Concurrency in Action</em>, 2e édition, Manning, 2019. Modèle mémoire, atomics, files, conception concurrente.</li>
+<li><strong>Maurice Herlihy, Nir Shavit</strong>, <em>The Art of Multiprocessor Programming</em> : verrous, files concurrentes, consensus, algorithmes sans verrou.</li>
+<li><strong>Paul McKenney</strong>, <em>Is Parallel Programming Hard, And, If So, What Can You Do About It?</em> : RCU, mémoire, concurrence, gratuit en ligne.</li>
+<li><strong>Daniel P. Bovet, Marco Cesati</strong>, <em>Understanding the Linux Kernel</em> (éditions anciennes) : pour les mécanismes de pagination et d'ordonnancement, à compléter par la documentation récente du noyau.</li>
+<li><strong>Martin Kleppmann</strong>, <em>Designing Data-Intensive Applications</em> : pour le contexte système distribué, la cohérence et les compromis, en complément.</li>
+</ul>
+<h3 id="documentation-du-noyau-linux-et-outils">Documentation du noyau Linux et outils</h3>
+<ul>
+<li><strong>Documentation du noyau</strong> (<code>docs.kernel.org</code>) : <code>admin-guide/</code>, <code>scheduler/</code>, <code>vm/</code>, <code>trace/</code>, <code>RCU/</code>, <code>cputopology</code>, <code>isolcpus</code>, <code>nohz_full</code>, <code>cgroup-v2</code>, <code>damon</code>, <code>mm/</code>.</li>
+<li><strong>Pages de manuel</strong> (man7.org) : <code>perf</code>, <code>numactl</code>, <code>numastat</code>, <code>taskset</code>, <code>chrt</code>, <code>sched(7)</code>, <code>membarrier(2)</code>, <code>mbind(2)</code>, <code>set_mempolicy(2)</code>, <code>mlock(2)</code>, <code>madvise(2)</code>, <code>mmap(2)</code>, <code>perf_event_open(2)</code>, <code>io_uring(7)</code>.</li>
+<li><strong>perf wiki</strong> : tutoriels, événements, exemples <code>perf stat</code>, <code>perf record</code>, <code>perf c2c</code>, <code>perf mem</code>.</li>
+<li><strong><code>trace-cmd</code> et <code>ftrace</code></strong> : documentation du noyau et pages de manuel ; <code>Documentation/trace/</code>.</li>
+<li><strong><code>bpftrace</code></strong> : repository et documentation officielle (bpftrace), exemples de one-liners.</li>
+<li><strong><code>iptraf-ng</code>/<code>ethtool</code>/<code>iproute2</code>/<code>ss</code></strong> : pages de manuel et documentation des distributions.</li>
+<li><strong>systemd</strong> : <code>systemd.resource-control(7)</code>, <code>systemd.exec(7)</code> pour <code>LimitMEMLOCK</code>, <code>CPUAffinity</code>, <code>AllowedCPUs</code>, cgroups.</li>
+</ul>
+<h3 id="modèle-mémoire-et-langages">Modèle mémoire et langages</h3>
+<ul>
+<li><strong>ISO/IEC 14882 (C++)</strong>, chapitre <em>Multi-threaded executions and data races</em> et <code>atomics</code> ; brouillons publics sur <code>eel.is/c++draft</code>.</li>
+<li><strong>cppreference.com</strong> : <code>std::memory_order</code>, <code>std::atomic</code>, <code>std::atomic_thread_fence</code>, <code>std::jthread</code>, <code>std::barrier</code>, <code>std::latch</code> ; références pratiques mais vérifier le standard applicable.</li>
+<li><strong>Programmation Linux</strong> : <code>man 7 pthreads</code>, <code>pthread_setaffinity_np</code>, <code>pthread_attr_setinheritsched</code>, <code>sched_setattr</code>, <code>sched(7)</code> ; <code>seccomp</code>, capabilities, <code>prctl</code>, pour les aspects sécurité et privilèges.</li>
+<li><strong>Go, Java, Rust</strong> : les modèles mémoire de ces langages (Rust <code>std::sync::atomic</code>, <code>Ordering</code> ; Java JMM ; Go memory model) ne se transposent pas directement au C++ ; lisez les spécifications du langage utilisé.</li>
+</ul>
+<h3 id="articles-et-conférences">Articles et conférences</h3>
+<ul>
+<li><strong>Gil Tene</strong>, <em>How NOT to Measure Latency</em> (talk et articles associés) : coordinated omission, percentiles, mesure de la queue.</li>
+<li><strong>Paul E. McKenney</strong>, articles et talks sur RCU, <code>nohz_full</code>, le déterminisme Linux et <em>real-time</em>.</li>
+<li><strong>Andreia Oportot / équipes performance Intel et AMD</strong>, <em>tuning guides</em> Serveur, publications sur les topologies NPS, le cache et les interconnexions.</li>
+<li><strong>Brendan Gregg</strong>, site et blog (brendangregg.com) : méthodologie, outils, études de cas.</li>
+<li><strong>LWN.net</strong> : articles de fond sur l'ordonnancement (EEVDF), la mémoire, les cgroups, les noyaux temps réel ; bonne source pour comprendre les évolutions.</li>
+<li><strong>Papers de microarchitecture</strong> : actes ISCA/MICRO/HPCA sur les caches, le prefetch, les TLB et les interconnexions ; pour aller au-delà des manuels constructeurs.</li>
+<li><strong>Blogs de places de marché et de fournisseurs HFT</strong> : à lire avec prudence (contexte commercial, versions, matériel) ; utiles pour des ordres de grandeur et des retours d'expérience.</li>
+</ul>
+<h3 id="normes-sécurité-et-conformité">Normes, sécurité et conformité</h3>
+<ul>
+<li><strong>NIST SP 800-53 / 800-190</strong> (sécurité des systèmes et des conteneurs) pour le vocabulaire de conformité ; <strong>CIS Benchmarks</strong> pour Linux et Kubernetes.</li>
+<li><strong>Documentation des vulnérabilités CPU</strong> : <code>/sys/devices/system/cpu/vulnerabilities/</code>, notes constructeurs et noyau (Spectre/Meltdown, MDS, L1TF, Retbleed, etc.) ; les pages <code>Documentation/admin-guide/hw-vuln/</code> du noyau sont la référence d'exploitation.</li>
+<li><strong>PTP/IEEE 1588</strong>, <strong>NTP</strong> : pour la synchronisation d'horloges et la mesure de bout en bout ; les documents de la NIC et du switch précisent les capacités de timestamping matériel.</li>
+</ul>
+<blockquote>
+<p><strong>Méthode de lecture</strong> : quand un article et un manuel constructeur se contredisent, le manuel et la mesure sur le matériel cible priment. Note la date, la version du CPU, du microcode, du noyau et des bibliothèques : une optimisation valable sur une génération peut être contre-productive sur la suivante.</p>
+</blockquote>
+<hr>
+<h2 id="annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</h2>
+<h3 id="d1-formules-et-ordres-de-grandeur">D.1 Formules et ordres de grandeur</h3>
+<p><strong>Ordres de grandeur matériels (à vérifier sur ton matériel)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Ordre de grandeur</th>
+<th>Remarque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cycle CPU à 3 GHz</td>
+<td>≈ 0,33 ns</td>
+<td>1 µs ≈ 3 000 cycles</td>
+</tr>
+<tr>
+<td>L1 data</td>
+<td>4-6 cycles</td>
+<td>taille typique 32-64 Ko</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>12-18 cycles</td>
+<td>0,5-2 Mo</td>
+</tr>
+<tr>
+<td>L3 / LLC</td>
+<td>40-80 cycles</td>
+<td>16-128 Mo, partagée</td>
+</tr>
+<tr>
+<td>DRAM locale</td>
+<td>80-130 ns</td>
+<td>≈ 200-400 cycles</td>
+</tr>
+<tr>
+<td>DRAM distante (NUMA)</td>
+<td>130-250 ns</td>
+<td>selon interconnect</td>
+</tr>
+<tr>
+<td>Ligne de cache x86</td>
+<td>64 octets</td>
+<td>parfois secteurs de 32</td>
+</tr>
+<tr>
+<td>Page standard</td>
+<td>4 Ko</td>
+<td>64 lignes de cache</td>
+</tr>
+<tr>
+<td>Huge page</td>
+<td>2 Mo / 1 Go</td>
+<td>TLB et pagination</td>
+</tr>
+<tr>
+<td>Portée TLB 4 Ko</td>
+<td>quelques Mo</td>
+<td>~1 500-2 000 entrées STLB</td>
+</tr>
+<tr>
+<td>Portée TLB 2 Mo</td>
+<td>plusieurs Go</td>
+<td>~2 000 × 2 Mo</td>
+</tr>
+<tr>
+<td>TLB miss + page walk</td>
+<td>dizaines à centaines de cycles</td>
+<td>selon localité des tables</td>
+</tr>
+<tr>
+<td>Propagation fibre</td>
+<td>≈ 5 µs/km</td>
+<td>aller simple, indice ~1,47 ; v ≈ 204 000 km/s</td>
+</tr>
+<tr>
+<td>Changement de contexte</td>
+<td>~1-5 µs</td>
+<td>variable, mitigations comprises</td>
+</tr>
+<tr>
+<td>Appel système simple</td>
+<td>~0,1-1 µs</td>
+<td>variable, KPTI/Spectre</td>
+</tr>
+<tr>
+<td>Ping-pong entre cœurs</td>
+<td>dizaines à centaines de ns</td>
+<td>intra-socket vs inter-socket</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Formules et repères de calcul</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Notion</th>
+<th>Formule / repère</th>
+<th>Piège / usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cycles et temps</strong></td>
+<td><code>T = 1/f</code> ; <code>C = t × f</code> ; <code>t = C / f</code></td>
+<td>3 GHz → 1 cycle ≈ 0,333 ns ; 1 µs ≈ 3 000 cycles. Utiliser la fréquence <strong>réelle</strong> au moment de la mesure (turbo variable).</td>
+</tr>
+<tr>
+<td><strong>TSC</strong></td>
+<td><code>ΔTSC = TSC_fin − TSC_début</code> ; <code>t = ΔTSC / f_TSC</code></td>
+<td>Vérifier <code>constant_tsc</code>/<code>nonstop_tsc</code> ; la fréquence TSC n'est pas la fréquence du cœur. Utiliser <code>rdtscp</code>, mesurer le coût de la paire d'horodatages.</td>
+</tr>
+<tr>
+<td><strong>IPC / CPI</strong></td>
+<td><code>IPC = instructions / cycles</code> ; <code>CPI = 1 / IPC</code> ; <code>t_cpu ≈ instructions / (IPC × f)</code></td>
+<td>Moyenne dépendante de la charge, des dépendances et de la fréquence ; comparer à charge égale, sinon compléter par le top-down.</td>
+</tr>
+<tr>
+<td><strong>Perte de fréquence</strong></td>
+<td>À IPC égal : <code>t_new / t_old = f_old / f_new</code></td>
+<td>3,8 → 3,1 GHz ≈ +22,6 % de temps ; 3,6 → 3,0 GHz = +20 %. Un throttling invisible dans les moyennes frappe la queue.</td>
+</tr>
+<tr>
+<td><strong>Latence d'un étage</strong></td>
+<td><code>Δt = t_sortie − t_entrée</code></td>
+<td>Même horloge ou horloges synchronisées (PTP/NTP) ; documenter le point de mesure et l'incertitude.</td>
+</tr>
+<tr>
+<td><strong>Débit</strong></td>
+<td><code>D = N / ΔT</code> ; pipeline strictement séquentiel : <code>D ≤ 1 / (t_prod + t_cons)</code></td>
+<td>Le parallélisme augmente le débit ; ne pas confondre débit et latence d'un message.</td>
+</tr>
+<tr>
+<td><strong>Little</strong></td>
+<td><code>L = λ W</code> (nombre moyen dans le système = débit × temps de séjour)</td>
+<td>Exemple : 1 M msg/s × 10 µs = 10 messages en vol. Dimensionner files et rings sur le pic, pas sur la moyenne.</td>
+</tr>
+<tr>
+<td><strong>Occupation d'une file</strong></td>
+<td><code>ρ = λ / μ</code> (arrivée / service)</td>
+<td>Quand λ → μ, la file s'allonge et la latence explose ; prévoir backpressure et taille de ring.</td>
+</tr>
+<tr>
+<td><strong>Messages perdus</strong></td>
+<td><code>(N_émis − N_reçus) / N_émis</code></td>
+<td>À surveiller en rafale, avec drops NIC, drops de ring et timeouts.</td>
+</tr>
+<tr>
+<td><strong>Percentile</strong></td>
+<td>Plus petite valeur telle que <code>p %</code> des observations soient ≤ (ou interpolation : préciser la définition)</td>
+<td>La moyenne est dominée par le cas courant ; suivre p99.9/p99.99/max et l'histogramme. <strong>Ne jamais sommer des percentiles par étage</strong> : le p99.9 du total n'est pas la somme des p99.9.</td>
+</tr>
+<tr>
+<td><strong>Borne de Boole</strong></td>
+<td><code>P(au moins un étage dépasse son p99.9) ≤ Σ P(étage dépasse)</code> ; 6 étages → borne ≤ 0,6 %</td>
+<td>Borne pessimiste seulement : les dépassements peuvent être corrélés ; mesure toujours le total bout en bout.</td>
+</tr>
+<tr>
+<td><strong>Budget tick-to-trade</strong></td>
+<td><code>T_total = Σ temps des étages</code> pour un même événement ; cible par étage + marge rafales/système</td>
+<td>Commencer par le plancher physique (propagation, réseau). Exemple : SLO 100 µs avec 40 µs de propagation → 60 µs de marge logicielle.</td>
+</tr>
+<tr>
+<td><strong>Propagation</strong></td>
+<td><code>t = d / v</code>, <code>v = c / n ≈ 204 000 km/s</code> dans la fibre (n ≈ 1,47)</td>
+<td>≈ 4,9-5 µs/km aller simple ; l'aller-retour double.</td>
+</tr>
+<tr>
+<td><strong>Coordinated omission</strong></td>
+<td>Générateur ouvert à cadence fixe ; comparer <code>t_heure prévue</code> et <code>t_fin réelle</code></td>
+<td>Un générateur fermé ralentit avec le système et n'envoie pas les requêtes qui auraient dû s'accumuler : la queue mesurée est flatteuse. Compter les requêtes en retard/abandonnées.</td>
+</tr>
+<tr>
+<td><strong>Cache</strong></td>
+<td>Ligne = 64 o ; page 4 Kio = 64 lignes ; THP 2 Mio = 512 pages ; 1 Gio = 512 THP = 262 144 pages de 4 Kio</td>
+<td>Le working set qui tient dans L1/L2/L3 est rapide ; au-delà, paliers et misses. <code>M</code>/<code>Mi</code> binaires (1 024²).</td>
+</tr>
+<tr>
+<td><strong>Portée TLB</strong></td>
+<td><code>entrées TLB × taille de page</code></td>
+<td>~1 500-2 000 entrées STLB : quelques Mo en 4 Kio, plusieurs Go en 2 Mio. Un TLB miss coûte un page walk (dizaines à centaines de cycles).</td>
+</tr>
+<tr>
+<td><strong>Huge pages</strong></td>
+<td>2 Mio = 512 × 4 Kio ; 1 Gio = 512 × 2 Mio</td>
+<td>Réduit les TLB misses, pas les cache misses. THP soumis à compaction/<code>khugepaged</code> ; hugetlbfs pré-réservé et déterministe.</td>
+</tr>
+<tr>
+<td><strong>NUMA</strong></td>
+<td>Local 80-130 ns ; distant 130-250 ns (et bande passante réduite)</td>
+<td>Le first-touch décide du placement ; <code>numa_hit</code>/<code>numa_miss</code> ne mesurent pas les lectures distantes.</td>
+</tr>
+<tr>
+<td><strong>Anneau (ring)</strong></td>
+<td>Indices monotones : <code>utilisés = head − tail</code> ; <code>libres = N − (head − tail)</code></td>
+<td>Attention au modulo 2^64 (théorique) ; publier les données avec <code>release</code>/<code>acquire</code>, pas <code>relaxed</code>.</td>
+</tr>
+<tr>
+<td><strong>Batch</strong></td>
+<td><code>coût par message ≈ coût_fixe / taille_lot + coût_variable</code></td>
+<td>Amortit les coûts fixes mais ajoute de la latence et retarde la visibilité.</td>
+</tr>
+<tr>
+<td><strong>Fréquence et débit</strong></td>
+<td><code>cycles = temps × fréquence</code> ; à IPC constant, <code>t ∝ 1/f</code></td>
+<td>Turbo et throttling créent de la variance ; mesurer la fréquence soutenue sous charge.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d2-aide-mémoire-des-commandes-par-thème">D.2 Aide-mémoire des commandes par thème</h3>
+<p><strong>Topologie et matériel</strong></p>
+<pre><code class="language-bash">lscpu; lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE; lscpu -C
+lstopo-no-graphics 2&gt;/dev/null || lstopo
+numactl -H; numastat; numastat -m; numastat -p &lt;pid&gt;
+lspci -vvv | grep -i -E 'ethernet|network|infiniband' -A3
+ethtool -i &lt;if&gt;; ethtool -k &lt;if&gt;; ethtool -l &lt;if&gt;; ethtool -x &lt;if&gt;
+dmidecode -t bios -t system -t memory   # root, lecture seule
+cat /proc/cmdline; uname -a
+grep -m1 'model name' /proc/cpuinfo; grep -m1 microcode /proc/cpuinfo
+</code></pre>
+<p><strong>Affinité, ordonnancement et isolation</strong></p>
+<pre><code class="language-bash">taskset -pc &lt;pid&gt;; taskset -c 4-7 ./app
+chrt -f -p 80 &lt;pid&gt;; chrt -f 80 ./app
+sched_setaffinity(pid, ...); pthread_setaffinity_np(...)
+ps -eo pid,psr,cls,rtprio,pcpu,comm --sort=-rtprio
+cat /sys/devices/system/cpu/cpu4/topology/thread_siblings_list
+cat /sys/devices/system/cpu/isolated; cat /sys/devices/system/cpu/nohz_full
+</code></pre>
+<p><strong>Fréquence, énergie et thermique</strong></p>
+<pre><code class="language-bash">cpupower frequency-info; cpupower frequency-set -g performance
+cpupower idle-info; cpupower monitor
+cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | sort | uniq -c
+cat /sys/devices/system/cpu/intel_pstate/no_turbo
+cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference
+turbostat --interval 1
+cat /sys/class/thermal/thermal_zone*/temp
+cat /sys/devices/system/cpu/cpu*/thermal_throttle/*_throttle_count
+</code></pre>
+<p><strong>Mémoire, NUMA et huge pages</strong></p>
+<pre><code class="language-bash">grep -i -E 'mem|huge|swap' /proc/meminfo
+cat /proc/sys/vm/overcommit_memory; cat /proc/sys/vm/swappiness
+cat /proc/sys/kernel/numa_balancing
+cat /sys/kernel/mm/transparent_hugepage/enabled; cat /sys/kernel/mm/transparent_hugepage/defrag
+cat /proc/sys/vm/nr_hugepages; cat /proc/sys/vm/nr_overcommit_hugepages
+grep -i huge /sys/devices/system/node/node*/meminfo
+grep -E 'Vm|Hugetlb|AnonHuge|Rss' /proc/&lt;pid&gt;/smaps_rollup
+cat /proc/&lt;pid&gt;/numa_maps
+grep -E 'thp_|compact|numa_|pgfault|pgmajfault' /proc/vmstat
+</code></pre>
+<p><strong>Interruptions, bruit et ordonnancement</strong></p>
+<pre><code class="language-bash">cat /proc/interrupts; cat /proc/softirqs
+cat /proc/irq/&lt;n&gt;/smp_affinity_list
+systemctl status irqbalance
+cyclictest -t 1 -p 80 -a 4 -i 1000 -m -n -D 60
+trace-cmd record -e sched_switch -e sched_wakeup -e irq_handler_entry -e softirq_entry -- sleep 10
+trace-cmd report
+perf sched latency; perf sched timehist
+</code></pre>
+<p><strong>Mesure, profilage et PMU</strong></p>
+<pre><code class="language-bash">perf stat -e cycles,instructions,branches,branch-misses,cache-misses,LLC-load-misses,dTLB-load-misses,context-switches,cpu-migrations,page-faults -- taskset -c 4 ./app
+perf record -F 999 -g --call-graph dwarf -- ./app; perf report --stdio
+perf annotate --symbol=fn --stdio
+perf c2c record -- ./app; perf c2c report --stdio
+perf mem record -- ./app; perf mem report --stdio
+strace -c -f ./app
+</code></pre>
+<p><strong>eBPF / bpftrace (échantillonnage léger et ciblé)</strong></p>
+<pre><code class="language-bash">bpftrace -l 'tracepoint:sched:*'
+bpftrace -e 'tracepoint:sched:sched_switch { @[comm] = count(); }'
+bpftrace -e 'profile:hz:99 { @[comm] = count(); }'   # profil 99 Hz, pas de rafale d'échantillons
+</code></pre>
+<p><strong>Réseau et files</strong></p>
+<pre><code class="language-bash">ip -s link show &lt;if&gt;; ss -s; ss -tinp
+ethtool -S &lt;if&gt; | head -50
+cat /sys/class/net/&lt;if&gt;/queues/rx-*/rps_cpus; cat /sys/class/net/&lt;if&gt;/queues/tx-*/xps_cpus
+sysctl net.core.busy_poll net.core.busy_read net.core.rmem_max net.core.wmem_max
+</code></pre>
+<p><strong>sysctl et MSR (à manier avec précaution)</strong></p>
+<pre><code class="language-bash">sysctl net.core.busy_poll net.core.busy_read        # lecture
+sysctl -w net.core.busy_poll=50                     # écriture à chaud : noter l'ancienne valeur !
+# persistant : /etc/sysctl.d/99-hft.conf puis sysctl --system (relire le fichier avant redémarrage)
+rdmsr -p 4 0x198                                    # IA32_PERF_STATUS, lecture (root, module msr)
+wrmsr -p 4 0x199 0x...                              # ÉCRITURE MSR : très risquée, valeur spécifique au modèle
+</code></pre>
+<p><strong>Sécurité et intégrité</strong></p>
+<pre><code class="language-bash">cat /sys/devices/system/cpu/vulnerabilities/*
+dmesg -T | tail -50
+journalctl -k --since '1 hour ago'
+</code></pre>
+<h3 id="d3-fichiers-et-paramètres-clés">D.3 Fichiers et paramètres clés</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fichier / paramètre</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/sys/devices/system/cpu/isolated</code></td>
+<td>CPU retirés de l'ordonnanceur général (<code>isolcpus</code>)</td>
+</tr>
+<tr>
+<td><code>/sys/devices/system/cpu/nohz_full</code></td>
+<td>CPU en mode sans tick</td>
+</tr>
+<tr>
+<td><code>/sys/devices/system/cpu/cpu*/cpufreq/scaling_governor</code></td>
+<td>Governor de fréquence</td>
+</tr>
+<tr>
+<td><code>/sys/devices/system/cpu/intel_pstate/no_turbo</code></td>
+<td>Désactivation turbo Intel</td>
+</tr>
+<tr>
+<td><code>/sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference</code></td>
+<td>EPP (préférence performance/énergie)</td>
+</tr>
+<tr>
+<td><code>/sys/devices/system/cpu/cpu*/cpuidle/state*/</code></td>
+<td>États C et statistiques</td>
+</tr>
+<tr>
+<td><code>/sys/devices/system/cpu/cpu*/topology/thread_siblings_list</code></td>
+<td>Frère SMT du CPU</td>
+</tr>
+<tr>
+<td><code>/sys/devices/system/cpu/cpu*/thermal_throttle/</code></td>
+<td>Compteurs de throttling thermique</td>
+</tr>
+<tr>
+<td><code>/sys/devices/system/cpu/vulnerabilities/</code></td>
+<td>Mitigations actives</td>
+</tr>
+<tr>
+<td><code>/sys/kernel/mm/transparent_hugepage/enabled</code>, <code>defrag</code></td>
+<td>Mode THP global et compaction</td>
+</tr>
+<tr>
+<td><code>/proc/sys/vm/nr_hugepages</code>, <code>nr_overcommit_hugepages</code></td>
+<td>Pool de huge pages (ou par nœud)</td>
+</tr>
+<tr>
+<td><code>/sys/devices/system/node/node*/meminfo</code></td>
+<td>Huge pages et mémoire par nœud</td>
+</tr>
+<tr>
+<td><code>/sys/kernel/mm/hugepages/</code></td>
+<td>Pools hugetlb par taille de page</td>
+</tr>
+<tr>
+<td><code>/proc/sys/kernel/numa_balancing</code></td>
+<td>Migration automatique NUMA</td>
+</tr>
+<tr>
+<td><code>/proc/sys/vm/swappiness</code>, <code>overcommit_memory</code></td>
+<td>Politique mémoire</td>
+</tr>
+<tr>
+<td><code>/proc/&lt;pid&gt;/smaps_rollup</code></td>
+<td>Résumé mémoire par processus (RSS, huge pages)</td>
+</tr>
+<tr>
+<td><code>/proc/&lt;pid&gt;/numa_maps</code></td>
+<td>Placement NUMA détaillé, mapping par mapping</td>
+</tr>
+<tr>
+<td><code>/proc/interrupts</code>, <code>/proc/softirqs</code></td>
+<td>Compteurs d'IRQ et de softirqs par CPU</td>
+</tr>
+<tr>
+<td><code>/proc/irq/&lt;n&gt;/smp_affinity_list</code></td>
+<td>Affinité d'une IRQ</td>
+</tr>
+<tr>
+<td><code>/proc/vmstat</code></td>
+<td>Compteurs mémoire, THP, compaction, NUMA</td>
+</tr>
+<tr>
+<td><code>/proc/pressure/cpu</code></td>
+<td>PSI CPU (selon noyau) : <code>some</code>/<code>full</code></td>
+</tr>
+<tr>
+<td><code>/sys/class/net/&lt;if&gt;/queues/rx-*/rps_cpus</code>, <code>tx-*/xps_cpus</code></td>
+<td>RPS/XPS par file</td>
+</tr>
+<tr>
+<td><code>/sys/kernel/tracing/</code> (ou <code>/sys/kernel/debug/tracing/</code>)</td>
+<td>Événements <code>ftrace</code>/<code>trace-cmd</code></td>
+</tr>
+<tr>
+<td><code>/proc/cmdline</code></td>
+<td>Paramètres de boot effectifs</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d4-règles-de-décision-rapides">D.4 Règles de décision rapides</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Interprétation</th>
+<th>Première action / vérification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Latence moyenne bonne, queue mauvaise</strong></td>
+<td>événements rares ou périodiques cachés par la moyenne</td>
+<td>chercher tick, IRQ, migrations, fréquence, mémoire/TLB, coordinated omission ; histogramme et p99.9</td>
+</tr>
+<tr>
+<td><strong>CPU bas mais latence haute</strong></td>
+<td>attente (verrou, I/O, réveil, réseau) ou mesure fausse</td>
+<td>corréler scheduling/block/net ; <code>perf sched</code>, <code>strace -c</code>, horodatage des étages</td>
+</tr>
+<tr>
+<td><strong>Cache misses élevés</strong></td>
+<td>localité, taille des structures, partage ou prefetch insuffisant</td>
+<td><code>perf c2c</code> (false sharing), alignement, compactage, prefetch, THP/TLB</td>
+</tr>
+<tr>
+<td><strong>TLB misses élevés</strong></td>
+<td>portée du TLB dépassée ou accès aléatoire</td>
+<td>huge pages (THP/hugetlbfs), pré-touche, placement NUMA, vérifier <code>dTLB-load-misses</code></td>
+</tr>
+<tr>
+<td><strong>Pics après démarrage</strong></td>
+<td>défauts de page, allocations, compaction/<code>khugepaged</code>, warm-up incomplet</td>
+<td>pré-allouer, pré-toucher, <code>mlock</code>, warm-up ; surveiller <code>page-faults</code> et <code>compact_stall</code></td>
+</tr>
+<tr>
+<td><strong>Dégradation progressive</strong></td>
+<td>fuite, fragmentation, thermique, file qui grossit, logs</td>
+<td>surveiller 24 h : mémoire, <code>numa_maps</code>, <code>turbostat</code>, occupation des files, débit</td>
+</tr>
+<tr>
+<td><strong>Résultats instables</strong></td>
+<td>bruit, ordre des essais, charge de fond, hyperviseur</td>
+<td>randomiser l'ordre, répéter, isoler la charge, vérifier <code>steal</code> et fréquence ; comparer les distributions</td>
+</tr>
+<tr>
+<td><strong>Fréquence qui baisse sous charge</strong></td>
+<td>throttling thermique/électrique, PL1/PL2, BIOS, turbo</td>
+<td><code>turbostat</code>, <code>core_throttle_count</code>, ventilation/BIOS, governor ; documenter la fréquence soutenue</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d5-commandes-risquées-et-rollback">D.5 Commandes risquées et rollback</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Commande / réglage</th>
+<th>Risque</th>
+<th>Rollback / précaution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wrmsr</code>, <code>rdmsr</code></td>
+<td>écriture MSR spécifique au modèle : mauvais registre/valeur = plantage, gel ou comportement imprévisible ; nécessite <code>root</code> et le module <code>msr</code></td>
+<td>lire et <strong>noter</strong> la valeur d'origine avant toute écriture ; tester sur machine de test avec accès console/BMC ; à défaut, redémarrage complet pour retrouver l'état BIOS ; ne jamais copier une valeur d'un autre modèle</td>
+</tr>
+<tr>
+<td><code>sysctl -w</code></td>
+<td>modification à chaud ; si la valeur est fausse, régression réseau/performance</td>
+<td>sauvegarder l'ancienne valeur (<code>sysctl &lt;clé&gt;</code>), appliquer, valider, restaurer ; pour le persistant, versionner <code>/etc/sysctl.d/*.conf</code> et tester avant redémarrage</td>
+</tr>
+<tr>
+<td><code>cpupower frequency-set -g performance</code>, <code>no_turbo</code>, EPP</td>
+<td>fréquence bloquée haute → chauffe, throttling, consommation ; sur machine partagée, impact sur les voisins</td>
+<td>noter governor/EPP/turbo initiaux ; rollback <code>cpupower frequency-set -g &lt;ancien&gt;</code> ou écriture de la valeur d'origine ; redémarrage réinitialise</td>
+</tr>
+<tr>
+<td>Paramètres de boot (<code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>, <code>irqaffinity</code>, <code>iommu=pt</code>)</td>
+<td>modification GRUB : erreur de syntaxe = boot dégradé ou impossible ; isolation mal configurée = cœurs inutilisables ou bruit persistant</td>
+<td>sauvegarder la configuration GRUB, conserver l'entrée précédente, accès console/BMC ; tester une modification à la fois ; rollback par l'entrée précédente ou restauration du fichier</td>
+</tr>
+<tr>
+<td><code>echo N &gt; nr_hugepages</code> (ou par nœud)</td>
+<td>mémoire réservée non récupérable ; pool surdimensionné = pression mémoire ; échec possible si fragmenté</td>
+<td>noter la valeur initiale ; restaurer l'ancienne valeur (peut échouer si des pages sont utilisées) ; libérer les applications ; redémarrage contrôlé en dernier recours</td>
+</tr>
+<tr>
+<td><code>chrt -f &lt;prio&gt;</code>, <code>SCHED_FIFO</code>/<code>DEADLINE</code></td>
+<td>thread temps réel qui boucle sans bloquer peut affamer le système (y compris SSH)</td>
+<td>réserver à des threads bornés et testés ; surveiller depuis un autre cœur ; prévoir watchdog ; rollback <code>chrt -o -p 0 &lt;pid&gt;</code> ou arrêt du processus</td>
+</tr>
+<tr>
+<td><code>taskset -pc</code> sur processus existant</td>
+<td>déplacer un thread en cours peut le rendre distant du NUMA ou le priver de son cœur chaud</td>
+<td>noter l'affinité initiale (<code>taskset -pc &lt;pid&gt;</code>) ; vérifier <code>numa_maps</code> et latence après ; restaurer l'ancien masque</td>
+</tr>
+<tr>
+<td>Arrêt/désactivation d'<code>irqbalance</code></td>
+<td>répartition manuelle des IRQ peut en concentrer trop sur un cœur</td>
+<td>noter la configuration et les affinités d'origine ; conserver la possibilité de réactiver <code>irqbalance</code></td>
+</tr>
+<tr>
+<td><code>perf record</code>, <code>strace</code>, <code>bpftrace</code> en production</td>
+<td>surcoût, buffer plein, échantillonnage trop agressif, perturbation du hot path</td>
+<td>durée courte, fréquence faible, filtres ciblés, agrégats ; ne pas lancer <code>perf record</code> lourd ni <code>strace</code> continu sur le hot path ; arrêter dès la fenêtre de collecte</td>
+</tr>
+<tr>
+<td><code>echo 1 &gt; /sys/devices/system/cpu/.../no_turbo</code> ou écriture sysfs</td>
+<td>perte de performance ou effet contraire selon la politique</td>
+<td>relire la valeur avant, restaurer après ; valider sur banc, pas en production</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l'examen</h2>
+<blockquote>
+<p><strong>Avertissement sur les corrigés de TP</strong> : les valeurs numériques exactes dépendent du CPU, du microcode, du noyau, de la charge et de la configuration. Les corrigés donnent la <strong>démarche</strong>, les <strong>ordres de grandeur attendus</strong> et les <strong>pièges</strong> ; un TP est réussi si la mesure est reproductible et l'explication cohérente, pas si le chiffre correspond à un exemple.</p>
+</blockquote>
+<h3 id="e1-tp-1--banc-de-mesure-de-latence-et-histogramme">E.1 TP 1 — Banc de mesure de latence et histogramme</h3>
+<p><strong>Démarche attendue</strong></p>
+<ul>
+<li>Horodatage par <code>rdtscp</code> ou <code>clock_gettime(CLOCK_MONOTONIC_RAW)</code> ; jamais <code>gettimeofday</code> pour mesurer des durées.</li>
+<li>Stockage des échantillons dans un tableau pré-alloué (pas de <code>vector::push_back</code> non réservé pendant la mesure) ou histogramme à buckets logarithmiques pour limiter la mémoire.</li>
+<li>Suppression des optimisations par <code>asm volatile</code> sur le résultat ou impression d'une somme de contrôle.</li>
+<li>Calcul des percentiles exacts sur les échantillons ou à partir de l'histogramme, avec une définition précise (plus petite valeur telle que p % des observations soient ≤, ou interpolation — le dire).</li>
+<li>Échauffement (warm-up), affinité fixe, nombre d'itérations suffisant (par exemple 10⁶ à 10⁷), plusieurs runs.</li>
+</ul>
+<p><strong>Résultats attendus</strong></p>
+<ul>
+<li>Latence faible et étroite si l'opération tient en cache.</li>
+<li>Accès aléatoire sur 256 Mo : la distribution s'élargit (cache/TLB misses, DRAM).</li>
+<li>Un histogramme logarithmique révèle la queue que la moyenne masque : comparer moyenne et p99.9.</li>
+<li>Ordres de grandeur : accès L1 en quelques cycles, DRAM locale ≈ 80-130 ns, DRAM distante ≈ 130-250 ns ; un accès aléatoire sur 256 Mo dépasse largement la LLC et le TLB 4 Ko.</li>
+</ul>
+<p><strong>Coordinated omission</strong></p>
+<ul>
+<li>Un générateur qui attend la fin du traitement avant d'envoyer l'événement suivant (boucle fermée) ne mesure que les événements traités à temps.</li>
+<li>Pour la mettre en évidence, ajouter un générateur qui envoie à intervalle fixe (boucle ouverte) et comparer les distributions.</li>
+<li>Corriger en horodatant l'heure d'arrivée prévue et l'heure de fin réelle, en incluant les événements en retard ou abandonnés.</li>
+</ul>
+<p><strong>Pièges</strong></p>
+<ul>
+<li>Résolution du TSC et fréquence variable (vérifier <code>constant_tsc</code>/<code>nonstop_tsc</code>).</li>
+<li>Migration de thread (épingler).</li>
+<li>Coût de l'horodatage inclus dans la mesure (mesurer le coût d'une paire d'horodatages sur un banc).</li>
+<li>Boucle supprimée par le compilateur.</li>
+<li>Cache chaud faussant une mesure « à froid ».</li>
+</ul>
+<h3 id="e2-tp-2--cache-alignement-et-false-sharing">E.2 TP 2 — Cache, alignement et false sharing</h3>
+<p><strong>False sharing</strong></p>
+<ul>
+<li>Par construction, <code>Counters { atomic&lt;uint64_t&gt; a, b; }</code> place <code>a</code> et <code>b</code> sur la même ligne de 64 octets (deux <code>atomic&lt;uint64_t&gt;</code> = 16 octets, objet généralement aligné sur 8 ou 16).</li>
+<li>Deux threads sur deux cœurs physiques écrivent dans la même ligne : chaque <code>fetch_add</code> doit obtenir la propriété exclusive, invalide la ligne chez l'autre et provoque des transferts en ping-pong.</li>
+<li>Le facteur de ralentissement dépend du CPU et de la fréquence des écritures ; écrire à chaque itération maximise l'effet.</li>
+</ul>
+<p><strong>Correction</strong></p>
+<pre><code class="language-cpp">struct alignas(64) Pad { std::atomic&lt;uint64_t&gt; v{0}; };
+struct Fixed { Pad a, b; };   // vérifier sizeof(Fixed) % 64 == 0, sinon ajouter du padding
+</code></pre>
+<ul>
+<li>La version alignée supprime le partage : le temps par incrément se rapproche du coût d'un <code>lock xadd</code> local.</li>
+<li>Avec <code>perf c2c</code>, la version non alignée montre des <code>HITM</code> sur la ligne concernée ; la version alignée non.</li>
+</ul>
+<p><strong>Localité</strong></p>
+<ul>
+<li>Pour un tableau d'<code>Entry</code> de 64 octets, chaque accès touche une ligne distincte.</li>
+<li>Pour des tailles de quelques Ko à quelques Mo, les accès tiennent dans L1/L2/L3.</li>
+<li>Au-delà de la LLC, les latences augmentent fortement (DRAM).</li>
+<li>Les paliers correspondent aux tailles de cache données par <code>lscpu -C</code> ; ils sont flous à cause de l'associativité, du prefetch et des TLB.</li>
+</ul>
+<p><strong>Accès aléatoire</strong></p>
+<ul>
+<li>Les LLC misses augmentent (chaque accès est un miss si la région dépasse largement la LLC), et les TLB misses aussi.</li>
+<li>Le prefetch matériel ne détecte pas une permutation aléatoire.</li>
+<li>Un prefetch logiciel sur l'indice suivant (connu à l'avance dans le cycle) peut réduire la latence si la distance est bien choisie : trop tôt, la ligne est évincée ; trop tard, elle n'est pas prête.</li>
+<li>Il ne réduit pas le nombre de misses : il en cache la latence derrière du travail.</li>
+</ul>
+<p><strong>Pièges</strong></p>
+<ul>
+<li>Threads sur le même cœur physique (SMT) → pas de cohérence entre cœurs, faux négatif.</li>
+<li>Compteurs suffisamment utilisés (sinon le coût de <code>thread::join</code> domine).</li>
+<li>Mesure dominée par le coût du <code>thread::join</code> si trop peu d'itérations.</li>
+<li>Compilateur qui vectorise ou supprime.</li>
+</ul>
+<h3 id="e3-tp-3--tlb--4-ko-2-mo-et-1-go">E.3 TP 3 — TLB : 4 Ko, 2 Mo et 1 Go</h3>
+<p><strong>Démarche attendue</strong></p>
+<ul>
+<li>Parcours de cycle aléatoire sur des entrées de 64 octets (une par ligne), avec un nombre d'accès suffisant (plusieurs millions) pour dominer le surcoût de construction.</li>
+<li>En 4 Ko, quand la région dépasse la portée du TLB (quelques Mo à dizaines de Mo pour les pages de 4 Ko), les <code>dTLB-load-misses</code> augmentent et la latence par accès aussi.</li>
+<li>En 2 Mo (THP ou hugetlbfs), le nombre d'entrées TLB nécessaires chute d'un facteur ≈ 512 : latence plus basse et plus stable sur les grandes régions.</li>
+<li>En 1 Go, pour les très gros buffers, la pagination disparaît pratiquement.</li>
+</ul>
+<p><strong>Vérifications</strong></p>
+<pre><code class="language-bash">grep -E 'AnonHugePages|HugetlbPages' /proc/&lt;pid&gt;/smaps_rollup
+grep -i huge /proc/meminfo; ls /sys/kernel/mm/hugepages/
+</code></pre>
+<ul>
+<li>Compteurs <code>dTLB-load-misses</code> et <code>dtlb_load_misses.walk_completed</code> (noms variables selon le CPU).</li>
+<li>Pour THP, vérifier <code>enabled</code> et <code>defrag</code> ; une région non alignée ou trop fragmentée peut ne pas obtenir de huge page.</li>
+<li>Pour hugetlbfs, le <code>mmap</code> échoue si le pool est vide ou si la taille n'est pas un multiple de 2 Mo ; mapper avec <code>MAP_HUGETLB | MAP_HUGE_2MB</code>, pré-toucher/populate.</li>
+<li>NUMA : <code>numactl --cpunodebind=0 --membind=1</code> force un accès distant ; la latence et les compteurs montrent la pénalité ; vérifier la répartition des huge pages par nœud (<code>/sys/devices/system/node/node*/meminfo</code>). Une page géante allouée sur le nœud distant ne réduit pas la latence NUMA.</li>
+</ul>
+<p><strong>Pièges</strong></p>
+<ul>
+<li>Mesure sur une région trop petite (tout tient dans le TLB).</li>
+<li>THP non appliqué (compaction, alignement, mode <code>never</code>).</li>
+<li>Pool hugetlb insuffisant.</li>
+<li>Pré-toucher sans vérifier le placement.</li>
+<li>Confondre réduction des TLB misses et réduction des cache misses (les deux se cumulent).</li>
+</ul>
+<h3 id="e4-tp-4--numa-first-touch-et-politiques">E.4 TP 4 — NUMA, first-touch et politiques</h3>
+<p><strong>First-touch naïf</strong></p>
+<ul>
+<li>Le thread principal sur le nœud 0 alloue et initialise → toutes les pages sont sur le nœud 0.</li>
+<li>Le thread du nœud 1 lit des pages distantes : latence plus élevée, bande passante réduite.</li>
+<li><code>numastat -p &lt;pid&gt;</code> confirme que les pages du processus sont sur le nœud 0 ; <code>/proc/&lt;pid&gt;/numa_maps</code> affiche par exemple <code>N0=65536 N1=0</code>.</li>
+<li>Les compteurs <code>numa_hit</code>/<code>numa_miss</code> ne mesurent pas les lectures distantes : <code>numa_miss</code> signale seulement qu'une allocation contrainte vers un nœud n'a pas pu être satisfaite sur ce nœud.</li>
+</ul>
+<p><strong>Correction par first-touch local</strong></p>
+<ul>
+<li>Chaque thread alloue, initialise et utilise ses propres buffers : ses pages sont sur son nœud. Solution la plus simple et robuste pour des buffers par thread.</li>
+<li>Pour des buffers partagés, appliquer <code>mbind</code>/<code>set_mempolicy</code> <strong>avant</strong> le premier toucher, ou une politique par défaut (<code>MPOL_BIND</code>) sur le thread allocateur.</li>
+<li><code>MPOL_BIND</code> avec <code>MPOL_MF_STRICT</code> échoue si la mémoire ne peut être placée sur le nœud demandé : comportement souhaitable pour ne pas obtenir silencieusement une page distante, mais il faut gérer l'échec.</li>
+<li><code>MPOL_PREFERRED</code> tolère le repli sur un autre nœud : pratique si le nœud préféré peut être saturé, mais la localité n'est pas garantie.</li>
+<li><code>MPOL_INTERLEAVE</code> : bande passante agrégée, latence et placement variables ; rarement pour un buffer critique unique.</li>
+</ul>
+<p><strong>Vérifications</strong> : <code>numastat -p</code>, <code>/proc/&lt;pid&gt;/numa_maps</code> (nœud et nombre de pages par mapping, le plus direct), <code>numastat -m</code>, <code>smaps_rollup</code> pour les huge pages. Attention : les compteurs peuvent être agrégés et évoluer.</p>
+<p><strong>Pièges</strong> : pages déjà touchées avant <code>mbind</code> (effet partiel sans <code>MPOL_MF_MOVE</code>) ; <code>numa_balancing</code> qui remigre ; cgroup cpuset qui restreint les nœuds ; pool hugetlb global non réparti ; mémoire du nœud cible insuffisante.</p>
+<h3 id="e5-tp-5--isolation-bruit-et-irq">E.5 TP 5 — Isolation, bruit et IRQ</h3>
+<p><strong>Sans isolation</strong></p>
+<ul>
+<li><code>cyclictest</code> montre des pics plus élevés et plus fréquents, surtout en VM.</li>
+<li>L'ordonnanceur, les IRQ, les timers et les kthreads peuvent s'exécuter sur le cœur choisi.</li>
+</ul>
+<p><strong>Avec isolation</strong></p>
+<ul>
+<li><code>isolcpus=2-7</code>, <code>nohz_full=2-7</code>, <code>rcu_nocbs=2-7</code>, <code>irqaffinity=0-1</code> et C-states limités réduisent généralement les pics et la latence maximale.</li>
+<li>Vérifier dans <code>/proc/cmdline</code> que les paramètres sont actifs ; dans <code>/sys/devices/system/cpu/isolated</code> et <code>nohz_full</code> que les CPU sont bien listés ; dans <code>/proc/interrupts</code> que les IRQ ne tombent plus sur le cœur critique.</li>
+<li><code>ps -eo pid,psr,cls,rtprio,comm</code> vérifie les kthreads.</li>
+</ul>
+<p><strong>Busy-poll vs réveil</strong></p>
+<ul>
+<li>Un thread qui poll supprime la latence de réveil et de scheduling, mais occupe le cœur.</li>
+<li><code>cyclictest</code> avec <code>-m -n</code> dort entre les échéances : il mesure la latence de réveil, pas le busy-poll.</li>
+<li>Pour comparer, écrire un petit programme qui échange des messages entre deux cœurs (module 8) et mesure l'aller-retour et la latence de bout en bout.</li>
+</ul>
+<p><strong>Sources de bruit à identifier</strong> : tick résiduel, IRQ mal routée, <code>irqbalance</code> qui déplace, kthreads (<code>rcu*</code>, <code>ksoftirqd</code>, <code>watchdog</code>, <code>migration</code>), timers, SMT (thread frère actif), hyperviseur (steal), fréquence/C-states, thermique, mémoire (<code>khugepaged</code>, compaction), TLB shootdowns. Utiliser <code>ftrace</code>/<code>trace-cmd</code> ou <code>perf sched</code> pour corréler les pics avec les événements.</p>
+<p><strong>Pièges</strong> : VM/cloud (l'hyperviseur domine, l'isolation est partielle) ; modifications GRUB non appliquées ; <code>irqbalance</code> réactivé au redémarrage ; <code>nohz_full</code> sans <code>rcu_nocbs</code> ; <code>isolcpus</code> sans affinité explicite des threads ; attentes irréalistes (Linux n'est pas un RTOS dur sans préparation spécifique).</p>
+<h3 id="e6-tp-6--audit-et-budget-tick-to-trade">E.6 TP 6 — Audit et budget tick-to-trade</h3>
+<p><strong>Attendu</strong> : un rapport structuré, reproductible, comprenant :</p>
+<ul>
+<li>l'inventaire matériel/firmware (CPU, microcode, BIOS, topologie NUMA, NIC, pilotes, PCIe, IOMMU, SMT, NPS/SNC) ;</li>
+<li>la configuration système cible vs réelle (governor, turbo, C-states, THP/huge pages, swap, <code>numa_balancing</code>, isolation, IRQ, mitigations) ;</li>
+<li>les mesures de bruit (<code>cyclictest</code>) et de placement (IRQ, kthreads, affinité, NUMA) ;</li>
+<li>le budget par étage (réception, décodage, carnet, décision, émission) avec p50/p99/p99.9/p99.99/max, durées, charges, coordinated omission ;</li>
+<li>l'analyse : causes probables des queues, limites de la mesure, risques (thermique, IRQ, fragmentation, dépendances) ;</li>
+<li>des recommandations priorisées et vérifiables, avec rollback.</li>
+</ul>
+<p><strong>Points de correction</strong></p>
+<ul>
+<li>Un budget qui <strong>somme des percentiles par étage</strong> pour obtenir un percentile global est faux : le total doit être mesuré de bout en bout.</li>
+<li>Un rapport sans charge/durée/version n'est pas reproductible.</li>
+<li>Un audit qui ne mentionne pas la sécurité (mitigations, BIOS, BMC, IOMMU, accès) est incomplet.</li>
+<li>Les mesures doivent indiquer l'incertitude et les facteurs non contrôlés (VM, trafic de fond, fréquence).</li>
+</ul>
+<hr>
+<h3 id="e7-corrigé-de-lexamen--partie-1">E.7 Corrigé de l'examen — Partie 1</h3>
+<p><strong>1. Moyenne 20 µs et p99.9 à 5 ms.</strong> La moyenne est dominée par le cas courant et masque les événements rares : un p99.9 de 5 ms signifie qu'environ un événement sur mille subit un retard de 5 ms, ce qui peut faire manquer une opportunité, déclencher un rejet ou créer un risque. En HFT, la queue et le jitter déterminent la performance et le risque. Métriques complémentaires : p50, p99, p99.9, p99.99, max, histogramme, taux d'événements en retard/perdus, latence par étage, nombre de pics par heure, stabilité dans le temps.</p>
+<p><strong>2. Coordinated omission.</strong> Dans une boucle fermée, le générateur attend la réponse avant d'envoyer la requête suivante : si le système ralentit, le générateur ralentit aussi et n'envoie pas les requêtes qui auraient dû s'accumuler. La distribution mesurée exclut donc les retards subis par les requêtes « manquées ». Exemple : un service qui traite normalement en 100 µs mais bloque 100 ms une fois par seconde ; un générateur qui attend chaque réponse ne verra qu'une latence de 100 µs pour les requêtes traitées (ou très peu d'échantillons lents) et sous-estimera fortement la latence subie par un flux à débit constant. Correction : générateur à cadence fixe (boucle ouverte), horodatage de l'échéance prévue et de la fin réelle, comptage des requêtes en retard ou abandonnées.</p>
+<p><strong>3. Compteur global avec 8 threads.</strong> Tous les threads écrivent la même ligne : chaque <code>fetch_add</code> est un RMW (lecture-modification-écriture) qui exige la propriété exclusive, invalide la ligne chez les autres cœurs et provoque des transferts de cohérence ; le débit s'effondre. Corrections : (a) compteurs par cœur/shard dans des lignes séparées (<code>alignas(64)</code>), agrégés périodiquement hors du hot path ; (b) réduire la fréquence de mise à jour (batch) ou remplacer le compteur partagé par des messages vers un thread propriétaire.</p>
+<p><strong>4. <code>relaxed</code> dans un anneau SPSC.</strong> <code>head</code> et <code>tail</code> sont des indices de synchronisation : le producteur écrit les données puis fait <code>head.store(n, release)</code> ; le consommateur fait <code>head.load(acquire)</code> avant de lire les données. Le producteur lit <code>tail</code> en <code>acquire</code> pour vérifier l'espace (ou <code>relaxed</code> si la seule conséquence est un faux « plein » temporaire, sans danger) et le consommateur met à jour <code>tail</code> avec <code>release</code> pour que le producteur ne réutilise pas un emplacement avant que la lecture soit terminée. Les données elles-mêmes ne doivent jamais être publiées par un simple <code>relaxed</code> : sinon le CPU ou le compilateur peut réordonner l'index avant l'écriture des données. En résumé : <code>release</code> sur la publication de <code>head</code> et sur la libération de <code>tail</code>, <code>acquire</code> en face, <code>relaxed</code> uniquement pour les lectures d'indices dont la course est bénigne et les opérations internes.</p>
+<p><strong>5. Accès aléatoire sur 256 Mo.</strong> Ordre des leviers : (1) réduire l'empreinte et améliorer la localité (structures compactes, pré-calcul, tri par adresse, batch) ; (2) huge pages (THP <code>MADV_HUGEPAGE</code> ou hugetlbfs) pour réduire les TLB misses, avec pré-touche et vérification ; (3) prefetch logiciel si les indices suivants sont connus à l'avance (par exemple un parcours de cycle avec <code>next</code>) ; (4) vérifier le placement NUMA (mémoire locale) et l'isolation ; (5) éventuellement paralléliser sur plusieurs cœurs pour la bande passante, si le débit le permet. Vérifier chaque étape avec <code>perf stat</code> (<code>LLC-load-misses</code>, <code>dTLB-load-misses</code>), <code>smaps_rollup</code> et la latence par accès. Attention : les huge pages réduisent les TLB misses mais pas les cache misses ; le prefetch réduit la latence apparente mais pas le nombre de misses.</p>
+<p><strong>6. <code>isolcpus=4-7</code> et IRQ.</strong> <code>isolcpus</code> retire les CPU de l'ordonnanceur général mais ne déplace pas les IRQ, les timers, les kthreads ni les IPI. Mécanismes et parades : (a) IRQ de la NIC routée sur un cœur isolé → <code>irqaffinity</code>, <code>smp_affinity_list</code> des IRQ, <code>irqbalance</code> configuré/désactivé, RSS/XPS, polling ; (b) tick/timers → <code>nohz_full</code> et vérification des tâches résiduelles ; (c) kthreads RCU/migration/watchdog → <code>rcu_nocbs</code>, affinité, <code>irqaffinity</code>, <code>nohz_full</code> ; (d) IPI de TLB shootdown et <code>membarrier</code> → éviter les modifications de mapping, <code>fork</code>, <code>munmap</code> sur les cœurs critiques ; (e) NMI/watchdog → paramètres noyau si approprié, en gardant une supervision externe.</p>
+<p><strong>7. <code>nohz_full</code> et <code>rcu_nocbs</code>.</strong> <code>nohz_full</code> arrête le tick sur les CPU listés quand un seul thread y tourne, supprimant les interruptions de timer périodiques. Mais RCU peut encore réveiller ces CPU pour exécuter des callbacks ; <code>rcu_nocbs</code> déporte ces callbacks sur des kthreads dédiés, permettant au CPU isolé de rester sans tick. Une configuration partielle (<code>nohz_full</code> sans <code>rcu_nocbs</code>) laisse des réveils RCU et des ticks reprendre ; à l'inverse, <code>rcu_nocbs</code> seul ne supprime pas le tick. Vérifier la cohérence avec la version du noyau et <code>rcu_nocb_poll</code> selon les cas.</p>
+<p><strong>8. Fréquence 3,8 → 3,1 GHz et <code>core_throttle_count</code> qui augmente.</strong> Causes possibles : limite de puissance (PL1/PL2, PPT), throttling thermique (ventilation, pâte, température ambiante), profil BIOS/énergie, governor ou HWP qui ajuste, turbo désactivé ou limité par le nombre de cœurs actifs, limite de courant, bug/erreur de capteur. Décisions : mesurer <code>turbostat</code> (fréquence, PkgWatt, Temp, throttle counts), vérifier BIOS et refroidissement, fixer le governor <code>performance</code>, plafonner/désactiver le turbo pour la stabilité si nécessaire, vérifier les limites de puissance, documenter la fréquence soutenue et refaire les tests à chaud. Si la charge réelle exige plus de performance, envisager un refroidissement supérieur ou un matériel plus adapté. Ne pas se contenter de désactiver les alertes. Calcul : 3,8/3,1 ≈ 1,23, soit environ 23 % de temps en plus à IPC égal.</p>
+<p><strong>9. TLB shootdown sur un cœur isolé.</strong> Invalidation des traductions sur d'autres cœurs via IPI : même un cœur isolé reçoit l'IPI s'il a le <code>mm</code> actif. Opérations applicatives : <code>munmap</code>/libération de gros blocs (retour au système ou à l'allocateur), <code>mprotect</code> (changement de droits), <code>mremap</code>, <code>fork</code>/<code>clone</code> de processus, <code>madvise</code> qui modifie le placement ou le repliement (<code>MADV_DONTNEED</code>, <code>MADV_FREE</code>, <code>MADV_COLLAPSE</code>), chargement/déchargement de bibliothèques (<code>dlopen</code>), croissance de pile. En HFT : pré-allouer, éviter les mappings dynamiques, séparer les threads qui modifient les mappings.</p>
+<p><strong>10. Désactiver les mitigations pour gagner 5 %.</strong> (1) Le serveur est multi-clients : les données et le code d'autres clients peuvent être exposés ; une attaque Spectre/Meltdown exploitant un cœur partagé peut lire des données sensibles, et le risque juridique/sécuritaire dépasse un gain de 5 %. (2) Une telle décision doit être une exception documentée, limitée à un serveur strictement dédié et isolé, après analyse de risque, test des performances réelles (le gain de 5 % est souvent une estimation) et validation sécurité. (3) L'alternative est de réduire les transitions (moins d'appels système, polling, batching) et d'optimiser le hot path, ce qui peut apporter un gain supérieur sans exposer les données. Conclusion : refuser la désactivation globale en production multi-clients.</p>
+<h3 id="e8-corrigé-de-lexamen--partie-2">E.8 Corrigé de l'examen — Partie 2</h3>
+<h4 id="exercice-21--budget-de-latence">Exercice 2.1 — Budget de latence</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étage</th>
+<th style="text-align: right;">p50</th>
+<th style="text-align: right;">p99</th>
+<th style="text-align: right;">p99.9</th>
+<th>Commentaire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Propagation + switch</td>
+<td style="text-align: right;">40 µs</td>
+<td style="text-align: right;">45 µs</td>
+<td style="text-align: right;">60 µs</td>
+<td>fixe par la physique et le réseau</td>
+</tr>
+<tr>
+<td>Réception NIC (polling)</td>
+<td style="text-align: right;">2 µs</td>
+<td style="text-align: right;">3 µs</td>
+<td style="text-align: right;">5 µs</td>
+<td>aucun IRQ sur le cœur critique</td>
+</tr>
+<tr>
+<td>Décodage</td>
+<td style="text-align: right;">1 µs</td>
+<td style="text-align: right;">2 µs</td>
+<td style="text-align: right;">12 µs</td>
+<td>3 % de messages avec attributs optionnels</td>
+</tr>
+<tr>
+<td>Mise à jour carnet</td>
+<td style="text-align: right;">2 µs</td>
+<td style="text-align: right;">4 µs</td>
+<td style="text-align: right;">9 µs</td>
+<td>structures contiguës</td>
+</tr>
+<tr>
+<td>Décision</td>
+<td style="text-align: right;">3 µs</td>
+<td style="text-align: right;">6 µs</td>
+<td style="text-align: right;">15 µs</td>
+<td>quelques branches et calculs</td>
+</tr>
+<tr>
+<td>Émission</td>
+<td style="text-align: right;">2 µs</td>
+<td style="text-align: right;">3 µs</td>
+<td style="text-align: right;">20 µs</td>
+<td>parfois attend une entrée de TX ring</td>
+</tr>
+<tr>
+<td><strong>Total mesuré</strong></td>
+<td style="text-align: right;"><strong>50 µs</strong></td>
+<td style="text-align: right;"><strong>63 µs</strong></td>
+<td style="text-align: right;"><strong>121 µs</strong></td>
+<td><strong>mesure de bout en bout</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>1. Somme des percentiles par étage vs percentile du total.</strong></p>
+<ul>
+<li>Calcul posé : somme des p50 = 40+2+1+2+3+2 = <strong>50 µs</strong> ; somme des p99 = 45+3+2+4+6+3 = <strong>63 µs</strong> ; somme des p99.9 = 60+5+12+9+15+20 = <strong>121 µs</strong>.</li>
+<li>Dans cet exemple, les sommes coïncident avec le total mesuré, mais <strong>ce n'est pas une règle</strong> : le p99.9 du total n'est pas la somme des p99.9 de chaque étage, car les événements qui atteignent la queue de plusieurs étages ne sont pas les mêmes.</li>
+<li>La somme des p99 donne une borne pessimiste (inégalité de Boole) : la probabilité qu'un étage au moins dépasse son p99.9 est au plus la somme des probabilités (ici 6 × 0,1 % = 0,6 %), mais les dépassements peuvent être corrélés (un pic réseau peut aussi ralentir l'émission).</li>
+<li>Le total mesuré (121 µs) est supérieur à la somme des p99 (63 µs) et égal à la somme des p99.9 (121 µs) ici : cela illustre qu'il faut <strong>toujours mesurer le total de bout en bout</strong>, pas additionner des percentiles.</li>
+</ul>
+<p><strong>2. Hypothèse sur l'émission à 20 µs de p99.9.</strong> L'émission attend une entrée dans le TX ring ou une complétion, ce qui dépend de la congestion réseau, du débit d'émission, de la taille du ring ou d'un backpressure du venue. Expérience : instrumenter le temps d'attente d'une entrée dans le TX ring, la taille et l'occupation du ring, le nombre de complétions en attente, le débit d'émission, et corréler avec les pics ; vérifier <code>ethtool -S</code>, <code>ip -s link</code>, les drops, la latence de la NIC, la charge du cœur et les IRQ. Tester aussi si le p99.9 augmente avec le taux d'émission (paliers) et si agrandir le TX ring ou changer la politique de backpressure réduit la queue (au prix de la mémoire et du risque de rafale).</p>
+<p><strong>3. Deux actions prioritaires pour viser un p99.9 ≤ 100 µs.</strong> (a) Traiter l'émission (p99.9 20 µs, le plus élevé) : ring plus grand, backpressure explicite, éviter l'attente synchrone, vérifier débit et drops. (b) Traiter le décodage (p99.9 12 µs pour 3 % de messages optionnels) : chemin rapide pour les messages courants, chemin lent hors critique, ou pré-traitement de ces attributs. On peut aussi vérifier la décision (15 µs : branches imprévisibles, calculs ou allocations cachées). Estimation : réduire l'émission de 20 à 10 µs et le décodage de 12 à 4 µs pourrait ramener le p99.9 total autour de <strong>90-100 µs</strong>, mais c'est à mesurer ; ne pas promettre sans expérience contrôlée. Le p50 (50 µs) est dominé par la propagation (40 µs) : le plancher physique est déjà à 40 µs, donc la marge logicielle est limitée (60 µs pour tenir 100 µs bout en bout).</p>
+<h4 id="exercice-22--cache-et-cohérence">Exercice 2.2 — Cache et cohérence</h4>
+<p><strong>1. Les deux sources de contention.</strong></p>
+<ul>
+<li><code>counters[2]</code> : deux <code>uint64_t</code> contigus (16 octets) sur la même ligne de cache ; chaque thread écrit le sien → <strong>false sharing</strong>, invalidations mutuelles et transferts de ligne.</li>
+<li><code>total</code> atomique partagé : tous les 1 000 messages, les deux threads font un <code>fetch_add</code> sur la même ligne → <strong>true sharing</strong> et RMW (<code>lock</code>), coût de cohérence à chaque mise à jour, même avec <code>relaxed</code>.</li>
+</ul>
+<p><strong>2. Structure et stratégie de mise à jour.</strong></p>
+<pre><code class="language-cpp">struct alignas(64) PaddedCounter {   // un par thread, sur des lignes séparées
+    uint64_t messages = 0;           // incrément local non atomique (un seul écrivain)
+    uint64_t pending  = 0;           // cumul avant publication
+};
+// À chaque message : ++local.messages; ++local.pending;
+// Quand pending atteint un seuil (ex. 1000) :
+// total.fetch_add(local.pending, std::memory_order_relaxed);
+// local.pending = 0;
+</code></pre>
+<ul>
+<li>Chaque thread incrémente son compteur local (non atomique, un seul écrivain) et accumule ses mises à jour dans <code>pending</code>.</li>
+<li>À seuil atteint, il publie vers <code>total</code> avec <code>fetch_add(pending, relaxed)</code>, puis remet <code>pending</code> à 0 : <code>total</code> reflète exactement le nombre de mises à jour (chaque message contribue une fois, par lots).</li>
+<li><code>counters[i]</code> n'a qu'un seul écrivain : pas besoin d'atomic. Un lecteur externe doit lire avec précaution (snapshot/synchronisation) ; si chaque thread doit être lu sans synchronisation, utiliser un <code>std::atomic&lt;uint64_t&gt;</code> local en <code>relaxed</code> dans la ligne du thread (<code>alignas(64)</code>), ce qui reste sans contention.</li>
+</ul>
+<p><strong>3. Vérification et réserves.</strong> Mesurer débit et latence avant/après, <code>perf stat</code> (cycles, instructions, cache misses), <code>perf c2c</code> (HITM sur <code>counters</code> et <code>total</code>). Réserves : le gain dépend du taux de publication (tous les 1 000 messages) et du nombre de threads ; un seuil trop élevé retarde la visibilité de <code>total</code> (si un lecteur temps réel en a besoin) et peut sous-compter en cas de crash (accepter ou journaliser les <code>pending</code> non publiés) ; le benchmark ne représente pas forcément la charge réelle ; l'alignement augmente l'empreinte mémoire.</p>
+<h4 id="exercice-23--first-touch-et-numa">Exercice 2.3 — First-touch et NUMA</h4>
+<p><strong>1. Mécanisme et corrections.</strong> Le buffer est alloué et initialisé par le thread du nœud 0 → toutes les pages sont sur le nœud 0 (first-touch). Les threads du nœud 1 font des accès distants, plus lents et en bande passante réduite.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Correction</th>
+<th>Principe</th>
+<th>Avantages</th>
+<th>Inconvénients</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>First-touch local</strong></td>
+<td>chaque thread alloue et initialise sa portion (ou ses propres buffers)</td>
+<td>simple, robuste, pas de privilège</td>
+<td>exige un découpage clair et un buffer par thread ou des plages disjointes</td>
+</tr>
+<tr>
+<td><strong>Politique explicite</strong></td>
+<td><code>mbind</code>/<code>set_mempolicy</code> <code>MPOL_BIND</code> sur le nœud cible <strong>avant</strong> le toucher</td>
+<td>garantit le placement</td>
+<td>échoue si la mémoire du nœud est insuffisante (gérer <code>ENOMEM</code>) ; <code>MPOL_PREFERRED</code> tolère le repli mais ne garantit rien</td>
+</tr>
+<tr>
+<td><strong>Interleave</strong></td>
+<td><code>MPOL_INTERLEAVE</code> entre nœuds, ou répartition manuelle avec deux buffers</td>
+<td>bande passante agrégée</td>
+<td>latence et placement variables ; rarement idéal pour un flux critique unique</td>
+</tr>
+<tr>
+<td><strong>Déplacer les threads</strong></td>
+<td>exécuter les threads de traitement sur le nœud 0, près du buffer unique</td>
+<td>aucune refonte mémoire</td>
+<td>seulement si le nœud 0 a la capacité CPU et que la topologie le permet</td>
+</tr>
+<tr>
+<td><strong>Pools par thread</strong></td>
+<td>allocateur NUMA-aware, pools pré-alloués par nœud</td>
+<td>maîtrise fine et robuste</td>
+<td>complexité de gestion et dimensionnement</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>2. Vérifications.</strong> <code>numastat -p &lt;pid&gt;</code> (pages par nœud, hit/miss), <code>/proc/&lt;pid&gt;/numa_maps</code> (nœud et nombre de pages par mapping, <strong>le plus fiable</strong> pour un buffer donné), <code>numastat -m</code> (vue globale), <code>smaps_rollup</code> pour les huge pages, <code>move_pages</code>/<code>get_mempolicy</code> dans un test. Comparer avant/après correction et vérifier que <code>numa_balancing</code> n'a pas remigré les pages.</p>
+<h3 id="e9-corrigé-de-lexamen--partie-3">E.9 Corrigé de l'examen — Partie 3</h3>
+<h4 id="cas-1--le-carnet-qui--rame-le-vendredi-soir-">Cas 1 — Le carnet qui « rame le vendredi soir »</h4>
+<p><strong>1. Facteurs plausibles, par ordre décroissant de plausibilité</strong> (une justification cohérente est acceptée) :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rang</th>
+<th>Facteur</th>
+<th>Indice dans l'énoncé</th>
+<th>Mécanisme</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Charge et files</strong></td>
+<td>débit ×4, pics le vendredi soir</td>
+<td>files qui s'allongent, backpressure, latence d'attente ; un étage peut saturer même si le CPU n'est pas à 100 %</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>IRQ NIC sur le cœur 6</strong></td>
+<td>IRQ réseau sur les cœurs de traitement, cœur 6 partagé avec un thread de carnet</td>
+<td>interruptions, softirqs et contention de cache sur le hot path</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Migrations et context switches</strong></td>
+<td>migrations et context switches relevés</td>
+<td>threads non épinglés ou mal isolés ; le scheduler déplace, les caches refroidissent</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Allocations dynamiques</strong></td>
+<td><code>std::vector</code> qui grandit, <code>page-faults</code> en hausse</td>
+<td>réallocations, copies, défauts de page, <code>mmap</code>/<code>munmap</code>, fragmentation</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Pression mémoire et THP/TLB</strong></td>
+<td><code>LLC-load-misses</code> et <code>dTLB-load-misses</code> élevés</td>
+<td>structures qui grossissent, fragmentation, THP qui se replie (<code>khugepaged</code>/compaction), TLB shootdowns</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Fréquence et throttling</strong></td>
+<td>3,6 → 3,0 GHz sous charge</td>
+<td>à IPC égal, +20 % de temps par opération ; thermique, limite de puissance ou configuration</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Bruit système</strong></td>
+<td>pics lors des fortes activités</td>
+<td><code>kswapd</code>, <code>kcompactd</code>, <code>khugepaged</code>, RCU, logs, sauvegardes, autres services, co-tenants</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Mesure biaisée</strong></td>
+<td>problème métier réel mais à vérifier</td>
+<td>coordinated omission ou instrumentation qui fausse la queue</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>2. Plan d'investigation sans perturber la production.</strong></p>
+<ul>
+<li>(a) <strong>Qualifier</strong> la métrique et vérifier la coordinated omission et les logs (p99.9 80 µs → 2 ms, fréquence des pics, impact).</li>
+<li>(b) <strong>Collecter hors hot path</strong> : latence par étage sur 30 min, CPU par cœur, <code>perf stat</code> court, <code>turbostat</code>, <code>/proc/interrupts</code>, <code>/proc/softirqs</code>, <code>numastat</code>, <code>/proc/vmstat</code>, <code>smaps_rollup</code>, <code>/proc/pressure/*</code>.</li>
+<li>(c) <strong>Vérifier affinité/IRQ en lecture seule</strong> : <code>taskset -pc</code>, <code>/proc/irq/*/smp_affinity_list</code>, <code>ps -eo pid,psr,cls,comm</code>, <code>systemctl status irqbalance</code>.</li>
+<li>(d) <strong>Corréler</strong> les horodatages des pics avec les événements (IRQ, page faults, THP, throttling, sauvegardes) via <code>trace-cmd</code>/<code>bpftrace</code> ciblé à faible échantillonnage, ou les logs.</li>
+<li>(e) <strong>Analyser le code</strong> : où <code>std::vector</code> grandit, où existent verrous, allocations, I/O, branchements.</li>
+<li>(f) <strong>Formuler des hypothèses</strong> et les tester sur un banc reproduisant la charge ×4 (pas en production), une modification à la fois.</li>
+<li>(g) <strong>Documenter</strong> et mesurer l'effet.</li>
+<li>Précautions : ne pas lancer <code>perf record</code> lourd ni <code>strace</code> en continu sur le hot path en production ; limiter la fréquence ; utiliser des agrégats ; préserver les journaux ; prévoir une fenêtre et un rollback.</li>
+</ul>
+<p><strong>3. Plan d'action priorisé.</strong></p>
+<ul>
+<li><strong>Court terme</strong> : router l'IRQ NIC hors du cœur 6 (ou déplacer le thread), épingler les threads et vérifier l'affinité, pré-allouer/réserver les buffers du carnet, supprimer les allocations dynamiques du hot path, vérifier governor/fréquence/refroidissement (et traiter le 3,6 → 3,0 GHz).</li>
+<li><strong>Structurel</strong> : pools par cœur, buffers pré-dimensionnés et réutilisés à la place de <code>std::vector</code>, découpage du carnet par instrument/shard avec un écrivain par donnée, files SPSC, placement NUMA et huge pages pré-touchées, isolation des cœurs et des IRQ, logging et supervision sur des cœurs dédiés, monitoring des files et backpressure.</li>
+<li><strong>Prévention</strong> : tests de charge ×4 en pré-production, budget de latence par étage, alertes sur p99.9, revue des allocations dans le hot path, checklist de déploiement, suivi thermique/fréquence.</li>
+<li>Pour chaque action : gain attendu (qualitatif ou estimation mesurée), coût (dev/ops/matériel), risque (complexité, régression, sécurité) ; prioriser les actions à fort impact et faible risque (IRQ, affinité, pré-allocation) avant les refontes.</li>
+</ul>
+<h4 id="cas-2--le-passage-à-2-mo-qui-ne-tient-pas-ses-promesses">Cas 2 — Le passage à 2 Mo qui ne tient pas ses promesses</h4>
+<p><strong>1. Pourquoi les pages géantes améliorent la moyenne tout en dégradant la queue.</strong> Les pages géantes réduisent le nombre d'entrées TLB et donc les TLB misses en moyenne, d'où l'amélioration moyenne. Mais THP peut nécessiter une <strong>compaction</strong> ou un repliement par <code>khugepaged</code> au moment où la mémoire est fragmentée ou sous pression : ces opérations bloquent ou consomment du CPU et créent des pics. De plus, une page géante peut être scindée (<code>mprotect</code>, <code>munmap</code> partiel) puis reformée, générant des TLB shootdowns et de la variabilité. Les <code>compact_stall</code> et <code>thp_fault_alloc</code> élevés confirment ce mécanisme. Enfin, la répartition inégale des HugePages entre nœuds peut créer des accès distants.</p>
+<p><strong>2. Effet du conteneur et de la fragmentation.</strong> Le conteneur impose une limite mémoire : le noyau ne peut pas compacter au-delà de la limite, le reclaim et la fragmentation sont plus fréquents, et les pages THP de 2 Mo contigus sont difficiles à obtenir dans un cgroup sous pression. <code>khugepaged</code> et <code>kcompactd</code> peuvent intervenir plus souvent, et les défauts de page / l'OOM sont plus proches. La fragmentation par d'autres services sur le même nœud NUMA rend l'obtention de blocs contigus de 2 Mo plus difficile et variable. <code>MADV_HUGEPAGE</code> ne garantit pas l'allocation immédiate en 2 Mo ; le comportement dépend du mode THP, de <code>defrag</code>, de l'alignement, de la politique NUMA et de la pression.</p>
+<p><strong>3. Comparaison THP + <code>MADV_HUGEPAGE</code> vs hugetlbfs.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>(a) THP + <code>MADV_HUGEPAGE</code> + pré-touche</th>
+<th>(b) Pool hugetlbfs explicite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mécanisme</strong></td>
+<td>allocation transparente de 2 Mo par le noyau, compaction/<code>khugepaged</code> à la demande</td>
+<td>pages pré-réservées, mappées explicitement (<code>MAP_HUGETLB</code>)</td>
+</tr>
+<tr>
+<td><strong>Avantages</strong></td>
+<td>simple, transparent, pas de pool à dimensionner</td>
+<td>pas de compaction à la demande, placement NUMA contrôlable, latence plus prévisible</td>
+</tr>
+<tr>
+<td><strong>Inconvénients</strong></td>
+<td>soumis à compaction/<code>khugepaged</code>, fragmentation, limites du cgroup, variabilité</td>
+<td>dimensionnement statique/overcommit, épuisement du pool, gestion par nœud, échec si pool vide, moins flexible en conteneur</td>
+</tr>
+<tr>
+<td><strong>Prérequis</strong></td>
+<td>mode <code>madvise</code>, alignement, pré-touche au démarrage, surveillance <code>compact_stall</code>/<code>thp_*</code>, accepter un risque de pics ou utiliser <code>MADV_COLLAPSE</code> au démarrage</td>
+<td>réserver au boot, répartir par nœud, mapper/toucher localement, surveiller <code>HugePages_Free</code>, documenter la procédure (pool global/par nœud, privilèges hôte)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour un système HFT dédié, (b) est souvent préféré pour la prévisibilité ; pour une plateforme conteneurisée mutualisée, (a) avec précautions ou des buffers plus petits peut être plus pragmatique, à condition de mesurer la queue.</p>
+<p><strong>4. Recommandation opérationnelle en cinq points.</strong></p>
+<ol>
+<li><strong>Mesurer</strong> la queue et les événements (<code>compact_stall</code>, <code>thp_fault_alloc</code>, <code>khugepaged</code>, <code>numastat</code>, <code>smaps_rollup</code>) sur 24 h et par nœud.</li>
+<li><strong>Pré-toucher et <code>MADV_COLLAPSE</code></strong> les buffers au démarrage ; éviter les cycles d'allocation/libération et les modifications de mapping.</li>
+<li>Si la queue reste inacceptable, <strong>passer à un pool hugetlbfs dédié</strong>, réservé par nœud, avec pré-touche et vérification au démarrage — ou réduire la taille des buffers pour limiter la pression.</li>
+<li><strong>Ajuster les limites du cgroup</strong> et la marge mémoire ; surveiller <code>/proc/pressure/memory</code> et les OOM.</li>
+<li><strong>Documenter le rollback</strong> (retour au mode THP précédent, voire <code>never</code>, libération du pool, redémarrage contrôlé) et valider sur une charge représentative avant généralisation.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir de l'annexe E</strong> : un bon diagnostic commence par <strong>nommer la couche et le mécanisme</strong>, puis par une <strong>preuve mesurée</strong> (compteur, histogramme, ligne <code>dmesg</code>), avant de proposer une valeur. C'est cette démarche qui distingue une analyse d'une devinette.</p>
+</blockquote>
+<hr>
+<blockquote>
+<p><a href="12-examen-final.html">← Examen final</a> · <a href="index.html">Index</a></p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="12-examen-final.html"><small>Chapitre précédent</small>← Examen final — CPU &amp; HFT en pratique</a><a class="next" href="index.html"><small>Fin de la formation</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>CPU &amp; HFT en pratique — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+
+</body>
+</html>

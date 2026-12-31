@@ -173,6 +173,7 @@ MULTI_TEMPLATE = """<!DOCTYPE html>
     <a class="btn" href="../../index.html">Tous les cours</a>
     <a class="btn" href="../condense.html">Version condensée</a>
     <a class="btn" href="../cours-complet.html">Version complète</a>
+    __PEDAGOGIQUE_BTN_UP__
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
@@ -216,6 +217,7 @@ LANDING_TEMPLATE = """<!DOCTYPE html>
     <a class="btn" href="../index.html">Tous les cours</a>
     <a class="btn" href="condense.html">Version condensée (2-4 h)</a>
     <a class="btn" href="cours-complet.html">Cours complet (une page)</a>
+    __PEDAGOGIQUE_BTN__
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
@@ -237,7 +239,7 @@ LANDING_TEMPLATE = """<!DOCTYPE html>
     <div class="cover-bottom">
       <div><strong>Public</strong>__AUDIENCE__</div>
       <div><strong>Format</strong>__FORMAT__</div>
-      <div><strong>Versions</strong><a href="condense.html" style="color:#8fe4ec">Condensée (2-4 h)</a> &middot; <a href="cours-complet.html" style="color:#8fe4ec">Complète (une page)</a></div>
+      <div><strong>Versions</strong><a href="condense.html" style="color:#8fe4ec">Condensée (2-4 h)</a> &middot; <a href="cours-complet.html" style="color:#8fe4ec">Complète (une page)</a>__PEDAGOGIQUE_VERSION__</div>
     </div>
   </header>
   <section>
@@ -272,6 +274,7 @@ FULL_TEMPLATE = """<!DOCTYPE html>
     <a class="btn" href="../index.html">Tous les cours</a>
     <a class="btn" href="condense.html">Version condensée</a>
     <a class="btn" href="index.html">Par chapitre</a>
+    __PEDAGOGIQUE_BTN__
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
@@ -338,6 +341,7 @@ CONDENSED_TEMPLATE = """<!DOCTYPE html>
     <a class="btn" href="../index.html">Tous les cours</a>
     <a class="btn" href="index.html">Par chapitre</a>
     <a class="btn" href="cours-complet.html">Cours complet</a>
+    __PEDAGOGIQUE_BTN__
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
@@ -366,6 +370,7 @@ def build_course(cfg):
         raise SystemExit(f"Aucun contenu dans {src_dir}")
 
     course_title_plain = unescape(cfg["course_title"])
+    pedagogique = bool(cfg.get("pedagogique_href"))
     common = {
         "__BRAND__": cfg["brand"],
         "__COURSE_TITLE__": cfg["course_title"],
@@ -376,6 +381,18 @@ def build_course(cfg):
         "__AUDIENCE__": cfg["audience"],
         "__FORMAT__": cfg["format"],
         "__DESCRIPTION__": cfg["description"],
+        "__PEDAGOGIQUE_BTN__": (
+            '<a class="btn" href="pedagogique/index.html">Formation pédagogique</a>'
+            if pedagogique else ""
+        ),
+        "__PEDAGOGIQUE_BTN_UP__": (
+            '<a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>'
+            if pedagogique else ""
+        ),
+        "__PEDAGOGIQUE_VERSION__": (
+            ' &middot; <a href="pedagogique/index.html" style="color:#8fe4ec">Formation pédagogique</a>'
+            if pedagogique else ""
+        ),
     }
 
     for index, ch in enumerate(chunks):
@@ -438,7 +455,8 @@ def build_course(cfg):
                      .replace("__TITLE__", escape(f"Version condensée — {course_title_plain}"))
                      .replace("__BODY__", condensed_body)
                      .replace("__BRAND__", cfg["brand"])
-                     .replace("__COURSE_TITLE__", cfg["course_title"]))
+                     .replace("__COURSE_TITLE__", cfg["course_title"])
+                     .replace("__PEDAGOGIQUE_BTN__", common["__PEDAGOGIQUE_BTN__"]))
         (out_dir / "condense.html").write_text(condensed, encoding="utf-8")
     (out_dir / "cours-complet.md").write_text(
         assembled.replace("<!-- TOC -->", toc_md, 1), encoding="utf-8"
