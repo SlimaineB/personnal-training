@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0e7c86"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" fill="#f7f9fc"/>
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Chemin classique (noyau) vs kernel bypass</text>
+
+  <!-- Chemin classique -->
+  <text x="34" y="92" font-size="14" font-weight="700" fill="#14375f">CHEMIN CLASSIQUE — noyau Linux (sûr, observable, mais coûteux)</text>
+
+  <rect x="34" y="120" width="112" height="58" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="90" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">NIC</text>
+  <text x="90" y="160" text-anchor="middle" font-size="10" fill="#475569">carte réseau</text>
+  <line x1="148" y1="149" x2="162" y2="149" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="164" y="120" width="112" height="58" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="220" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">DMA</text>
+  <text x="220" y="160" text-anchor="middle" font-size="10" fill="#475569">écrit la RAM</text>
+  <line x1="278" y1="149" x2="292" y2="149" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="294" y="120" width="112" height="58" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="350" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Ring</text>
+  <text x="350" y="160" text-anchor="middle" font-size="10" fill="#475569">descripteurs</text>
+  <line x1="408" y1="149" x2="422" y2="149" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="424" y="120" width="112" height="58" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="480" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">IRQ/NAPI</text>
+  <text x="480" y="160" text-anchor="middle" font-size="10" fill="#475569">sonnette puis polling</text>
+  <line x1="538" y1="149" x2="552" y2="149" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="554" y="120" width="112" height="58" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="610" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">IP/TCP</text>
+  <text x="610" y="160" text-anchor="middle" font-size="10" fill="#475569">pile noyau</text>
+  <line x1="668" y1="149" x2="682" y2="149" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="684" y="120" width="112" height="58" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="740" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Socket</text>
+  <text x="740" y="160" text-anchor="middle" font-size="10" fill="#475569">buffer</text>
+  <line x1="798" y1="149" x2="812" y2="149" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="814" y="120" width="112" height="58" rx="8" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="870" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Appli</text>
+  <text x="870" y="160" text-anchor="middle" font-size="10" fill="#475569">recv()</text>
+
+  <!-- Kernel bypass -->
+  <text x="34" y="222" font-size="14" font-weight="700" fill="#0a5b62">KERNEL BYPASS — DPDK / AF_XDP (rapide, mais à construire soi-même)</text>
+
+  <rect x="164" y="250" width="112" height="58" rx="8" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="220" y="273" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">NIC</text>
+  <text x="220" y="290" text-anchor="middle" font-size="10" fill="#475569">carte réseau</text>
+  <line x1="278" y1="279" x2="292" y2="279" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="294" y="250" width="112" height="58" rx="8" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="350" y="273" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">DMA</text>
+  <text x="350" y="290" text-anchor="middle" font-size="10" fill="#475569">écrit la RAM</text>
+  <line x1="408" y1="279" x2="422" y2="279" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="424" y="250" width="112" height="58" rx="8" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="480" y="273" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Ring</text>
+  <text x="480" y="290" text-anchor="middle" font-size="10" fill="#475569">descripteurs</text>
+  <line x1="538" y1="279" x2="552" y2="279" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="554" y="250" width="112" height="58" rx="8" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="610" y="273" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Polling</text>
+  <text x="610" y="290" text-anchor="middle" font-size="10" fill="#475569">cœur dédié</text>
+  <line x1="668" y1="279" x2="682" y2="279" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="684" y="250" width="112" height="58" rx="8" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="740" y="273" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Appli</text>
+  <text x="740" y="290" text-anchor="middle" font-size="10" fill="#475569">votre boucle</text>
+
+  <!-- callouts -->
+  <rect x="60" y="350" width="405" height="150" rx="10" fill="#f0fdfa" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="82" y="380" font-size="15" font-weight="700" fill="#0a5b62">Ce qu'on GAGNE</text>
+  <text x="82" y="408" font-size="12.5" fill="#172033">• moins d'interruptions par paquet</text>
+  <text x="82" y="432" font-size="12.5" fill="#172033">• moins de copies mémoire</text>
+  <text x="82" y="456" font-size="12.5" fill="#172033">• moins de réveils et de changements de contexte</text>
+  <text x="82" y="480" font-size="12.5" fill="#172033">• latence de réveil supprimée (poll mode)</text>
+
+  <rect x="495" y="350" width="405" height="150" rx="10" fill="#fef2f2" stroke="#a4261b" stroke-width="1.5"/>
+  <text x="517" y="380" font-size="15" font-weight="700" fill="#a4261b">Ce qu'on PERD</text>
+  <text x="517" y="408" font-size="12.5" fill="#172033">• pile TCP prête à l'emploi</text>
+  <text x="517" y="432" font-size="12.5" fill="#172033">• routage et pare-feu du noyau</text>
+  <text x="517" y="456" font-size="12.5" fill="#172033">• tcpdump, ss, compteurs standards</text>
+  <text x="517" y="480" font-size="12.5" fill="#172033">• isolation des sockets → à reconstruire</text>
+
+  <text x="480" y="535" text-anchor="middle" font-size="12.5" font-style="italic" font-weight="600" fill="#0b1f3a">Un déplacement de responsabilités, pas « le réseau sans le noyau ».</text>
+</svg>

@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrD" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#596579"/>
+    </marker>
+    <marker id="arrT" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrB" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#3b6ea5"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="#f7f9fc"/>
+
+  <text x="600" y="38" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Diagnostic eBPF — aucun événement, alerte inattendue, surcoût</text>
+  <text x="600" y="62" text-anchor="middle" font-size="14.5" fill="#596579">Ne saute aucun maillon : noyau, privilèges, chargement, hook, filtres, buffer, identité, agent, SIEM.</text>
+
+  <!-- Entry symptoms -->
+  <rect x="36" y="80" width="360" height="56" rx="9" fill="#e8f1fb" stroke="#3b6ea5" stroke-width="1.5"/>
+  <text x="52" y="103" font-size="15" font-weight="700" fill="#1d4ed8">Aucun événement</text>
+  <text x="52" y="123" font-size="11.8" fill="#172033">la sonde ne remonte rien, silence total</text>
+
+  <rect x="420" y="80" width="360" height="56" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="436" y="103" font-size="15" font-weight="700" fill="#9a5b06">Alerte inattendue</text>
+  <text x="436" y="123" font-size="11.8" fill="#172033">bruit, faux positif ou vraie attaque</text>
+
+  <rect x="804" y="80" width="360" height="56" rx="9" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="820" y="103" font-size="15" font-weight="700" fill="#b91c1c">Surcoût CPU ou pertes</text>
+  <text x="820" y="123" font-size="11.8" fill="#172033">latence, charge anormale, buffer saturé</text>
+
+  <!-- merge -->
+  <line x1="216" y1="136" x2="216" y2="150" stroke="#596579" stroke-width="1.8"/>
+  <line x1="600" y1="136" x2="600" y2="150" stroke="#596579" stroke-width="1.8"/>
+  <line x1="984" y1="136" x2="984" y2="150" stroke="#596579" stroke-width="1.8"/>
+  <line x1="216" y1="150" x2="984" y2="150" stroke="#596579" stroke-width="1.8"/>
+  <line x1="255" y1="150" x2="255" y2="163" stroke="#596579" stroke-width="2" marker-end="url(#arrD)"/>
+
+  <!-- Spine step 1 -->
+  <rect x="40" y="166" width="430" height="48" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="54" y="185" font-size="13.5" font-weight="700" fill="#0b1f3a">1 · Noyau, BTF et outils</text>
+  <text x="54" y="203" font-size="11.3" fill="#0b5b66">$ uname -r · bpftool btf list · bpftrace --version</text>
+  <line x1="255" y1="214" x2="255" y2="225" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrT)"/>
+
+  <!-- Step 2 -->
+  <rect x="40" y="227" width="430" height="48" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="54" y="246" font-size="13.5" font-weight="700" fill="#0b1f3a">2 · Privilèges, capacités, LSM</text>
+  <text x="54" y="264" font-size="11.3" fill="#0b5b66">$ id · capsh --print · cat /sys/kernel/security/lsm</text>
+  <line x1="255" y1="275" x2="255" y2="286" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrT)"/>
+
+  <!-- Step 3 -->
+  <rect x="40" y="288" width="430" height="48" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="54" y="307" font-size="13.5" font-weight="700" fill="#0b1f3a">3 · Chargement et verifier</text>
+  <text x="54" y="325" font-size="11.3" fill="#0b5b66">$ dmesg | grep -i bpf · bpftool prog show</text>
+  <line x1="255" y1="336" x2="255" y2="347" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrT)"/>
+
+  <!-- Step 4 -->
+  <rect x="40" y="349" width="430" height="48" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="54" y="368" font-size="13.5" font-weight="700" fill="#0b1f3a">4 · Hook et nom de fonction</text>
+  <text x="54" y="386" font-size="11.3" fill="#0b5b66">$ bpftool prog list · bpftrace -l 'kprobe:*'</text>
+  <line x1="255" y1="397" x2="255" y2="408" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrT)"/>
+
+  <!-- Step 5 -->
+  <rect x="40" y="410" width="430" height="48" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="54" y="429" font-size="13.5" font-weight="700" fill="#0b1f3a">5 · Filtres : cgroup, PID, namespace</text>
+  <text x="54" y="447" font-size="11.3" fill="#0b5b66">$ cat /proc/PID/cgroup · kubectl get pod -o yaml</text>
+  <line x1="255" y1="458" x2="255" y2="469" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrT)"/>
+
+  <!-- Step 6 -->
+  <rect x="40" y="471" width="430" height="48" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="54" y="490" font-size="13.5" font-weight="700" fill="#0b1f3a">6 · Map, ring buffer et pertes</text>
+  <text x="54" y="508" font-size="11.3" fill="#0b5b66">$ bpftool map show · bpftool prog show (stats)</text>
+  <line x1="255" y1="519" x2="255" y2="530" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrT)"/>
+
+  <!-- Step 7 -->
+  <rect x="40" y="532" width="430" height="48" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="54" y="551" font-size="13.5" font-weight="700" fill="#0b1f3a">7 · Correspondance PID → cgroup → pod</text>
+  <text x="54" y="569" font-size="11.3" fill="#0b5b66">$ kubectl get pod -o wide · crictl ps · cgroup</text>
+  <line x1="255" y1="580" x2="255" y2="591" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrT)"/>
+
+  <!-- Step 8 -->
+  <rect x="40" y="593" width="430" height="48" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="54" y="612" font-size="13.5" font-weight="700" fill="#0b1f3a">8 · Agent et collecteur</text>
+  <text x="54" y="630" font-size="11.3" fill="#0b5b66">$ kubectl logs ds/AGENT -n kube-system · journalctl -u AGENT</text>
+  <line x1="255" y1="641" x2="255" y2="652" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrT)"/>
+
+  <!-- Step 9 -->
+  <rect x="40" y="654" width="430" height="48" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="54" y="673" font-size="13.5" font-weight="700" fill="#0b1f3a">9 · SIEM et règle d'alerte</text>
+  <text x="54" y="691" font-size="11.3" fill="#0b5b66">$ logs agent · requête SIEM · test de la règle</text>
+
+  <!-- Bus -->
+  <line x1="502" y1="170" x2="502" y2="678" stroke="#3b6ea5" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <line x1="470" y1="190" x2="500" y2="190" stroke="#3b6ea5" stroke-width="1.8"/>
+  <line x1="470" y1="495" x2="500" y2="495" stroke="#3b6ea5" stroke-width="1.8"/>
+  <line x1="470" y1="643" x2="500" y2="643" stroke="#3b6ea5" stroke-width="1.8"/>
+  <line x1="470" y1="678" x2="500" y2="678" stroke="#3b6ea5" stroke-width="1.8"/>
+
+  <line x1="504" y1="208" x2="522" y2="208" stroke="#3b6ea5" stroke-width="1.8" marker-end="url(#arrB)"/>
+  <line x1="504" y1="352" x2="522" y2="352" stroke="#3b6ea5" stroke-width="1.8" marker-end="url(#arrB)"/>
+  <line x1="504" y1="262" x2="1008" y2="262" stroke="#3b6ea5" stroke-width="1.8"/>
+  <line x1="1008" y1="262" x2="1008" y2="267" stroke="#3b6ea5" stroke-width="1.8" marker-end="url(#arrB)"/>
+  <line x1="504" y1="508" x2="522" y2="508" stroke="#3b6ea5" stroke-width="1.8" marker-end="url(#arrB)"/>
+  <line x1="504" y1="643" x2="522" y2="643" stroke="#3b6ea5" stroke-width="1.8" marker-end="url(#arrB)"/>
+
+  <!-- Card A: aucun événement -->
+  <rect x="526" y="160" width="638" height="96" rx="10" fill="#e8f1fb" stroke="#3b6ea5" stroke-width="1.5"/>
+  <text x="540" y="184" font-size="14" font-weight="700" fill="#1d4ed8">Aucun événement — la chaîne casse entre le hook et le SIEM</text>
+  <text x="540" y="206" font-size="11.8" fill="#172033">Causes : BTF absent, privilèges insuffisants, verifier qui refuse, hook mal attaché,</text>
+  <text x="540" y="223" font-size="11.8" fill="#172033">filtre cgroup/PID trop strict, buffer non consommé, agent arrêté, règle SIEM absente.</text>
+  <text x="540" y="240" font-size="11.8" fill="#172033">Méthode : remonter les étapes 1 → 9 ; provoquer un événement de test et suivre chaque maillon.</text>
+
+  <!-- Card B: événements perdus -->
+  <rect x="526" y="270" width="312" height="164" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="538" y="293" font-size="13.5" font-weight="700" fill="#b91c1c">Événements perdus</text>
+  <text x="538" y="313" font-size="11.3" fill="#172033">• ringbuf plein : compteurs de pertes</text>
+  <text x="538" y="327" font-size="11.3" fill="#172033">  en hausse → agrandir le buffer et</text>
+  <text x="538" y="341" font-size="11.3" fill="#172033">  consommer plus vite côté user</text>
+  <text x="538" y="356" font-size="11.3" fill="#172033">• trop de hooks : cibler cgroup/PID</text>
+  <text x="538" y="371" font-size="11.3" fill="#172033">• agent en retard : backpressure,</text>
+  <text x="538" y="385" font-size="11.3" fill="#172033">  batching, CPU dédié (pinning)</text>
+  <text x="538" y="400" font-size="11.3" fill="#172033">• ne jamais échantillonner les erreurs</text>
+  <text x="538" y="414" font-size="11.3" fill="#172033">  ni les refus : SLO de perte à zéro</text>
+
+  <!-- Card C: faux positif -->
+  <rect x="852" y="270" width="312" height="164" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="864" y="293" font-size="13.5" font-weight="700" fill="#9a5b06">Faux positif</text>
+  <text x="864" y="311" font-size="11.3" fill="#172033">• rejouer la règle sur un événement</text>
+  <text x="864" y="325" font-size="11.3" fill="#172033">  de test : binaire, argv, chemins</text>
+  <text x="864" y="339" font-size="11.3" fill="#172033">• regarder le contexte : pod, image,</text>
+  <text x="864" y="353" font-size="11.3" fill="#172033">  namespace, utilisateur, heure</text>
+  <text x="864" y="368" font-size="11.3" fill="#172033">• exclusions ciblées, jamais globales</text>
+  <text x="864" y="383" font-size="11.3" fill="#172033">• corréler plusieurs signaux avant</text>
+  <text x="864" y="397" font-size="11.3" fill="#172033">  d'alerter (fenêtre glissante)</text>
+  <text x="864" y="411" font-size="11.3" fill="#172033">• tracer la décision : politique,</text>
+  <text x="864" y="425" font-size="11.3" fill="#172033">  exception, auteur de l'exclusion</text>
+
+  <!-- Card D: surcoût CPU -->
+  <rect x="526" y="446" width="638" height="124" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="540" y="470" font-size="13.5" font-weight="700" fill="#b91c1c">Surcoût CPU — mesurer avant de couper</text>
+
+  <text x="540" y="493" font-size="11.5" fill="#172033">• bpftool prog show : run_time, run_cnt,</text>
+  <text x="540" y="509" font-size="11.5" fill="#172033">  instructions par programme</text>
+  <text x="540" y="525" font-size="11.5" fill="#172033">• top, pidstat, perf : CPU des agents</text>
+  <text x="540" y="541" font-size="11.5" fill="#172033">  et des softirqs</text>
+
+  <text x="852" y="493" font-size="11.5" fill="#172033">• hooks trop larges : filtrer plus tôt</text>
+  <text x="852" y="509" font-size="11.5" fill="#172033">• ringbuf surdimensionné, copies inutiles,</text>
+  <text x="852" y="525" font-size="11.5" fill="#172033">  map trop sollicitée</text>
+  <text x="852" y="541" font-size="11.5" fill="#172033">• canary sur 1 nœud avant généralisation</text>
+
+  <text x="540" y="560" font-size="11.3" font-style="italic" fill="#596579">Sans perte visible, cherche dans la fréquence des hooks et le travail par événement.</text>
+
+  <!-- Card E: checklist -->
+  <rect x="526" y="584" width="638" height="118" rx="10" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.5"/>
+  <text x="540" y="606" font-size="12.5" font-weight="700" fill="#0b5b66">CHECKLIST — ORDRE DE VÉRIFICATION RECOMMANDÉ</text>
+  <text x="540" y="628" font-size="12" font-weight="600" fill="#0b1f3a">1 Noyau + BTF → 2 Privilèges + LSM → 3 Chargement (verifier) → 4 Hook + fonction</text>
+  <text x="540" y="648" font-size="12" font-weight="600" fill="#0b1f3a">→ 5 Filtres cgroup/PID → 6 Map + ringbuf → 7 PID/cgroup/pod → 8 Agent → 9 SIEM + règle</text>
+  <text x="540" y="670" font-size="11.5" font-style="italic" fill="#596579">Un maillon à la fois : note ce que tu observes avant de passer au suivant.</text>
+  <text x="540" y="690" font-size="11.3" fill="#0b5b66">Commandes : uname -r · bpftool · bpftrace · kubectl · journalctl · logs agent</text>
+
+  <text x="600" y="734" text-anchor="middle" font-size="12" fill="#596579">Aucun événement n'est neutre : le hook ne voit rien, l'événement est perdu, ou la règle ne matche pas — tranche entre ces trois cas avant d'agir.</text>
+</svg>

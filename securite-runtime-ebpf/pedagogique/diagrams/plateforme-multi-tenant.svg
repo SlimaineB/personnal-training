@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrD" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#596579"/>
+    </marker>
+    <marker id="arrO" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#9a5b06"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="#f7f9fc"/>
+
+  <text x="600" y="38" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Plateforme eBPF multi-tenant — trois plans séparés</text>
+  <text x="600" y="62" text-anchor="middle" font-size="14.5" fill="#596579">Le plan de contrôle change les politiques via Git, le plan de données les applique sur chaque nœud, le plan d'observation prouve et alerte.</text>
+
+  <!-- ============ PLAN DE CONTRÔLE ============ -->
+  <rect x="30" y="92" width="206" height="632" rx="12" fill="#ffffff" stroke="#0b5b66" stroke-width="1.5"/>
+  <rect x="30" y="92" width="206" height="36" rx="10" fill="#0b5b66"/>
+  <rect x="30" y="116" width="206" height="12" fill="#0b5b66"/>
+  <text x="42" y="115" font-size="12" font-weight="700" fill="#ffffff">PLAN DE CONTRÔLE — GitOps</text>
+
+  <rect x="42" y="142" width="182" height="88" rx="9" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.5"/>
+  <text x="54" y="165" font-size="13.5" font-weight="700" fill="#0b1f3a">Dépôt Git</text>
+  <text x="54" y="186" font-size="11.5" fill="#172033">source de vérité unique</text>
+  <text x="54" y="202" font-size="11.5" fill="#172033">politiques versionnées</text>
+  <text x="54" y="218" font-size="11.5" fill="#172033">revue par PR, historique</text>
+
+  <line x1="133" y1="230" x2="133" y2="244" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="42" y="246" width="182" height="88" rx="9" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.5"/>
+  <text x="54" y="269" font-size="13.5" font-weight="700" fill="#0b1f3a">Politiques as code</text>
+  <text x="54" y="290" font-size="11.5" fill="#172033">CiliumNetworkPolicy</text>
+  <text x="54" y="306" font-size="11.5" fill="#172033">TracingPolicy Tetragon</text>
+  <text x="54" y="322" font-size="11.5" fill="#172033">règles Falco, RBAC</text>
+
+  <line x1="133" y1="334" x2="133" y2="348" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="42" y="350" width="182" height="88" rx="9" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.5"/>
+  <text x="54" y="373" font-size="13.5" font-weight="700" fill="#0b1f3a">Tests et validation</text>
+  <text x="54" y="394" font-size="11.5" fill="#172033">lint, tests unitaires</text>
+  <text x="54" y="410" font-size="11.5" fill="#172033">simulation, cluster kind</text>
+  <text x="54" y="426" font-size="11.5" fill="#172033">revue sécurité</text>
+
+  <line x1="133" y1="438" x2="133" y2="452" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="42" y="454" width="182" height="88" rx="9" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.5"/>
+  <text x="54" y="477" font-size="13.5" font-weight="700" fill="#0b1f3a">Rollout progressif</text>
+  <text x="54" y="498" font-size="11.5" fill="#172033">canary par nœud</text>
+  <text x="54" y="514" font-size="11.5" fill="#172033">ou par namespace</text>
+  <text x="54" y="530" font-size="11.5" fill="#172033">retour arrière = revert</text>
+
+  <rect x="42" y="560" width="182" height="146" rx="9" fill="#f7f9fc" stroke="#c9d6e5" stroke-width="1.3"/>
+  <text x="54" y="583" font-size="12" font-weight="700" fill="#0b5b66">RÈGLES D'OR</text>
+  <text x="54" y="605" font-size="11.2" fill="#172033">• 1 politique = 1 PR testée</text>
+  <text x="54" y="623" font-size="11.2" fill="#172033">• canary avant rollout global</text>
+  <text x="54" y="641" font-size="11.2" fill="#172033">• rollback = revert Git</text>
+  <text x="54" y="659" font-size="11.2" fill="#172033">• aucune modification manuelle</text>
+  <text x="54" y="677" font-size="11.2" fill="#172033">• une alerte ouvre une PR,</text>
+  <text x="54" y="693" font-size="11.2" fill="#172033">  jamais un changement direct</text>
+
+  <!-- ============ PLAN DE DONNÉES ============ -->
+  <rect x="272" y="92" width="504" height="632" rx="12" fill="#ffffff" stroke="#0b1f3a" stroke-width="1.5"/>
+  <rect x="272" y="92" width="504" height="36" rx="10" fill="#0b1f3a"/>
+  <rect x="272" y="116" width="504" height="12" fill="#0b1f3a"/>
+  <text x="284" y="115" font-size="12.5" font-weight="700" fill="#ffffff">PLAN DE DONNÉES — clusters multi-tenant et nœuds</text>
+
+  <!-- Tenants -->
+  <rect x="282" y="140" width="156" height="68" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="292" y="162" font-size="13.5" font-weight="700" fill="#0b1f3a">Tenant A · prod</text>
+  <text x="292" y="181" font-size="11.3" fill="#172033">pods étiquetés</text>
+  <text x="292" y="197" font-size="11.3" fill="#172033">namespace + quotas</text>
+
+  <rect x="446" y="140" width="156" height="68" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="456" y="162" font-size="13.5" font-weight="700" fill="#0b1f3a">Tenant B · staging</text>
+  <text x="456" y="181" font-size="11.3" fill="#172033">même nœud possible</text>
+  <text x="456" y="197" font-size="11.3" fill="#172033">labels + quotas</text>
+
+  <rect x="610" y="140" width="156" height="68" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="620" y="162" font-size="13.5" font-weight="700" fill="#0b1f3a">Tenant C · partagé</text>
+  <text x="620" y="181" font-size="11.3" fill="#172033">isolation logique</text>
+  <text x="620" y="197" font-size="11.3" fill="#172033">identités distinctes</text>
+
+  <line x1="360" y1="208" x2="360" y2="235" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="524" y1="208" x2="524" y2="235" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="688" y1="208" x2="688" y2="235" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Cluster -->
+  <rect x="282" y="238" width="484" height="200" rx="10" fill="#f7f9fc" stroke="#c9d6e5" stroke-width="1.4"/>
+  <text x="294" y="256" font-size="12.5" font-weight="700" fill="#0b5b66">Cluster K1 — mêmes politiques, appliquées sur chaque nœud</text>
+
+  <!-- Node 1 -->
+  <rect x="292" y="264" width="218" height="166" rx="9" fill="#ffffff" stroke="#3b6ea5" stroke-width="1.5"/>
+  <text x="302" y="283" font-size="12.5" font-weight="700" fill="#0b1f3a">Nœud 1 · kubelet + CRI</text>
+  <rect x="302" y="292" width="198" height="30" rx="6" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.2"/>
+  <text x="310" y="312" font-size="11.8" font-weight="600" fill="#0b1f3a">Cilium — réseau + Hubble</text>
+  <rect x="302" y="326" width="198" height="30" rx="6" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.2"/>
+  <text x="310" y="346" font-size="11.8" font-weight="600" fill="#0b1f3a">Tetragon — enforcement ciblé</text>
+  <rect x="302" y="360" width="198" height="30" rx="6" fill="#e8f1fb" stroke="#3b6ea5" stroke-width="1.2"/>
+  <text x="310" y="380" font-size="11.8" font-weight="600" fill="#0b1f3a">Falco — détection (règles)</text>
+  <text x="302" y="412" font-size="10.8" fill="#596579">eBPF : tc/XDP, kprobes, tracepoints</text>
+
+  <!-- Node 2 -->
+  <rect x="532" y="264" width="218" height="166" rx="9" fill="#ffffff" stroke="#3b6ea5" stroke-width="1.5"/>
+  <text x="542" y="283" font-size="12.5" font-weight="700" fill="#0b1f3a">Nœud 2 · kubelet + CRI</text>
+  <rect x="542" y="292" width="198" height="30" rx="6" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.2"/>
+  <text x="550" y="312" font-size="11.8" font-weight="600" fill="#0b1f3a">Cilium — réseau + Hubble</text>
+  <rect x="542" y="326" width="198" height="30" rx="6" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.2"/>
+  <text x="550" y="346" font-size="11.8" font-weight="600" fill="#0b1f3a">Tetragon — enforcement ciblé</text>
+  <rect x="542" y="360" width="198" height="30" rx="6" fill="#e8f1fb" stroke="#3b6ea5" stroke-width="1.2"/>
+  <text x="550" y="380" font-size="11.8" font-weight="600" fill="#0b1f3a">Falco — détection (règles)</text>
+  <text x="542" y="412" font-size="10.8" fill="#596579">eBPF : tc/XDP, kprobes, tracepoints</text>
+
+  <line x1="401" y1="430" x2="401" y2="450" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="641" y1="430" x2="641" y2="450" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="292" y="452" width="464" height="36" rx="8" fill="#0b1f3a"/>
+  <text x="524" y="475" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">Flux, exec/fichiers, alertes → événements horodatés</text>
+
+  <!-- Cards -->
+  <rect x="292" y="504" width="464" height="58" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="304" y="523" font-size="12.5" font-weight="700" fill="#0b5b66">Cilium + Hubble — réseau par tenant</text>
+  <text x="304" y="540" font-size="11.3" fill="#172033">identités par labels, politiques L3/L4/L7 et DNS, refus explicites ;</text>
+  <text x="304" y="555" font-size="11.3" fill="#172033">carte des flux et des verdicts pour diagnostiquer sans deviner.</text>
+
+  <rect x="292" y="568" width="464" height="58" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.3"/>
+  <text x="304" y="587" font-size="12.5" font-weight="700" fill="#9a5b06">Tetragon — enforcement ciblé</text>
+  <text x="304" y="604" font-size="11.3" fill="#172033">exec, fichiers, réseau : commencer par les namespaces sensibles ;</text>
+  <text x="304" y="619" font-size="11.3" fill="#172033">chaque blocage est tracé (quoi, quel binaire, quel pod, quel nœud).</text>
+
+  <rect x="292" y="632" width="464" height="58" rx="8" fill="#e8f1fb" stroke="#3b6ea5" stroke-width="1.3"/>
+  <text x="304" y="651" font-size="12.5" font-weight="700" fill="#1d4ed8">Falco — détection comportementale</text>
+  <text x="304" y="668" font-size="11.3" fill="#172033">règles sur les appels système, alertes enrichies pod / PID / nœud ;</text>
+  <text x="304" y="683" font-size="11.3" fill="#172033">ne bloque pas par défaut, sert de déclencheur à la réponse.</text>
+
+  <text x="524" y="711" text-anchor="middle" font-size="11.5" font-style="italic" fill="#596579">Un tenant compromis ne doit ni lire les données ni bloquer les services des autres.</text>
+
+  <!-- ============ PLAN D'OBSERVATION ============ -->
+  <rect x="812" y="92" width="358" height="632" rx="12" fill="#ffffff" stroke="#3b6ea5" stroke-width="1.5"/>
+  <rect x="812" y="92" width="358" height="36" rx="10" fill="#3b6ea5"/>
+  <rect x="812" y="116" width="358" height="12" fill="#3b6ea5"/>
+  <text x="824" y="115" font-size="12.5" font-weight="700" fill="#ffffff">PLAN D'OBSERVATION — alertes et preuves</text>
+
+  <rect x="824" y="142" width="334" height="66" rx="9" fill="#e8f1fb" stroke="#3b6ea5" stroke-width="1.5"/>
+  <text x="838" y="165" font-size="13.5" font-weight="700" fill="#0b1f3a">Collecteur / OTel</text>
+  <text x="838" y="184" font-size="11.8" fill="#172033">reçoit logs, métriques et traces</text>
+  <text x="838" y="200" font-size="11.8" fill="#172033">file tampon, backpressure</text>
+
+  <line x1="991" y1="208" x2="991" y2="219" stroke="#596579" stroke-width="2" marker-end="url(#arrD)"/>
+
+  <rect x="824" y="222" width="334" height="60" rx="9" fill="#ffffff" stroke="#3b6ea5" stroke-width="1.4"/>
+  <text x="838" y="243" font-size="13" font-weight="700" fill="#0b1f3a">Normalisation</text>
+  <text x="838" y="260" font-size="11.5" fill="#172033">schéma commun : pod, nœud, tenant, identité,</text>
+  <text x="838" y="275" font-size="11.5" fill="#172033">sévérité, horodatage UTC</text>
+
+  <line x1="991" y1="282" x2="991" y2="295" stroke="#596579" stroke-width="2" marker-end="url(#arrD)"/>
+
+  <rect x="824" y="298" width="334" height="92" rx="9" fill="#f1f5f9" stroke="#596579" stroke-width="1.5"/>
+  <text x="838" y="321" font-size="13.5" font-weight="700" fill="#0b1f3a">SIEM · stockage chaud puis froid</text>
+  <text x="838" y="341" font-size="11.8" fill="#172033">chaud (7 à 30 j) : recherche, alertes, chasse</text>
+  <text x="838" y="358" font-size="11.8" fill="#172033">froid : rétention longue, conformité</text>
+  <text x="838" y="375" font-size="11.8" fill="#172033">règles de rétention et d'effacement par tenant</text>
+
+  <!-- split -->
+  <line x1="991" y1="390" x2="991" y2="404" stroke="#596579" stroke-width="2"/>
+  <line x1="904" y1="404" x2="1078" y2="404" stroke="#596579" stroke-width="2"/>
+  <line x1="904" y1="404" x2="904" y2="423" stroke="#596579" stroke-width="2" marker-end="url(#arrD)"/>
+  <line x1="1078" y1="404" x2="1078" y2="423" stroke="#596579" stroke-width="2" marker-end="url(#arrD)"/>
+
+  <rect x="824" y="426" width="161" height="142" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="836" y="449" font-size="13" font-weight="700" fill="#9a5b06">SLO, alertes, audit</text>
+  <text x="836" y="470" font-size="11.3" fill="#172033">latence de collecte</text>
+  <text x="836" y="488" font-size="11.3" fill="#172033">taux de perte par sonde</text>
+  <text x="836" y="506" font-size="11.3" fill="#172033">couverture des hooks</text>
+  <text x="836" y="524" font-size="11.3" fill="#172033">audit des accès et</text>
+  <text x="836" y="542" font-size="11.3" fill="#172033">des changements</text>
+  <text x="836" y="560" font-size="11.3" fill="#172033">qui a vu quoi</text>
+
+  <rect x="997" y="426" width="161" height="142" rx="9" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.5"/>
+  <text x="1009" y="449" font-size="13" font-weight="700" fill="#0b5b66">Preuves hashées</text>
+  <text x="1009" y="470" font-size="11.3" fill="#172033">horodatage UTC</text>
+  <text x="1009" y="488" font-size="11.3" fill="#172033">empreinte SHA-256</text>
+  <text x="1009" y="506" font-size="11.3" fill="#172033">chaîne de custody</text>
+  <text x="1009" y="524" font-size="11.3" fill="#172033">stockage immuable</text>
+  <text x="1009" y="542" font-size="11.3" fill="#172033">export pour audit</text>
+  <text x="1009" y="560" font-size="11.3" fill="#172033">et contentieux</text>
+
+  <rect x="824" y="584" width="334" height="72" rx="9" fill="#f7f9fc" stroke="#c9d6e5" stroke-width="1.3"/>
+  <text x="838" y="606" font-size="12.5" font-weight="700" fill="#0b5b66">Boucle de rétroaction</text>
+  <text x="838" y="625" font-size="11.8" fill="#172033">SLO violé ou alerte critique → PR dans Git :</text>
+  <text x="838" y="642" font-size="11.8" fill="#172033">règle, seuil ou politique corrigés, puis canary.</text>
+
+  <rect x="824" y="668" width="334" height="40" rx="8" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.2"/>
+  <text x="838" y="684" font-size="11.3" font-style="italic" fill="#596579">Rétention par tenant : durée, données personnelles,</text>
+  <text x="838" y="699" font-size="11.3" font-style="italic" fill="#596579">preuves à conserver et exportabilité.</text>
+
+  <!-- Control -> Data arrow -->
+  <line x1="238" y1="300" x2="269" y2="300" stroke="#0b5b66" stroke-width="2.6" marker-end="url(#arr)"/>
+  <!-- Data -> Observation arrow -->
+  <line x1="778" y1="470" x2="809" y2="470" stroke="#0b5b66" stroke-width="2.6" marker-end="url(#arr)"/>
+
+  <text x="600" y="746" text-anchor="middle" font-size="12" fill="#596579">Trois plans séparés : le contrôle modifie les politiques via Git, les données les appliquent sur chaque nœud, l'observation prouve et alerte sans toucher au datapath.</text>
+</svg>

@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="700" viewBox="0 0 960 700" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="700" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Ordonnancement et interruptions — ce qui réveille un thread qui travaille</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">La latence de queue naît des interruptions : IRQ, tick, autre thread prêt, migration, réveil de C-state, NMI.</text>
+
+  <!-- Panneau timeline -->
+  <rect x="30" y="82" width="900" height="250" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="104" font-size="11.5" font-weight="700" fill="#0a5b62">UNE SECONDE DE VIE D'UN THREAD CRITIQUE — CE QUI COUPE L'EXÉCUTION UTILE</text>
+
+  <text x="50" y="128" font-size="9" fill="#475569">Exécution utile</text>
+  <rect x="50" y="150" width="860" height="40" rx="5" fill="#e8f7f1" stroke="#cbd5e1"/>
+  <text x="70" y="175" font-size="9.4" fill="#047857">thread métier épinglé</text>
+
+  <!-- interruptions insérées -->
+  <rect x="170" y="150" width="40" height="40" fill="#fdecec" stroke="#b91c1c"/>
+  <line x1="190" y1="150" x2="190" y2="134" stroke="#b91c1c"/>
+  <text x="190" y="130" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b91c1c">IRQ réseau</text>
+
+  <rect x="280" y="150" width="26" height="40" fill="#f3e8ff" stroke="#6b21a8"/>
+  <line x1="293" y1="190" x2="293" y2="206" stroke="#6b21a8"/>
+  <text x="293" y="220" text-anchor="middle" font-size="8.8" font-weight="700" fill="#6b21a8">tick 1000 Hz</text>
+
+  <rect x="356" y="150" width="54" height="40" fill="#fff7e8" stroke="#9a5b06"/>
+  <line x1="383" y1="150" x2="383" y2="134" stroke="#9a5b06"/>
+  <text x="383" y="130" text-anchor="middle" font-size="8.8" font-weight="700" fill="#9a5b06">autre thread prêt</text>
+
+  <rect x="486" y="150" width="44" height="40" fill="#e8f1fb" stroke="#1d4ed8"/>
+  <line x1="508" y1="190" x2="508" y2="206" stroke="#1d4ed8"/>
+  <text x="508" y="220" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1d4ed8">migration</text>
+
+  <rect x="606" y="150" width="38" height="40" fill="#fdecec" stroke="#b91c1c"/>
+  <line x1="625" y1="150" x2="625" y2="134" stroke="#b91c1c"/>
+  <text x="625" y="130" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b91c1c">IRQ disque</text>
+
+  <rect x="720" y="150" width="46" height="40" fill="#fff7e8" stroke="#9a5b06"/>
+  <line x1="743" y1="190" x2="743" y2="206" stroke="#9a5b06"/>
+  <text x="743" y="220" text-anchor="middle" font-size="8.8" font-weight="700" fill="#9a5b06">softirq</text>
+
+  <rect x="828" y="150" width="34" height="40" fill="#f3e8ff" stroke="#6b21a8"/>
+  <line x1="845" y1="150" x2="845" y2="134" stroke="#6b21a8"/>
+  <text x="845" y="130" text-anchor="middle" font-size="8.8" font-weight="700" fill="#6b21a8">timer</text>
+
+  <text x="46" y="256" font-size="9.4" fill="#172033">Sur un cœur non isolé, chaque pic ajoute des µs et déforme la queue (p99.9, max). Sur un cœur isolé et dédié,</text>
+  <text x="46" y="272" font-size="9.4" fill="#172033">l'ordonnanceur ne place plus d'autre thread, le tick disparaît quand un seul thread tourne (nohz_full),</text>
+  <text x="46" y="288" font-size="9.4" fill="#172033">et les IRQ sont routées ailleurs. Les sources restantes se mesurent (cyclictest, trace, /proc/interrupts).</text>
+  <text x="46" y="312" font-size="9" font-style="italic" fill="#596579">Le thread doit rester épinglé (taskset / sched_setaffinity) et ne pas bloquer : un réveil repasse par le noyau.</text>
+
+  <!-- Panneau ordonnanceur -->
+  <rect x="30" y="348" width="286" height="200" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="370" font-size="11.5" font-weight="700" fill="#0a5b62">QUI CHOISIT LE THREAD ?</text>
+  <text x="46" y="392" font-size="9.4" font-weight="700" fill="#1d4ed8">CFS / EEVDF (SCHED_OTHER)</text>
+  <text x="46" y="407" font-size="9" fill="#172033">équité proportionnelle au poids (nice -20…19).</text>
+  <text x="46" y="421" font-size="9" fill="#172033">Pas de garantie de latence.</text>
+
+  <text x="46" y="441" font-size="9.4" font-weight="700" fill="#b91c1c">Temps réel POSIX</text>
+  <text x="46" y="455" font-size="9" fill="#172033">SCHED_FIFO / RR (priorités 1…99) ;</text>
+  <text x="46" y="469" font-size="9" fill="#172033">SCHED_DEADLINE (budget par période).</text>
+  <text x="46" y="483" font-size="9" fill="#172033">Un thread RT qui boucle peut affamer le système.</text>
+
+  <text x="46" y="503" font-size="9.4" font-weight="700" fill="#047857">Affinité</text>
+  <text x="46" y="518" font-size="9" fill="#172033">taskset -c 2 ./moteur · sched_setaffinity()</text>
+  <text x="46" y="528" font-size="8.4" font-style="italic" fill="#596579">Vérifier que les IRQ et kernel threads n'ont pas</text>
+  <text x="46" y="540" font-size="8.4" font-style="italic" fill="#596579">hérité du même masque (smp_affinity).</text>
+
+  <!-- Panneau isolation -->
+  <rect x="332" y="348" width="300" height="200" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="348" y="370" font-size="11.5" font-weight="700" fill="#0a5b62">LE KIT DU CŒUR DÉDIÉ</text>
+
+  <text x="348" y="392" font-size="8.8" fill="#172033">isolcpus=2-7 : rien d'ordinaire n'y est placé ; on épingle.</text>
+  <text x="348" y="411" font-size="8.8" fill="#172033">nohz_full=2-7 : pas de tick si un seul thread tourne.</text>
+  <text x="348" y="430" font-size="8.8" fill="#172033">rcu_nocbs=2-7 : callbacks RCU hors des cœurs métier.</text>
+  <text x="348" y="449" font-size="8.8" fill="#172033">irqaffinity=0-1 : les IRQ restent sur les cœurs de service.</text>
+  <text x="348" y="468" font-size="8.8" fill="#172033">Vérifier ensuite /proc/interrupts et l'affinité des IRQ.</text>
+
+  <rect x="348" y="482" width="268" height="38" rx="6" fill="#fdecec" stroke="#b91c1c"/>
+  <text x="360" y="497" font-size="8.6" font-weight="700" fill="#b91c1c">PARAMÈTRES DE BOOT : tester en VM / GRUB</text>
+  <text x="360" y="512" font-size="8.4" fill="#172033">rollback : retirer les options et redémarrer.</text>
+
+  <text x="348" y="537" font-size="8.2" font-style="italic" fill="#596579">isolcpus est déprécié : comparer avec les cpusets du noyau.</text>
+
+  <!-- Panneau IRQ -->
+  <rect x="646" y="348" width="284" height="200" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="662" y="370" font-size="11.5" font-weight="700" fill="#0a5b62">ROUTAGE DES IRQ ET POLLING</text>
+
+  <text x="662" y="392" font-size="9.2" fill="#172033">• Lire /proc/interrupts avant/après : quel cœur</text>
+  <text x="662" y="406" font-size="9.2" fill="#172033">  reçoit NIC, disque, timers ?</text>
+  <text x="662" y="426" font-size="9.2" fill="#172033">• smp_affinity_list / IRQBALANCE_CONFIG pour</text>
+  <text x="662" y="440" font-size="9.2" fill="#172033">  déplacer une IRQ vers un cœur de service.</text>
+  <text x="662" y="460" font-size="9.2" fill="#172033">• Polling (busy-loop) sur la NIC ou la file :</text>
+  <text x="662" y="474" font-size="9.2" fill="#172033">  supprime l'IRQ mais consomme un cœur à 100 %</text>
+  <text x="662" y="488" font-size="9.2" fill="#172033">  et peut chauffer / réduire le turbo (cf. module 7).</text>
+  <text x="662" y="510" font-size="9.2" fill="#475569">Mesurer : cyclictest -m -p 99 -i 200,</text>
+  <text x="662" y="524" font-size="9.2" fill="#475569">trace-cmd, ftrace irqsoff, perf sched.</text>
+  <text x="662" y="540" font-size="8.8" font-style="italic" fill="#b91c1c">Un « petit » réglage non mesuré n'est pas un gain.</text>
+
+  <!-- Panneau TP -->
+  <rect x="30" y="564" width="900" height="88" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="586" font-size="11.5" font-weight="700" fill="#0a5b62">TP 5 — ISOLER UN CŒUR ET MESURER LE BRUIT, PAS À PAS</text>
+
+  <rect x="46" y="598" width="196" height="40" rx="7" fill="#e8f1fb" stroke="#1d4ed8"/>
+  <text x="144" y="614" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0b1f3a">1. Baseline</text>
+  <text x="144" y="629" text-anchor="middle" font-size="8.4" fill="#172033">cyclictest sur cœur partagé</text>
+
+  <line x1="242" y1="618" x2="262" y2="618" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="266" y="598" width="196" height="40" rx="7" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="364" y="614" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0b1f3a">2. Isoler</text>
+  <text x="364" y="629" text-anchor="middle" font-size="8.4" fill="#172033">isolcpus, nohz_full, rcu_nocbs, irqaffinity</text>
+
+  <line x1="462" y1="618" x2="482" y2="618" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="486" y="598" width="196" height="40" rx="7" fill="#e8f7f1" stroke="#047857"/>
+  <text x="584" y="614" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0b1f3a">3. Épingler et mesurer</text>
+  <text x="584" y="629" text-anchor="middle" font-size="8.4" fill="#172033">taskset + chrt, même charge, même durée</text>
+
+  <line x1="682" y1="618" x2="702" y2="618" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="706" y="598" width="210" height="40" rx="7" fill="#f3e8ff" stroke="#6b21a8"/>
+  <text x="811" y="614" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0b1f3a">4. Comparer la queue</text>
+  <text x="811" y="629" text-anchor="middle" font-size="8.4" fill="#172033">p99, p99.9, max + /proc/interrupts</text>
+
+  <text x="480" y="680" text-anchor="middle" font-size="10.2" font-style="italic" fill="#596579">Toute modification de boot ou d'affinité se documente et se révoque : garde une entrée GRUB de secours et note les valeurs d'origine.</text>
+</svg>

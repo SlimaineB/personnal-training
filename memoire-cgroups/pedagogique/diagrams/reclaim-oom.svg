@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="650" viewBox="0 0 960 650" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="650" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Reclaim et OOM — l'entonnoir sous pression</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">Le noyau récupère d'abord le moins coûteux ; l'OOM n'arrive qu'en dernier recours.</text>
+
+  <!-- Entonnoir -->
+  <rect x="70" y="92" width="520" height="40" rx="9" fill="#e8f1fb" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="330" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#0b1f3a">Allocation : malloc, page fault, write, mmap…</text>
+
+  <line x1="330" y1="132" x2="330" y2="144" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr)"/>
+
+  <rect x="90" y="148" width="480" height="40" rx="9" fill="#e8f7f1" stroke="#047857" stroke-width="1.5"/>
+  <text x="330" y="173" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b1f3a">1 · Page de fichier propre → éviction gratuite, sans I/O</text>
+
+  <line x1="330" y1="188" x2="330" y2="200" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr)"/>
+
+  <rect x="110" y="204" width="440" height="40" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="330" y="229" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b1f3a">2 · Page de fichier sale → writeback, puis éviction</text>
+
+  <line x1="330" y1="244" x2="330" y2="256" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr)"/>
+
+  <rect x="130" y="260" width="400" height="40" rx="9" fill="#f3e8ff" stroke="#6b21a8" stroke-width="1.5"/>
+  <text x="330" y="285" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b1f3a">3 · Anonyme / shmem → swap, si autorisé</text>
+
+  <line x1="330" y1="300" x2="330" y2="312" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr)"/>
+
+  <rect x="155" y="316" width="350" height="40" rx="9" fill="#e8f7f1" stroke="#047857" stroke-width="1.5"/>
+  <text x="330" y="341" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b1f3a">4 · Slab récupérable → dentries, inodes</text>
+
+  <line x1="330" y1="356" x2="330" y2="368" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr)"/>
+
+  <rect x="180" y="372" width="300" height="40" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="330" y="397" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b1f3a">5 · Compaction → bloc contigu (ordre élevé)</text>
+
+  <line x1="330" y1="412" x2="330" y2="424" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr)"/>
+
+  <rect x="200" y="428" width="260" height="40" rx="9" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="330" y="453" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b1f3a">6 · Reclaim direct dans l'allocateur</text>
+
+  <line x1="330" y1="468" x2="330" y2="480" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr)"/>
+
+  <rect x="180" y="484" width="300" height="52" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="2"/>
+  <text x="330" y="505" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">7 · OOM — cgroup ou nœud</text>
+  <text x="330" y="524" text-anchor="middle" font-size="10.5" fill="#7f1d1d">SIGKILL, code 137, oom_reaper</text>
+
+  <!-- Colonne signaux -->
+  <text x="800" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#0a5b62">CE QUE TU OBSERVES</text>
+
+  <!-- dashed connectors -->
+  <line x1="575" y1="168" x2="650" y2="168" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <line x1="555" y1="224" x2="650" y2="224" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <line x1="535" y1="280" x2="650" y2="280" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <line x1="510" y1="336" x2="650" y2="336" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <line x1="485" y1="392" x2="650" y2="392" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <line x1="465" y1="448" x2="650" y2="448" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <line x1="485" y1="510" x2="650" y2="510" stroke="#94a3b8" stroke-dasharray="4 3"/>
+
+  <rect x="650" y="148" width="280" height="40" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.3"/>
+  <text x="664" y="166" font-size="10.5" fill="#172033">pgscan / pgsteal ↑ (surtout file)</text>
+  <text x="664" y="180" font-size="9.5" fill="#475569">MemAvailable stable, pas de blocage</text>
+
+  <rect x="650" y="204" width="280" height="40" rx="8" fill="#ffffff" stroke="#9a5b06" stroke-width="1.3"/>
+  <text x="664" y="222" font-size="10.5" fill="#172033">file_dirty, file_writeback ↑</text>
+  <text x="664" y="236" font-size="9.5" fill="#475569">latence des write() si le stockage sature</text>
+
+  <rect x="650" y="260" width="280" height="40" rx="8" fill="#ffffff" stroke="#6b21a8" stroke-width="1.3"/>
+  <text x="664" y="278" font-size="10.5" fill="#172033">memory.swap.current ↑, pgmajfault ↑</text>
+  <text x="664" y="292" font-size="9.5" fill="#475569">thrashing si le working set dépasse</text>
+
+  <rect x="650" y="316" width="280" height="40" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.3"/>
+  <text x="664" y="334" font-size="10.5" fill="#172033">SReclaimable / SUnreclaim, slabtop</text>
+  <text x="664" y="348" font-size="9.5" fill="#475569">une partie du slab n'est pas récupérable</text>
+
+  <rect x="650" y="372" width="280" height="40" rx="8" fill="#ffffff" stroke="#9a5b06" stroke-width="1.3"/>
+  <text x="664" y="390" font-size="10.5" fill="#172033">compact_stall, compact_fail, pgmigrate</text>
+  <text x="664" y="404" font-size="9.5" fill="#475569">pics de latence sur les allocations élevées</text>
+
+  <rect x="650" y="428" width="280" height="40" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="664" y="446" font-size="10.5" fill="#172033">allocstall ↑, PSI some/full ↑</text>
+  <text x="664" y="460" font-size="9.5" fill="#475569">pgsteal/pgscan s'effondre = mémoire dure</text>
+
+  <rect x="650" y="490" width="280" height="40" rx="8" fill="#fdecec" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="664" y="508" font-size="10.5" fill="#172033">events oom / oom_kill, dmesg</text>
+  <text x="664" y="522" font-size="9.5" fill="#7f1d1d">CONSTRAINT_MEMCG vs CONSTRAINT_NODE</text>
+
+  <!-- Callout -->
+  <rect x="70" y="554" width="860" height="48" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.4"/>
+  <text x="86" y="574" font-size="11" font-weight="700" fill="#3d2a06">Piège :</text>
+  <text x="130" y="574" font-size="11" fill="#3d2a06">avec memory.swap.max=0, l'anonyme et le shmem ne franchissent pas l'étape 3 : l'OOM arrive plus tôt.</text>
+  <text x="86" y="591" font-size="11" font-weight="700" fill="#3d2a06">Lecture :</text>
+  <text x="142" y="591" font-size="11" fill="#3d2a06">un pgsteal élevé est sain ; c'est son effondrement pendant que allocstall et PSI montent qui annonce l'OOM.</text>
+
+  <text x="480" y="634" text-anchor="middle" font-size="11.5" font-style="italic" fill="#596579">kswapd travaille en arrière-plan (sous watermark low) ; le reclaim direct bloque le processus alloueur (sous min ou allocation coûteuse).</text>
+</svg>

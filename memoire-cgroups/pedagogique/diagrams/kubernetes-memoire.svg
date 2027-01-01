@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="700" viewBox="0 0 960 700" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="700" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Du manifeste au cgroup — et les quatre fins de vie</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">Le scheduler ne connaît que les requests ; le noyau ne connaît ni la QoS ni les requests.</text>
+
+  <!-- Manifeste -->
+  <rect x="30" y="92" width="180" height="92" rx="10" fill="#e8f1fb" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="120" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Manifeste du pod</text>
+  <text x="120" y="137" text-anchor="middle" font-size="11" fill="#172033">requests.memory: 512Mi</text>
+  <text x="120" y="155" text-anchor="middle" font-size="11" fill="#172033">limits.memory: 1Gi</text>
+  <text x="120" y="173" text-anchor="middle" font-size="10" fill="#1d4ed8">QoS : Burstable</text>
+
+  <line x1="210" y1="138" x2="244" y2="138" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr)"/>
+
+  <!-- Scheduler -->
+  <rect x="248" y="92" width="200" height="92" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="348" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Scheduler</text>
+  <text x="348" y="136" text-anchor="middle" font-size="10.5" fill="#172033">compare REQUEST + allocatable</text>
+  <text x="348" y="153" text-anchor="middle" font-size="10.5" fill="#9a5b06">ne regarde ni limites ni pics</text>
+  <text x="348" y="172" text-anchor="middle" font-size="10" fill="#475569">place le pod si 512Mi tiennent</text>
+
+  <line x1="448" y1="138" x2="482" y2="138" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr)"/>
+
+  <!-- Kubelet + CRI -->
+  <rect x="486" y="92" width="200" height="92" rx="10" fill="#e8f7f1" stroke="#047857" stroke-width="1.5"/>
+  <text x="586" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Kubelet + CRI</text>
+  <text x="586" y="136" text-anchor="middle" font-size="10.5" fill="#172033">crée les cgroups, écrit :</text>
+  <text x="586" y="154" text-anchor="middle" font-size="10.5" fill="#172033">memory.max = 1Gi</text>
+  <text x="586" y="172" text-anchor="middle" font-size="9.6" fill="#475569">min/low et high selon MemoryQoS</text>
+
+  <line x1="686" y1="138" x2="720" y2="138" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr)"/>
+
+  <!-- Cgroup -->
+  <rect x="724" y="92" width="206" height="92" rx="10" fill="#f3e8ff" stroke="#6b21a8" stroke-width="1.5"/>
+  <text x="827" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#0b1f3a">Cgroup du conteneur</text>
+  <text x="827" y="136" text-anchor="middle" font-size="10.5" fill="#172033">memory.current / stat / events</text>
+  <text x="827" y="154" text-anchor="middle" font-size="10.5" fill="#172033">anon + file + shmem + kernel</text>
+  <text x="827" y="172" text-anchor="middle" font-size="10" fill="#6b21a8">memory.pressure (PSI)</text>
+
+  <!-- Pending -->
+  <path d="M348 184 V206 H120 V230" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+  <rect x="30" y="234" width="180" height="62" rx="9" fill="#f1f5f9" stroke="#475569" stroke-width="1.4"/>
+  <text x="120" y="256" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b1f3a">Pending</text>
+  <text x="120" y="273" text-anchor="middle" font-size="10" fill="#475569">FailedScheduling</text>
+  <text x="120" y="288" text-anchor="middle" font-size="9.5" fill="#475569">requests insuffisantes sur les nœuds</text>
+
+  <!-- Exemple de sursouscription -->
+  <rect x="30" y="312" width="900" height="78" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="48" y="335" font-size="11.5" font-weight="700" fill="#0a5b62">L'EXEMPLE QUI TUE : 4 PODS IDENTIQUES SUR UN NŒUD DE 2 GIO D'ALLOCATABLE</text>
+  <text x="48" y="356" font-size="11" fill="#172033">Requests : 4 × 512 Mi = 2 Gi → le scheduler accepte les 4. Limites : 4 × 1 Gi = 4 Gi, jamais réservées.</text>
+  <text x="48" y="376" font-size="11" fill="#172033">Si les 4 montent à 800 Mi en même temps (sous leur limite !) : 3,2 Gi &gt; 2 Gi → éviction kubelet ou OOM global.</text>
+  <rect x="752" y="322" width="160" height="24" rx="12" fill="#fdecec" stroke="#b91c1c"/>
+  <text x="832" y="338" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b91c1c">aucun n'a atteint sa limite</text>
+
+  <!-- Quatre fins de vie -->
+  <text x="30" y="424" font-size="11.5" font-weight="700" fill="#0a5b62">APRÈS L'EXÉCUTION : QUATRE FINS DE VIE À NE PAS CONFONDRE</text>
+
+  <rect x="30" y="436" width="212" height="126" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.6"/>
+  <text x="136" y="460" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">1 · OOM de cgroup</text>
+  <text x="46" y="480" font-size="10.3" fill="#172033">Le conteneur atteint memory.max,</text>
+  <text x="46" y="496" font-size="10.3" fill="#172033">le reclaim échoue.</text>
+  <text x="46" y="514" font-size="10.3" fill="#172033">Statut : OOMKilled · code 137</text>
+  <text x="46" y="532" font-size="10.3" fill="#172033">Preuve : memory.events oom_kill,</text>
+  <text x="46" y="546" font-size="10.3" fill="#172033">dmesg CONSTRAINT_MEMCG</text>
+
+  <rect x="252" y="436" width="212" height="126" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.6"/>
+  <text x="358" y="460" text-anchor="middle" font-size="12" font-weight="700" fill="#9a5b06">2 · Éviction kubelet</text>
+  <text x="268" y="480" font-size="10.3" fill="#172033">Le nœud manque de memory.available,</text>
+  <text x="268" y="496" font-size="10.3" fill="#172033">le kubelet expulse un pod.</text>
+  <text x="268" y="514" font-size="10.3" fill="#172033">Statut : Evicted</text>
+  <text x="268" y="532" font-size="10.3" fill="#172033">Preuve : MemoryPressure,</text>
+  <text x="268" y="546" font-size="10.3" fill="#172033">événements kubelet, QoS</text>
+
+  <rect x="474" y="436" width="212" height="126" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.6"/>
+  <text x="580" y="460" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">3 · OOM global du nœud</text>
+  <text x="490" y="480" font-size="10.3" fill="#172033">Le nœud entier n'a plus de mémoire</text>
+  <text x="490" y="496" font-size="10.3" fill="#172033">récupérable.</text>
+  <text x="490" y="514" font-size="10.3" fill="#172033">Preuve : dmesg CONSTRAINT_NODE,</text>
+  <text x="490" y="532" font-size="10.3" fill="#172033">oom_score_adj, grand vainqueur</text>
+  <text x="490" y="546" font-size="10.3" fill="#172033">selon oom_badness</text>
+
+  <rect x="696" y="436" width="234" height="126" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="813" y="460" text-anchor="middle" font-size="12" font-weight="700" fill="#0b1f3a">4 · SIGKILL externe</text>
+  <text x="712" y="480" font-size="10.3" fill="#172033">Sonde, kubectl delete, préemption,</text>
+  <text x="712" y="496" font-size="10.3" fill="#172033">arrêt du nœud…</text>
+  <text x="712" y="514" font-size="10.3" fill="#172033">Code 137 sans OOMKilled</text>
+  <text x="712" y="532" font-size="10.3" fill="#172033">Preuve : événements, logs kubelet,</text>
+  <text x="712" y="546" font-size="10.3" fill="#172033">absence de oom_kill</text>
+
+  <!-- QoS -->
+  <rect x="30" y="580" width="900" height="66" rx="10" fill="#0b1f3a"/>
+  <text x="48" y="604" font-size="11.5" font-weight="700" fill="#ffffff">QOS ET PROTECTION</text>
+  <text x="190" y="604" font-size="11" fill="#e2e8f0">Guaranteed : requests = limits pour mémoire ET CPU, tous les conteneurs. Burstable : requests &lt; limits. BestEffort : rien.</text>
+  <text x="190" y="625" font-size="11" fill="#cbd5e1">Le kubelet évince d'abord BestEffort, puis Burstable au-dessus de sa request. Une request basse n'est pas une protection.</text>
+
+  <text x="480" y="676" text-anchor="middle" font-size="11.5" font-style="italic" fill="#596579">À retenir : un code 137 raconte une mort violente, pas sa cause. Croise le statut, memory.events, dmesg et les événements du nœud.</text>
+</svg>

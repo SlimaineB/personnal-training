@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrTeal" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrDark" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#0b1f3a"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="#f7f9fc"/>
+
+  <text x="40" y="46" font-size="30" font-weight="700" fill="#0b1f3a">Sécurité du trading — chaque frontière est une zone de confiance</text>
+  <text x="40" y="76" font-size="16" fill="#596579">Moindre privilège, identités mTLS, secrets tournants, risk hors bande et preuves inviolables : le trading est une cible.</text>
+
+  <!-- Frontières de confiance -->
+  <line x1="212" y1="88" x2="212" y2="274" stroke="#0b1f3a" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <line x1="406" y1="88" x2="406" y2="274" stroke="#0b1f3a" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <line x1="600" y1="88" x2="600" y2="274" stroke="#0b1f3a" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <line x1="794" y1="88" x2="794" y2="274" stroke="#0b1f3a" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <line x1="988" y1="88" x2="988" y2="274" stroke="#0b1f3a" stroke-width="1.6" stroke-dasharray="5 4"/>
+
+  <!-- 1. Recherche / cloud -->
+  <rect x="29" y="104" width="172" height="164" rx="11" fill="#eef2f7" stroke="#596579" stroke-width="1.7"/>
+  <text x="115" y="131" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1f3a">Recherche / cloud</text>
+  <text x="45" y="159" font-size="14" fill="#0b1f3a">Backtests, modèles,</text>
+  <text x="45" y="181" font-size="14" fill="#0b1f3a">features, notebooks.</text>
+  <text x="45" y="203" font-size="14" fill="#0b1f3a">Aucun ordre réel.</text>
+  <text x="45" y="225" font-size="14" fill="#596579">Accès filtré, sans clé.</text>
+
+  <line x1="203" y1="186" x2="219" y2="186" stroke="#0b1f3a" stroke-width="2" marker-end="url(#arrDark)"/>
+
+  <!-- 2. Coloc / DMZ -->
+  <rect x="223" y="104" width="172" height="164" rx="11" fill="#fff4e0" stroke="#a86a12" stroke-width="1.7"/>
+  <text x="309" y="131" text-anchor="middle" font-size="15" font-weight="700" fill="#a86a12">Coloc / DMZ</text>
+  <text x="239" y="159" font-size="14" fill="#0b1f3a">Passerelle marché,</text>
+  <text x="239" y="181" font-size="14" fill="#0b1f3a">normalisation, cache.</text>
+  <text x="239" y="203" font-size="14" fill="#0b1f3a">Zone exposée :</text>
+  <text x="239" y="225" font-size="14" fill="#596579">filtrage strict.</text>
+
+  <line x1="397" y1="186" x2="413" y2="186" stroke="#0b1f3a" stroke-width="2" marker-end="url(#arrDark)"/>
+
+  <!-- 3. Moteur de décision -->
+  <rect x="417" y="104" width="172" height="164" rx="11" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="503" y="131" text-anchor="middle" font-size="15" font-weight="700" fill="#0b5b66">Moteur de décision</text>
+  <text x="433" y="159" font-size="14" fill="#0b1f3a">Stratégie, carnet,</text>
+  <text x="433" y="181" font-size="14" fill="#0b1f3a">calcul de l'ordre.</text>
+  <text x="433" y="203" font-size="14" fill="#0b1f3a">Identité de service</text>
+  <text x="433" y="225" font-size="14" fill="#0b1f3a">dédiée.</text>
+
+  <line x1="591" y1="186" x2="607" y2="186" stroke="#0b1f3a" stroke-width="2" marker-end="url(#arrDark)"/>
+
+  <!-- 4. Risk -->
+  <rect x="611" y="104" width="172" height="164" rx="11" fill="#fff4e0" stroke="#a86a12" stroke-width="1.7"/>
+  <text x="697" y="131" text-anchor="middle" font-size="15" font-weight="700" fill="#a86a12">Risk</text>
+  <text x="627" y="159" font-size="14" fill="#0b1f3a">Pré-trade : limites,</text>
+  <text x="627" y="181" font-size="14" fill="#0b1f3a">prix, taille, débit.</text>
+  <text x="627" y="203" font-size="14" fill="#0b1f3a">Kill switch hors</text>
+  <text x="627" y="225" font-size="14" fill="#0b1f3a">bande, audité.</text>
+
+  <line x1="785" y1="186" x2="801" y2="186" stroke="#0b1f3a" stroke-width="2" marker-end="url(#arrDark)"/>
+
+  <!-- 5. Passerelle FIX -->
+  <rect x="805" y="104" width="172" height="164" rx="11" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="891" y="131" text-anchor="middle" font-size="15" font-weight="700" fill="#0b5b66">Passerelle FIX</text>
+  <text x="821" y="159" font-size="14" fill="#0b1f3a">Sessions mTLS,</text>
+  <text x="821" y="181" font-size="14" fill="#0b1f3a">séquence, reprise.</text>
+  <text x="821" y="203" font-size="14" fill="#0b1f3a">Clés dans le coffre,</text>
+  <text x="821" y="225" font-size="14" fill="#0b1f3a">jamais sur disque.</text>
+
+  <line x1="979" y1="186" x2="995" y2="186" stroke="#0b1f3a" stroke-width="2" marker-end="url(#arrDark)"/>
+
+  <!-- 6. Venue -->
+  <rect x="999" y="104" width="172" height="164" rx="11" fill="#eef2f7" stroke="#0b1f3a" stroke-width="1.7"/>
+  <text x="1085" y="131" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1f3a">Venue</text>
+  <text x="1015" y="159" font-size="14" fill="#0b1f3a">Matching, fills,</text>
+  <text x="1015" y="181" font-size="14" fill="#0b1f3a">confirmations.</text>
+  <text x="1015" y="203" font-size="14" fill="#0b1f3a">Source de vérité</text>
+  <text x="1015" y="225" font-size="14" fill="#0b1f3a">et réconciliation.</text>
+
+  <!-- Menaces et contrôle sur les frontières -->
+  <rect x="122" y="282" width="180" height="42" rx="21" fill="#fff1ef" stroke="#a4261b" stroke-width="1.5"/>
+  <circle cx="140" cy="303" r="9" fill="#a4261b"/>
+  <text x="140" y="308" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">!</text>
+  <text x="156" y="308" font-size="14" font-weight="700" fill="#a4261b">Exfiltration</text>
+
+  <rect x="316" y="282" width="180" height="42" rx="21" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.5"/>
+  <text x="406" y="308" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">✓ Session mTLS</text>
+
+  <rect x="510" y="282" width="180" height="42" rx="21" fill="#fff1ef" stroke="#a4261b" stroke-width="1.5"/>
+  <circle cx="528" cy="303" r="9" fill="#a4261b"/>
+  <text x="528" y="308" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">!</text>
+  <text x="544" y="308" font-size="14" font-weight="700" fill="#a4261b">Ordre forgé</text>
+
+  <rect x="700" y="282" width="180" height="42" rx="21" fill="#fff1ef" stroke="#a4261b" stroke-width="1.5"/>
+  <circle cx="718" cy="303" r="9" fill="#a4261b"/>
+  <text x="718" y="308" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">!</text>
+  <text x="734" y="308" font-size="14" font-weight="700" fill="#a4261b">Altération de config</text>
+
+  <rect x="888" y="282" width="196" height="42" rx="21" fill="#fff1ef" stroke="#a4261b" stroke-width="1.5"/>
+  <circle cx="906" cy="303" r="9" fill="#a4261b"/>
+  <text x="906" y="308" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">!</text>
+  <text x="922" y="308" font-size="14" font-weight="700" fill="#a4261b">Vol de clé de session</text>
+
+  <!-- Contrôles — rangée 1 -->
+  <rect x="36" y="340" width="365" height="178" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="56" y="369" font-size="16" font-weight="700" fill="#0b5b66">IDENTITÉS &amp; SESSIONS mTLS</text>
+  <text x="56" y="396" font-size="14" fill="#0b1f3a">Un service = une identité, un certificat</text>
+  <text x="56" y="419" font-size="14" fill="#0b1f3a">propre, à durée courte et rotationnée.</text>
+  <text x="56" y="442" font-size="14" fill="#0b1f3a">mTLS de bout en bout, zéro confiance</text>
+  <text x="56" y="465" font-size="14" fill="#0b1f3a">implicite ; séquences FIX contrôlées.</text>
+  <text x="56" y="500" font-size="14" font-weight="700" fill="#0b5b66">→ identité vérifiée à chaque frontière</text>
+
+  <rect x="417" y="340" width="365" height="178" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="437" y="369" font-size="16" font-weight="700" fill="#0b5b66">SECRETS : COFFRE &amp; ROTATION</text>
+  <text x="437" y="396" font-size="14" fill="#0b1f3a">Clés de session et secrets dans un coffre</text>
+  <text x="437" y="419" font-size="14" fill="#0b1f3a">(Vault/KMS), jamais dans Git ni l'image.</text>
+  <text x="437" y="442" font-size="14" fill="#0b1f3a">Rotation automatique, durée de vie courte,</text>
+  <text x="437" y="465" font-size="14" fill="#0b1f3a">empreinte auditée à chaque usage.</text>
+  <text x="437" y="500" font-size="14" font-weight="700" fill="#0b5b66">→ aucun secret en clair dans les logs</text>
+
+  <rect x="798" y="340" width="365" height="178" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="818" y="369" font-size="16" font-weight="700" fill="#0b5b66">SEGMENTATION &amp; MOINDRE PRIVILÈGE</text>
+  <text x="818" y="396" font-size="14" fill="#0b1f3a">Une zone = un rôle, un réseau, des ACL.</text>
+  <text x="818" y="419" font-size="14" fill="#0b1f3a">Recherche / cloud n'atteint jamais le</text>
+  <text x="818" y="442" font-size="14" fill="#0b1f3a">moteur ni la passerelle FIX en écriture.</text>
+  <text x="818" y="465" font-size="14" fill="#0b1f3a">Comptes nominatifs, MFA, moindre droit.</text>
+  <text x="818" y="500" font-size="14" font-weight="700" fill="#0b5b66">→ le réseau suit le rôle, pas l'inverse</text>
+
+  <!-- Contrôles — rangée 2 -->
+  <rect x="36" y="532" width="365" height="184" rx="12" fill="#fff4e0" stroke="#f2b24c" stroke-width="1.8"/>
+  <text x="56" y="561" font-size="16" font-weight="700" fill="#a86a12">RISK &amp; KILL SWITCH HORS BANDE</text>
+  <text x="56" y="587" font-size="14" fill="#0b1f3a">Limites pré-trade et débit vérifiées</text>
+  <text x="56" y="609" font-size="14" fill="#0b1f3a">côté risk, indépendamment de la stratégie.</text>
+  <text x="56" y="631" font-size="14" fill="#0b1f3a">Kill switch hors bande : canal séparé</text>
+  <text x="56" y="653" font-size="14" fill="#0b1f3a">(téléphone, console dédiée) pour couper</text>
+  <text x="56" y="675" font-size="14" fill="#0b1f3a">les ordres même si le moteur ou le réseau</text>
+  <text x="56" y="697" font-size="14" fill="#0b1f3a">sont compromis.</text>
+
+  <rect x="417" y="532" width="365" height="184" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="437" y="561" font-size="15" font-weight="700" fill="#0b5b66">CHAÎNE D'APPROVISIONNEMENT &amp; DÉTECTION</text>
+  <text x="437" y="587" font-size="14" fill="#0b1f3a">Artefacts signés, SBOM, dépendances</text>
+  <text x="437" y="609" font-size="14" fill="#0b1f3a">verrouillées, images reproductibles.</text>
+  <text x="437" y="631" font-size="14" fill="#0b1f3a">Détection comportementale : eBPF + audit</text>
+  <text x="437" y="653" font-size="14" fill="#0b1f3a">des appels système et des accès fichiers.</text>
+  <text x="437" y="675" font-size="14" fill="#0b1f3a">Alertes : process inattendu, clé lue</text>
+  <text x="437" y="697" font-size="14" fill="#0b1f3a">hors session, pic d'ordres ou latence.</text>
+
+  <rect x="798" y="532" width="365" height="184" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="818" y="561" font-size="16" font-weight="700" fill="#0b5b66">JOURNAL D'AUDIT &amp; PREUVES</text>
+  <text x="818" y="587" font-size="14" fill="#0b1f3a">Journal append-only, horodaté de façon</text>
+  <text x="818" y="609" font-size="14" fill="#0b1f3a">fiable, signé et répliqué hors zone.</text>
+  <text x="818" y="631" font-size="14" fill="#0b1f3a">Chaque ordre, rejet risk, changement de</text>
+  <text x="818" y="653" font-size="14" fill="#0b1f3a">config et usage de clé laisse une trace.</text>
+  <text x="818" y="675" font-size="14" fill="#0b1f3a">Preuves exportables pour enquête et</text>
+  <text x="818" y="697" font-size="14" fill="#0b1f3a">post-mortem ; accès en lecture seule.</text>
+
+  <text x="40" y="740" font-size="15" fill="#596579" font-style="italic">À retenir : chaque frontière se contrôle (identité, mTLS, moindre privilège) et laisse une preuve ; le kill switch reste hors bande.</text>
+</svg>

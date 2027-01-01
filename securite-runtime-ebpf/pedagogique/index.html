@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>🛡️ Sécurité runtime &amp; observabilité eBPF — Résumé pédagogique illustré — Formation pédagogique Sécurité runtime &amp; observabilité eBPF</title>
+<meta name="description" content="🛡️ Sécurité runtime &amp; observabilité eBPF — Résumé pédagogique illustré (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="🛡️ Sécurité runtime &amp; observabilité eBPF — Résumé pédagogique illustré — Formation pédagogique Sécurité runtime &amp; observabilité eBPF">
+<meta property="og:description" content="🛡️ Sécurité runtime &amp; observabilité eBPF — Résumé pédagogique illustré (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="🛡️ Sécurité runtime &amp; observabilité eBPF — Résumé pédagogique illustré — Formation pédagogique Sécurité runtime &amp; observabilité eBPF">
+<meta name="twitter:description" content="🛡️ Sécurité runtime &amp; observabilité eBPF — Résumé pédagogique illustré (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "🛡️ Sécurité runtime & observabilité eBPF — Résumé pédagogique illustré — Formation pédagogique Sécurité runtime & observabilité eBPF", "description": "🛡️ Sécurité runtime & observabilité eBPF — Résumé pédagogique illustré (Sécurité runtime & observabilité eBPF) : Cours avancé de sécurité runtime et…", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Sécurité runtime & observabilité eBPF", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}, {"@type": "ListItem", "position": 3, "name": "🛡️ Sécurité runtime & observabilité eBPF — Résumé pédagogique illustré", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Sécurité runtime &amp; observabilité eBPF <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="#top">Présentation</a>
+<ul class="toc-sub">
+<li><a href="#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="#-avertissement-lab-et-sécurité">⚠️ Avertissement lab et sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Les bases indispensables de l&#x27;observabilité et de la sécurité eBPF</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lusine-et-ses-capteurs">🏭 L&#x27;analogie du prof : l&#x27;usine et ses capteurs</a></li>
+<li><a href="01-preliminaires.html#01-espace-utilisateur-noyau-et-appels-système">0.1 Espace utilisateur, noyau et appels système</a></li>
+<li><a href="01-preliminaires.html#02-programme-ebpf-hook-verifier-et-jit">0.2 Programme eBPF, hook, verifier et JIT</a></li>
+<li><a href="01-preliminaires.html#03-maps-et-ring-buffer--comment-le-noyau-te-parle">0.3 Maps et ring buffer : comment le noyau te parle</a></li>
+<li><a href="01-preliminaires.html#04-btf-et-co-re--le-même-capteur-plusieurs-bâtiments">0.4 BTF et CO-RE : le même capteur, plusieurs bâtiments</a></li>
+<li><a href="01-preliminaires.html#05-privilèges-et-capacités--qui-a-le-droit-de-toucher-au-noyau">0.5 Privilèges et capacités : qui a le droit de toucher au noyau</a></li>
+<li><a href="01-preliminaires.html#06-ebpf-face-à-auditd-strace-et-perf">0.6 eBPF face à auditd, strace et perf</a></li>
+<li><a href="01-preliminaires.html#07-ce-quebpf-voit-et-ce-quil-ne-voit-pas">0.7 Ce qu&#x27;eBPF voit… et ce qu&#x27;il ne voit pas</a></li>
+<li><a href="01-preliminaires.html#08-limites-à-connaître-et-sécurité-du-lab">0.8 Limites à connaître et sécurité du lab</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-fondations-ebpf.html">Module 1 — Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-fondations-ebpf.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-lanalogie-du-prof--les-capteurs-dans-les-murs-de-lusine">🏭 L&#x27;analogie du prof : les capteurs dans les murs de l&#x27;usine</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#11-pourquoi-ebpf-pour-la-sécurité-et-lobservabilité">1.1 Pourquoi eBPF pour la sécurité et l&#x27;observabilité</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#12-architecture-noyau--espace-utilisateur">1.2 Architecture noyau / espace utilisateur</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#13-hooks--où-brancher-avec-quel-compromis">1.3 Hooks : où brancher, avec quel compromis</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#14-maps-et-communication-noyau--utilisateur">1.4 Maps et communication noyau → utilisateur</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#15-btf-et-co-re--portabilité-des-programmes">1.5 BTF et CO-RE : portabilité des programmes</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#16-verifier-privilèges-et-limites">1.6 Verifier, privilèges et limites</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#17-tp-1--btf-bpftool-bpftrace-mesure-de-coût-et-nettoyage">1.7 TP 1 — BTF, bpftool, bpftrace, mesure de coût et nettoyage</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-observabilite-runtime.html">Module 2 — Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-observabilite-runtime.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-lanalogie-du-prof--les-portes-et-les-caméras">🏠 L&#x27;analogie du prof : les portes et les caméras</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#22-ce-quebpf-apporte-face-à-un-agent-lourd">2.2 Ce qu&#x27;eBPF apporte face à un agent lourd</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#23-boîte-à-outils--bpftrace-bcc-et-bpftool">2.3 Boîte à outils : bpftrace, BCC et bpftool</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#24-hubble-et-cilium--la-visibilité-réseau-par-le-datapath">2.4 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#25-choisir-ses-hooks-et-tenir-un-budget-de-performance">2.5 Choisir ses hooks et tenir un budget de performance</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#26-corrélation--du-pid-au-pod-et-au-service">2.6 Corrélation : du PID au pod et au service</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#27-tp-2--observabilité-latence-appels-système-et-flux-réseau">2.7 TP 2 — Observabilité latence, appels système et flux réseau</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-falco.html">Module 3 — Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-falco.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-falco.html#-lanalogie-du-prof--le-poste-de-garde-et-le-classeur">🏠 L&#x27;analogie du prof : le poste de garde et le classeur</a></li>
+<li><a href="04-module-3-falco.html#31-pourquoi-falco">3.1 Pourquoi Falco</a></li>
+<li><a href="04-module-3-falco.html#32-architecture-de-falco">3.2 Architecture de Falco</a></li>
+<li><a href="04-module-3-falco.html#33-règles-macros-listes-et-priorités">3.3 Règles, macros, listes et priorités</a></li>
+<li><a href="04-module-3-falco.html#34-exceptions-faux-positifs-tuning-et-alertes">3.4 Exceptions, faux positifs, tuning et alertes</a></li>
+<li><a href="04-module-3-falco.html#35-tp-3--falco-sur-kind-shell-dans-un-conteneur-règle-et-exception">3.5 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</a></li>
+<li><a href="04-module-3-falco.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="04-module-3-falco.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-tetragon.html">Module 4 — Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-tetragon.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-tetragon.html#-lanalogie-du-prof--le-poste-de-contrôle-aux-serrures-intérieures">🏠 L&#x27;analogie du prof : le poste de contrôle aux serrures intérieures</a></li>
+<li><a href="05-module-4-tetragon.html#41-architecture--de-la-crd-au-ring-buffer">4.1 Architecture : de la CRD au ring buffer</a></li>
+<li><a href="05-module-4-tetragon.html#42-écrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
+<li><a href="05-module-4-tetragon.html#43-actions--observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
+<li><a href="05-module-4-tetragon.html#44-kubernetes-awareness-limites-et-coût">4.4 Kubernetes awareness, limites et coût</a></li>
+<li><a href="05-module-4-tetragon.html#45-tp-4--exec-fichier-réseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 — exec, fichier, réseau et enforcement sur un processus de test</a></li>
+<li><a href="05-module-4-tetragon.html#46-pièges-de-production">4.6 Pièges de production</a></li>
+<li><a href="05-module-4-tetragon.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="05-module-4-tetragon.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-cilium-securite.html">Module 5 — Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-cilium-securite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-cilium-securite.html#-lanalogie-du-prof--le-bâtiment-à-badges">🏠 L&#x27;analogie du prof : le bâtiment à badges</a></li>
+<li><a href="06-module-5-cilium-securite.html#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
+<li><a href="06-module-5-cilium-securite.html#52-identités-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
+<li><a href="06-module-5-cilium-securite.html#53-l7-dns-et-sorties-maîtrisées">5.3 L7, DNS et sorties maîtrisées</a></li>
+<li><a href="06-module-5-cilium-securite.html#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
+<li><a href="06-module-5-cilium-securite.html#55-hubble--voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
+<li><a href="06-module-5-cilium-securite.html#56-limites-et-pièges">5.6 Limites et pièges</a></li>
+<li><a href="06-module-5-cilium-securite.html#57-tp-5--cilium-sur-kind--l3l4-l7dns-refus-prouvé-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
+<li><a href="06-module-5-cilium-securite.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="06-module-5-cilium-securite.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-detection-reponse.html">Module 6 — Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-detection-reponse.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-detection-reponse.html#-lanalogie-du-prof--lenquête-sur-une-scène-de-crime-jetable">🏠 L&#x27;analogie du prof : l&#x27;enquête sur une scène de crime jetable</a></li>
+<li><a href="07-module-6-detection-reponse.html#61-mitre-attck-pour-conteneurs--la-carte-des-tactiques">6.1 MITRE ATT&amp;CK pour conteneurs : la carte des tactiques</a></li>
+<li><a href="07-module-6-detection-reponse.html#62-scénarios-et-compositions-de-détection-multi-signaux">6.2 Scénarios et compositions de détection multi-signaux</a></li>
+<li><a href="07-module-6-detection-reponse.html#63-corrélation-multi-sources--une-horloge-des-clés-zéro-double-comptage">6.3 Corrélation multi-sources : une horloge, des clés, zéro double comptage</a></li>
+<li><a href="07-module-6-detection-reponse.html#64-preuves-chaîne-de-conservation-faux-positifs-et-pièges">6.4 Preuves, chaîne de conservation, faux positifs et pièges</a></li>
+<li><a href="07-module-6-detection-reponse.html#65-confinement-gradué-kill-switch-chronologie-et-runbooks">6.5 Confinement gradué, kill switch, chronologie et runbooks</a></li>
+<li><a href="07-module-6-detection-reponse.html#66-tp-6--chaîne-dattaque-simulée-détection-croisée-confinement-et-rapport">6.6 TP 6 — Chaîne d&#x27;attaque simulée, détection croisée, confinement et rapport</a></li>
+<li><a href="07-module-6-detection-reponse.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-detection-reponse.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-performance-production.html">Module 7 — Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-performance-production.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-performance-production.html#-lanalogie-du-prof--des-capteurs-sur-un-avion-en-vol">🏭 L&#x27;analogie du prof : des capteurs sur un avion en vol</a></li>
+<li><a href="08-module-7-performance-production.html#71-où-part-le-coût-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
+<li><a href="08-module-7-performance-production.html#72-mesurer-avant-de-supposer--charge-de-référence-et-budget">7.2 Mesurer avant de supposer : charge de référence et budget</a></li>
+<li><a href="08-module-7-performance-production.html#73-ring-buffer-pertes-dévénements-et-dimensionnement">7.3 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
+<li><a href="08-module-7-performance-production.html#74-cpu-par-cœur-pinning-et-isolation">7.4 CPU par cœur, pinning et isolation</a></li>
+<li><a href="08-module-7-performance-production.html#75-tuning-des-hooks-filtres-et-règles--supprimer-filtrer-agréger-mesurer">7.5 Tuning des hooks, filtres et règles : supprimer, filtrer, agréger, mesurer</a></li>
+<li><a href="08-module-7-performance-production.html#76-déploiement-progressif-slo-et-coût">7.6 Déploiement progressif, SLO et coût</a></li>
+<li><a href="08-module-7-performance-production.html#77-atelier-7--tenir-un-budget-de-performance-exercice-chiffré">7.7 Atelier 7 — Tenir un budget de performance (exercice chiffré)</a></li>
+<li><a href="08-module-7-performance-production.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-performance-production.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-projet-plateforme.html">Module 8 — Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-projet-plateforme.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-lanalogie-du-prof--laéroport-à-plusieurs-terminaux">🏭 L&#x27;analogie du prof : l&#x27;aéroport à plusieurs terminaux</a></li>
+<li><a href="09-module-8-projet-plateforme.html#81-architecture-multi-tenant-et-frontières-de-confiance">8.1 Architecture multi-tenant et frontières de confiance</a></li>
+<li><a href="09-module-8-projet-plateforme.html#82-politiques-as-code-et-gitops">8.2 Politiques as code et GitOps</a></li>
+<li><a href="09-module-8-projet-plateforme.html#83-pipeline-de-collecte-normalisation-et-corrélation">8.3 Pipeline de collecte, normalisation et corrélation</a></li>
+<li><a href="09-module-8-projet-plateforme.html#84-rétention-coûts-et-conformité">8.4 Rétention, coûts et conformité</a></li>
+<li><a href="09-module-8-projet-plateforme.html#85-slo-métriques-et-santé-des-capteurs">8.5 SLO, métriques et santé des capteurs</a></li>
+<li><a href="09-module-8-projet-plateforme.html#86-ha-dr-et-montées-de-version">8.6 HA, DR et montées de version</a></li>
+<li><a href="09-module-8-projet-plateforme.html#87-menaces-angles-morts-et-preuves-daudit">8.7 Menaces, angles morts et preuves d&#x27;audit</a></li>
+<li><a href="09-module-8-projet-plateforme.html#88-plan-de-déploiement-rollout-et-rollback">8.8 Plan de déploiement, rollout et rollback</a></li>
+<li><a href="09-module-8-projet-plateforme.html#89-le-projet-final--énoncé-livrables-scénarios-et-barème">8.9 Le projet final : énoncé, livrables, scénarios et barème</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-examen-final.html">Examen final — Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="10-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="10-examen-final.html#partie-1--questions-courtes-20-points">Partie 1 — Questions courtes (20 points)</a></li>
+<li><a href="10-examen-final.html#partie-2--exercices-pratiques-sur-clusterlab-60-points">Partie 2 — Exercices pratiques sur cluster/lab (60 points)</a></li>
+<li><a href="10-examen-final.html#partie-3--cas-dincident-20-points">Partie 3 — Cas d&#x27;incident (20 points)</a></li>
+<li><a href="10-examen-final.html#grille-dauto-évaluation">Grille d&#x27;auto-évaluation</a></li>
+<li><a href="10-examen-final.html#-synthèse--ce-que-lexamen-évalue">✅ Synthèse — ce que l&#x27;examen évalue</a></li>
+</ul>
+</li>
+<li><a href="11-annexes.html">Annexes — Glossaire, checklists, aide-mémoire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="11-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="11-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="11-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="11-annexes.html#annexe-c--sources-primaires">Annexe C — Sources primaires</a></li>
+<li><a href="11-annexes.html#annexe-d--aide-mémoire-des-commandes">Annexe D — Aide-mémoire des commandes</a></li>
+<li><a href="11-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+<li><a href="11-annexes.html#-formulaire-de-poche">🧾 Formulaire de poche</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-index">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <span>Formation pédagogique</span></p>
+<h1 id="-sécurité-runtime--observabilité-ebpf--résumé-pédagogique-illustré">🛡️ Sécurité runtime &amp; observabilité eBPF — Résumé pédagogique illustré</h1>
+<details class="toc-box chapter-toc" open><summary>Dans cette page</summary><ul class="chapter-toc-list"><li><a href="#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="#-avertissement-lab-et-sécurité">⚠️ Avertissement lab et sécurité</a></li></ul></details>
+<blockquote>
+<p><strong>Bienvenue !</strong> Cette formation pédagogique accompagne le cours <a href="../index.html"><strong>Sécurité runtime &amp; observabilité eBPF en pratique</strong></a>, réécrit comme si un professeur expliquait à un élève — avec des schémas, des analogies, des exemples chiffrés, des pièges et des exercices.</p>
+</blockquote>
+<hr>
+<h2 id="-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</h2>
+<p>Un capteur eBPF n'est utile que s'il est <strong>sûr, peu coûteux, correctement corrélé au bon périmètre et relié à une décision</strong>. Tout le cours tient dans cette chaîne :</p>
+<blockquote>
+<p><strong>Voir</strong> un événement noyau → <strong>comprendre</strong> à qui il appartient → <strong>mesurer</strong> ce qu'il coûte → <strong>décider</strong> quoi en faire → <strong>prouver</strong> ce qui s'est passé.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Réponse à chercher</th>
+<th>Où la trouver</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Que vois-je ?</strong></td>
+<td>processus, fichier, réseau, appel noyau, paquet, décision LSM</td>
+<td><code>bpftrace</code>, <code>bpftool</code>, Falco, Tetragon, Hubble</td>
+</tr>
+<tr>
+<td><strong>Qui est concerné ?</strong></td>
+<td>PID, cgroup, conteneur, pod, namespace, labels, UID</td>
+<td><code>/proc/&lt;pid&gt;/cgroup</code>, <code>crictl</code>, <code>kubectl</code>, événements enrichis</td>
+</tr>
+<tr>
+<td><strong>Combien ça coûte ?</strong></td>
+<td>fréquence du hook, filtres noyau, ring buffer, pertes, CPU par cœur</td>
+<td>compteurs d'événements, métriques agent, campagne de charge</td>
+</tr>
+<tr>
+<td><strong>Est-ce vrai ?</strong></td>
+<td>séquence, horodatage, source, faux positif, angle mort</td>
+<td>journaux horodatés, preuves croisées, test négatif</td>
+</tr>
+<tr>
+<td><strong>Que faire ?</strong></td>
+<td>observer, alerter, confiner le réseau, tuer un processus, rollback</td>
+<td>Falco (détection), Tetragon (enforcement), Cilium/Hubble (réseau)</td>
+</tr>
+</tbody>
+</table></div>
+<p>La méthode de travail que tu vas acquérir, dans l'ordre :</p>
+<pre class="mermaid">flowchart LR
+    A[&quot;1. Périmètre&lt;br/&gt;hôte, pod, cgroup,&lt;br/&gt;namespace ?&quot;] --&gt; B[&quot;2. Signal&lt;br/&gt;exec, fichier, réseau,&lt;br/&gt;syscall ?&quot;]
+    B --&gt; C[&quot;3. Hook et coût&lt;br/&gt;tracepoint, kprobe,&lt;br/&gt;LSM, tc, XDP ?&quot;]
+    C --&gt; D[&quot;4. Corrélation&lt;br/&gt;PID, conteneur, pod,&lt;br/&gt;alerte, preuve&quot;]
+    D --&gt; E[&quot;5. Décision&lt;br/&gt;observer, alerter,&lt;br/&gt;confiner, rollback&quot;]
+    style A fill:#e8f1fb,stroke:#1d4ed8
+    style B fill:#e8f7f1,stroke:#047857
+    style C fill:#fff7e8,stroke:#9a5b06
+    style D fill:#f3e8ff,stroke:#6b21a8
+    style E fill:#fdecec,stroke:#b91c1c</pre>
+<p>📐 <strong><a href="diagrams/aide-diagnostic-ebpf.svg">Voir la carte de diagnostic eBPF en grand</a></strong></p>
+<hr>
+<h2 id="-contenu-du-dossier">📂 Contenu du dossier</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Fichier</th>
+<th>Chapitre du cours</th>
+<th>Ce que tu y trouves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><a href="01-preliminaires.html">01-preliminaires.html</a></td>
+<td>Chapitre 0 — Bases indispensables</td>
+<td>Noyau vs utilisateur, appels système, programme eBPF, vérificateur, JIT, maps, ring buffer, BTF/CO-RE, privilèges, différence avec auditd/strace/perf</td>
+</tr>
+<tr>
+<td>1</td>
+<td><a href="02-module-1-fondations-ebpf.html">02-module-1-fondations-ebpf.html</a></td>
+<td>Module 1 — Fondations eBPF</td>
+<td>Architecture noyau/espace utilisateur, hooks et compromis, maps, BTF/CO-RE, verifier, sécurité des privilèges, TP 1 (<code>bpftool</code>, <code>bpftrace</code>, coût, preuve négative)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="03-module-2-observabilite-runtime.html">03-module-2-observabilite-runtime.html</a></td>
+<td>Module 2 — Observabilité sans agent lourd</td>
+<td>Trois piliers vus du noyau, <code>bpftrace</code>/BCC, Hubble/Cilium, budget de performance, corrélation PID/cgroup/pod, TP 2</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="04-module-3-falco.html">04-module-3-falco.html</a></td>
+<td>Module 3 — Détection avec Falco</td>
+<td>Architecture Falco, règles/macros/listes/exceptions, faux positifs, alertes JSON/SIEM, TP 3 (détection sans blocage)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="05-module-4-tetragon.html">05-module-4-tetragon.html</a></td>
+<td>Module 4 — Tetragon</td>
+<td>TracingPolicy, hooks process/fichier/réseau/LSM, actions <code>Post</code>/<code>Signal</code>/<code>Sigkill</code>/<code>Override</code>, Kubernetes awareness, TP 4</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="06-module-5-cilium-securite.html">06-module-5-cilium-securite.html</a></td>
+<td>Module 5 — Cilium et Hubble</td>
+<td>Datapath eBPF, identités, politiques L3/L4/L7/DNS, WireGuard, Hubble, TP 5</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="07-module-6-detection-reponse.html">07-module-6-detection-reponse.html</a></td>
+<td>Module 6 — Détection et réponse</td>
+<td>MITRE ATT&amp;CK conteneurs, corrélation multi-sources, preuves, confinement gradué, kill switch, runbooks, TP 6</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="08-module-7-performance-production.html">08-module-7-performance-production.html</a></td>
+<td>Module 7 — Performance et production</td>
+<td>Coût d'une sonde, ring buffer et pertes, pinning CPU, filtrage noyau, tuning Falco/Tetragon/Cilium, déploiement progressif, SLO et coût</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="09-module-8-projet-plateforme.html">09-module-8-projet-plateforme.html</a></td>
+<td>Module 8 — Projet de plateforme</td>
+<td>Architecture multi-tenant, politiques as code/GitOps, pipeline de collecte et corrélation, rétention, HA/DR, audit hedge fund, énoncé du projet final</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="10-examen-final.html">10-examen-final.html</a></td>
+<td>Examen final</td>
+<td>Format 2 h, questions courtes, exercices pratiques A–E, cas d'incident, barème et méthode de résolution</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="11-annexes.html">11-annexes.html</a></td>
+<td>Annexes A–E</td>
+<td>Glossaire, checklists et modèles YAML, sources, aide-mémoire commandes, corrigés des TP et de l'examen</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</h2>
+<h3 id="1-diagrammes-mermaid-dans-les-fichiers-md">1. Diagrammes Mermaid (dans les fichiers <code>.md</code>)</h3>
+<p>Les schémas écrits dans des blocs <code>```mermaid</code> s'affichent automatiquement dans <strong>GitHub/GitLab</strong>, <strong>Obsidian</strong>, <strong>Notion</strong>, <strong>Typora</strong>, <strong>VS Code</strong> (extension <em>Markdown Preview Mermaid Support</em>) ou sur <a href="https://mermaid.live">mermaid.live</a> en collant le code du bloc.</p>
+<blockquote>
+<p>Si ton lecteur Markdown ne supporte pas Mermaid, tu verras le code du diagramme : ouvre alors le fichier dans VS Code ou GitHub.</p>
+</blockquote>
+<h3 id="2-vraies-images-vectorielles-svg-dossier-diagrams">2. Vraies images vectorielles SVG (dossier <code>diagrams/</code>)</h3>
+<p>Ce sont de vrais fichiers <code>.svg</code>, ouvrables dans n'importe quel navigateur, zoomables à l'infini et intégrés dans les chapitres par des liens d'image relatifs.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Illustration</th>
+<th>Fichier</th>
+<th>Ce qu'elle montre</th>
+<th>Chapitre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🧬 Anatomie eBPF</td>
+<td><a href="diagrams/anatomie-ebpf.svg"><code>diagrams/anatomie-ebpf.svg</code></a></td>
+<td>Agent utilisateur, <code>bpf(2)</code>, vérificateur, JIT, hooks, maps et ring buffer</td>
+<td>0, 1</td>
+</tr>
+<tr>
+<td>🪝 Carte des hooks</td>
+<td><a href="diagrams/hooks-ebpf.svg"><code>diagrams/hooks-ebpf.svg</code></a></td>
+<td>Tracepoint, fentry, kprobe, uprobe, LSM, cgroup, tc, XDP : stabilité, coût, usage</td>
+<td>1</td>
+</tr>
+<tr>
+<td>🔭 Pipeline d'observabilité</td>
+<td><a href="diagrams/pipeline-observabilite.svg"><code>diagrams/pipeline-observabilite.svg</code></a></td>
+<td>Du signal noyau filtré jusqu'aux métriques, logs, traces et SIEM</td>
+<td>2</td>
+</tr>
+<tr>
+<td>🦅 Pipeline Falco</td>
+<td><a href="diagrams/pipeline-falco.svg"><code>diagrams/pipeline-falco.svg</code></a></td>
+<td>Driver, libsinsp, règles, exceptions, alertes JSON et réponse externe</td>
+<td>3</td>
+</tr>
+<tr>
+<td>🎯 Cycle Tetragon</td>
+<td><a href="diagrams/cycle-tetragon.svg"><code>diagrams/cycle-tetragon.svg</code></a></td>
+<td>TracingPolicy, hooks, événements et actions d'enforcement</td>
+<td>4</td>
+</tr>
+<tr>
+<td>🕸️ Réseau Cilium</td>
+<td><a href="diagrams/reseau-cilium.svg"><code>diagrams/reseau-cilium.svg</code></a></td>
+<td>Datapath eBPF, identités, politiques L3/L4/L7/DNS, Hubble, WireGuard</td>
+<td>5</td>
+</tr>
+<tr>
+<td>⛓️ Chaîne d'attaque et détection</td>
+<td><a href="diagrams/chaine-attaque-detection.svg"><code>diagrams/chaine-attaque-detection.svg</code></a></td>
+<td>Tactiques conteneur, signaux Falco/Tetragon/Hubble et boucle de réponse</td>
+<td>6, 8</td>
+</tr>
+<tr>
+<td>💰 Coût et performance</td>
+<td><a href="diagrams/cout-performance.svg"><code>diagrams/cout-performance.svg</code></a></td>
+<td>Fréquence des hooks, filtres noyau, ring buffer, collecte, SIEM, leviers</td>
+<td>7</td>
+</tr>
+<tr>
+<td>🏗️ Plateforme multi-tenant</td>
+<td><a href="diagrams/plateforme-multi-tenant.svg"><code>diagrams/plateforme-multi-tenant.svg</code></a></td>
+<td>Cilium, Tetragon, Falco, Hubble, collecteur, SIEM, GitOps et audit</td>
+<td>8</td>
+</tr>
+<tr>
+<td>🩺 Aide au diagnostic eBPF</td>
+<td><a href="diagrams/aide-diagnostic-ebpf.svg"><code>diagrams/aide-diagnostic-ebpf.svg</code></a></td>
+<td>Arbre de décision : pas d'événement, surcoût, pertes, faux positif</td>
+<td>Tous</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-par-où-commencer-">🗺️ Par où commencer ?</h2>
+<ol>
+<li><strong>Tu découvres eBPF</strong> : lis <a href="01-preliminaires.html">01-preliminaires.html</a> en entier, puis garde-le comme dictionnaire.</li>
+<li><strong>Tu connais déjà <code>bpftrace</code> et Kubernetes</strong> : fais l'auto-évaluation en bas du chapitre 0, puis attaque le module 1.</li>
+<li><strong>Pour chaque module</strong> : regarde d'abord le schéma, puis l'analogie, puis les détails. Essaie de répondre aux questions ⚠️ et 🧠 avant d'ouvrir les réponses repliées.</li>
+<li><strong>Pour réviser</strong> : l'<a href="11-annexes.html#annexe-d--aide-mémoire-des-commandes">aide-mémoire de l'annexe D</a> et les <a href="11-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">corrigés de l'annexe E</a> sont faits pour être relus la veille de l'examen.</li>
+</ol>
+<h3 id="légende-des-encadrés">Légende des encadrés</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbole</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>📐</td>
+<td>Schéma ou diagramme</td>
+</tr>
+<tr>
+<td>💡</td>
+<td>Idée clé à retenir</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>Piège classique</td>
+</tr>
+<tr>
+<td>🧠</td>
+<td>Exercice mental (réponse cachée dans un <code>&lt;details&gt;</code>)</td>
+</tr>
+<tr>
+<td>🛠️</td>
+<td>Commande ou manipulation de laboratoire</td>
+</tr>
+<tr>
+<td>✅</td>
+<td>Ce que tu sais faire à la fin du chapitre</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-avertissement-lab-et-sécurité">⚠️ Avertissement lab et sécurité</h2>
+<p>Ce cours manipule des programmes noyau, des privilèges élevés et des politiques qui peuvent <strong>tuer des processus ou bloquer du réseau</strong> : eBPF, Falco, Tetragon, Cilium, Hubble, CRD et charges Kubernetes.</p>
+<ul>
+<li><strong>Travaille toujours sur une machine de test ou un cluster jetable</strong> (<code>kind</code>, VM dédiée), jamais sur un cluster de production ou un poste partagé.</li>
+<li>Les commandes donnent un <strong>rollback</strong> ou un nettoyage ; vérifie les politiques et les labels avant de les appliquer et supprime-les après le TP.</li>
+<li>Un <code>Sigkill</code> Tetragon ou une politique Cilium mal ciblée peut interrompre un service ou couper un nœud : commence par <code>Post</code>/observer, mesure, puis durcis le périmètre.</li>
+<li>Ne charge pas de sonde sur des hooks très chauds sans mesurer le coût ; ne désactive pas les protections du noyau pour faire passer un exercice.</li>
+<li>Les valeurs, versions de charts et chemins de métriques varient : adapte-les à ton environnement et vérifie les sources primaires.</li>
+</ul>
+<hr>
+<p><em>Bon courage pour ta formation ! 🎓</em></p>
+
+  </main>
+  <p class="print-hint"><strong>Sécurité runtime &amp; observabilité eBPF — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script src="../../assets/mermaid.min.js?v=581ed7d74b"></script>
+</body>
+</html>

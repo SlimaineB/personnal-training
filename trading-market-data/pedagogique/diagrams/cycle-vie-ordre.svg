@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrTeal" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrBlue" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#14375f"/>
+    </marker>
+    <marker id="arrAmber" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#9a5b06"/>
+    </marker>
+    <marker id="arrRed" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#b42318"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="#f7f9fc"/>
+
+  <text x="600" y="38" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Cycle de vie d'un ordre : états, transitions et preuves</text>
+  <text x="600" y="64" text-anchor="middle" font-size="15" fill="#596579">Un état ne s'invente pas : il s'obtient par un accusé de la venue. Le fill gagne toujours la course contre l'annulation.</text>
+
+  <!-- Légende des formes -->
+  <rect x="40" y="82" width="34" height="20" rx="6" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="82" y="97" font-size="13.5" fill="#0b1f3a" font-weight="600">État de l'ordre (machine à états)</text>
+
+  <line x1="330" y1="92" x2="366" y2="92" stroke="#14375f" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+  <text x="376" y="97" font-size="13.5" fill="#0b1f3a" font-weight="600">Transition : événement ou message de la venue</text>
+
+  <rect x="760" y="82" width="34" height="20" rx="3" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="802" y="97" font-size="13.5" fill="#0b1f3a" font-weight="600">Note de contrôle</text>
+
+  <line x1="965" y1="92" x2="1001" y2="92" stroke="#b42318" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrRed)"/>
+  <text x="1011" y="97" font-size="13.5" fill="#0b1f3a" font-weight="600">Course cancel / fill</text>
+
+  <!-- ================= RANGÉE 1 : CHEMIN NOMINAL ================= -->
+  <text x="230" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#14375f">envoi</text>
+  <text x="460" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#14375f">ACK New</text>
+  <text x="690" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#14375f">fill partiel</text>
+  <text x="910" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#14375f">dernier fill</text>
+
+  <rect x="40" y="150" width="170" height="80" rx="14" fill="#eef4fb" stroke="#14375f" stroke-width="1.8"/>
+  <text x="125" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">Draft / Intent</text>
+  <text x="125" y="201" text-anchor="middle" font-size="13" fill="#0b1f3a">intention interne,</text>
+  <text x="125" y="217" text-anchor="middle" font-size="13" fill="#0b1f3a">ClOrdID réservé</text>
+
+  <line x1="210" y1="190" x2="244" y2="190" stroke="#14375f" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+
+  <rect x="250" y="150" width="190" height="80" rx="14" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="345" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">PendingNew</text>
+  <text x="345" y="201" text-anchor="middle" font-size="13" fill="#0b1f3a">envoyé, sans accusé</text>
+  <text x="345" y="217" text-anchor="middle" font-size="13" fill="#0b1f3a">timeout ≠ échec</text>
+
+  <line x1="440" y1="190" x2="474" y2="190" stroke="#14375f" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+
+  <rect x="480" y="150" width="190" height="80" rx="14" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="575" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">New / Accepted</text>
+  <text x="575" y="201" text-anchor="middle" font-size="13" fill="#0b1f3a">ExecutionReport(New)</text>
+  <text x="575" y="217" text-anchor="middle" font-size="13" fill="#0b1f3a">OrderID de la venue connu</text>
+
+  <line x1="670" y1="190" x2="704" y2="190" stroke="#14375f" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+
+  <rect x="710" y="150" width="180" height="80" rx="14" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="800" y="180" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0b1f3a">PartiallyFilled</text>
+  <text x="800" y="201" text-anchor="middle" font-size="13" fill="#0b1f3a">0 &lt; exécuté &lt; quantité</text>
+  <text x="800" y="217" text-anchor="middle" font-size="13" fill="#0b1f3a">cumul ExecID, reste actif</text>
+
+  <line x1="890" y1="190" x2="924" y2="190" stroke="#14375f" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+
+  <rect x="930" y="150" width="220" height="80" rx="14" fill="#e6f4f5" stroke="#0b5b66" stroke-width="2.4"/>
+  <text x="1040" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">Filled</text>
+  <text x="1040" y="201" text-anchor="middle" font-size="13" fill="#0b1f3a">quantité totale exécutée</text>
+  <text x="1040" y="217" text-anchor="middle" font-size="13" fill="#0b1f3a">terminal — position et PnL à jour</text>
+
+  <!-- ================= TRANSITIONS VERS LES BRANCHES ================= -->
+  <!-- New -> PendingCancel -->
+  <path d="M500,230 V262 H390 V310" fill="none" stroke="#9a5b06" stroke-width="2.4" marker-end="url(#arrAmber)"/>
+  <text x="490" y="254" text-anchor="end" font-size="13.5" font-weight="700" fill="#9a5b06">CancelRequest</text>
+
+  <!-- New -> PendingReplace -->
+  <line x1="600" y1="230" x2="600" y2="310" stroke="#9a5b06" stroke-width="2.4" marker-end="url(#arrAmber)"/>
+  <text x="612" y="250" font-size="13.5" font-weight="700" fill="#9a5b06">ReplaceRequest</text>
+
+  <!-- PartiallyFilled -> PendingReplace -->
+  <path d="M790,230 V282 H680 V310" fill="none" stroke="#9a5b06" stroke-width="2.4" marker-end="url(#arrAmber)"/>
+
+  <!-- ================= RANGÉE 2 : BRANCHES ================= -->
+  <rect x="30" y="316" width="170" height="74" rx="14" fill="#eef4fb" stroke="#14375f" stroke-width="1.8"/>
+  <text x="115" y="344" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">Canceled</text>
+  <text x="115" y="363" text-anchor="middle" font-size="13" fill="#0b1f3a">annulation confirmée</text>
+  <text x="115" y="379" text-anchor="middle" font-size="13" fill="#0b1f3a">état terminal</text>
+
+  <line x1="300" y1="352" x2="206" y2="352" stroke="#14375f" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+  <text x="250" y="344" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14375f">Canceled</text>
+
+  <rect x="300" y="316" width="180" height="74" rx="14" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.8"/>
+  <text x="390" y="344" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0b1f3a">PendingCancel</text>
+  <text x="390" y="363" text-anchor="middle" font-size="13" fill="#0b1f3a">CancelRequest envoyé</text>
+  <text x="390" y="379" text-anchor="middle" font-size="13" fill="#0b1f3a">réponse en attente</text>
+
+  <rect x="560" y="316" width="180" height="74" rx="14" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.8"/>
+  <text x="650" y="344" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0b1f3a">PendingReplace</text>
+  <text x="650" y="363" text-anchor="middle" font-size="13" fill="#0b1f3a">ReplaceRequest envoyé</text>
+  <text x="650" y="379" text-anchor="middle" font-size="13" fill="#0b1f3a">ancien OrderID conservé</text>
+
+  <line x1="740" y1="352" x2="834" y2="352" stroke="#14375f" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+  <text x="790" y="344" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14375f">Replaced</text>
+
+  <rect x="840" y="316" width="180" height="74" rx="14" fill="#eef4fb" stroke="#14375f" stroke-width="1.8"/>
+  <text x="930" y="344" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">Replaced</text>
+  <text x="930" y="363" text-anchor="middle" font-size="13" fill="#0b1f3a">amendement accepté</text>
+  <text x="930" y="379" text-anchor="middle" font-size="13" fill="#0b1f3a">quantité et prix mis à jour</text>
+
+  <!-- Course cancel/fill : PendingCancel -> Filled -->
+  <path d="M390,390 V410 H1100 V234" fill="none" stroke="#b42318" stroke-width="2.6" stroke-dasharray="7 4" marker-end="url(#arrRed)"/>
+  <text x="405" y="402" font-size="13.5" font-weight="700" fill="#b42318">Course cancel / fill : le fill gagne, la venue fait foi.</text>
+
+  <!-- ================= RANGÉE 3 : ÉTATS TERMINAUX ================= -->
+  <!-- PendingNew -> Rejected -->
+  <path d="M270,230 V430 H520 V448" fill="none" stroke="#b42318" stroke-width="2.2" marker-end="url(#arrRed)"/>
+  <text x="280" y="424" font-size="13" font-weight="700" fill="#b42318">Reject (venue)</text>
+
+  <!-- New/PartiallyFilled -> Expired -->
+  <path d="M815,230 V430 H760 V448" fill="none" stroke="#14375f" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+  <text x="827" y="300" font-size="13" font-weight="700" fill="#14375f">Expiration (GTD, clôture)</text>
+
+  <rect x="420" y="452" width="180" height="70" rx="14" fill="#fdf1f0" stroke="#b42318" stroke-width="1.8"/>
+  <text x="510" y="478" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">Rejected</text>
+  <text x="510" y="496" text-anchor="middle" font-size="13" fill="#0b1f3a">rejet venue : motif,</text>
+  <text x="510" y="512" text-anchor="middle" font-size="13" fill="#0b1f3a">horodatage, aucune exécution</text>
+
+  <rect x="640" y="452" width="180" height="70" rx="14" fill="#eef4fb" stroke="#14375f" stroke-width="1.8"/>
+  <text x="730" y="478" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">Expired</text>
+  <text x="730" y="496" text-anchor="middle" font-size="13" fill="#0b1f3a">fin de journée, GTD,</text>
+  <text x="730" y="512" text-anchor="middle" font-size="13" fill="#0b1f3a">ou expiration de session</text>
+
+  <!-- Note : rejet du replace -->
+  <rect x="860" y="452" width="310" height="70" rx="6" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="876" y="472" font-size="12" font-weight="700" fill="#9a5b06">NOTE — REJET DU REPLACE</text>
+  <text x="876" y="491" font-size="13" fill="#0b1f3a">Un replace rejeté laisse l'ordre initial</text>
+  <text x="876" y="508" font-size="13" fill="#0b1f3a">actif : ne l'efface jamais avant l'accusé.</text>
+
+  <!-- ================= PANNEAUX DE NOTES ================= -->
+  <rect x="30" y="540" width="360" height="124" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="48" y="564" font-size="12.5" font-weight="700" fill="#9a5b06">PERSISTANCE AVANT ENVOI</text>
+  <text x="48" y="586" font-size="13" fill="#0b1f3a">• Intention, ClOrdID et payload écrits dans le WAL</text>
+  <text x="48" y="602" font-size="13" fill="#0b1f3a">  avant l'envoi : un crash reste réparable.</text>
+  <text x="48" y="622" font-size="13" fill="#0b1f3a">• Dès l'accusé, persister la correspondance</text>
+  <text x="48" y="638" font-size="13" fill="#0b1f3a">  ClOrdID ↔ OrderID (jamais en mémoire seule).</text>
+  <text x="48" y="655" font-size="13" fill="#0b1f3a">• Timeout ≠ échec : état inconnu → réconcilier.</text>
+
+  <rect x="405" y="540" width="360" height="124" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="423" y="564" font-size="12.5" font-weight="700" fill="#b42318">COURSE CANCEL / FILL</text>
+  <text x="423" y="586" font-size="13" fill="#0b1f3a">• Un fill peut croiser un CancelRequest déjà</text>
+  <text x="423" y="602" font-size="13" fill="#0b1f3a">  envoyé : le fill gagne, le reste est annulé.</text>
+  <text x="423" y="622" font-size="13" fill="#0b1f3a">• Ne jamais écraser la position avec une</text>
+  <text x="423" y="638" font-size="13" fill="#0b1f3a">  annulation locale optimiste.</text>
+  <text x="423" y="655" font-size="13" fill="#0b1f3a">• Un CancelReject ne termine pas l'ordre.</text>
+
+  <rect x="780" y="540" width="390" height="124" rx="8" fill="#eef4fb" stroke="#14375f" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="798" y="564" font-size="12.5" font-weight="700" fill="#14375f">BOUCLE DE RÉCONCILIATION</text>
+  <text x="798" y="586" font-size="13" fill="#0b1f3a">• Au démarrage, après reconnexion, puis à intervalle</text>
+  <text x="798" y="602" font-size="13" fill="#0b1f3a">  régulier : comparer ordres ouverts, fills, positions</text>
+  <text x="798" y="618" font-size="13" fill="#0b1f3a">  et ExecID avec l'état de la venue.</text>
+  <text x="798" y="636" font-size="13" fill="#0b1f3a">• Tout écart est un incident : geler l'ordre, rejouer</text>
+  <text x="798" y="652" font-size="13" fill="#0b1f3a">  les ExecID manquants, corriger, puis tracer.</text>
+
+  <!-- ================= BANDEAU ================= -->
+  <rect x="30" y="676" width="1140" height="54" rx="10" fill="#0b1f3a"/>
+  <text x="600" y="699" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Un ordre n'existe que par ses preuves : identifiant persistant, accusé de la venue, horodatage.</text>
+  <text x="600" y="719" text-anchor="middle" font-size="13" fill="#cbd5e5">Ne déduis jamais un état « accepté » d'une supposition locale : attends l'accusé, réconcilie, puis agis.</text>
+
+  <text x="600" y="748" text-anchor="middle" font-size="13" font-style="italic" fill="#596579">États terminaux : Filled, Canceled, Rejected, Expired. Tout autre état attend une preuve de la venue ou une réconciliation.</text>
+</svg>

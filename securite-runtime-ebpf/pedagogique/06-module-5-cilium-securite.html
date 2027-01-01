@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Module 5 — Cilium : réseau, politiques et visibilité eBPF — Formation pédagogique Sécurité runtime &amp; observabilité eBPF</title>
+<meta name="description" content="Module 5 — Cilium : réseau, politiques et visibilité eBPF (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et d&#x27;observabilité eBPF…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/06-module-5-cilium-securite.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Module 5 — Cilium : réseau, politiques et visibilité eBPF — Formation pédagogique Sécurité runtime &amp; observabilité eBPF">
+<meta property="og:description" content="Module 5 — Cilium : réseau, politiques et visibilité eBPF (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et d&#x27;observabilité eBPF…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/06-module-5-cilium-securite.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Module 5 — Cilium : réseau, politiques et visibilité eBPF — Formation pédagogique Sécurité runtime &amp; observabilité eBPF">
+<meta name="twitter:description" content="Module 5 — Cilium : réseau, politiques et visibilité eBPF (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et d&#x27;observabilité eBPF…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 — Cilium : réseau, politiques et visibilité eBPF — Formation pédagogique Sécurité runtime & observabilité eBPF", "description": "Module 5 — Cilium : réseau, politiques et visibilité eBPF (Sécurité runtime & observabilité eBPF) : Cours avancé de sécurité runtime et d'observabilité eBPF…", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/06-module-5-cilium-securite.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/06-module-5-cilium-securite.html", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Sécurité runtime & observabilité eBPF", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}, {"@type": "ListItem", "position": 3, "name": "Formation pédagogique", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/"}, {"@type": "ListItem", "position": 4, "name": "Module 5 — Cilium : réseau, politiques et visibilité eBPF", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/06-module-5-cilium-securite.html"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Sécurité runtime &amp; observabilité eBPF <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-lab-et-sécurité">⚠️ Avertissement lab et sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Les bases indispensables de l&#x27;observabilité et de la sécurité eBPF</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lusine-et-ses-capteurs">🏭 L&#x27;analogie du prof : l&#x27;usine et ses capteurs</a></li>
+<li><a href="01-preliminaires.html#01-espace-utilisateur-noyau-et-appels-système">0.1 Espace utilisateur, noyau et appels système</a></li>
+<li><a href="01-preliminaires.html#02-programme-ebpf-hook-verifier-et-jit">0.2 Programme eBPF, hook, verifier et JIT</a></li>
+<li><a href="01-preliminaires.html#03-maps-et-ring-buffer--comment-le-noyau-te-parle">0.3 Maps et ring buffer : comment le noyau te parle</a></li>
+<li><a href="01-preliminaires.html#04-btf-et-co-re--le-même-capteur-plusieurs-bâtiments">0.4 BTF et CO-RE : le même capteur, plusieurs bâtiments</a></li>
+<li><a href="01-preliminaires.html#05-privilèges-et-capacités--qui-a-le-droit-de-toucher-au-noyau">0.5 Privilèges et capacités : qui a le droit de toucher au noyau</a></li>
+<li><a href="01-preliminaires.html#06-ebpf-face-à-auditd-strace-et-perf">0.6 eBPF face à auditd, strace et perf</a></li>
+<li><a href="01-preliminaires.html#07-ce-quebpf-voit-et-ce-quil-ne-voit-pas">0.7 Ce qu&#x27;eBPF voit… et ce qu&#x27;il ne voit pas</a></li>
+<li><a href="01-preliminaires.html#08-limites-à-connaître-et-sécurité-du-lab">0.8 Limites à connaître et sécurité du lab</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-fondations-ebpf.html">Module 1 — Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-fondations-ebpf.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-lanalogie-du-prof--les-capteurs-dans-les-murs-de-lusine">🏭 L&#x27;analogie du prof : les capteurs dans les murs de l&#x27;usine</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#11-pourquoi-ebpf-pour-la-sécurité-et-lobservabilité">1.1 Pourquoi eBPF pour la sécurité et l&#x27;observabilité</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#12-architecture-noyau--espace-utilisateur">1.2 Architecture noyau / espace utilisateur</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#13-hooks--où-brancher-avec-quel-compromis">1.3 Hooks : où brancher, avec quel compromis</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#14-maps-et-communication-noyau--utilisateur">1.4 Maps et communication noyau → utilisateur</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#15-btf-et-co-re--portabilité-des-programmes">1.5 BTF et CO-RE : portabilité des programmes</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#16-verifier-privilèges-et-limites">1.6 Verifier, privilèges et limites</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#17-tp-1--btf-bpftool-bpftrace-mesure-de-coût-et-nettoyage">1.7 TP 1 — BTF, bpftool, bpftrace, mesure de coût et nettoyage</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-observabilite-runtime.html">Module 2 — Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-observabilite-runtime.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-lanalogie-du-prof--les-portes-et-les-caméras">🏠 L&#x27;analogie du prof : les portes et les caméras</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#22-ce-quebpf-apporte-face-à-un-agent-lourd">2.2 Ce qu&#x27;eBPF apporte face à un agent lourd</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#23-boîte-à-outils--bpftrace-bcc-et-bpftool">2.3 Boîte à outils : bpftrace, BCC et bpftool</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#24-hubble-et-cilium--la-visibilité-réseau-par-le-datapath">2.4 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#25-choisir-ses-hooks-et-tenir-un-budget-de-performance">2.5 Choisir ses hooks et tenir un budget de performance</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#26-corrélation--du-pid-au-pod-et-au-service">2.6 Corrélation : du PID au pod et au service</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#27-tp-2--observabilité-latence-appels-système-et-flux-réseau">2.7 TP 2 — Observabilité latence, appels système et flux réseau</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-falco.html">Module 3 — Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-falco.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-falco.html#-lanalogie-du-prof--le-poste-de-garde-et-le-classeur">🏠 L&#x27;analogie du prof : le poste de garde et le classeur</a></li>
+<li><a href="04-module-3-falco.html#31-pourquoi-falco">3.1 Pourquoi Falco</a></li>
+<li><a href="04-module-3-falco.html#32-architecture-de-falco">3.2 Architecture de Falco</a></li>
+<li><a href="04-module-3-falco.html#33-règles-macros-listes-et-priorités">3.3 Règles, macros, listes et priorités</a></li>
+<li><a href="04-module-3-falco.html#34-exceptions-faux-positifs-tuning-et-alertes">3.4 Exceptions, faux positifs, tuning et alertes</a></li>
+<li><a href="04-module-3-falco.html#35-tp-3--falco-sur-kind-shell-dans-un-conteneur-règle-et-exception">3.5 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</a></li>
+<li><a href="04-module-3-falco.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="04-module-3-falco.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-tetragon.html">Module 4 — Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-tetragon.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-tetragon.html#-lanalogie-du-prof--le-poste-de-contrôle-aux-serrures-intérieures">🏠 L&#x27;analogie du prof : le poste de contrôle aux serrures intérieures</a></li>
+<li><a href="05-module-4-tetragon.html#41-architecture--de-la-crd-au-ring-buffer">4.1 Architecture : de la CRD au ring buffer</a></li>
+<li><a href="05-module-4-tetragon.html#42-écrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
+<li><a href="05-module-4-tetragon.html#43-actions--observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
+<li><a href="05-module-4-tetragon.html#44-kubernetes-awareness-limites-et-coût">4.4 Kubernetes awareness, limites et coût</a></li>
+<li><a href="05-module-4-tetragon.html#45-tp-4--exec-fichier-réseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 — exec, fichier, réseau et enforcement sur un processus de test</a></li>
+<li><a href="05-module-4-tetragon.html#46-pièges-de-production">4.6 Pièges de production</a></li>
+<li><a href="05-module-4-tetragon.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="05-module-4-tetragon.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 5 — Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-bâtiment-à-badges">🏠 L&#x27;analogie du prof : le bâtiment à badges</a></li>
+<li><a href="#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
+<li><a href="#52-identités-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
+<li><a href="#53-l7-dns-et-sorties-maîtrisées">5.3 L7, DNS et sorties maîtrisées</a></li>
+<li><a href="#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
+<li><a href="#55-hubble--voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
+<li><a href="#56-limites-et-pièges">5.6 Limites et pièges</a></li>
+<li><a href="#57-tp-5--cilium-sur-kind--l3l4-l7dns-refus-prouvé-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-detection-reponse.html">Module 6 — Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-detection-reponse.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-detection-reponse.html#-lanalogie-du-prof--lenquête-sur-une-scène-de-crime-jetable">🏠 L&#x27;analogie du prof : l&#x27;enquête sur une scène de crime jetable</a></li>
+<li><a href="07-module-6-detection-reponse.html#61-mitre-attck-pour-conteneurs--la-carte-des-tactiques">6.1 MITRE ATT&amp;CK pour conteneurs : la carte des tactiques</a></li>
+<li><a href="07-module-6-detection-reponse.html#62-scénarios-et-compositions-de-détection-multi-signaux">6.2 Scénarios et compositions de détection multi-signaux</a></li>
+<li><a href="07-module-6-detection-reponse.html#63-corrélation-multi-sources--une-horloge-des-clés-zéro-double-comptage">6.3 Corrélation multi-sources : une horloge, des clés, zéro double comptage</a></li>
+<li><a href="07-module-6-detection-reponse.html#64-preuves-chaîne-de-conservation-faux-positifs-et-pièges">6.4 Preuves, chaîne de conservation, faux positifs et pièges</a></li>
+<li><a href="07-module-6-detection-reponse.html#65-confinement-gradué-kill-switch-chronologie-et-runbooks">6.5 Confinement gradué, kill switch, chronologie et runbooks</a></li>
+<li><a href="07-module-6-detection-reponse.html#66-tp-6--chaîne-dattaque-simulée-détection-croisée-confinement-et-rapport">6.6 TP 6 — Chaîne d&#x27;attaque simulée, détection croisée, confinement et rapport</a></li>
+<li><a href="07-module-6-detection-reponse.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-detection-reponse.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-performance-production.html">Module 7 — Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-performance-production.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-performance-production.html#-lanalogie-du-prof--des-capteurs-sur-un-avion-en-vol">🏭 L&#x27;analogie du prof : des capteurs sur un avion en vol</a></li>
+<li><a href="08-module-7-performance-production.html#71-où-part-le-coût-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
+<li><a href="08-module-7-performance-production.html#72-mesurer-avant-de-supposer--charge-de-référence-et-budget">7.2 Mesurer avant de supposer : charge de référence et budget</a></li>
+<li><a href="08-module-7-performance-production.html#73-ring-buffer-pertes-dévénements-et-dimensionnement">7.3 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
+<li><a href="08-module-7-performance-production.html#74-cpu-par-cœur-pinning-et-isolation">7.4 CPU par cœur, pinning et isolation</a></li>
+<li><a href="08-module-7-performance-production.html#75-tuning-des-hooks-filtres-et-règles--supprimer-filtrer-agréger-mesurer">7.5 Tuning des hooks, filtres et règles : supprimer, filtrer, agréger, mesurer</a></li>
+<li><a href="08-module-7-performance-production.html#76-déploiement-progressif-slo-et-coût">7.6 Déploiement progressif, SLO et coût</a></li>
+<li><a href="08-module-7-performance-production.html#77-atelier-7--tenir-un-budget-de-performance-exercice-chiffré">7.7 Atelier 7 — Tenir un budget de performance (exercice chiffré)</a></li>
+<li><a href="08-module-7-performance-production.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-performance-production.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-projet-plateforme.html">Module 8 — Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-projet-plateforme.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-lanalogie-du-prof--laéroport-à-plusieurs-terminaux">🏭 L&#x27;analogie du prof : l&#x27;aéroport à plusieurs terminaux</a></li>
+<li><a href="09-module-8-projet-plateforme.html#81-architecture-multi-tenant-et-frontières-de-confiance">8.1 Architecture multi-tenant et frontières de confiance</a></li>
+<li><a href="09-module-8-projet-plateforme.html#82-politiques-as-code-et-gitops">8.2 Politiques as code et GitOps</a></li>
+<li><a href="09-module-8-projet-plateforme.html#83-pipeline-de-collecte-normalisation-et-corrélation">8.3 Pipeline de collecte, normalisation et corrélation</a></li>
+<li><a href="09-module-8-projet-plateforme.html#84-rétention-coûts-et-conformité">8.4 Rétention, coûts et conformité</a></li>
+<li><a href="09-module-8-projet-plateforme.html#85-slo-métriques-et-santé-des-capteurs">8.5 SLO, métriques et santé des capteurs</a></li>
+<li><a href="09-module-8-projet-plateforme.html#86-ha-dr-et-montées-de-version">8.6 HA, DR et montées de version</a></li>
+<li><a href="09-module-8-projet-plateforme.html#87-menaces-angles-morts-et-preuves-daudit">8.7 Menaces, angles morts et preuves d&#x27;audit</a></li>
+<li><a href="09-module-8-projet-plateforme.html#88-plan-de-déploiement-rollout-et-rollback">8.8 Plan de déploiement, rollout et rollback</a></li>
+<li><a href="09-module-8-projet-plateforme.html#89-le-projet-final--énoncé-livrables-scénarios-et-barème">8.9 Le projet final : énoncé, livrables, scénarios et barème</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-examen-final.html">Examen final — Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="10-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="10-examen-final.html#partie-1--questions-courtes-20-points">Partie 1 — Questions courtes (20 points)</a></li>
+<li><a href="10-examen-final.html#partie-2--exercices-pratiques-sur-clusterlab-60-points">Partie 2 — Exercices pratiques sur cluster/lab (60 points)</a></li>
+<li><a href="10-examen-final.html#partie-3--cas-dincident-20-points">Partie 3 — Cas d&#x27;incident (20 points)</a></li>
+<li><a href="10-examen-final.html#grille-dauto-évaluation">Grille d&#x27;auto-évaluation</a></li>
+<li><a href="10-examen-final.html#-synthèse--ce-que-lexamen-évalue">✅ Synthèse — ce que l&#x27;examen évalue</a></li>
+</ul>
+</li>
+<li><a href="11-annexes.html">Annexes — Glossaire, checklists, aide-mémoire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="11-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="11-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="11-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="11-annexes.html#annexe-c--sources-primaires">Annexe C — Sources primaires</a></li>
+<li><a href="11-annexes.html#annexe-d--aide-mémoire-des-commandes">Annexe D — Aide-mémoire des commandes</a></li>
+<li><a href="11-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+<li><a href="11-annexes.html#-formulaire-de-poche">🧾 Formulaire de poche</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 5 — Cilium : réseau, politiques et visibilité eBPF</span></p>
+<h1 id="module-5--cilium--réseau-politiques-et-visibilité-ebpf">Module 5 — Cilium : réseau, politiques et visibilité eBPF</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-bâtiment-à-badges">🏠 L&#x27;analogie du prof : le bâtiment à badges</a></li>
+<li><a href="#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
+<li><a href="#52-identités-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
+<li><a href="#53-l7-dns-et-sorties-maîtrisées">5.3 L7, DNS et sorties maîtrisées</a></li>
+<li><a href="#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
+<li><a href="#55-hubble--voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
+<li><a href="#56-limites-et-pièges">5.6 Limites et pièges</a></li>
+<li><a href="#57-tp-5--cilium-sur-kind--l3l4-l7dns-refus-prouvé-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li></ul></details>
+<blockquote>
+<p><a href="05-module-4-tetragon.html">← Module 4</a> · <a href="index.html">Index</a> · <a href="07-module-6-detection-reponse.html">Module 6 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu vas voir comment Cilium déplace le pare-feu des pods <strong>dans le datapath eBPF</strong> : chaque paquet est jugé au plus près du veth, sur une <strong>identité</strong> dérivée des labels et non sur une IP. L'objectif : écrire des politiques L3/L4 puis L7 HTTP et DNS, prouver autorisations et refus dans Hubble, chiffrer les liens, et éviter les pièges qui coupent un cluster ou laissent fuiter des données.</p>
+<p><strong>Durée</strong> : 4 h · <strong>TP associé</strong> : TP 5 · <strong>Prérequis</strong> : modules 1, 2 et 4, labels, Services, DNS, HTTP ; <code>kind</code>, <code>helm</code>, <code>kubectl</code>, CLI <code>cilium</code>, <code>jq</code>, Docker/Podman, 8 Go de RAM, 2 nœuds kind, images <code>nginx:alpine</code> et <code>nicolaka/netshoot</code>.</p>
+<h2 id="-lanalogie-du-prof--le-bâtiment-à-badges">🏠 L'analogie du prof : le bâtiment à badges</h2>
+<p>Cilium est un <strong>bâtiment dont chaque porte vérifie un badge, pas une adresse postale</strong>. Le badge est l'identité dérivée des labels ; les portes sont les politiques. Le videur contrôle badge et port (L3/L4), ou lit le formulaire pour n'accepter que <code>GET /api</code> (L7). Hubble est la <strong>caméra des portes</strong> : elle montre passages et refus, pas les fichiers ni les processus.</p>
+<p>Enjeu hedge fund : une politique erronée coupe un moteur d'ordres ; une sortie trop large laisse fuiter jetons ou données. Exigences : identités stables, allow-lists testées positif/négatif, sorties contrôlées, chiffrement inter-nœuds, preuves Hubble exportées, rollback testé. L7 et chiffrement coûtent en latence : mesure.</p>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : Cilium n'est pas qu'un pare-feu de pods. Il remplace aussi kube-proxy et le CNI ; une erreur de datapath ou de politique peut isoler tout le cluster, pas seulement une application.</p>
+</blockquote>
+<h2 id="51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</h2>
+<p>Dans un CNI classique, iptables/kube-proxy routent et filtrent en espace noyau via de longues chaînes ; dans Cilium, l'agent charge des programmes eBPF attachés au datapath (veth, <code>tc</code>, XDP) et remplit des maps (endpoints, identités, Services).</p>
+<pre class="mermaid">flowchart LR
+    PA[&quot;Pod A identite 12345&quot;] --&gt;|veth| TC[&quot;tc ingress/egress eBPF&quot;]
+    TC --&gt; POL[&quot;Politique L3/L4/L7&quot;]
+    POL --&gt;|ALLOW| RT[&quot;Routage / LB eBPF&quot;]
+    POL --&gt;|DROPPED| HUB[&quot;Compteur flux vers ring buffer Hubble&quot;]
+    RT --&gt; ENC[&quot;Chiffrement WireGuard / IPsec&quot;]
+    ENC --&gt; NET[&quot;Reseau / autre noeud&quot;]</pre>
+<p>📐 <strong><a href="diagrams/reseau-cilium.svg">Schéma : le datapath Cilium, du veth au chiffrement et aux verdicts Hubble</a></strong></p>
+<ul>
+<li><strong>Agent et maps</strong> : l'agent applique les politiques dans le noyau, au plus près du paquet.</li>
+<li><strong>Remplacement de kube-proxy</strong> : avec <code>kubeProxyReplacement=true</code>, les Services sont résolus dans eBPF et le load-balancer de socket est local, sans aller-retour. Fournis <code>k8sServiceHost</code> / <code>k8sServicePort</code>, sinon les pods ne joignent plus l'API.</li>
+<li><strong>Identités</strong> : les labels deviennent un entier ; un pod recréé avec les mêmes labels garde la même identité. Ce n'est jamais une IP.</li>
+<li><strong>Datapath</strong> : tunnel VXLAN/Geneve (simple, MTU réduit), routage natif, XDP optionnel ; tunnel et chiffrement cumulés réduisent encore le MTU.</li>
+</ul>
+<pre><code class="language-bash">cilium status
+cilium config view | grep -Ei 'kube-proxy|tunnel|encryption|hubble'
+kubectl get ciliumendpoints -A | head
+</code></pre>
+<p><code>cilium status</code> doit montrer <code>Cilium</code>, <code>Operator</code> et <code>Hubble</code> à <code>OK</code>, plus l'encryption si active ; un <code>KO</code> sur <code>KubeProxyReplacement</code> vient souvent de <code>k8sServiceHost</code> ou d'un kube-proxy résiduel. <code>cilium config view</code> donne les options effectives. <code>kubectl get ciliumendpoints -A</code> vérifie IP, identité et état <code>ready</code> : un endpoint non prêt signale un problème d'IPAM, de route ou d'agent.</p>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : un pod <code>Running</code> ne prouve pas un datapath sain. Vérifie <code>cilium status</code> et les endpoints.</p>
+</blockquote>
+<h2 id="52-identités-et-politiques-l3l4">5.2 Identités et politiques L3/L4</h2>
+<p>Le modèle est une <strong>allow-list</strong> : sans politique ciblant un endpoint, tout passe ; dès qu'une politique le sélectionne en ingress, tout ingress non autorisé est refusé (default deny implicite sur cette direction). Les règles de plusieurs politiques se cumulent (union) ; les règles <code>deny</code> prévalent mais compliquent le raisonnement.</p>
+<pre><code class="language-yaml">apiVersion: cilium.io/v1alpha2
+kind: CiliumNetworkPolicy
+metadata:
+  name: api-allow-client
+  namespace: lab
+spec:
+  endpointSelector:
+    matchLabels:
+      app: api
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: client
+      toPorts:
+        - ports:
+            - port: &quot;80&quot;
+              protocol: TCP
+</code></pre>
+<p><strong>Lecture pas à pas</strong> : <code>endpointSelector: app=api</code> cible les endpoints du namespace <code>lab</code> portant ce label, pas les autres namespaces. La règle <code>ingress</code> autorise uniquement <code>app=client</code> ; tout le reste de l'ingress de <code>api</code> est refusé, mais l'egress reste libre sans règle <code>egress</code> explicite. Pour autoriser un namespace entier, ajoute le label <code>"k8s:io.kubernetes.pod.namespace": lab</code> (labels de namespace : préfixe <code>k8s:io.cilium.k8s.namespace.labels.</code>). <code>toPorts</code> n'ouvre que 80/TCP : 443 ou 8080 restent refusés. La règle cible l'endpoint destination, pas le Service.</p>
+<pre class="mermaid">flowchart TD
+    REQ[&quot;Requete vers api:80&quot;] --&gt; SEL{&quot;api selectionne en ingress ?&quot;}
+    SEL --&gt;|&quot;Non&quot;| PASS[&quot;Tout passe&quot;]
+    SEL --&gt;|&quot;Oui&quot;| L34{&quot;app=client autorise sur 80/TCP ?&quot;}
+    L34 --&gt;|&quot;Non&quot;| DROP[&quot;DROPPED (preuve Hubble)&quot;]
+    L34 --&gt;|&quot;Oui&quot;| L7{&quot;Regle L7 presente ?&quot;}
+    L7 --&gt;|&quot;Non&quot;| OK[&quot;200&quot;]
+    L7 --&gt;|&quot;Oui&quot;| M{&quot;GET et chemin autorises ?&quot;}
+    M --&gt;|&quot;Oui&quot;| OK
+    M --&gt;|&quot;Non&quot;| P403[&quot;403 du proxy + DROPPED&quot;]</pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Sélecteur</th>
+<th>Cible</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fromEndpoints</code> / <code>toEndpoints</code></td>
+<td>Pairs par labels</td>
+<td>Confondre labels de pods et de namespaces</td>
+</tr>
+<tr>
+<td><code>fromCIDR</code> / <code>toCIDR</code></td>
+<td>Plages IP</td>
+<td>Ne suit pas les changements d'IP</td>
+</tr>
+<tr>
+<td><code>entities</code></td>
+<td><code>world</code>, <code>cluster</code>, <code>host</code></td>
+<td><code>world</code> ouvre tout l'extérieur</td>
+</tr>
+<tr>
+<td><code>policyAuditMode</code></td>
+<td>Journalise sans bloquer</td>
+<td>Transition, jamais permanent</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>CiliumNetworkPolicy</code> (CNP) est namespaced ; <code>CiliumClusterwideNetworkPolicy</code> (CCNP) est cluster-scoped et une CCNP trop large provoque une panne globale.</p>
+<blockquote>
+<p>⚠️ <strong>Erreur de débutant</strong> : appliquer une politique sans vérifier le label (<code>kubectl get pods -n lab --show-labels</code>), puis conclure qu'elle ne marche pas. Autre piège : sélectionner le client en egress DNS et oublier d'autoriser <code>api</code>.</p>
+</blockquote>
+<h2 id="53-l7-dns-et-sorties-maîtrisées">5.3 L7, DNS et sorties maîtrisées</h2>
+<p>Une règle L7 fait passer le trafic par un <strong>proxy Cilium (Envoy)</strong> qui lit la requête et rend un verdict applicatif.</p>
+<pre><code class="language-yaml">spec:
+  endpointSelector:
+    matchLabels:
+      app: api
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: client
+      toPorts:
+        - ports:
+            - port: &quot;80&quot;
+              protocol: TCP
+          rules:
+            http:
+              - method: GET
+                path: &quot;/api/.*&quot;
+</code></pre>
+<p><code>rules.http</code> n'autorise que <code>GET</code> sur <code>/api/...</code> ; le reste reçoit un <code>403</code> du proxy et un verdict <code>DROPPED</code> dans Hubble. Le port passe par le proxy, avec un surcoût latence/mémoire. <strong>Piège TLS</strong> : sur 443 sans terminaison, le contenu est illisible ; une règle sur le chemin est inopérante, Cilium voit au mieux le SNI. Ne confonds pas visibilité L7 et contrôle du chiffré.</p>
+<p><strong>DNS et FQDN.</strong> Le proxy DNS intercepte les requêtes vers les serveurs autorisés et filtre les noms via <code>rules.dns.matchPattern</code>. Une règle DNS <strong>n'autorise jamais TCP</strong> : il faut ajouter une règle L3. <code>toFQDNs</code> autorise les IP résolues pour un nom, avec un cache qui suit les TTL. Pièges : TTL courts ou résolutions multiples donnent des refus transitoires ou des fenêtres trop larges ; <code>toFQDNs</code> exige une résolution après application ; autoriser <code>*.</code> ou tous les types DNS ouvre un canal d'exfiltration. Pour une contrepartie stable, préfère un CIDR documenté ou une egress gateway.</p>
+<blockquote>
+<p>🏦 <strong>En production</strong> : active L7 seulement sur les API utiles et journalise les refus, pas tous les en-têtes. Un flux L7 contient URL, hôtes et parfois jetons : journal sensible. Pour les sorties courtiers, documente l'IP de sortie (egress gateway), la politique et la preuve Hubble.</p>
+</blockquote>
+<h2 id="54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>WireGuard</th>
+<th>IPsec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mise en place</td>
+<td>Simple, clés gérées par Cilium, interface <code>cilium_wg0</code></td>
+<td>XFRM, clés externes possibles selon mode</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Bonne, chiffrement léger</td>
+<td>Bonne, offload matériel possible</td>
+</tr>
+<tr>
+<td>Conformité</td>
+<td>Valider avec les exigences cryptographiques/FIPS</td>
+<td>Souvent attendu en environnement régulé, à valider</td>
+</tr>
+<tr>
+<td>Dépannage</td>
+<td><code>cilium status</code>, état WireGuard</td>
+<td><code>ip xfrm state</code>, compteurs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les deux chiffrent <strong>pod-à-pod entre nœuds</strong>, pas à l'intérieur d'un nœud ni à la place de TLS applicatif ; teste MTU et latence. Le <strong>Cluster Mesh</strong> fédère plusieurs clusters via un k/v store (endpoints, identités, Services globaux) : production/recherche, DR, proximité des données, migration. Pièges : version skew, latence, labels identiques entre environnements, dépendance au k/v store, politiques à écrire dans les deux sens.</p>
+<p>Le <strong>mTLS applicatif</strong> repose sur des identités de workload (SPIFFE) et se configure selon l'édition et la version : vérifie la disponibilité et ne confonds pas <strong>chiffrement de lien</strong> et <strong>authentification mutuelle</strong>. WireGuard/IPsec protègent le transport entre nœuds ; mTLS authentifie les deux applications.</p>
+<h2 id="55-hubble--voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</h2>
+<p>Hubble observe les flux du datapath Cilium : verdicts, identités, IP, ports, protocole, DNS et L7. Il se compose du serveur de flux dans l'agent, du <strong>relay</strong> (4245 par défaut) qui agrège les nœuds, de la <strong>CLI</strong> <code>hubble</code> et de l'<strong>UI</strong>.</p>
+<pre><code class="language-bash">cilium hubble port-forward &amp;
+hubble status
+hubble observe --namespace lab --last 20
+hubble observe --namespace lab --verdict DROPPED --last 50
+hubble observe --namespace lab --protocol DNS --last 30
+hubble observe --namespace lab --type l7 --last 30
+hubble observe --namespace lab -o json --last 5 | jq .
+</code></pre>
+<p><code>port-forward</code> expose le relay ; sans lui, chaque agent n'expose que son nœud. <code>hubble status</code> vérifie relay et pairs : un flux vide peut venir d'une déconnexion. <code>--verdict DROPPED</code> est la <strong>preuve négative</strong> ; <code>--protocol DNS</code> et <code>--type l7</code> ne donnent du détail que si la visibilité est active. <code>--follow</code> sert au test en direct ; <code>-o json</code> s'exporte vers un SIEM, avec normalisation des champs à l'ingestion car ils évoluent entre versions. L'accès au relay et à l'UI doit être protégé (port-forward, TLS/mTLS aux points d'exposition) : les métadonnées L7 sont sensibles.</p>
+<p><strong>Ce que Hubble voit</strong> : flux, identités, ports, verdicts, requêtes DNS, requêtes HTTP si L7 activé. <strong>Ce qu'il ne voit pas</strong> : fichiers, processus, appels système, ni trafic hors datapath Cilium. C'est pourquoi il ne remplace ni Tetragon ni Falco.</p>
+<p>Exporte métriques (flux, paquets TCP, DNS/HTTP, drops) et flux utiles ; échantillonne le volume, conserve plus longtemps drops et segments sensibles, restreins l'accès aux métadonnées L7. Le buffer est fini : surveille les pertes, Hubble n'est pas une archive.</p>
+<h2 id="56-limites-et-pièges">5.6 Limites et pièges</h2>
+<ul>
+<li><strong>Lock-in CNI</strong> : changer de CNI en production est un projet ; documente datapath, options et version cible.</li>
+<li><strong>Politique sans effet</strong> : label absent, mauvais namespace, clé <code>k8s:</code> mal écrite ou audit encore actif ; vérifie avec <code>cilium endpoint get</code> et Hubble.</li>
+<li><strong>DNS et coût</strong> : proxy DNS et CoreDNS sont critiques ; L7 ajoute latence et mémoire, le chiffrement du CPU et réduit le MTU ; mesure p50/p99.</li>
+<li><strong>L7 partiel et mesh</strong> : TLS non terminé invisible, DNS ne bloque pas l'accès par IP ; teste coupure inter-cluster, version skew et rollback.</li>
+</ul>
+<p><strong>À savoir expliquer</strong> : pourquoi une politique qui sélectionne un endpoint en ingress refuse le reste ; pourquoi l'identité est préférable à l'IP ; comment DNS proxy et cache FQDN suivent les TTL ; pourquoi Hubble ne voit ni fichiers ni processus ; pourquoi chiffrement de transport et mTLS applicatif sont distincts.</p>
+<h2 id="57-tp-5--cilium-sur-kind--l3l4-l7dns-refus-prouvé-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</h2>
+<p><strong>Objectif</strong> : Cilium et Hubble sur kind (2 nœuds), politiques L3/L4 puis L7/DNS, preuves positives/négatives Hubble, option WireGuard, nettoyage.</p>
+<h3 id="étape-1--cluster-sans-cni-par-défaut-et-installation">Étape 1 — Cluster sans CNI par défaut et installation</h3>
+<pre><code class="language-bash">cat &gt; /tmp/lab-cilium-kind.yaml &lt;&lt;'YAML'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  disableDefaultCNI: true
+  kubeProxyMode: &quot;none&quot;
+  podSubnet: &quot;10.244.0.0/16&quot;
+nodes:
+  - role: control-plane
+  - role: worker
+YAML
+kind create cluster --name lab-cilium --config /tmp/lab-cilium-kind.yaml
+helm repo add cilium https://helm.cilium.io/ &amp;&amp; helm repo update
+helm install cilium cilium/cilium -n kube-system \
+  --set kubeProxyReplacement=true \
+  --set k8sServiceHost=lab-cilium-control-plane \
+  --set k8sServicePort=6443 \
+  --set ipam.mode=kubernetes \
+  --set hubble.enabled=true \
+  --set hubble.relay.enabled=true
+cilium status --wait
+</code></pre>
+<p><code>disableDefaultCNI</code> et <code>kubeProxyMode: none</code> évitent deux datapaths concurrents ; <code>k8sServiceHost</code> permet aux pods de joindre l'API sans kube-proxy (si le nom ne résout pas, prends l'IP du conteneur control-plane via <code>docker inspect</code>). <strong>Attendu</strong> : <code>Cilium: OK</code>, <code>Operator: OK</code>, <code>Hubble: OK</code>. En <code>CrashLoopBackOff</code> : <code>kubectl -n kube-system logs ds/cilium -c cilium-agent --tail=100</code>.</p>
+<h3 id="étape-2--déployer-client-api-et-vérifier-le-trafic-initial">Étape 2 — Déployer client, API et vérifier le trafic initial</h3>
+<pre><code class="language-bash">kubectl create namespace lab
+kubectl -n lab run api --image=nginx:alpine --labels app=api --port=80
+kubectl -n lab expose pod api --name=api --port=80 --target-port=80
+kubectl -n lab run client --image=nicolaka/netshoot --labels app=client -- sleep 3600
+kubectl -n lab wait --for=condition=Ready pod/api pod/client --timeout=120s
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'avant=%{http_code}\n' http://api/
+</code></pre>
+<p><strong>Attendu</strong> : <code>avant=200</code>. Si <code>curl</code> échoue, vérifie <code>cilium status</code>, les endpoints et l'IPAM avant d'accuser la politique.</p>
+<h3 id="étape-3--l3l4--autoriser-le-client-refuser-lintrus-et-le-prouver">Étape 3 — L3/L4 : autoriser le client, refuser l'intrus et le prouver</h3>
+<p>Applique la CNP <code>api-allow-client</code> de 5.2, puis :</p>
+<pre><code class="language-bash">kubectl -n lab exec client -- curl -s -o /dev/null -w 'client=%{http_code}\n' http://api/
+kubectl -n lab run intruder --image=nicolaka/netshoot --labels app=intruder -- sleep 3600
+kubectl -n lab wait --for=condition=Ready pod/intruder --timeout=120s
+kubectl -n lab exec intruder -- curl -s -m 5 http://api/ || echo &quot;intrus bloque (code=$?)&quot;
+cilium hubble port-forward &amp;
+hubble observe --namespace lab --verdict DROPPED --last 20
+</code></pre>
+<p><strong>Attendu</strong> : <code>client=200</code> ; l'intrus échoue et un flux <code>DROPPED</code> <code>intruder -&gt; api</code> apparaît dans Hubble (preuve négative). La politique cible l'identité <code>app=api</code>, pas le nom du pod.</p>
+<h3 id="étape-4--l7-http-puis-dns">Étape 4 — L7 HTTP puis DNS</h3>
+<p>Applique la CNP <code>api-allow-get-root</code> (5.3, <code>GET /</code>), puis :</p>
+<pre><code class="language-bash">kubectl -n lab exec client -- curl -s -o /dev/null -w 'GET_root=%{http_code}\n' http://api/
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'GET_admin=%{http_code}\n' http://api/admin
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'POST_root=%{http_code}\n' -X POST http://api/
+hubble observe --namespace lab --type l7 --last 20
+</code></pre>
+<p><strong>Attendu</strong> : <code>GET_root=200</code>, <code>GET_admin=403</code>, <code>POST_root=403</code>. Un <code>404</code> sur <code>/admin</code> (réponse nginx) signifie que la règle L7 n'est pas active. Les politiques L3/L4 et L7 se cumulent.</p>
+<p>Ajoute l'egress DNS filtré (<code>client-egress-dns</code>) :</p>
+<pre><code class="language-bash">kubectl -n lab apply -f - &lt;&lt;'YAML'
+apiVersion: cilium.io/v1alpha2
+kind: CiliumNetworkPolicy
+metadata:
+  name: client-egress-dns
+spec:
+  endpointSelector:
+    matchLabels:
+      app: client
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            &quot;k8s:io.kubernetes.pod.namespace&quot;: kube-system
+            &quot;k8s-app&quot;: kube-dns
+      toPorts:
+        - ports:
+            - port: &quot;53&quot;
+              protocol: UDP
+          rules:
+            dns:
+              - matchPattern: &quot;*.lab.svc.cluster.local.&quot;
+    - toEndpoints:
+        - matchLabels:
+            app: api
+      toPorts:
+        - ports:
+            - port: &quot;80&quot;
+              protocol: TCP
+YAML
+kubectl -n lab exec client -- nslookup api.lab.svc.cluster.local
+kubectl -n lab exec client -- nslookup example.com || echo &quot;DNS externe refuse (code=$?)&quot;
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'apres_dns=%{http_code}\n' http://api/
+hubble observe --namespace lab --protocol DNS --last 20
+hubble observe --namespace lab --verdict DROPPED --last 30
+</code></pre>
+<p><strong>Attendu</strong> : <code>api.lab.svc.cluster.local</code> résout ; <code>example.com</code> est refusé ; <code>apres_dns=200</code> car la seconde règle autorise l'egress vers <code>api</code>. Hubble montre la requête autorisée et le refus. Teste avec un nom jamais résolu avant la politique : un cache masquerait le refus.</p>
+<h3 id="étape-5--option-chiffrement-wireguard">Étape 5 — Option chiffrement WireGuard</h3>
+<pre><code class="language-bash">helm upgrade cilium cilium/cilium -n kube-system --reuse-values \
+  --set encryption.enabled=true --set encryption.type=wireguard
+kubectl -n kube-system rollout status ds/cilium --timeout=180s
+cilium status | grep -i -E 'encryption|wireguard|ipsec'
+docker exec lab-cilium-worker ip -d link show cilium_wg0
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'chiffre=%{http_code}\n' http://api/
+</code></pre>
+<p><strong>Attendu</strong> : <code>Encryption: Wireguard</code>, interface <code>cilium_wg0</code> sur le worker, <code>chiffre=200</code>. Si WireGuard manque, l'option reste inactive ou l'agent échoue : lis les logs. Alternative <code>encryption.type=ipsec</code> (<code>ip xfrm state</code>). Le chiffrement réduit le MTU et ajoute du CPU : teste les deux.</p>
+<h3 id="étape-6--nettoyage-et-critères-de-réussite">Étape 6 — Nettoyage et critères de réussite</h3>
+<pre><code class="language-bash">kubectl delete namespace lab --ignore-not-found
+helm uninstall cilium -n kube-system
+kill %1 2&gt;/dev/null || true
+kind delete cluster --name lab-cilium
+rm -f /tmp/lab-cilium-kind.yaml
+</code></pre>
+<p><strong>Critères</strong> : Cilium/Hubble prêts sur 2 nœuds ; client autorisé, intrus refusé avec preuve Hubble <code>DROPPED</code> ; L7 <code>GET /</code> 200, <code>GET /admin</code> et <code>POST /</code> 403 ; DNS interne autorisé, externe refusé avec preuve Hubble ; WireGuard actif et trafic fonctionnel ; cluster supprimé et port-forward arrêté.</p>
+<p><strong>Erreurs fréquentes</strong> : <code>cilium status</code> en <code>KO</code> sur <code>KubeProxyReplacement</code> → <code>k8sServiceHost</code>/<code>k8sServicePort</code> ; intrus qui passe → vérifie que la CNP est dans le namespace <code>lab</code> et que le label <code>app=api</code> est bien porté ; <code>404</code> au lieu de <code>403</code> → règle L7 inactive ou mauvaise méthode/chemin ; DNS externe qui résout → politique appliquée après une résolution en cache.</p>
+<h2 id="-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</h2>
+<ol>
+<li>Pourquoi une politique Cilium qui sélectionne un endpoint en ingress refuse-t-elle le trafic non listé, alors que sans politique tout passe ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Dès qu'un endpoint est sélectionné dans une direction, Cilium y applique une allow-list : toute règle absente est refusée. Sans politique, l'endpoint n'est pas isolé. L'isolement vient du ciblage ; l'autre direction reste ouverte sauf règle d'egress.</p>
+</details>
+<ol start="2">
+<li>Un pod est recréé avec une nouvelle IP mais les mêmes labels. Que devient son identité et pourquoi est-ce utile ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>L'identité dérive des labels : mêmes labels = même identité, et les politiques s'appliquent sans mise à jour de CIDR. Recréations et déplacements ne cassent pas les règles ; un changement de label ou de namespace peut créer une nouvelle identité.</p>
+</details>
+<ol start="3">
+<li>Que voit et que ne voit pas Hubble, et pourquoi ne remplace-t-il pas Tetragon ou Falco ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Hubble voit les flux du datapath Cilium : identités, IP, ports, protocole, verdicts, DNS et L7 si activé. Il ne voit ni fichiers, ni processus, ni appels système, ni trafic hors datapath. Falco et Tetragon couvrent la détection comportementale et l'enforcement de processus.</p>
+</details>
+<ol start="4">
+<li>Quelles conditions permettent à une règle L7 HTTP de lire méthode et chemin, et quel est le piège avec TLS ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Il faut dévier le trafic vers le proxy L7 et rendre le contenu lisible (HTTP clair ou TLS terminé). Sur TLS non terminé, le proxy ne voit pas la requête — au mieux le SNI : une règle méthode/chemin est inopérante. Une règle L7 sur 443 ne contrôle pas l'URL sans terminaison ni mTLS.</p>
+</details>
+<ol start="5">
+<li>Compare WireGuard et IPsec dans Cilium, avec deux pièges de mise en production.</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>WireGuard est simple, géré par Cilium, avec une interface dédiée ; IPsec passe par XFRM, accepte des clés externes et l'offload, et est souvent attendu en environnement régulé. Pièges : baisse du MTU et FIPS/gestion des clés à valider ; diagnostic différent (<code>cilium status</code> contre <code>ip xfrm state</code>). Les deux chiffrent entre nœuds, pas à l'intérieur d'un nœud ni à la place de TLS ou de mTLS.</p>
+</details>
+<ol start="6">
+<li>Pourquoi une règle DNS autorise-t-elle un nom sans forcément autoriser la connexion TCP vers ce nom ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que le proxy DNS ne filtre que les requêtes DNS : une règle <code>rules.dns.matchPattern</code> n'autorise jamais TCP. Il faut ajouter une règle L3 vers la destination, ou utiliser <code>toFQDNs</code> qui autorise les IP résolues pour ce nom. Le cache FQDN suit les TTL : un nom déjà résolu peut masquer un refus.</p>
+</details>
+<ol start="7">
+<li>Pourquoi un <code>DROPPED</code> dans Hubble est-il une preuve, et pourquoi un pod <code>Running</code> ne suffit-il pas à prouver un datapath sain ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que Hubble journalise le verdict rendu par le datapath pour un flux précis, avec les identités source et destination : le refus est observé côté noyau, pas déduit d'un échec applicatif. Un pod <code>Running</code> indique seulement que le conteneur tourne : il faut vérifier <code>cilium status</code>, les <code>ciliumendpoints</code> prêts et les flux Hubble pour conclure que le datapath fonctionne.</p>
+</details>
+<h2 id="-synthèse">✅ Synthèse</h2>
+<ul>
+<li>Cilium attache des programmes eBPF au datapath (veth, <code>tc</code>, XDP), remplit des maps et peut remplacer kube-proxy (<code>kubeProxyReplacement=true</code>, avec <code>k8sServiceHost</code> / <code>k8sServicePort</code>).</li>
+<li>Identité = entier dérivé des labels, pas une IP : un pod recréé garde la même identité ; un changement de label ou de namespace peut en créer une autre.</li>
+<li>Une <code>CiliumNetworkPolicy</code> est namespaced, une CCNP est cluster-scoped. Dès qu'un endpoint est sélectionné dans une direction, tout le reste de cette direction est refusé ; les règles se cumulent en union.</li>
+<li>L7 (HTTP méthode/chemin) passe par un proxy Envoy et exige un trafic lisible ; sur TLS non terminé, Cilium voit au mieux le SNI.</li>
+<li>DNS : <code>rules.dns.matchPattern</code> filtre les noms mais n'autorise jamais TCP ; <code>toFQDNs</code> s'appuie sur un cache suivant les TTL et exige une résolution après application.</li>
+<li>WireGuard (<code>cilium_wg0</code>) et IPsec chiffrent pod-à-pod entre nœuds, pas à l'intérieur d'un nœud ni à la place du TLS/mTLS applicatif ; Cluster Mesh fédère via un k/v store avec ses pièges de version et de labels.</li>
+<li>Hubble (agent, relay 4245, CLI, UI) prouve les verdicts <code>DROPPED</code>, le DNS et le L7 ; il ne voit ni fichiers ni processus et n'est pas une archive.</li>
+<li>TP 5 : kind sans CNI ni kube-proxy, <code>client=200</code> / intrus <code>DROPPED</code>, L7 <code>GET_root=200</code> / <code>GET_admin=403</code> / <code>POST_root=403</code>, DNS interne autorisé et externe refusé, WireGuard actif, nettoyage.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir :</strong> Cilium déplace le pare-feu dans le datapath et le raisonnement dans les identités. Une politique se teste toujours par ses deux preuves : le trafic autorisé passe, le trafic interdit est <code>DROPPED</code> dans Hubble. Et L7, DNS, chiffrement ne se cumulent pas gratuitement : chacun ajoute latence, MTU ou surface d'erreur.</p>
+</blockquote>
+<p><a href="05-module-4-tetragon.html">← Module 4</a> · <a href="index.html">Index</a> · <a href="07-module-6-detection-reponse.html">Module 6 →</a></p>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="05-module-4-tetragon.html"><small>Chapitre précédent</small>← Module 4 — Tetragon : traçage, politiques et enforcement</a><a class="next" href="07-module-6-detection-reponse.html"><small>Chapitre suivant</small>Module 6 — Détection, investigation et réponse à incident →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Sécurité runtime &amp; observabilité eBPF — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script src="../../assets/mermaid.min.js?v=581ed7d74b"></script>
+</body>
+</html>

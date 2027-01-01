@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrGray" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrGrayStart" markerWidth="9" markerHeight="9" refX="1" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M8,0 L8,5 L0,2.5 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" fill="#f7f9fc"/>
+  <text x="480" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">NUMA — une file, un cœur, un nœud</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#475569">Sur un serveur à 2 sockets, chaque côté a sa propre mémoire : la NIC est attachée à UN côté.</text>
+
+  <!-- Nœud 0 -->
+  <rect x="70" y="92" width="370" height="330" rx="12" fill="#e8f1fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="255" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#14375f">NŒUD 0 (socket 0)</text>
+  <rect x="100" y="140" width="310" height="34" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="255" y="162" text-anchor="middle" font-size="12.5" fill="#172033">CPU 0–7</text>
+  <rect x="100" y="184" width="310" height="34" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="255" y="206" text-anchor="middle" font-size="12.5" fill="#172033">RAM locale 0</text>
+  <rect x="100" y="232" width="150" height="44" rx="6" fill="#dbeafe" stroke="#14375f" stroke-width="1.5"/>
+  <text x="175" y="259" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14375f">NIC (PCIe)</text>
+  <text x="262" y="251" font-size="11" fill="#475569">attachée ici, sur ce nœud</text>
+  <text x="262" y="267" font-size="11" fill="#475569">→ DMA vers la RAM 0</text>
+  <rect x="100" y="290" width="310" height="34" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="255" y="312" text-anchor="middle" font-size="12.5" fill="#172033">IRQ file 0 → cœur 2 (épinglée)</text>
+  <rect x="100" y="334" width="310" height="34" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="255" y="356" text-anchor="middle" font-size="12" fill="#172033">Thread applicatif + buffers (first-touch)</text>
+  <text x="255" y="400" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0e7c86">✅ tout sur le même nœud</text>
+
+  <!-- Nœud 1 -->
+  <rect x="520" y="92" width="370" height="330" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="705" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#475569">NŒUD 1 (socket 1)</text>
+  <rect x="550" y="140" width="310" height="34" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="705" y="162" text-anchor="middle" font-size="12.5" fill="#172033">CPU 8–15</text>
+  <rect x="550" y="184" width="310" height="34" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="705" y="206" text-anchor="middle" font-size="12.5" fill="#172033">RAM locale 1</text>
+  <rect x="550" y="240" width="310" height="106" rx="8" fill="#fef2f2" stroke="#a4261b" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="705" y="268" text-anchor="middle" font-size="13" font-weight="700" fill="#a4261b">❌ MAUVAIS placement</text>
+  <text x="705" y="292" text-anchor="middle" font-size="12" fill="#7f1d1d">application + buffers ici</text>
+  <text x="705" y="314" text-anchor="middle" font-size="11.5" fill="#7f1d1d">chaque accès traverse l'interconnexion</text>
+  <text x="705" y="334" text-anchor="middle" font-size="11.5" fill="#7f1d1d">= latence + jitter invisibles</text>
+  <text x="705" y="400" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a4261b">L'appli doit vivre sur le nœud 0</text>
+
+  <!-- interconnexion -->
+  <line x1="444" y1="255" x2="516" y2="255" stroke="#64748b" stroke-width="2" marker-end="url(#arrGray)" marker-start="url(#arrGrayStart)"/>
+  <text x="480" y="243" text-anchor="middle" font-size="10.5" fill="#475569">interco.</text>
+
+  <text x="480" y="458" text-anchor="middle" font-size="12.5" fill="#172033">Règle d'or : NIC, IRQ, cœur qui traite, thread et buffers sur le MÊME nœud — sinon chaque accès mémoire coûte plus cher.</text>
+  <text x="480" y="484" text-anchor="middle" font-size="12" fill="#475569">Vérifier : cat /sys/class/net/eth0/device/numa_node   •   numactl -H   •   lstopo</text>
+</svg>

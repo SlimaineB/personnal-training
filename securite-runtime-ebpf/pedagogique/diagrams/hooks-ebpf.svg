@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <linearGradient id="axisGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0b5b66"/>
+      <stop offset="0.55" stop-color="#f2b24c"/>
+      <stop offset="1" stop-color="#b97a16"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="720" fill="#f7f9fc"/>
+
+  <!-- Titre -->
+  <text x="600" y="42" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Hooks eBPF — où accrocher un programme ?</text>
+  <text x="600" y="68" text-anchor="middle" font-size="15" fill="#596579">Huit points d'accroche, du paquet réseau au contrôle d'accès : stabilité, coût relatif et usage typique.</text>
+
+  <!-- Axe -->
+  <polygon points="52,90 52,102 40,96" fill="#0b5b66"/>
+  <text x="60" y="101" font-size="15" font-weight="700" fill="#0b5b66">plus proche du matériel · plus stable</text>
+  <text x="1140" y="101" text-anchor="end" font-size="15" font-weight="700" fill="#8a5a10">plus haut niveau · plus fragile</text>
+  <polygon points="1146,90 1146,102 1158,96" fill="#b97a16"/>
+  <rect x="40" y="108" width="1092" height="8" rx="4" fill="url(#axisGrad)"/>
+  <line x1="1132" y1="112" x2="1138" y2="112" stroke="#b97a16" stroke-width="2.5"/>
+
+  <!-- ================= ROW 1 ================= -->
+  <!-- 1. XDP -->
+  <rect x="30" y="126" width="273" height="228" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <rect x="30" y="142" width="5" height="196" rx="2.5" fill="#0b5b66"/>
+  <text x="50" y="164" font-size="22" font-weight="700" fill="#0b1f3a">XDP</text>
+  <rect x="211" y="142" width="78" height="26" rx="13" fill="#0b5b66"/>
+  <text x="250" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">haute</text>
+  <text x="50" y="186" font-size="14" fill="#596579">Repère : paquet · pilote NIC</text>
+  <line x1="50" y1="198" x2="283" y2="198" stroke="#e3eaf2" stroke-width="1.5"/>
+  <text x="50" y="222" font-size="14" font-weight="700" fill="#0b1f3a">Coût relatif</text>
+  <rect x="192" y="212" width="15" height="10" rx="2" fill="#0b5b66"/>
+  <rect x="211" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="230" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="249" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="268" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <text x="50" y="244" font-size="14" fill="#596579">quasi gratuit · quelques ns</text>
+  <text x="50" y="270" font-size="14" font-weight="700" fill="#0b5b66">Usage typique</text>
+  <text x="50" y="291" font-size="14" fill="#0b1f3a">DDoS, filtrage, load balancing</text>
+  <text x="50" y="312" font-size="14" fill="#0b1f3a">très haut débit ; paquet brut,</text>
+  <text x="50" y="333" font-size="14" fill="#0b1f3a">avant skb, socket et pile réseau</text>
+
+  <!-- 2. tc -->
+  <rect x="319" y="126" width="273" height="228" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <rect x="319" y="142" width="5" height="196" rx="2.5" fill="#0b5b66"/>
+  <text x="339" y="164" font-size="22" font-weight="700" fill="#0b1f3a">tc</text>
+  <rect x="500" y="142" width="78" height="26" rx="13" fill="#0b5b66"/>
+  <text x="539" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">haute</text>
+  <text x="339" y="186" font-size="14" fill="#596579">Repère : paquet · qdisc</text>
+  <line x1="339" y1="198" x2="572" y2="198" stroke="#e3eaf2" stroke-width="1.5"/>
+  <text x="339" y="222" font-size="14" font-weight="700" fill="#0b1f3a">Coût relatif</text>
+  <rect x="481" y="212" width="15" height="10" rx="2" fill="#0b5b66"/>
+  <rect x="500" y="212" width="15" height="10" rx="2" fill="#0b5b66"/>
+  <rect x="519" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="538" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="557" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <text x="339" y="244" font-size="14" fill="#596579">faible · par paquet, skb prêt</text>
+  <text x="339" y="270" font-size="14" font-weight="700" fill="#0b5b66">Usage typique</text>
+  <text x="339" y="291" font-size="14" fill="#0b1f3a">Politique réseau, NAT, redirection</text>
+  <text x="339" y="312" font-size="14" fill="#0b1f3a">vers un autre ifindex ; accès</text>
+  <text x="339" y="333" font-size="14" fill="#0b1f3a">au skb et aux métadonnées</text>
+
+  <!-- 3. cgroup -->
+  <rect x="608" y="126" width="273" height="228" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <rect x="608" y="142" width="5" height="196" rx="2.5" fill="#0b5b66"/>
+  <text x="628" y="164" font-size="22" font-weight="700" fill="#0b1f3a">cgroup</text>
+  <rect x="789" y="142" width="78" height="26" rx="13" fill="#0b5b66"/>
+  <text x="828" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">haute</text>
+  <text x="628" y="186" font-size="14" fill="#596579">Repère : socket · cgroup</text>
+  <line x1="628" y1="198" x2="861" y2="198" stroke="#e3eaf2" stroke-width="1.5"/>
+  <text x="628" y="222" font-size="14" font-weight="700" fill="#0b1f3a">Coût relatif</text>
+  <rect x="770" y="212" width="15" height="10" rx="2" fill="#0b5b66"/>
+  <rect x="789" y="212" width="15" height="10" rx="2" fill="#0b5b66"/>
+  <rect x="808" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="827" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="846" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <text x="628" y="244" font-size="14" fill="#596579">faible · par paquet/opération</text>
+  <text x="628" y="270" font-size="14" font-weight="700" fill="#0b5b66">Usage typique</text>
+  <text x="628" y="291" font-size="14" fill="#0b1f3a">Suivi par conteneur, quotas,</text>
+  <text x="628" y="312" font-size="14" fill="#0b1f3a">filtrage socket ; s'applique à</text>
+  <text x="628" y="333" font-size="14" fill="#0b1f3a">tout le cgroup, sans changer l'app</text>
+
+  <!-- 4. tracepoint -->
+  <rect x="897" y="126" width="273" height="228" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <rect x="897" y="142" width="5" height="196" rx="2.5" fill="#0b5b66"/>
+  <text x="917" y="164" font-size="22" font-weight="700" fill="#0b1f3a">tracepoint</text>
+  <rect x="1078" y="142" width="78" height="26" rx="13" fill="#0b5b66"/>
+  <text x="1117" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">haute</text>
+  <text x="917" y="186" font-size="14" fill="#596579">Repère : appel système, sched</text>
+  <line x1="917" y1="198" x2="1150" y2="198" stroke="#e3eaf2" stroke-width="1.5"/>
+  <text x="917" y="222" font-size="14" font-weight="700" fill="#0b1f3a">Coût relatif</text>
+  <rect x="1059" y="212" width="15" height="10" rx="2" fill="#0b5b66"/>
+  <rect x="1078" y="212" width="15" height="10" rx="2" fill="#0b5b66"/>
+  <rect x="1097" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="1116" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="1135" y="212" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <text x="917" y="244" font-size="14" fill="#596579">faible · quelques centaines ns</text>
+  <text x="917" y="270" font-size="14" font-weight="700" fill="#0b5b66">Usage typique</text>
+  <text x="917" y="291" font-size="14" fill="#0b1f3a">Observabilité : sched, syscalls,</text>
+  <text x="917" y="312" font-size="14" fill="#0b1f3a">signaux ; ABI documentée et</text>
+  <text x="917" y="333" font-size="14" fill="#0b1f3a">stable entre versions du noyau</text>
+
+  <!-- ================= ROW 2 ================= -->
+  <!-- 5. LSM -->
+  <rect x="30" y="368" width="273" height="228" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <rect x="30" y="384" width="5" height="196" rx="2.5" fill="#0b5b66"/>
+  <text x="50" y="406" font-size="22" font-weight="700" fill="#0b1f3a">LSM</text>
+  <rect x="211" y="384" width="78" height="26" rx="13" fill="#0b5b66"/>
+  <text x="250" y="402" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">haute</text>
+  <text x="50" y="428" font-size="14" fill="#596579">Repère : contrôle d'accès</text>
+  <line x1="50" y1="440" x2="283" y2="440" stroke="#e3eaf2" stroke-width="1.5"/>
+  <text x="50" y="464" font-size="14" font-weight="700" fill="#0b1f3a">Coût relatif</text>
+  <rect x="192" y="454" width="15" height="10" rx="2" fill="#0b5b66"/>
+  <rect x="211" y="454" width="15" height="10" rx="2" fill="#0b5b66"/>
+  <rect x="230" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="249" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="268" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <text x="50" y="486" font-size="14" fill="#596579">faible · par événement sécurité</text>
+  <text x="50" y="512" font-size="14" font-weight="700" fill="#0b5b66">Usage typique</text>
+  <text x="50" y="533" font-size="14" fill="#0b1f3a">Politique de sécurité : refuser</text>
+  <text x="50" y="554" font-size="14" fill="#0b1f3a">un accès fichier, socket, module</text>
+  <text x="50" y="575" font-size="14" fill="#0b1f3a">retourne 0 ou une erreur -EPERM</text>
+
+  <!-- 6. fentry -->
+  <rect x="319" y="368" width="273" height="228" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <rect x="319" y="384" width="5" height="196" rx="2.5" fill="#f2b24c"/>
+  <text x="339" y="406" font-size="19" font-weight="700" fill="#0b1f3a">fentry / fexit</text>
+  <rect x="486" y="384" width="86" height="26" rx="13" fill="#f2b24c"/>
+  <text x="529" y="402" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">moyenne</text>
+  <text x="339" y="428" font-size="14" fill="#596579">Repère : fonction noyau (entrée)</text>
+  <line x1="339" y1="440" x2="572" y2="440" stroke="#e3eaf2" stroke-width="1.5"/>
+  <text x="339" y="464" font-size="14" font-weight="700" fill="#0b1f3a">Coût relatif</text>
+  <rect x="481" y="454" width="15" height="10" rx="2" fill="#0b5b66"/>
+  <rect x="500" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="519" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="538" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="557" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <text x="339" y="486" font-size="14" fill="#596579">très faible · appel direct, BTF</text>
+  <text x="339" y="512" font-size="14" font-weight="700" fill="#0b5b66">Usage typique</text>
+  <text x="339" y="533" font-size="14" fill="#0b1f3a">Tracer une fonction noyau typée</text>
+  <text x="339" y="554" font-size="14" fill="#0b1f3a">sans piéger ses instructions ;</text>
+  <text x="339" y="575" font-size="14" fill="#0b1f3a">kernel ≥ 5.5, BTF requis</text>
+
+  <!-- 7. kprobe -->
+  <rect x="608" y="368" width="273" height="228" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <rect x="608" y="384" width="5" height="196" rx="2.5" fill="#a13d2d"/>
+  <text x="628" y="406" font-size="22" font-weight="700" fill="#0b1f3a">kprobe</text>
+  <rect x="789" y="384" width="78" height="26" rx="13" fill="#a13d2d"/>
+  <text x="828" y="402" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">faible</text>
+  <text x="628" y="428" font-size="14" fill="#596579">Repère : fonction noyau, offset</text>
+  <line x1="628" y1="440" x2="861" y2="440" stroke="#e3eaf2" stroke-width="1.5"/>
+  <text x="628" y="464" font-size="14" font-weight="700" fill="#0b1f3a">Coût relatif</text>
+  <rect x="770" y="454" width="15" height="10" rx="2" fill="#b97a16"/>
+  <rect x="789" y="454" width="15" height="10" rx="2" fill="#b97a16"/>
+  <rect x="808" y="454" width="15" height="10" rx="2" fill="#b97a16"/>
+  <rect x="827" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="846" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <text x="628" y="486" font-size="14" fill="#596579">modéré · piège d'instruction</text>
+  <text x="628" y="512" font-size="14" font-weight="700" fill="#0b5b66">Usage typique</text>
+  <text x="628" y="533" font-size="14" fill="#0b1f3a">Dernier recours pour une fonction</text>
+  <text x="628" y="554" font-size="14" fill="#0b1f3a">non instrumentée par ailleurs ;</text>
+  <text x="628" y="575" font-size="14" fill="#0b1f3a">casse si le noyau change ou inline</text>
+
+  <!-- 8. uprobe -->
+  <rect x="897" y="368" width="273" height="228" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <rect x="897" y="384" width="5" height="196" rx="2.5" fill="#a13d2d"/>
+  <text x="917" y="406" font-size="22" font-weight="700" fill="#0b1f3a">uprobe</text>
+  <rect x="1078" y="384" width="78" height="26" rx="13" fill="#a13d2d"/>
+  <text x="1117" y="402" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">faible</text>
+  <text x="917" y="428" font-size="14" fill="#596579">Repère : fonction utilisateur</text>
+  <line x1="917" y1="440" x2="1150" y2="440" stroke="#e3eaf2" stroke-width="1.5"/>
+  <text x="917" y="464" font-size="14" font-weight="700" fill="#0b1f3a">Coût relatif</text>
+  <rect x="1059" y="454" width="15" height="10" rx="2" fill="#b97a16"/>
+  <rect x="1078" y="454" width="15" height="10" rx="2" fill="#b97a16"/>
+  <rect x="1097" y="454" width="15" height="10" rx="2" fill="#b97a16"/>
+  <rect x="1116" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <rect x="1135" y="454" width="15" height="10" rx="2" fill="#e3eaf2"/>
+  <text x="917" y="486" font-size="14" fill="#596579">modéré · par appel, symboles</text>
+  <text x="917" y="512" font-size="14" font-weight="700" fill="#0b5b66">Usage typique</text>
+  <text x="917" y="533" font-size="14" fill="#0b1f3a">Tracer une fonction d'une app</text>
+  <text x="917" y="554" font-size="14" fill="#0b1f3a">sans la recompiler ; suit le</text>
+  <text x="917" y="575" font-size="14" fill="#0b1f3a">binaire et ses symboles</text>
+
+  <!-- ================= LÉGENDE ================= -->
+  <rect x="28" y="610" width="1144" height="98" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <line x1="418" y1="624" x2="418" y2="696" stroke="#e3eaf2" stroke-width="1.5"/>
+  <line x1="822" y1="624" x2="822" y2="696" stroke="#e3eaf2" stroke-width="1.5"/>
+
+  <text x="48" y="634" font-size="14" font-weight="700" fill="#0b5b66">Stabilité (pastille)</text>
+  <rect x="48" y="643" width="58" height="24" rx="12" fill="#0b5b66"/>
+  <text x="77" y="660" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">haute</text>
+  <rect x="112" y="643" width="88" height="24" rx="12" fill="#f2b24c"/>
+  <text x="156" y="660" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">moyenne</text>
+  <rect x="206" y="643" width="64" height="24" rx="12" fill="#a13d2d"/>
+  <text x="238" y="660" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">faible</text>
+  <text x="48" y="688" font-size="14" fill="#596579">haute = contrat d'ABI ; faible = symboles/offsets</text>
+
+  <text x="440" y="634" font-size="14" font-weight="700" fill="#0b5b66">Coût relatif (1 à 5 barres)</text>
+  <text x="440" y="660" font-size="14" fill="#0b1f3a">1 = quasi gratuit, 5 = plus lourd ;</text>
+  <text x="440" y="683" font-size="14" fill="#596579">dépend surtout de la fréquence du hook.</text>
+
+  <text x="842" y="634" font-size="14" font-weight="700" fill="#0b5b66">À retenir</text>
+  <text x="842" y="660" font-size="14" fill="#0b1f3a">Réseau : XDP puis tc. Noyau : tracepoint</text>
+  <text x="842" y="683" font-size="14" fill="#0b1f3a">ou fentry. Sécurité : LSM. kprobe en dernier.</text>
+</svg>

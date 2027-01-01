@@ -16,7 +16,7 @@ SITE_DESCRIPTION = (
     "Networking et CKNE, sécurité Kubernetes et CKS, performance et systèmes."
 )
 
-_ASSET_FILES = ("site.css", "site.js", "favicon.svg")
+_ASSET_FILES = ("site.css", "site.js", "favicon.svg", "mermaid.min.js")
 _ASSET_HASHES = {
     name: hashlib.sha256((ROOT / "assets" / name).read_bytes()).hexdigest()[:10]
     for name in _ASSET_FILES

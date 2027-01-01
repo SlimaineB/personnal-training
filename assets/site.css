@@ -375,3 +375,28 @@ h5{font-size:9.8pt;color:var(--navy-2);margin:12px 0 4px}
 @media print{
   body.full .content h2 ~ h2{break-before:page;page-break-before:always}
 }
+
+/* Formation pédagogique */
+.pedago-breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.pedago-breadcrumb a{color:var(--teal-d)}
+.content img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px;margin:12px 0}
+.content details.answer{margin:8px 0 16px;border:1px solid var(--line);border-left:4px solid var(--amber);
+  border-radius:8px;padding:8px 12px 8px 12px;background:var(--amber-l)}
+.content details.answer>summary{cursor:pointer;font-weight:700;color:var(--amber)}
+.content details.answer[open]>summary{margin-bottom:6px}
+.content details.answer p{margin:.35em 0}
+.content details.answer p:last-child{margin-bottom:.15em}
+.content pre.mermaid{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:8px;padding:14px;margin:16px 0;overflow-x:auto;text-align:center;white-space:pre-wrap}
+.content pre.mermaid svg{max-width:100%;height:auto}
+.pedago-index .content>h1{font-size:22pt}
+@media screen and (max-width:900px){
+  .pedago-breadcrumb{font-size:13px}
+  .content img{padding:4px;border-radius:6px}
+  .content pre.mermaid{padding:10px}
+}
+@media print{
+  .pedago-breadcrumb{display:none!important}
+  .content pre.mermaid{break-inside:avoid;page-break-inside:avoid}
+  .content details.answer{break-inside:avoid;page-break-inside:avoid}
+}

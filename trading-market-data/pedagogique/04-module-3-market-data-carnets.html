@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Module 3 — Market data, multicast et carnets d&#x27;ordres — Formation pédagogique Trading &amp; Market Data Infrastructure</title>
+<meta name="description" content="Module 3 — Market data, multicast et carnets d&#x27;ordres (Trading &amp; Market Data Infrastructure) : Cours d&#x27;infrastructure de trading : protocoles…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/04-module-3-market-data-carnets.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Module 3 — Market data, multicast et carnets d&#x27;ordres — Formation pédagogique Trading &amp; Market Data Infrastructure">
+<meta property="og:description" content="Module 3 — Market data, multicast et carnets d&#x27;ordres (Trading &amp; Market Data Infrastructure) : Cours d&#x27;infrastructure de trading : protocoles…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/04-module-3-market-data-carnets.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Module 3 — Market data, multicast et carnets d&#x27;ordres — Formation pédagogique Trading &amp; Market Data Infrastructure">
+<meta name="twitter:description" content="Module 3 — Market data, multicast et carnets d&#x27;ordres (Trading &amp; Market Data Infrastructure) : Cours d&#x27;infrastructure de trading : protocoles…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 — Market data, multicast et carnets d'ordres — Formation pédagogique Trading & Market Data Infrastructure", "description": "Module 3 — Market data, multicast et carnets d'ordres (Trading & Market Data Infrastructure) : Cours d'infrastructure de trading : protocoles…", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/04-module-3-market-data-carnets.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/04-module-3-market-data-carnets.html", "isPartOf": {"@type": "Course", "name": "Trading & Market Data Infrastructure", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Trading & Market Data Infrastructure", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/"}, {"@type": "ListItem", "position": 3, "name": "Formation pédagogique", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/"}, {"@type": "ListItem", "position": 4, "name": "Module 3 — Market data, multicast et carnets d'ordres", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/04-module-3-market-data-carnets.html"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Trading &amp; Market Data Infrastructure <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement">⚠️ Avertissement</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Les bases indispensables des marchés et de l&#x27;infrastructure de trading</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--la-place-de-marché-et-le-carnet-de-commandes">🏠 L&#x27;analogie du prof : la place de marché et le carnet de commandes</a></li>
+<li><a href="01-preliminaires.html#01-le-vocabulaire-de-base">0.1 Le vocabulaire de base</a></li>
+<li><a href="01-preliminaires.html#02-les-acteurs-et-leurs-contraintes">0.2 Les acteurs et leurs contraintes</a></li>
+<li><a href="01-preliminaires.html#03-deux-chemins-séparés--market-data-et-order-entry">0.3 Deux chemins séparés : market data et order entry</a></li>
+<li><a href="01-preliminaires.html#04-les-types-dordres-de-base">0.4 Les types d&#x27;ordres de base</a></li>
+<li><a href="01-preliminaires.html#05-le-cycle-de-vie-simplifié-dun-ordre">0.5 Le cycle de vie simplifié d&#x27;un ordre</a></li>
+<li><a href="01-preliminaires.html#06-unités-latences-et-réconciliation">0.6 Unités, latences et réconciliation</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-panorama-trading.html">Module 1 — Panorama du trading et de l&#x27;infrastructure</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-panorama-trading.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-panorama-trading.html#-lanalogie-du-prof--la-gare-multimodale">🏭 L&#x27;analogie du prof : la gare multimodale</a></li>
+<li><a href="02-module-1-panorama-trading.html#11-microstructure--carnet-liquidité-sélection-adverse">1.1 Microstructure : carnet, liquidité, sélection adverse</a></li>
+<li><a href="02-module-1-panorama-trading.html#12-venues-modèles-dexécution-et-données-de-référence">1.2 Venues, modèles d&#x27;exécution et données de référence</a></li>
+<li><a href="02-module-1-panorama-trading.html#13-types-dordres-avancés-et-pièges">1.3 Types d&#x27;ordres avancés et pièges</a></li>
+<li><a href="02-module-1-panorama-trading.html#14-participants-et-cycle-de-vie-détaillé-dun-ordre">1.4 Participants et cycle de vie détaillé d&#x27;un ordre</a></li>
+<li><a href="02-module-1-panorama-trading.html#15-chaîne-tick-to-trade-latence-et-horloges">1.5 Chaîne tick-to-trade, latence et horloges</a></li>
+<li><a href="02-module-1-panorama-trading.html#16-régulation-tca-et-impact-de-marché">1.6 Régulation, TCA et impact de marché</a></li>
+<li><a href="02-module-1-panorama-trading.html#17-modèle-de-capacité-et-budget-de-latence">1.7 Modèle de capacité et budget de latence</a></li>
+<li><a href="02-module-1-panorama-trading.html#18-tp-1--modèle-de-flux-et-budget">1.8 TP 1 — Modèle de flux et budget</a></li>
+<li><a href="02-module-1-panorama-trading.html#-quiz">🧠 Quiz</a></li>
+<li><a href="02-module-1-panorama-trading.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-fix-sbe-itch.html">Module 2 — FIX, FIXT, SBE, ITCH et OUCH</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-fix-sbe-itch.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#-lanalogie-du-prof--la-lettre-recommandée-et-la-carte-perforée">🏠 L&#x27;analogie du prof : la lettre recommandée et la carte perforée</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#21-fix-et-fixt--anatomie-dun-message">2.1 FIX et FIXT : anatomie d&#x27;un message</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#22-machine-à-états-dune-session-fix">2.2 Machine à états d&#x27;une session FIX</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#23-séquences-gaps-resendrequest-et-possdupflag">2.3 Séquences, gaps, ResendRequest et PossDupFlag</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#24-sbe--schémas-versionnés-endianness-et-blocs">2.4 SBE : schémas versionnés, endianness et blocs</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#25-itch-et-ouch--types-de-messages-et-sémantique">2.5 ITCH et OUCH : types de messages et sémantique</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#26-parsing-défensif-et-validation">2.6 Parsing défensif et validation</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#27-sécurité-des-sessions-menaces-et-interopérabilité">2.7 Sécurité des sessions, menaces et interopérabilité</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#28-tp-2--construire-parser-et-valider-un-message-fix">2.8 TP 2 — Construire, parser et valider un message FIX</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 3 — Market data, multicast et carnets d&#x27;ordres</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--la-photo-et-les-avenants">🏠 L&#x27;analogie du prof : la photo et les avenants</a></li>
+<li><a href="#31-les-canaux-du-market-data">3.1 Les canaux du market data</a></li>
+<li><a href="#32-snapshots-et-incréments--la-mécanique-de-synchronisation">3.2 Snapshots et incréments : la mécanique de synchronisation</a></li>
+<li><a href="#33-multicast--adhésion-arbre-et-pertes">3.3 Multicast : adhésion, arbre et pertes</a></li>
+<li><a href="#34-conflation-profondeur-et-structures-de-carnet">3.4 Conflation, profondeur et structures de carnet</a></li>
+<li><a href="#35-séquences-gaps-et-récupération">3.5 Séquences, gaps et récupération</a></li>
+<li><a href="#36-qualité-fraîcheur-et-arbitrage-de-sources">3.6 Qualité, fraîcheur et arbitrage de sources</a></li>
+<li><a href="#37-tp-3--reconstruire-un-carnet-et-détecter-un-gap">3.7 TP 3 — Reconstruire un carnet et détecter un gap</a></li>
+<li><a href="#38-pièges-de-production">3.8 Pièges de production</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-order-entry-risk.html">Module 4 — Order entry, gateways et contrôles de risque</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-order-entry-risk.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-order-entry-risk.html#-lanalogie-du-prof--le-bon-de-commande-numéroté">🏭 L&#x27;analogie du prof : le bon de commande numéroté</a></li>
+<li><a href="05-module-4-order-entry-risk.html#41-le-chemin-dun-ordre--de-lintention-à-lexécution">4.1 Le chemin d&#x27;un ordre : de l&#x27;intention à l&#x27;exécution</a></li>
+<li><a href="05-module-4-order-entry-risk.html#42-cycle-de-vie-et-machine-détat-de-la-passerelle">4.2 Cycle de vie et machine d&#x27;état de la passerelle</a></li>
+<li><a href="05-module-4-order-entry-risk.html#43-identifiants-et-corrélation">4.3 Identifiants et corrélation</a></li>
+<li><a href="05-module-4-order-entry-risk.html#44-idempotence--cinq-étages-une-seule-règle">4.4 Idempotence : cinq étages, une seule règle</a></li>
+<li><a href="05-module-4-order-entry-risk.html#45-types-dordres-avancés-et-règles-de-rejet">4.5 Types d&#x27;ordres avancés et règles de rejet</a></li>
+<li><a href="05-module-4-order-entry-risk.html#46-contrôles-pré-trade--le-catalogue">4.6 Contrôles pré-trade : le catalogue</a></li>
+<li><a href="05-module-4-order-entry-risk.html#47-débit-fat-finger-et-crédit">4.7 Débit, fat finger et crédit</a></li>
+<li><a href="05-module-4-order-entry-risk.html#48-sécurité-de-la-passerelle">4.8 Sécurité de la passerelle</a></li>
+<li><a href="05-module-4-order-entry-risk.html#49-réconciliation-kill-switch-et-preuves">4.9 Réconciliation, kill switch et preuves</a></li>
+<li><a href="05-module-4-order-entry-risk.html#410-tp-4--chaîne-de-contrôles-pré-trade-idempotence-et-reprise">4.10 TP 4 — chaîne de contrôles pré-trade, idempotence et reprise</a></li>
+<li><a href="05-module-4-order-entry-risk.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="05-module-4-order-entry-risk.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-ticks-stockage.html">Module 5 — Ticks, stockage et rejeu : Parquet, Kafka et VWAP</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-ticks-stockage.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-ticks-stockage.html#-lanalogie-du-prof--lentrepôt-de-briques-horodatées">🏠 L&#x27;analogie du prof : l&#x27;entrepôt de briques horodatées</a></li>
+<li><a href="06-module-5-ticks-stockage.html#51-le-schéma-de-tick--explicite-typé-versionné">5.1 Le schéma de tick : explicite, typé, versionné</a></li>
+<li><a href="06-module-5-ticks-stockage.html#52-parquet--colonnaire-immutable-compressé">5.2 Parquet : colonnaire, immutable, compressé</a></li>
+<li><a href="06-module-5-ticks-stockage.html#53-partitionnement-formats-de-table-et-rétention">5.3 Partitionnement, formats de table et rétention</a></li>
+<li><a href="06-module-5-ticks-stockage.html#54-kafka--journal-clés-offsets-et-garanties">5.4 Kafka : journal, clés, offsets et garanties</a></li>
+<li><a href="06-module-5-ticks-stockage.html#55-rejeu-reproductibilité-et-qualité">5.5 Rejeu, reproductibilité et qualité</a></li>
+<li><a href="06-module-5-ticks-stockage.html#56-gouvernance--schéma-lineage-rétention-coût">5.6 Gouvernance : schéma, lineage, rétention, coût</a></li>
+<li><a href="06-module-5-ticks-stockage.html#57-tp-5--écrire-relire-et-agréger-des-ticks">5.7 TP 5 — Écrire, relire et agréger des ticks</a></li>
+<li><a href="06-module-5-ticks-stockage.html#58-pièges-de-production">5.8 Pièges de production</a></li>
+<li><a href="06-module-5-ticks-stockage.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="06-module-5-ticks-stockage.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-temps-latence.html">Module 6 — Temps et latence de bout en bout</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-temps-latence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-temps-latence.html#-lanalogie-du-prof--la-course-de-relais-et-ses-chronométreurs">🏠 L&#x27;analogie du prof : la course de relais et ses chronométreurs</a></li>
+<li><a href="07-module-6-temps-latence.html#61-décomposer-la-latence-sans-mélanger-les-horloges">6.1 Décomposer la latence sans mélanger les horloges</a></li>
+<li><a href="07-module-6-temps-latence.html#62-domaines-dhorloge-ptp-et-incertitude">6.2 Domaines d&#x27;horloge, PTP et incertitude</a></li>
+<li><a href="07-module-6-temps-latence.html#63-charge-ouverte-coordinated-omission-et-histogrammes">6.3 Charge ouverte, coordinated omission et histogrammes</a></li>
+<li><a href="07-module-6-temps-latence.html#64-warm-up-reproductibilité-et-protocole-de-test">6.4 Warm-up, reproductibilité et protocole de test</a></li>
+<li><a href="07-module-6-temps-latence.html#65-sli-slo-budget-derreur-et-capacité">6.5 SLI, SLO, budget d&#x27;erreur et capacité</a></li>
+<li><a href="07-module-6-temps-latence.html#66-tp-6--latence-tick-to-trade-de-bout-en-bout">6.6 TP 6 — latence tick-to-trade, de bout en bout</a></li>
+<li><a href="07-module-6-temps-latence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-temps-latence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-deploiement-exploitation.html">Module 7 — Déploiement et exploitation : promotion, fenêtres et rollback</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-deploiement-exploitation.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#-lanalogie-du-prof--la-checklist-avant-le-décollage">🏠 L&#x27;analogie du prof : la checklist avant le décollage</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#71-environnements-parité-et-promotion">7.1 Environnements, parité et promotion</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#72-configuration-versionnée-typée-et-validée">7.2 Configuration versionnée, typée et validée</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#73-secrets--coffre-rotation-et-moindre-exposition">7.3 Secrets : coffre, rotation et moindre exposition</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#74-changement-fenêtres-shadow-et-canary">7.4 Changement, fenêtres, shadow et canary</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#75-health-checks-critères-douverture-et-de-fermeture">7.5 Health checks, critères d&#x27;ouverture et de fermeture</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#76-observabilité-alertes-et-rollback">7.6 Observabilité, alertes et rollback</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#77-atelier-7--valider-un-plan-de-déploiement">7.7 Atelier 7 — Valider un plan de déploiement</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#78-pièges-de-production">7.8 Pièges de production</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-resilience-conformite.html">Module 8 — Résilience, incident et conformité</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-resilience-conformite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-resilience-conformite.html#-lanalogie-du-prof--laéroport-après-lorage">🏭 L&#x27;analogie du prof : l&#x27;aéroport après l&#x27;orage</a></li>
+<li><a href="09-module-8-resilience-conformite.html#81-taxonomie-des-défaillances-et-réponses-bornées">8.1 Taxonomie des défaillances et réponses bornées</a></li>
+<li><a href="09-module-8-resilience-conformite.html#82-reconnexion-resynchronisation-et-idempotence">8.2 Reconnexion, resynchronisation et idempotence</a></li>
+<li><a href="09-module-8-resilience-conformite.html#83-la-boucle-de-réponse-à-incident">8.3 La boucle de réponse à incident</a></li>
+<li><a href="09-module-8-resilience-conformite.html#84-réconciliation-preuves-et-conformité">8.4 Réconciliation, preuves et conformité</a></li>
+<li><a href="09-module-8-resilience-conformite.html#85-sévérité-chronologie-et-post-mortem">8.5 Sévérité, chronologie et post-mortem</a></li>
+<li><a href="09-module-8-resilience-conformite.html#86-atelier-8--qualifier-un-incident">8.6 Atelier 8 — qualifier un incident</a></li>
+<li><a href="09-module-8-resilience-conformite.html#87-cas--position-divergente-après-reconnexion">8.7 Cas — position divergente après reconnexion</a></li>
+<li><a href="09-module-8-resilience-conformite.html#88-lecture-pas-à-pas-et-dépannage">8.8 Lecture pas à pas et dépannage</a></li>
+<li><a href="09-module-8-resilience-conformite.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-resilience-conformite.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-module-9-securite-trading.html">Module 9 — Sécurité des systèmes de trading</a>
+<ul class="toc-sub">
+<li><a href="10-module-9-securite-trading.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="10-module-9-securite-trading.html#-lanalogie-du-prof--laéroport-international">🛫 L&#x27;analogie du prof : l&#x27;aéroport international</a></li>
+<li><a href="10-module-9-securite-trading.html#91-chemin-dun-ordre-et-frontières-de-confiance">9.1 Chemin d&#x27;un ordre et frontières de confiance</a></li>
+<li><a href="10-module-9-securite-trading.html#92-modèle-de-menace-et-scénarios-dattaque">9.2 Modèle de menace et scénarios d&#x27;attaque</a></li>
+<li><a href="10-module-9-securite-trading.html#93-sessions-identités-et-validation-des-messages">9.3 Sessions, identités et validation des messages</a></li>
+<li><a href="10-module-9-securite-trading.html#94-secrets-chiffrement-et-accès-durgence">9.4 Secrets, chiffrement et accès d&#x27;urgence</a></li>
+<li><a href="10-module-9-securite-trading.html#95-segmentation-moindre-privilège-et-sécurité-du-risk">9.5 Segmentation, moindre privilège et sécurité du risk</a></li>
+<li><a href="10-module-9-securite-trading.html#96-chaîne-dapprovisionnement-et-risque-fournisseur">9.6 Chaîne d&#x27;approvisionnement et risque fournisseur</a></li>
+<li><a href="10-module-9-securite-trading.html#97-détection-comportementale-corrélation-et-réponse">9.7 Détection comportementale, corrélation et réponse</a></li>
+<li><a href="10-module-9-securite-trading.html#98-atelier-9--auditer-une-configuration">9.8 Atelier 9 — auditer une configuration</a></li>
+<li><a href="10-module-9-securite-trading.html#99-cas--clé-de-session-exfiltrée">9.9 Cas — clé de session exfiltrée</a></li>
+<li><a href="10-module-9-securite-trading.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="10-module-9-securite-trading.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="11-module-10-projet-runbook.html">Module 10 — Projet réel et runbook</a>
+<ul class="toc-sub">
+<li><a href="11-module-10-projet-runbook.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="11-module-10-projet-runbook.html#-lanalogie-du-prof--lavion-et-son-dossier-de-navigabilité">🏭 L&#x27;analogie du prof : l&#x27;avion et son dossier de navigabilité</a></li>
+<li><a href="11-module-10-projet-runbook.html#101-architecture-contrats-et-décisions">10.1 Architecture, contrats et décisions</a></li>
+<li><a href="11-module-10-projet-runbook.html#102-critères-dacceptation-et-traçabilité">10.2 Critères d&#x27;acceptation et traçabilité</a></li>
+<li><a href="11-module-10-projet-runbook.html#103-coût-capacité-et-exploitation">10.3 Coût, capacité et exploitation</a></li>
+<li><a href="11-module-10-projet-runbook.html#104-rejeu-déterministe-et-données-de-référence">10.4 Rejeu déterministe et données de référence</a></li>
+<li><a href="11-module-10-projet-runbook.html#105-runbook--structure-diagnostic-et-commandes">10.5 Runbook : structure, diagnostic et commandes</a></li>
+<li><a href="11-module-10-projet-runbook.html#106-migration-cutover-et-décommissionnement">10.6 Migration, cutover et décommissionnement</a></li>
+<li><a href="11-module-10-projet-runbook.html#107-atelier-10--valider-les-preuves-finales">10.7 Atelier 10 — valider les preuves finales</a></li>
+<li><a href="11-module-10-projet-runbook.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="11-module-10-projet-runbook.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="12-examen-final.html">Examen final — Trading &amp; Market Data Infrastructure</a>
+<ul class="toc-sub">
+<li><a href="12-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="12-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="12-examen-final.html#-gestion-du-temps-et-méthode">🧭 Gestion du temps et méthode</a></li>
+<li><a href="12-examen-final.html#-grille-dévaluation">📊 Grille d&#x27;évaluation</a></li>
+<li><a href="12-examen-final.html#-barème-détaillé">📝 Barème détaillé</a></li>
+<li><a href="12-examen-final.html#-synthèse--ce-que-lexamen-évalue">✅ Synthèse — ce que l&#x27;examen évalue</a></li>
+</ul>
+</li>
+<li><a href="13-annexes.html">Annexes — Glossaire, checklists, aide-mémoire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="13-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="13-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="13-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="13-annexes.html#annexe-c--sources-et-standards">Annexe C — Sources et standards</a></li>
+<li><a href="13-annexes.html#annexe-d--aide-mémoire-messages-et-commandes">Annexe D — Aide-mémoire messages et commandes</a></li>
+<li><a href="13-annexes.html#annexe-e--corrigés-des-tp-ateliers-et-de-lexamen">Annexe E — Corrigés des TP, ateliers et de l&#x27;examen</a></li>
+<li><a href="13-annexes.html#-formulaire-de-poche">🧾 Formulaire de poche</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 3 — Market data, multicast et carnets d&#x27;ordres</span></p>
+<h1 id="module-3--market-data-multicast-et-carnets-dordres">Module 3 — Market data, multicast et carnets d'ordres</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--la-photo-et-les-avenants">🏠 L&#x27;analogie du prof : la photo et les avenants</a></li>
+<li><a href="#31-les-canaux-du-market-data">3.1 Les canaux du market data</a></li>
+<li><a href="#32-snapshots-et-incréments--la-mécanique-de-synchronisation">3.2 Snapshots et incréments : la mécanique de synchronisation</a></li>
+<li><a href="#33-multicast--adhésion-arbre-et-pertes">3.3 Multicast : adhésion, arbre et pertes</a></li>
+<li><a href="#34-conflation-profondeur-et-structures-de-carnet">3.4 Conflation, profondeur et structures de carnet</a></li>
+<li><a href="#35-séquences-gaps-et-récupération">3.5 Séquences, gaps et récupération</a></li>
+<li><a href="#36-qualité-fraîcheur-et-arbitrage-de-sources">3.6 Qualité, fraîcheur et arbitrage de sources</a></li>
+<li><a href="#37-tp-3--reconstruire-un-carnet-et-détecter-un-gap">3.7 TP 3 — Reconstruire un carnet et détecter un gap</a></li>
+<li><a href="#38-pièges-de-production">3.8 Pièges de production</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li></ul></details>
+<blockquote>
+<p><a href="03-module-2-fix-sbe-itch.html">← Module 2</a> · <a href="index.html">Index</a> · <a href="05-module-4-order-entry-risk.html">Module 4 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu sais lire un message ; tu vas maintenant reconstruire <strong>l'état du marché</strong>. Objectif : comprendre les canaux de market data (snapshots, incréments, trades, statuts, référentiel), gérer séquences, gaps, désordre et récupération, reconstruire un carnet d'ordres et décider quand il ne faut <strong>pas</strong> trader.</p>
+<p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 et 2 · <strong>TP associé</strong> : TP 3.</p>
+<hr>
+<h2 id="-lanalogie-du-prof--la-photo-et-les-avenants">🏠 L'analogie du prof : la photo et les avenants</h2>
+<p>Un carnet d'ordres n'est pas un fichier qu'on lit : c'est une <strong>photo qu'on reconstitue</strong>.</p>
+<ul>
+<li>Le <strong>snapshot</strong> est la <strong>photo complète</strong> du tableau à un instant précis, avec un numéro de séquence <code>S_snap</code> écrit au dos.</li>
+<li>Les <strong>incréments</strong> sont des <strong>avenants</strong> numérotés : <code>101</code> ajoute une ligne, <code>102</code> modifie une quantité, <code>103</code> efface. Il faut les appliquer dans l'ordre exact, sans en sauter un ni en appliquer deux fois.</li>
+<li>Si l'avenant <code>103</code> manque, tu as un <strong>gap</strong>. Tu peux avoir l'impression que le tableau est lisible, mais <strong>il est faux</strong>. La seule réponse honnête : marquer <code>INCOMPLET</code>, mettre les avenants suivants de côté, demander une nouvelle photo ou rejouer le journal.</li>
+</ul>
+<p>Et comme le marché bouge en continu, même une photo exacte peut être <strong>périmée</strong>. Un carnet juste mais vieux de deux secondes ne vaut rien pour décider maintenant.</p>
+<blockquote>
+<p>💡 <strong>Idée clé</strong> : un message valide n'est pas un état valide. Un état explicitement incomplet vaut toujours mieux qu'un état silencieusement faux.</p>
+</blockquote>
+<hr>
+<h2 id="31-les-canaux-du-market-data">3.1 Les canaux du market data</h2>
+<p>Un flux de production n'est pas un tuyau unique : il combine plusieurs canaux, avec des cadences et des sémantiques différentes.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Canal</th>
+<th>Contenu</th>
+<th>Cadence</th>
+<th>Usage critique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Snapshot initial</strong></td>
+<td>État complet du carnet, statuts, références</td>
+<td>À la demande ou périodique</td>
+<td>Amorçage, récupération</td>
+</tr>
+<tr>
+<td><strong>Incréments L2</strong></td>
+<td>Meilleures limites, niveaux agrégés</td>
+<td>Événementiel</td>
+<td>Top-of-book, profondeur agrégée</td>
+</tr>
+<tr>
+<td><strong>Incréments MBO</strong></td>
+<td>Ajout, modification, suppression d'ordres individuels</td>
+<td>Événementiel</td>
+<td>File d'attente, microstructure</td>
+</tr>
+<tr>
+<td><strong>Trades / exécutions</strong></td>
+<td>Prix, quantité, côté agresseur, identifiants</td>
+<td>Événementiel</td>
+<td>VWAP, TCA, marquage</td>
+</tr>
+<tr>
+<td><strong>Statuts de session</strong></td>
+<td>Ouverture, pause, reprise, halt, clôture</td>
+<td>Rare</td>
+<td>Décision d'envoi, purge des ordres</td>
+</tr>
+<tr>
+<td><strong>Données de référence</strong></td>
+<td>Symbole, tick size, lot, devise, calendrier</td>
+<td>Journalière / à chaud</td>
+<td>Validation des ordres</td>
+</tr>
+<tr>
+<td><strong>Indices, news</strong></td>
+<td>VWAP, cours de référence, annonces</td>
+<td>Périodique / ad hoc</td>
+<td>Contexte, risque</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les protocoles varient : <strong>FIX</strong> pour les snapshots et flux lents, <strong>SBE</strong> pour les flux binaires à schéma, <strong>ITCH</strong> ou propriétaire pour le multicast, <strong>WebSocket/HTTP</strong> pour les dashboards. Un WebSocket pratique pour un écran n'est pas adapté au chemin de décision latence-sensible. Le choix dépend aussi du <strong>droit de redistribution</strong>, du <strong>SLA</strong> et de la <strong>capacité de rejeu</strong>.</p>
+<hr>
+<h2 id="32-snapshots-et-incréments--la-mécanique-de-synchronisation">3.2 Snapshots et incréments : la mécanique de synchronisation</h2>
+<pre class="mermaid">flowchart LR
+    S[&quot;Snapshot&lt;br/&gt;seq = 100&quot;] --&gt; B[&quot;Buffer d&#x27;incréments&lt;br/&gt;101, 102, 104...&quot;]
+    I[&quot;Flux d&#x27;incréments&quot;] --&gt; B
+    B --&gt; F{&quot;Séquence attendue ?&quot;}
+    F --&gt;|&quot;101, 102 OK&quot;| A[&quot;Carnet appliqué&lt;br/&gt;seq = 102&quot;]
+    F --&gt;|&quot;104 manque 103&quot;| G[&quot;GAP : carnet&lt;br/&gt;INCOMPLET&quot;]
+    G --&gt; R[&quot;Demander un nouveau&lt;br/&gt;snapshot ou rejouer&quot;]
+    R --&gt; S
+    style F fill:#eef8f8,stroke:#0e7c86
+    style G fill:#fdecec,stroke:#b91c1c</pre>
+<p>📐 <strong><a href="diagrams/market-data-carnets.svg">Schéma : snapshot, incréments, gap et reconstruction du carnet</a></strong></p>
+<p>La procédure correcte, dans l'ordre :</p>
+<ol>
+<li><strong>S'abonner d'abord aux incréments</strong> (ou les bufferiser localement) <strong>avant</strong> de demander le snapshot : sinon les messages émis entre la photo et l'abonnement sont perdus.</li>
+<li><strong>Recevoir le snapshot</strong> avec son numéro de séquence <code>S_snap</code> et l'état des statuts.</li>
+<li><strong>Bufferiser</strong> les incréments reçus pendant le transfert, <strong>écarter</strong> ceux de séquence ≤ <code>S_snap</code> (déjà inclus) et appliquer strictement à partir de <code>S_snap + 1</code>.</li>
+<li><strong>Détecter le trou</strong> entre <code>S_snap</code> et le premier incrément bufferisé : si le snapshot ne couvre pas la séquence attendue, il est périmé ou le flux a un gap → recommencer ou demander un nouveau snapshot.</li>
+<li><strong>Valider</strong> l'état obtenu : spread non croisé, quantités positives, niveaux cohérents, nombre d'ordres ou checksum si fourni.</li>
+<li><strong>Basculer atomiquement</strong> le carnet reconstruit vers les consommateurs, sans jamais exposer un état intermédiaire.</li>
+</ol>
+<p>Les pièges classiques : snapshot <strong>partiellement appliqué</strong> exposé aux stratégies, snapshot plus ancien que le premier incrément, incrément appliqué deux fois après bascule, changement de session qui invalide les séquences. Le snapshot doit être <strong>versionné</strong> et <strong>immuable</strong> pendant la reconstruction ; toute mise à jour pendant ce temps va dans le buffer.</p>
+<p>Le <strong>snapshot de secours</strong> (snapshot plus ancien + replay du journal) est souvent plus rapide et plus fiable qu'un snapshot à chaud en pleine rafale. Conserve un journal local des incréments avec leurs séquences et sache jusqu'où tu peux rejouer.</p>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : un snapshot sans numérotation exploitable est difficile à valider. Préfère les venues qui fournissent une séquence de référence ou un identifiant de vue.</p>
+</blockquote>
+<hr>
+<h2 id="33-multicast--adhésion-arbre-et-pertes">3.3 Multicast : adhésion, arbre et pertes</h2>
+<p>Le <strong>multicast IP</strong> diffuse un paquet d'une source vers un groupe d'abonnés. L'adhésion se fait par <strong>IGMP</strong> côté hôte (MLD en IPv6) et <strong>PIM</strong> dans le réseau ; l'arbre de distribution ne duplique que vers les branches où des récepteurs se sont inscrits. L'émetteur économise de la bande passante, mais l'abonné hérite de problèmes spécifiques :</p>
+<ul>
+<li><strong>Perte de paquets</strong> : UDP ne retransmet pas. Une perte crée un gap de séquence, parfois plusieurs messages dans le même paquet ou dans une rafale.</li>
+<li><strong>Désordre</strong> : chemins multiples, réplication ou équilibrage peuvent livrer hors ordre ; le récepteur bufferise par séquence.</li>
+<li><strong>Duplication</strong> : un paquet peut arriver deux fois (redondance réseau, retransmission applicative) ; il faut dédupliquer.</li>
+<li><strong>Arrivée tardive</strong> : un abonné qui rejoint le groupe ne reçoit pas l'historique ; il lui faut un snapshot.</li>
+<li><strong>MTU et fragmentation</strong> : un message plus grand que la MTU est fragmenté au niveau IP ; perdre un fragment perd tout le datagramme. Messages bornés et taille maximale testée.</li>
+<li><strong>Buffer socket et ring NIC</strong> : un consommateur trop lent fait déborder le buffer noyau ou le ring ; les paquets disparaissent silencieusement. Surveille les drops, ajuste buffers, queues et affinité CPU.</li>
+</ul>
+<p>Face à cela, le <strong>TCP</strong> simplifie la fiabilité et l'ordre, mais ajoute sessions, acquittements et latence. Le choix dépend de la venue et du contrat.</p>
+<p>Pour l'<strong>observabilité</strong>, instrumente : paquets par flux, gaps par séquence, drops NIC/socket, latence de réception, débit par canal. Un flux multicast sans métriques de perte est ingérable : tu ne verras le problème que quand un carnet sera faux.</p>
+<pre class="mermaid">flowchart TD
+    V[&quot;Venue&lt;br/&gt;émetteur multicast&quot;] --&gt; R[&quot;Réseau PIM&lt;br/&gt;arbre de distribution&quot;]
+    R --&gt; A[&quot;Abonné A&lt;br/&gt;IGMP join&quot;]
+    R --&gt; B[&quot;Abonné B&lt;br/&gt;IGMP join&quot;]
+    R --&gt; C[&quot;Abonné C&lt;br/&gt;IGMP join&quot;]
+    A --&gt; D[&quot;Gap / doublon&lt;br/&gt;désordre possible&quot;]
+    D --&gt; E[&quot;Buffer par séquence&lt;br/&gt;+ détection gap&quot;]
+    E --&gt; F[&quot;Carnet sain&lt;br/&gt;ou INCOMPLET&quot;]
+    style D fill:#fff7e8,stroke:#9a5b06
+    style F fill:#e8f7f1,stroke:#047857</pre>
+<hr>
+<h2 id="34-conflation-profondeur-et-structures-de-carnet">3.4 Conflation, profondeur et structures de carnet</h2>
+<p>La <strong>conflation</strong> garde seulement la dernière valeur d'un symbole ou d'un niveau pendant une fenêtre au lieu de transmettre chaque mise à jour. Elle réduit bande passante et CPU, mais <strong>perd de l'information</strong> : trades intermédiaires, ordre des mises à jour, variations de profondeur. Une conflation à 10 ms peut suffire à un dashboard ; elle est inacceptable pour du market making ou un calcul de file d'attente.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Vue</th>
+<th>Contenu</th>
+<th>Avantage</th>
+<th>Limite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Top-of-book</strong></td>
+<td>Meilleur bid/ask et quantités</td>
+<td>Peu coûteux</td>
+<td>Insuffisant pour la liquidité réelle</td>
+</tr>
+<tr>
+<td><strong>L2 agrégé</strong></td>
+<td>Niveaux de prix → quantité totale</td>
+<td>Compact, routage, profondeur</td>
+<td>Ne dit pas combien d'ordres ni leur âge</td>
+</tr>
+<tr>
+<td><strong>MBO</strong></td>
+<td>Chaque ordre individuel, priorité d'arrivée</td>
+<td>File d'attente, simulation, microstructure</td>
+<td>Très volumineux, sensible aux gaps</td>
+</tr>
+</tbody>
+</table></div>
+<p>La conflation doit être <strong>déclarée dans le contrat de données</strong> : fenêtre, clé, politique en rafale, timestamp conservé (dernier événement ou début de fenêtre), impact sur les séquences. Ne mélange jamais messages conflátés et exécutions dans un même VWAP sans documenter la source.</p>
+<h3 id="algorithme-l2-et-mbo">Algorithme L2 et MBO</h3>
+<p>Un carnet <strong>L2</strong> se représente par deux dictionnaires <code>prix → quantité</code> (bid et ask). En Python, l'accès est O(1) mais le meilleur niveau exige un tri O(n log n) ou une structure triée ; en C++/Rust, une carte ordonnée ou un tas indexé donne O(log n) ou O(1) amorti.</p>
+<p>Un carnet <strong>MBO</strong> ajoute une table <code>order_id → (prix, côté, quantité, priorité, timestamp)</code> et des index par prix. Chaque <code>add</code>, <code>modify</code>, <code>delete</code>, <code>execute</code> est validé : <code>delete</code> sur un ordre inconnu, <code>execute</code> supérieur à la quantité restante, <code>add</code> avec un identifiant déjà présent sont des <strong>signaux d'incohérence</strong>. Pour la file d'attente, l'ordre d'arrivée au même prix doit être préservé : un agrégat L2 ne le permet pas.</p>
+<p>Erreurs classiques :</p>
+<ul>
+<li><strong>flottants</strong> pour les prix (arrondis, égalités fausses) → entiers en ticks ou décimaux exacts ;</li>
+<li>oublier de supprimer un niveau quand la quantité tombe à <strong>zéro</strong> ;</li>
+<li>appliquer un <code>modify</code> comme suppression/insertion et <strong>perdre la priorité</strong> ;</li>
+<li>mélanger les unités (centimes vs unités, ticks vs prix) ;</li>
+<li>exposer une référence mutable sans <strong>isolation</strong> aux consommateurs.</li>
+</ul>
+<hr>
+<h2 id="35-séquences-gaps-et-récupération">3.5 Séquences, gaps et récupération</h2>
+<p>La <strong>latence de market data</strong> inclut propagation, réception, décodage, mise à jour du carnet et publication interne. La <strong>fraîcheur</strong> compte autant : un message tardif appliqué après une décision produit un ordre sur un prix obsolète. Ajoute un timestamp <strong>venue</strong>, un timestamp <strong>réception</strong> et un timestamp <strong>application</strong>, et compare-les.</p>
+<h3 id="matrice-de-décision-face-à-une-anomalie-de-séquence">Matrice de décision face à une anomalie de séquence</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Diagnostic probable</th>
+<th>Action immédiate</th>
+<th>Action de fond</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gap de 1 à quelques séquences</td>
+<td>Perte UDP ou rafale</td>
+<td>Bufferiser, demander resend/snapshot</td>
+<td>Surveiller taux de perte, ring NIC, arbre multicast</td>
+</tr>
+<tr>
+<td>Gap large ou croissant</td>
+<td>Session désynchronisée, source changée, arrêt/reprise</td>
+<td>Marquer le carnet <strong>indisponible</strong>, couper la décision</td>
+<td>Resynchroniser par snapshot, vérifier source et logs</td>
+</tr>
+<tr>
+<td>Message dupliqué</td>
+<td>Redondance réseau ou rejeu</td>
+<td>Ignorer si déjà appliqué (cache de séquences)</td>
+<td>Corriger topologie ou politique de rejeu</td>
+</tr>
+<tr>
+<td>Message hors ordre</td>
+<td>Chemins multiples ou jitter</td>
+<td>Buffer borné par séquence, timeout de réassemblage</td>
+<td>Investiguer QoS, réplication, désordre</td>
+</tr>
+<tr>
+<td>Séquence qui recule</td>
+<td>Reset de session ou bascule de source</td>
+<td>Bloquer les décisions, ne pas écraser l'état</td>
+<td>Reconstruire depuis snapshot, alerter</td>
+</tr>
+<tr>
+<td>Snapshot de séquence antérieure</td>
+<td>Snapshot périmé</td>
+<td>Demander un nouveau snapshot, garder le buffer</td>
+<td>Automatiser la validation de séquence</td>
+</tr>
+<tr>
+<td>Timestamp futur ou très ancien</td>
+<td>Horloge non synchronisée ou source suspecte</td>
+<td>Quarantaine, alerte</td>
+<td>Corriger PTP/NTP, surveiller dérive et saut</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; OK: snapshot + incréments appliqués
+    OK --&gt; BUFFERING: message hors ordre
+    OK --&gt; INCOMPLET: gap de séquence
+    BUFFERING --&gt; OK: trou comblé dans le timeout
+    BUFFERING --&gt; INCOMPLET: timeout
+    INCOMPLET --&gt; RECOVERING: demande snapshot / replay
+    RECOVERING --&gt; OK: nouvelle base validée et bascule atomique
+    INCOMPLET --&gt; UNAVAILABLE: récupération échouée
+    UNAVAILABLE --&gt; RECOVERING: nouvelle tentative
+    OK --&gt; UNAVAILABLE: fraîcheur dépassée</pre>
+<p>La règle d'or : une anomalie de séquence n'est <strong>jamais</strong> « auto-réparée » par un <code>try/except</code> silencieux. L'état du carnet porte un <strong>statut de santé</strong> (<code>ok</code>, <code>buffering</code>, <code>recovering</code>, <code>unavailable</code>) et une <strong>raison</strong>, consultables par les consommateurs. La stratégie vérifie ce statut avant de décider ; à défaut, le risque ou le moteur d'exécution refuse d'envoyer sur un carnet non sain.</p>
+<hr>
+<h2 id="36-qualité-fraîcheur-et-arbitrage-de-sources">3.6 Qualité, fraîcheur et arbitrage de sources</h2>
+<p>La qualité se mesure à quatre niveaux :</p>
+<ul>
+<li><strong>Ingestion</strong> : taux de messages invalides, erreurs de parsing, gaps, doublons, hors bornes.</li>
+<li><strong>État</strong> : carnet croisé (best bid ≥ best ask), spread négatif, quantité nulle ou négative, profondeur aberrante, ordre orphelin.</li>
+<li><strong>Fraîcheur</strong> : âge du dernier message par symbole, retard vs horodatage venue, dérive entre flux.</li>
+<li><strong>Disponibilité</strong> : temps passé en <code>unavailable</code>, temps de récupération, nombre de bascules de source.</li>
+</ul>
+<p>Définis des <strong>SLO</strong> explicites : par exemple ≥ 99,9 % du temps un carnet sain par symbole liquide, récupération d'un gap en moins de 500 ms, taux de messages invalides &lt; 10⁻⁶, âge p99 &lt; 100 ms. Un dashboard qui n'affiche que le débit moyen masque les gaps et les carnets croisés.</p>
+<h3 id="lâge-actionnable">L'âge actionnable</h3>
+<p>Chaque événement devrait porter : timestamp <strong>venue</strong> (source), timestamp <strong>réception</strong> (NIC ou application), timestamp <strong>application</strong> (mise à jour du carnet) et, si possible, timestamp de <strong>publication</strong> interne. Quatre temps qui permettent de calculer latence de transport, latence de traitement, âge au moment de la décision et délai de bout en bout.</p>
+<p>L'<strong>âge actionnable</strong> est l'écart entre le dernier événement reçu pour un symbole et l'instant présent (ou de décision). Un âge élevé peut être normal sur un symbole peu liquide : il faut une politique <strong>par symbole et par régime de marché</strong>, avec seuils d'alerte et de blocage. Compare aussi l'âge du carnet à la vitesse du marché : si le prix bouge plus vite que ton temps de traitement, ton carnet est structurellement en retard même s'il est « à jour » à quelques millisecondes près.</p>
+<h3 id="arbitrage-entre-sources-a-et-b">Arbitrage entre sources A et B</h3>
+<p>De nombreuses plateformes reçoivent le même marché par deux sources (deux lignes, deux fournisseurs, primaire + secours). Une politique robuste combine :</p>
+<ul>
+<li><strong>santé</strong> : fraîcheur, gaps, débit, erreurs de parsing ;</li>
+<li><strong>cohérence</strong> : comparaison des meilleures limites, séquences, trades ;</li>
+<li><strong>hystérésis</strong> : ne pas basculer pour un écart transitoire d'un message ;</li>
+<li><strong>hystérésis de retour</strong> : attendre une stabilité avant de revenir à la source primaire ;</li>
+<li><strong>journalisation</strong> de chaque bascule avec sa cause et l'état des deux sources.</li>
+</ul>
+<p>Une bascule trop sensible oscille ; une bascule trop lente laisse la stratégie sur une source morte. Deux sources peuvent différer <strong>légitimement</strong> (latence, conflation, périmètre, session). Si elles divergent durablement, <strong>ne mélange pas leurs incréments</strong> : choisis une source et marque l'autre comme non fiable. Un état <strong>dégradé</strong> explicite vaut mieux qu'un carnet construit sur deux histoires incohérentes.</p>
+<blockquote>
+<p>🏦 <strong>En production</strong> : un moteur de carnet valide avant d'appliquer chaque incrément — numéro attendu, version de schéma, prix entiers, quantités positives, cohérence croisée. En cas de gap : bascule sur la source B, demande de snapshot, ou marque le symbole <strong>non tradable</strong>. Snapshots et incréments sont journalisés avec leur séquence pour le rejeu exact et l'analyse post-incident.</p>
+</blockquote>
+<hr>
+<h2 id="37-tp-3--reconstruire-un-carnet-et-détecter-un-gap">3.7 TP 3 — Reconstruire un carnet et détecter un gap</h2>
+<p><strong>Objectif</strong> : appliquer des événements synthétiques, calculer best bid/ask et spread, puis détecter un trou de séquence.</p>
+<pre><code class="language-python">from __future__ import annotations
+
+events = [
+    {&quot;seq&quot;: 1, &quot;action&quot;: &quot;add&quot;, &quot;side&quot;: &quot;B&quot;, &quot;price_cents&quot;: 10010, &quot;qty&quot;: 100},
+    {&quot;seq&quot;: 2, &quot;action&quot;: &quot;add&quot;, &quot;side&quot;: &quot;S&quot;, &quot;price_cents&quot;: 10030, &quot;qty&quot;: 120},
+    {&quot;seq&quot;: 3, &quot;action&quot;: &quot;add&quot;, &quot;side&quot;: &quot;B&quot;, &quot;price_cents&quot;: 10000, &quot;qty&quot;: 200},
+    {&quot;seq&quot;: 4, &quot;action&quot;: &quot;update&quot;, &quot;side&quot;: &quot;B&quot;, &quot;price_cents&quot;: 10010, &quot;qty&quot;: 150},
+    {&quot;seq&quot;: 5, &quot;action&quot;: &quot;delete&quot;, &quot;side&quot;: &quot;S&quot;, &quot;price_cents&quot;: 10030, &quot;qty&quot;: 0},
+    {&quot;seq&quot;: 6, &quot;action&quot;: &quot;add&quot;, &quot;side&quot;: &quot;S&quot;, &quot;price_cents&quot;: 10050, &quot;qty&quot;: 90},
+    {&quot;seq&quot;: 8, &quot;action&quot;: &quot;add&quot;, &quot;side&quot;: &quot;S&quot;, &quot;price_cents&quot;: 10040, &quot;qty&quot;: 80},
+]
+book: dict[str, dict[int, int]] = {&quot;B&quot;: {}, &quot;S&quot;: {}}
+last_seq = 0
+gap = None
+for event in events:
+    if event[&quot;seq&quot;] != last_seq + 1:
+        gap = (last_seq + 1, event[&quot;seq&quot;] - 1)
+        break
+    side = book[event[&quot;side&quot;]]
+    price = event[&quot;price_cents&quot;]
+    if event[&quot;action&quot;] == &quot;delete&quot; or event[&quot;qty&quot;] == 0:
+        side.pop(price, None)
+    else:
+        side[price] = event[&quot;qty&quot;]
+    last_seq = event[&quot;seq&quot;]
+best_bid = max(book[&quot;B&quot;]) if book[&quot;B&quot;] else None
+best_ask = min(book[&quot;S&quot;]) if book[&quot;S&quot;] else None
+spread = best_ask - best_bid if best_bid is not None and best_ask is not None else None
+print(f&quot;best_bid={best_bid} best_ask={best_ask} spread_cents={spread}&quot;)
+print(f&quot;niveaux_bid={sorted(book['B'].items(), reverse=True)}&quot;)
+print(f&quot;niveaux_ask={sorted(book['S'].items())}&quot;)
+print(f&quot;gap={gap} etat={'INCOMPLET' if gap else 'OK'}&quot;)
+</code></pre>
+<p><strong>Résultat attendu</strong> :</p>
+<pre><code class="language-text">best_bid=10010 best_ask=10050 spread_cents=40
+niveaux_bid=[(10010, 150), (10000, 200)]
+niveaux_ask=[(10050, 90)]
+gap=(7, 7) etat=INCOMPLET
+</code></pre>
+<p>Le gap est détecté avant d'appliquer l'événement 8 ; le carnet ne doit pas être utilisé pour décider.</p>
+<h3 id="travail-demandé">Travail demandé</h3>
+<ol>
+<li>Pourquoi marquer le carnet incomplet après un gap ? Que doit faire le consommateur ?</li>
+<li>Ajouter un message de trade et un message de statut de session, sans les confondre avec des ordres.</li>
+<li>Un prix encodé en flottant rend deux niveaux « égaux » à tort. Expliquer et corriger.</li>
+<li>Le flux arrive dans le désordre : quelles stratégies de buffer, de séquence et de timeout ?</li>
+<li>Comment mesurer la fraîcheur et alerter si le marché bouge plus vite que le traitement ?</li>
+</ol>
+<h3 id="complément--mbo-exécution-partielle-et-incohérence">Complément — MBO, exécution partielle et incohérence</h3>
+<pre><code class="language-python">from __future__ import annotations
+
+orders: dict[str, dict[str, int | str]] = {
+    &quot;O1&quot;: {&quot;side&quot;: &quot;B&quot;, &quot;price&quot;: 10_010, &quot;qty&quot;: 100},
+    &quot;O2&quot;: {&quot;side&quot;: &quot;S&quot;, &quot;price&quot;: 10_030, &quot;qty&quot;: 120},
+}
+last_seq = 10
+buffer: list[dict] = [
+    {&quot;seq&quot;: 11, &quot;action&quot;: &quot;add&quot;, &quot;id&quot;: &quot;O3&quot;, &quot;side&quot;: &quot;S&quot;, &quot;price&quot;: 10_040, &quot;qty&quot;: 50},
+    {&quot;seq&quot;: 12, &quot;action&quot;: &quot;execute&quot;, &quot;id&quot;: &quot;O2&quot;, &quot;qty&quot;: 30},
+    {&quot;seq&quot;: 13, &quot;action&quot;: &quot;add&quot;, &quot;id&quot;: &quot;O4&quot;, &quot;side&quot;: &quot;B&quot;, &quot;price&quot;: 10_010, &quot;qty&quot;: 80},
+    {&quot;seq&quot;: 15, &quot;action&quot;: &quot;add&quot;, &quot;id&quot;: &quot;O5&quot;, &quot;side&quot;: &quot;S&quot;, &quot;price&quot;: 10_020, &quot;qty&quot;: 40},
+]
+gap = None
+for event in buffer:
+    if event[&quot;seq&quot;] != last_seq + 1:
+        gap = (last_seq + 1, event[&quot;seq&quot;] - 1)
+        break
+    action = event[&quot;action&quot;]
+    if action == &quot;add&quot;:
+        orders[event[&quot;id&quot;]] = {
+            &quot;side&quot;: event[&quot;side&quot;],
+            &quot;price&quot;: event[&quot;price&quot;],
+            &quot;qty&quot;: event[&quot;qty&quot;],
+        }
+    elif action == &quot;execute&quot;:
+        orders[event[&quot;id&quot;]][&quot;qty&quot;] -= event[&quot;qty&quot;]
+        if orders[event[&quot;id&quot;]][&quot;qty&quot;] == 0:
+            del orders[event[&quot;id&quot;]]
+    last_seq = event[&quot;seq&quot;]
+
+levels: dict[str, dict[int, int]] = {&quot;B&quot;: {}, &quot;S&quot;: {}}
+for order in orders.values():
+    side = str(order[&quot;side&quot;])
+    price = int(order[&quot;price&quot;])
+    levels[side][price] = levels[side].get(price, 0) + int(order[&quot;qty&quot;])
+best_bid = max(levels[&quot;B&quot;]) if levels[&quot;B&quot;] else None
+best_ask = min(levels[&quot;S&quot;]) if levels[&quot;S&quot;] else None
+crossed = best_bid is not None and best_ask is not None and best_bid &gt;= best_ask
+print(f&quot;ordres={sorted(orders)} niveaux_bid={sorted(levels['B'].items(), reverse=True)}&quot;)
+print(f&quot;niveaux_ask={sorted(levels['S'].items())}&quot;)
+print(f&quot;gap={gap} carnet_croise={crossed} etat={'INCOMPLET' if gap else 'OK'}&quot;)
+</code></pre>
+<p>L'exécution partielle de <code>O2</code> réduit sa quantité restante sans supprimer l'ordre ; <code>O4</code> s'agrège à <code>10 010</code> avec <code>O1</code>. Le trou <code>(14, 14)</code> est détecté avant <code>seq=15</code> ; le carnet est marqué incomplet et ne doit pas être utilisé, même si les niveaux affichés semblent plausibles. Si <code>best_bid &gt;= best_ask</code>, c'est une <strong>incohérence critique</strong> (gap, ordre croisé autorisé par la venue, ou bug) : alerter et bloquer la décision.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Ce qu'elle fait</th>
+<th>Attendu</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initialisation</td>
+<td>Applique le snapshot avec sa séquence</td>
+<td>Carnet avec bids/asks triés</td>
+<td>Démarrer sur un incrément sans snapshot</td>
+</tr>
+<tr>
+<td>Incréments</td>
+<td>Ajoute, modifie, supprime au numéro attendu</td>
+<td>Best bid <code>10010</code>, ask <code>10050</code>, spread <code>40</code></td>
+<td>Appliquer avant de vérifier la séquence</td>
+</tr>
+<tr>
+<td>Gap</td>
+<td>Compare reçu vs attendu avant d'appliquer</td>
+<td><code>gap=(7, 7) etat=INCOMPLET</code></td>
+<td>Appliquer l'événement 8 malgré le gap</td>
+</tr>
+<tr>
+<td>Meilleures limites</td>
+<td>Prend le meilleur prix de chaque côté</td>
+<td>Bid <code>[(10010, 150), (10000, 200)]</code>, ask <code>[(10050, 90)]</code></td>
+<td>Côté vide non géré, tri inversé</td>
+</tr>
+<tr>
+<td>Décision</td>
+<td>Interdit de décider sur un carnet incomplet</td>
+<td>État incomplet signalé</td>
+<td>Trader parce que le prix « semble » cohérent</td>
+</tr>
+<tr>
+<td>MBO</td>
+<td>Exécution partielle, agrégation par niveau</td>
+<td>Quantités restantes cohérentes, ordre supprimé à zéro</td>
+<td>Confondre MBP et MBO</td>
+</tr>
+<tr>
+<td>Cohérence</td>
+<td>Détecte croisement, quantité négative, prix hors tick</td>
+<td>Anomalie signalée et quarantaine</td>
+<td>Corriger le carnet sans corriger la source</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Dépannage</strong> : carnet vide → snapshot manquant, mauvaise séquence initiale, côté inversé, prix mal parsé. Gap récurrent → perte multicast, buffer trop petit, filtre incorrect, session désynchronisée. Meilleure limite fausse → niveau supprimé non retiré, mise à jour au mauvais prix ou doublon.</p>
+<hr>
+<h2 id="38-pièges-de-production">3.8 Pièges de production</h2>
+<ul>
+<li><strong>Appliquer un incrément après un gap</strong> parce que « les niveaux ont l'air normaux » : c'est la façon la plus sûre de coter sur un carnet faux.</li>
+<li><strong>Prix en flottants</strong> : arrondis, égalités fausses, agrégations inexactes. Entiers en ticks ou décimaux exacts.</li>
+<li><strong>Snapshot partiel exposé</strong> : bascule atomique obligatoire, ou les stratégies voient un état intermédiaire.</li>
+<li><strong>Oublier le statut <code>INCOMPLET</code></strong> : un carnet faux mais silencieux est pire qu'un carnet indisponible.</li>
+<li><strong>Flux multicast sans métriques de perte</strong> : drops NIC/socket et gaps invisibles jusqu'à l'incident de trading.</li>
+<li><strong>Mélanger deux sources divergentes</strong> dans le même carnet : deux histoires incohérentes produisent un état qui n'existe nulle part.</li>
+<li><strong>Conflation non déclarée</strong> : comparer un VWAP confláté à un VWAP d'exécutions fausse le TCA.</li>
+<li><strong>Ignorer les règles de marché</strong> : bandes de prix, disjoncteurs et halts changent la sémantique du carnet et des ordres ; intègre-les au risque et aux tests.</li>
+<li><strong>Rester sur un carnet périmé</strong> : l'âge actionnable fait partie de la qualité ; un carnet juste mais vieux n'est pas tradable.</li>
+</ul>
+<hr>
+<h2 id="-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</h2>
+<p><strong>1.</strong> Quelle différence entre snapshot et incrément ? Pourquoi faut-il les deux ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Le snapshot est une <strong>photo complète</strong> du carnet à une séquence <code>S_snap</code> ; l'incrément décrit <strong>un changement</strong> (ajout, modification, suppression, trade) numéroté. Le snapshot donne un point de départ cohérent ; les incréments maintiennent l'état à jour. Sans snapshot initial, un carnet reconstruit uniquement sur des incréments est incomplet ; sans incréments, le snapshot est périmé dès qu'il est reçu.</p>
+</details>
+<p><strong>2.</strong> Pourquoi la séquence est-elle aussi importante que le contenu du message ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce qu'un message valide peut être appliqué dans le mauvais ordre, deux fois, ou manquer. La séquence permet de détecter un <strong>gap</strong>, un <strong>doublon</strong>, un <strong>désordre</strong> ou une <strong>séquence qui recule</strong> (reset de session). Sans elle, tu appliques des incréments plausibles mais tu ne sais pas si l'état est complet ; un carnet faux reste silencieux.</p>
+</details>
+<p><strong>3.</strong> Quels risques le multicast présente-t-il pour la récupération ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>UDP ne retransmet pas : pertes et gaps ; chemins multiples : désordre ; redondance : doublons ; arrivée tardive : pas d'historique, il faut un snapshot ; fragmentation MTU : un fragment perdu perd tout le datagramme ; buffer socket ou ring NIC trop petit : drops silencieux quand le consommateur est lent. Chaque cas exige détection par séquence et métriques, puis buffer/rejeu/snapshot.</p>
+</details>
+<p><strong>4.</strong> Pourquoi faut-il éviter les flottants pour les prix, et que privilégier ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Un flottant binaire ne représente pas exactement les décimales : deux prix censément égaux peuvent différer, les additions accumulent des arrondis et un niveau peut ne pas être supprimé ou être mal comparé. On utilise des <strong>entiers en ticks</strong> (ou en unité mineure comme les centimes) avec un <code>tick_size</code> documenté, ou des décimaux exacts sérialisés en entier/chaîne. L'unité est normalisée à l'ingestion.</p>
+</details>
+<p><strong>5.</strong> Que doit faire un consommateur face à un gap non récupérable ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Marquer le carnet <strong>incomplet/indisponible</strong> avec la raison, bufferiser les messages suivants, cesser de décider sur ce symbole et alerter. Il peut demander un nouveau snapshot, rejouer depuis un journal local, ou basculer sur une source B selon une politique documentée ; il ne reprend que lorsque l'état est reconstruit et validé. Un état explicitement incomplet vaut mieux qu'un état faux.</p>
+</details>
+<p><strong>6.</strong> Explique la différence entre MBP (L2) et MBO, et l'effet de la conflation.</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>En <strong>MBP/L2</strong>, le carnet agrège les quantités par niveau de prix : compact, suffisant pour le top-of-book et la profondeur, mais incapable de dire combien d'ordres composent un niveau ni leur ordre d'arrivée. En <strong>MBO</strong>, chaque ordre est suivi avec identifiant et priorité : on peut reconstruire la file d'attente et simuler des exécutions, au prix d'un volume bien plus élevé et d'une sensibilité accrue aux gaps. La <strong>conflation</strong> ne garde que la dernière valeur sur une fenêtre : elle réduit le débit mais masque les états intermédiaires et les trades ; elle doit être déclarée dans le contrat.</p>
+</details>
+<p><strong>7.</strong> Pourquoi un carnet croisé (<code>best_bid &gt;= best_ask</code>) ou périmé doit-il bloquer la décision ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Un carnet croisé est incohérent : il peut venir d'un gap, d'un bug d'application, d'une désynchronisation de source ou d'un ordre croisé légitime selon les règles de la venue. Décider dessus produit un ordre à un prix qui n'existe pas ou un arbitrage imaginaire. Un carnet périmé conduit à un ordre sur un prix obsolète, donc du slippage ou un rejet. Dans les deux cas, la bonne réponse est alerte + état dégradé + blocage de la décision, pas une correction silencieuse.</p>
+</details>
+<hr>
+<h2 id="-synthèse">✅ Synthèse</h2>
+<ul>
+<li>Le market data combine plusieurs <strong>canaux</strong> : snapshots, incréments L2/MBO, trades, statuts, référentiel ; le choix du protocole dépend aussi du contrat de redistribution et du SLA.</li>
+<li><strong>Snapshot + incréments</strong> : s'abonner d'abord, bufferiser, écarter les séquences ≤ <code>S_snap</code>, appliquer à partir de <code>S_snap + 1</code>, valider, basculer <strong>atomiquement</strong>.</li>
+<li><strong>Multicast</strong> : pertes, désordre, doublons, arrivée tardive, fragmentation, drops de buffer ; sans métriques de perte, un flux multicast est ingérable.</li>
+<li><strong>Gap</strong> : marquer le carnet <code>INCOMPLET</code>/<code>indisponible</code> avec sa raison ; buffer, snapshot ou replay ; ne jamais appliquer l'événement suivant à l'aveugle.</li>
+<li><strong>Séquences</strong> : détecter gap, doublon, désordre et recul ; matrice de décision et machine d'état explicites (<code>OK</code>, <code>buffering</code>, <code>recovering</code>, <code>unavailable</code>).</li>
+<li><strong>Conflation / profondeur</strong> : top-of-book, L2 agrégé, MBO ; la conflation doit être déclarée dans le contrat de données.</li>
+<li><strong>Structures</strong> : prix en <strong>entiers en ticks</strong>, suppression à zéro, <code>modify</code> qui ne perd pas la priorité, isolation des consommateurs.</li>
+<li><strong>Qualité</strong> : ingestion, état, fraîcheur, disponibilité ; SLO mesurables ; âge actionnable par symbole et régime ; quatre timestamps.</li>
+<li><strong>Arbitrage A/B</strong> : santé, cohérence, hystérésis, hystérésis de retour, journalisation ; ne jamais mélanger deux sources divergentes.</li>
+<li><strong>TP 3</strong> : <code>best_bid=10010 best_ask=10050 spread_cents=40</code>, gap <code>(7, 7) etat=INCOMPLET</code> ; le complément MBO détecte <code>(14, 14)</code> et le croisement.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir :</strong> un carnet est un <strong>état dérivé</strong> d'un flux ordonné. Sans séquence, sans récupération et sans gestion des gaps, il devient une source de décisions fausses. Préfère un état explicitement incomplet à un état silencieusement faux.</p>
+<p><a href="03-module-2-fix-sbe-itch.html">← Module 2</a> · <a href="index.html">Index</a> · <a href="05-module-4-order-entry-risk.html">Module 4 →</a></p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="03-module-2-fix-sbe-itch.html"><small>Chapitre précédent</small>← Module 2 — FIX, FIXT, SBE, ITCH et OUCH</a><a class="next" href="05-module-4-order-entry-risk.html"><small>Chapitre suivant</small>Module 4 — Order entry, gateways et contrôles de risque →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script src="../../assets/mermaid.min.js?v=581ed7d74b"></script>
+</body>
+</html>

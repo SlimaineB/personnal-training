@@ -78,6 +78,20 @@
   <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-09.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-10.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/modules/pr-liminaires-les-bases-cpu-indispensables.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/01-preliminaires.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/02-module-1-latence.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/03-module-2-microarchitecture.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/04-module-3-caches.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/05-module-4-tlb.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/06-module-5-numa.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/07-module-6-ordonnancement.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/08-module-7-frequence-bios.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/09-module-8-coherence.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/10-module-9-mesure.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/11-module-10-architecture.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/12-examen-final.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/13-annexes.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/ia-aiops/</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/ia-aiops/condense.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/ia-aiops/cours-complet.html</loc></url>
@@ -175,6 +189,19 @@
   <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-09.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-10.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/01-preliminaires.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/02-module-1-budget-latence.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/03-module-2-nic-pcie-irq.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/04-module-3-tcp-udp.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/05-module-4-kernel-bypass.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/06-module-5-ptp.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/07-module-6-diagnostic.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/08-module-7-architecture.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/09-module-8-securite.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/10-module-9-capacite.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/11-module-10-runbook.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/12-examen-annexes.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/condense.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/cours-complet.html</loc></url>
@@ -194,6 +221,18 @@
   <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-07.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-08.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/01-preliminaires.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/02-module-1-modele-memoire.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/03-module-2-page-cache-mmap.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/04-module-3-allocateurs-fragmentation.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/05-module-4-cgroups-v2.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/06-module-5-limites-reclaim-oom.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/07-module-6-partage-secrets.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/08-module-7-conteneurs-kubernetes.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/09-module-8-dimensionner-auditer.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/10-examen-final.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/11-annexes.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/modules/</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/modules/annexe-a.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/modules/annexe-b.html</loc></url>
@@ -292,6 +331,18 @@
   <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-06.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-07.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-08.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/01-preliminaires.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/02-module-1-fondations-ebpf.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/03-module-2-observabilite-runtime.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/04-module-3-falco.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/05-module-4-tetragon.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/06-module-5-cilium-securite.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/07-module-6-detection-reponse.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/08-module-7-performance-production.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/09-module-8-projet-plateforme.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/10-examen-final.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/11-annexes.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/condense.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/cours-complet.html</loc></url>
@@ -312,4 +363,18 @@
   <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-08.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-09.html</loc></url>
   <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-10.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/01-preliminaires.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/02-module-1-panorama-trading.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/03-module-2-fix-sbe-itch.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/04-module-3-market-data-carnets.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/05-module-4-order-entry-risk.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/06-module-5-ticks-stockage.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/07-module-6-temps-latence.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/08-module-7-deploiement-exploitation.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/09-module-8-resilience-conformite.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/10-module-9-securite-trading.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/11-module-10-projet-runbook.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/12-examen-final.html</loc></url>
+  <url><loc>https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/13-annexes.html</loc></url>
 </urlset>

@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrTeal" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrGrey" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#596579"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="#f7f9fc"/>
+
+  <text x="40" y="46" font-size="30" font-weight="700" fill="#0b1f3a">Promouvoir sans casser — du poste de dev à la production</text>
+  <text x="40" y="76" font-size="16" fill="#596579">Le même artefact traverse les environnements ; les données, les secrets et les seuils de sortie changent.</text>
+
+  <!-- 1. Développement -->
+  <rect x="42" y="104" width="204" height="256" rx="12" fill="#f1f5f9" stroke="#596579" stroke-width="1.8"/>
+  <rect x="54" y="114" width="180" height="34" rx="8" fill="#596579"/>
+  <text x="144" y="137" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">1 · DÉVELOPPEMENT</text>
+  <text x="60" y="176" font-size="14" fill="#0b1f3a">Code + config versionnés</text>
+  <text x="60" y="198" font-size="14" fill="#0b1f3a">Tests unitaires locaux</text>
+  <text x="60" y="220" font-size="14" fill="#0b1f3a">Données synthétiques</text>
+  <text x="60" y="242" font-size="14" fill="#0b1f3a">ou extraits anonymisés</text>
+  <text x="60" y="264" font-size="14" fill="#596579">Aucun secret de prod</text>
+  <rect x="54" y="310" width="180" height="32" rx="16" fill="#ffffff" stroke="#596579" stroke-width="1.2"/>
+  <text x="144" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#596579">Bac à sable isolé</text>
+
+  <line x1="247" y1="232" x2="266" y2="232" stroke="#596579" stroke-width="2.2" marker-end="url(#arrGrey)"/>
+
+  <!-- 2. CI / Tests -->
+  <rect x="270" y="104" width="204" height="256" rx="12" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.8"/>
+  <rect x="282" y="114" width="180" height="34" rx="8" fill="#0b5b66"/>
+  <text x="372" y="137" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">2 · CI / TESTS</text>
+  <text x="288" y="176" font-size="14" fill="#0b1f3a">Build reproductible</text>
+  <text x="288" y="198" font-size="14" fill="#0b1f3a">Tests unitaires</text>
+  <text x="288" y="220" font-size="14" fill="#0b1f3a">+ intégration</text>
+  <text x="288" y="242" font-size="14" fill="#0b1f3a">Analyse statique, SBOM</text>
+  <text x="288" y="264" font-size="14" fill="#0b1f3a">Artefact signé + hash</text>
+  <rect x="282" y="310" width="180" height="32" rx="16" fill="#ffffff" stroke="#0b5b66" stroke-width="1.2"/>
+  <text x="372" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">Artefact immuable</text>
+
+  <line x1="475" y1="232" x2="494" y2="232" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+
+  <!-- 3. Recette -->
+  <rect x="498" y="104" width="204" height="256" rx="12" fill="#fff4e0" stroke="#f2b24c" stroke-width="1.8"/>
+  <rect x="510" y="114" width="180" height="34" rx="8" fill="#a86a12"/>
+  <text x="600" y="137" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">3 · RECETTE</text>
+  <text x="516" y="176" font-size="14" fill="#0b1f3a">Miroir carnet + rejeu</text>
+  <text x="516" y="198" font-size="14" fill="#0b1f3a">Même topologie réseau</text>
+  <text x="516" y="220" font-size="14" fill="#0b1f3a">Données de test isolées</text>
+  <text x="516" y="242" font-size="14" fill="#0b1f3a">Attendu vs obtenu</text>
+  <text x="516" y="264" font-size="14" fill="#0b1f3a">comparés automatiquement</text>
+  <rect x="510" y="310" width="180" height="32" rx="16" fill="#ffffff" stroke="#a86a12" stroke-width="1.2"/>
+  <text x="600" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#a86a12">Preuves de rejeu</text>
+
+  <line x1="703" y1="232" x2="722" y2="232" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+
+  <!-- 4. Canary / Ombre -->
+  <rect x="726" y="104" width="204" height="256" rx="12" fill="#eef2f7" stroke="#0b1f3a" stroke-width="1.8"/>
+  <rect x="738" y="114" width="180" height="34" rx="8" fill="#0b1f3a"/>
+  <text x="828" y="137" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">4 · CANARY / OMBRE</text>
+  <text x="744" y="176" font-size="14" fill="#0b1f3a">Ombre : copie du trafic</text>
+  <text x="744" y="198" font-size="14" fill="#0b1f3a">sans ordre réel émis</text>
+  <text x="744" y="220" font-size="14" fill="#0b1f3a">Canary : petit capital</text>
+  <text x="744" y="242" font-size="14" fill="#0b1f3a">Comparaison des</text>
+  <text x="744" y="264" font-size="14" fill="#0b1f3a">décisions et des fills</text>
+  <rect x="738" y="310" width="180" height="32" rx="16" fill="#ffffff" stroke="#0b1f3a" stroke-width="1.2"/>
+  <text x="828" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">Diff + SLO observés</text>
+
+  <line x1="931" y1="232" x2="950" y2="232" stroke="#0b1f3a" stroke-width="2.2" marker-end="url(#arrGrey)"/>
+
+  <!-- 5. Production -->
+  <rect x="954" y="104" width="204" height="256" rx="12" fill="#e6f4f4" stroke="#0b1f3a" stroke-width="2.4"/>
+  <rect x="966" y="114" width="180" height="34" rx="8" fill="#0b5b66"/>
+  <text x="1056" y="137" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">5 · PRODUCTION</text>
+  <text x="972" y="176" font-size="14" fill="#0b1f3a">Artefact identique</text>
+  <text x="972" y="198" font-size="14" fill="#0b1f3a">Config versionnée signée</text>
+  <text x="972" y="220" font-size="14" fill="#0b1f3a">Trafic réel, limites risk</text>
+  <text x="972" y="242" font-size="14" fill="#0b1f3a">SLO, astreinte, audit</text>
+  <text x="972" y="264" font-size="14" fill="#596579">Aucun bricolage local</text>
+  <rect x="966" y="310" width="180" height="32" rx="16" fill="#0b1f3a"/>
+  <text x="1056" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Supervision 24/7</text>
+
+  <!-- Gates -->
+  <rect x="36" y="374" width="1128" height="82" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="54" y="396" font-size="15" font-weight="700" fill="#0b5b66">GATES DE SORTIE — promouvoir seulement si tout est vert</text>
+
+  <rect x="54" y="402" width="267" height="46" rx="8" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="66" y="422" font-size="14" font-weight="700" fill="#0b5b66">✓ Tests verts</text>
+  <text x="66" y="440" font-size="14" fill="#0b1f3a">unitaires, intégration, statique</text>
+
+  <rect x="333" y="402" width="267" height="46" rx="8" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="345" y="422" font-size="14" font-weight="700" fill="#0b5b66">✓ Preuves de rejeu</text>
+  <text x="345" y="440" font-size="14" fill="#0b1f3a">attendu = obtenu, hash identique</text>
+
+  <rect x="612" y="402" width="267" height="46" rx="8" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="624" y="422" font-size="14" font-weight="700" fill="#0b5b66">✓ Readiness</text>
+  <text x="624" y="440" font-size="14" fill="#0b1f3a">runbooks, dashboards, astreinte</text>
+
+  <rect x="891" y="402" width="267" height="46" rx="8" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="903" y="422" font-size="14" font-weight="700" fill="#0b5b66">✓ SLO tenus</text>
+  <text x="903" y="440" font-size="14" fill="#0b1f3a">latence, erreurs, config stable</text>
+
+  <!-- Environnements & données -->
+  <rect x="36" y="470" width="372" height="246" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="52" y="498" font-size="15" font-weight="700" fill="#0b5b66">ENVIRONNEMENTS &amp; DONNÉES SÉPARÉS</text>
+  <text x="52" y="526" font-size="14" fill="#0b1f3a">• Dév : données synthétiques</text>
+  <text x="52" y="550" font-size="14" fill="#0b1f3a">• CI : fixtures versionnées</text>
+  <text x="52" y="574" font-size="14" fill="#0b1f3a">• Recette : miroir carnet + rejeu, isolé</text>
+  <text x="52" y="598" font-size="14" fill="#0b1f3a">• Canary : trafic dupliqué en ombre</text>
+  <text x="52" y="622" font-size="14" fill="#0b1f3a">• Prod : données réelles, accès minimal</text>
+  <rect x="50" y="640" width="344" height="60" rx="9" fill="#fff4e0" stroke="#f2b24c" stroke-width="1.5"/>
+  <text x="64" y="664" font-size="14" font-weight="700" fill="#a86a12">Une donnée de prod ne remonte jamais</text>
+  <text x="64" y="685" font-size="14" fill="#0b1f3a">dans un environnement moins sûr.</text>
+
+  <!-- Observabilité, rollback, secrets -->
+  <rect x="424" y="470" width="372" height="246" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="440" y="498" font-size="15" font-weight="700" fill="#0b5b66">OBSERVABILITÉ, ROLLBACK, SECRETS</text>
+  <text x="440" y="524" font-size="14" fill="#0b1f3a">• Observabilité : métriques, logs, traces,</text>
+  <text x="456" y="545" font-size="14" fill="#596579">diff des décisions attendu / réel</text>
+  <text x="440" y="566" font-size="14" fill="#0b1f3a">• Rollback : artefact N-1 + config N-1,</text>
+  <text x="456" y="587" font-size="14" fill="#596579">testé, rejoué en quelques minutes</text>
+  <text x="440" y="608" font-size="14" fill="#0b1f3a">• Secrets : coffre + rotation automatique,</text>
+  <text x="456" y="629" font-size="14" fill="#596579">jamais dans Git ni dans l'image</text>
+  <rect x="438" y="642" width="344" height="54" rx="9" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.5"/>
+  <text x="452" y="664" font-size="14" font-weight="700" fill="#0b5b66">Rollback testé avant la prod :</text>
+  <text x="452" y="684" font-size="14" fill="#0b1f3a">on revient à l'artefact ET à la config N-1.</text>
+
+  <!-- Config versionnée -->
+  <rect x="812" y="470" width="352" height="246" rx="12" fill="#0b1f3a"/>
+  <text x="830" y="500" font-size="16" font-weight="700" fill="#f2b24c">CONFIGURATIONS VERSIONNÉES,</text>
+  <text x="830" y="524" font-size="16" font-weight="700" fill="#f2b24c">PAS DE MODIF MANUELLE EN PROD</text>
+  <rect x="1104" y="494" width="28" height="22" rx="4" fill="none" stroke="#f2b24c" stroke-width="2.2"/>
+  <path d="M1110 494 V487 A8 8 0 0 1 1126 487 V494" fill="none" stroke="#f2b24c" stroke-width="2.2"/>
+  <circle cx="1118" cy="505" r="2.6" fill="#f2b24c"/>
+
+  <text x="830" y="558" font-size="14" fill="#ffffff">Toute config vit dans Git :</text>
+  <text x="830" y="580" font-size="14" fill="#eef2f7">revue, hash, signature.</text>
+  <text x="830" y="602" font-size="14" fill="#ffffff">La prod ne lit que des versions</text>
+  <text x="830" y="624" font-size="14" fill="#eef2f7">promues par le pipeline.</text>
+  <text x="830" y="646" font-size="14" fill="#ffffff">Drift détecté = alerte + rollback.</text>
+  <text x="830" y="668" font-size="14" fill="#eef2f7">Accès direct en écriture interdit ;</text>
+  <text x="830" y="690" font-size="14" fill="#eef2f7">urgence via procédure auditée.</text>
+
+  <text x="40" y="740" font-size="15" fill="#596579" font-style="italic">À retenir : même artefact, config versionnée, données isolées ; chaque porte laisse une preuve et un chemin de retour.</text>
+</svg>

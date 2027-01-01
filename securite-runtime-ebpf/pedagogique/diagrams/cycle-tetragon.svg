@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b97a16"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="720" fill="#f7f9fc"/>
+
+  <!-- Titre -->
+  <text x="600" y="42" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Cycle Tetragon — politiques, hooks, actions et rollback</text>
+  <text x="600" y="70" text-anchor="middle" font-size="15" fill="#596579">Une TracingPolicy décrit quoi observer et quoi faire ; l'agent attache les programmes eBPF et diffuse les événements.</text>
+
+  <!-- ================= CONTEXTE KUBERNETES ================= -->
+  <rect x="32" y="104" width="364" height="100" rx="12" fill="#f2f9f9" stroke="#9fc9cd" stroke-width="1.3"/>
+  <text x="48" y="130" font-size="17" font-weight="700" fill="#0b1f3a">Contexte Kubernetes</text>
+
+  <rect x="48" y="140" width="54" height="30" rx="15" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1"/>
+  <text x="75" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">pod</text>
+  <rect x="110" y="140" width="98" height="30" rx="15" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1"/>
+  <text x="159" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">namespace</text>
+  <rect x="216" y="140" width="68" height="30" rx="15" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1"/>
+  <text x="250" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">labels</text>
+  <rect x="292" y="140" width="62" height="30" rx="15" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1"/>
+  <text x="323" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">nœud</text>
+
+  <text x="48" y="191" font-size="14" fill="#596579">labels : app=api, env=prod · pod = identité</text>
+
+  <line x1="214" y1="204" x2="214" y2="220" stroke="#0b5b66" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+
+  <!-- ================= TRACINGPOLICY ================= -->
+  <rect x="32" y="224" width="364" height="194" rx="12" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="48" y="254" font-size="19" font-weight="700" fill="#0b1f3a">TracingPolicy (CRD)</text>
+  <rect x="322" y="235" width="58" height="24" rx="12" fill="#f2b24c"/>
+  <text x="351" y="252" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">CRD</text>
+
+  <rect x="48" y="268" width="332" height="106" rx="8" fill="#f7f9fc" stroke="#c9d6e5" stroke-width="1"/>
+  <text x="60" y="291" font-size="14" font-weight="700" fill="#0b5b66">match</text>
+  <text x="122" y="291" font-size="14" fill="#0b1f3a">: namespace, labels, binary</text>
+  <text x="60" y="314" font-size="14" font-weight="700" fill="#0b5b66">selectors</text>
+  <text x="138" y="314" font-size="14" fill="#0b1f3a">: args, retour, chemins</text>
+  <text x="60" y="337" font-size="14" font-weight="700" fill="#0b5b66">actions</text>
+  <text x="124" y="337" font-size="14" fill="#0b1f3a">: Post | Signal | Sigkill | Override</text>
+  <text x="60" y="360" font-size="14" fill="#596579">hooks : process / exec, file, network, LSM</text>
+
+  <text x="48" y="398" font-size="14" fill="#596579">1 politique = hooks + sélecteurs + actions</text>
+
+  <line x1="396" y1="320" x2="420" y2="320" stroke="#0b5b66" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+
+  <!-- ================= AGENT TETRAGON ================= -->
+  <rect x="424" y="104" width="352" height="314" rx="14" fill="#f2f9f9" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="442" y="136" font-size="19" font-weight="700" fill="#0b1f3a">Agent Tetragon</text>
+  <rect x="650" y="117" width="108" height="26" rx="13" fill="#0b5b66"/>
+  <text x="704" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">DaemonSet</text>
+  <text x="442" y="160" font-size="14" fill="#596579">s'exécute sur chaque nœud du cluster</text>
+
+  <circle cx="444" cy="190" r="4" fill="#0b5b66"/>
+  <text x="458" y="195" font-size="14" fill="#0b1f3a">surveille les TracingPolicy (CRD)</text>
+  <circle cx="444" cy="220" r="4" fill="#0b5b66"/>
+  <text x="458" y="225" font-size="14" fill="#0b1f3a">compile et charge les programmes eBPF</text>
+  <circle cx="444" cy="250" r="4" fill="#0b5b66"/>
+  <text x="458" y="255" font-size="14" fill="#0b1f3a">attache / détache les hooks (bpf_link)</text>
+  <circle cx="444" cy="280" r="4" fill="#0b5b66"/>
+  <text x="458" y="285" font-size="14" fill="#0b1f3a">gère les maps, le ring buffer et les logs</text>
+  <circle cx="444" cy="310" r="4" fill="#0b5b66"/>
+  <text x="458" y="315" font-size="14" fill="#0b1f3a">expose métriques, santé et événements</text>
+
+  <rect x="442" y="344" width="316" height="58" rx="8" fill="#ffffff" stroke="#c9d6e5" stroke-width="1"/>
+  <text x="456" y="368" font-size="14" font-weight="700" fill="#0b5b66">Côté noyau : vérification, CO-RE, cartes</text>
+  <text x="456" y="390" font-size="14" fill="#596579">Côté agent : cycle de vie des politiques</text>
+
+  <line x1="600" y1="418" x2="600" y2="434" stroke="#0b5b66" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+
+  <!-- ================= PROGRAMMES & HOOKS ================= -->
+  <rect x="424" y="438" width="352" height="174" rx="12" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="440" y="466" font-size="18" font-weight="700" fill="#0b1f3a">Programmes eBPF &amp; hooks</text>
+  <text x="440" y="487" font-size="14" fill="#596579">exécutés dans le noyau, au moment du hook</text>
+
+  <rect x="440" y="500" width="156" height="42" rx="8" fill="#f2f9f9" stroke="#9fc9cd" stroke-width="1.2"/>
+  <text x="518" y="527" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1f3a">process / exec</text>
+  <rect x="604" y="500" width="156" height="42" rx="8" fill="#f2f9f9" stroke="#9fc9cd" stroke-width="1.2"/>
+  <text x="682" y="527" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1f3a">file</text>
+  <rect x="440" y="550" width="156" height="42" rx="8" fill="#f2f9f9" stroke="#9fc9cd" stroke-width="1.2"/>
+  <text x="518" y="577" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1f3a">network</text>
+  <rect x="604" y="550" width="156" height="42" rx="8" fill="#f2f9f9" stroke="#9fc9cd" stroke-width="1.2"/>
+  <text x="682" y="577" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1f3a">LSM</text>
+
+  <!-- ================= ACTIONS ================= -->
+  <rect x="804" y="104" width="364" height="314" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="822" y="136" font-size="18" font-weight="700" fill="#0b1f3a">Actions &amp; effets</text>
+  <text x="822" y="160" font-size="14" fill="#596579">choisies par la politique, appliquées au hook</text>
+
+  <!-- Post -->
+  <rect x="822" y="172" width="328" height="54" rx="8" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1.2"/>
+  <text x="836" y="195" font-size="17" font-weight="700" fill="#0b5b66">Post</text>
+  <rect x="1056" y="180" width="82" height="24" rx="12" fill="#0b5b66"/>
+  <text x="1097" y="197" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">observer</text>
+  <text x="836" y="217" font-size="14" fill="#0b1f3a">écrit l'événement dans le ring buffer</text>
+
+  <!-- Signal -->
+  <rect x="822" y="233" width="328" height="54" rx="8" fill="#fff8ec" stroke="#f2b24c" stroke-width="1.2"/>
+  <text x="836" y="256" font-size="17" font-weight="700" fill="#8a5a10">Signal</text>
+  <rect x="1056" y="241" width="82" height="24" rx="12" fill="#f2b24c"/>
+  <text x="1097" y="258" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">avertir</text>
+  <text x="836" y="278" font-size="14" fill="#0b1f3a">envoie un signal au processus (ex. SIGTERM)</text>
+
+  <!-- Sigkill -->
+  <rect x="822" y="294" width="328" height="54" rx="8" fill="#fbebe8" stroke="#a13d2d" stroke-width="1.2"/>
+  <text x="836" y="317" font-size="17" font-weight="700" fill="#a13d2d">Sigkill</text>
+  <rect x="1056" y="302" width="82" height="24" rx="12" fill="#a13d2d"/>
+  <text x="1097" y="319" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">tuer</text>
+  <text x="836" y="339" font-size="14" fill="#0b1f3a">tue le processus : SIGKILL immédiat</text>
+
+  <!-- Override -->
+  <rect x="822" y="355" width="328" height="54" rx="8" fill="#eef2f7" stroke="#0b1f3a" stroke-width="1.2"/>
+  <text x="836" y="378" font-size="17" font-weight="700" fill="#0b1f3a">Override</text>
+  <rect x="1056" y="363" width="82" height="24" rx="12" fill="#0b1f3a"/>
+  <text x="1097" y="380" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">refuser</text>
+  <text x="836" y="400" font-size="14" fill="#0b1f3a">refuse : renvoie une erreur (ex. EPERM)</text>
+
+  <!-- ================= ÉVÉNEMENTS ================= -->
+  <rect x="804" y="438" width="364" height="174" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="822" y="466" font-size="18" font-weight="700" fill="#0b1f3a">Événements &amp; diffusion</text>
+  <text x="822" y="488" font-size="14" fill="#596579">ring buffer par CPU → JSON logs</text>
+
+  <rect x="822" y="500" width="328" height="28" rx="8" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1.2"/>
+  <text x="986" y="520" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">ring buffer (par CPU)</text>
+  <rect x="822" y="532" width="328" height="28" rx="8" fill="#f7f9fc" stroke="#c9d6e5" stroke-width="1.2"/>
+  <text x="986" y="552" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">agent → JSON logs structurés</text>
+  <rect x="822" y="564" width="328" height="28" rx="8" fill="#f7f9fc" stroke="#c9d6e5" stroke-width="1.2"/>
+  <text x="986" y="584" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">stdout / fichiers / SIEM</text>
+
+  <!-- Flèche hooks -> événements -->
+  <line x1="776" y1="525" x2="800" y2="525" stroke="#0b5b66" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+
+  <!-- ================= ROLLBACK ================= -->
+  <rect x="32" y="438" width="364" height="174" rx="12" fill="#ffffff" stroke="#f2b24c" stroke-width="1.6"/>
+  <text x="48" y="466" font-size="17" font-weight="700" fill="#8a5a10">Boucle de rollback / suppression</text>
+  <text x="48" y="493" font-size="14" fill="#0b1f3a">1. kubectl delete tracingpolicy &lt;nom&gt;</text>
+  <text x="64" y="515" font-size="14" fill="#596579">→ l'agent détache les programmes eBPF</text>
+  <text x="48" y="539" font-size="14" fill="#0b1f3a">2. vérifier : plus d'événements, maps libérées</text>
+  <text x="48" y="563" font-size="14" fill="#0b1f3a">3. kubectl apply -f policy.yaml → réattache</text>
+  <text x="48" y="591" font-size="14" font-weight="700" fill="#8a5a10">Tester en lab ; rollback avant toute action.</text>
+
+  <!-- Flèche rollback -> politique -->
+  <line x1="80" y1="438" x2="80" y2="422" stroke="#b97a16" stroke-width="2.5" marker-end="url(#arrAmber)"/>
+  <text x="92" y="434" font-size="14" font-weight="700" fill="#8a5a10">réappliquer</text>
+
+  <!-- Boucle de retour : événements -> rollback -->
+  <path d="M 986 612 V 646 H 214 V 617" fill="none" stroke="#b97a16" stroke-width="2.4" marker-end="url(#arrAmber)"/>
+  <text x="600" y="674" text-anchor="middle" font-size="15" font-weight="700" fill="#8a5a10">Boucle de rollback : événements → décision → suppression ou mise à jour de la politique → réattachement</text>
+</svg>

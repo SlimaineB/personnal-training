@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Module 4 — Kernel bypass et frameworks — Formation pédagogique Low-Latency Networking &amp; Kernel Bypass</title>
+<meta name="description" content="Module 4 — Kernel bypass et frameworks (Low-Latency Networking &amp; Kernel Bypass) : Cours avancé de réseau à faible latence : bases réseau et kernel, budget…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/05-module-4-kernel-bypass.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Module 4 — Kernel bypass et frameworks — Formation pédagogique Low-Latency Networking &amp; Kernel Bypass">
+<meta property="og:description" content="Module 4 — Kernel bypass et frameworks (Low-Latency Networking &amp; Kernel Bypass) : Cours avancé de réseau à faible latence : bases réseau et kernel, budget…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/05-module-4-kernel-bypass.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Module 4 — Kernel bypass et frameworks — Formation pédagogique Low-Latency Networking &amp; Kernel Bypass">
+<meta name="twitter:description" content="Module 4 — Kernel bypass et frameworks (Low-Latency Networking &amp; Kernel Bypass) : Cours avancé de réseau à faible latence : bases réseau et kernel, budget…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 — Kernel bypass et frameworks — Formation pédagogique Low-Latency Networking & Kernel Bypass", "description": "Module 4 — Kernel bypass et frameworks (Low-Latency Networking & Kernel Bypass) : Cours avancé de réseau à faible latence : bases réseau et kernel, budget…", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/05-module-4-kernel-bypass.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/05-module-4-kernel-bypass.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Low-Latency Networking & Kernel Bypass", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/"}, {"@type": "ListItem", "position": 3, "name": "Formation pédagogique", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/"}, {"@type": "ListItem", "position": 4, "name": "Module 4 — Kernel bypass et frameworks", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/05-module-4-kernel-bypass.html"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Low-Latency Networking &amp; Kernel Bypass <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement">⚠️ Avertissement</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">0 — Préliminaires : les bases réseau et kernel indispensables</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-le-trajet-dun-paquet-p1">🛣️ Le trajet d&#x27;un paquet (P.1)</a></li>
+<li><a href="01-preliminaires.html#-le-vocabulaire-en-clair-p2">📖 Le vocabulaire en clair (P.2)</a></li>
+<li><a href="01-preliminaires.html#-compter-comme-un-réseau--débits-tailles-pps-et-latence-p3">🧮 Compter comme un réseau : débits, tailles, pps et latence (P.3)</a></li>
+<li><a href="01-preliminaires.html#-la-carte-réseau-le-dma-et-le-bus-pcie-p4">🖧 La carte réseau, le DMA et le bus PCIe (P.4)</a></li>
+<li><a href="01-preliminaires.html#-queues-rss-et-irq-p5">🔀 Queues, RSS et IRQ (P.5)</a></li>
+<li><a href="01-preliminaires.html#-le-noyau--la-douane-et-le-centre-de-tri-p6">🏛️ Le noyau : la douane et le centre de tri (P.6)</a></li>
+<li><a href="01-preliminaires.html#-mémoire--pages-tlb-hugepages-et-numa-p7">🧠 Mémoire : pages, TLB, hugepages et NUMA (P.7)</a></li>
+<li><a href="01-preliminaires.html#-le-kernel-bypass-en-une-page-p8">⚡ Le kernel bypass en une page (P.8)</a></li>
+<li><a href="01-preliminaires.html#-lire-les-outils-sans-être-expert-p9">🔧 Lire les outils sans être expert (P.9)</a></li>
+<li><a href="01-preliminaires.html#-manipulation-guidée--30-minutes-p10">🛠️ Manipulation guidée — 30 minutes (P.10)</a></li>
+<li><a href="01-preliminaires.html#-auto-évaluation-p11p12">🤔 Auto-évaluation (P.11–P.12)</a></li>
+<li><a href="01-preliminaires.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-budget-latence.html">Module 1 — Fondations et budget de latence</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-budget-latence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-budget-latence.html#-lanalogie-du-prof--le-service-de-livraison">🚚 L&#x27;analogie du prof : le service de livraison</a></li>
+<li><a href="02-module-1-budget-latence.html#-ce-que-mesurent-vraiment-latence-débit-et-jitter-1011">📐 Ce que mesurent vraiment latence, débit et jitter (1.0–1.1)</a></li>
+<li><a href="02-module-1-budget-latence.html#-décomposer-le-chemin-et-poser-un-budget-11">🎯 Décomposer le chemin et poser un budget (1.1)</a></li>
+<li><a href="02-module-1-budget-latence.html#-files-dattente-loi-de-little-et-intuition-des-percentiles-12">🧮 Files d&#x27;attente, loi de Little et intuition des percentiles (1.2)</a></li>
+<li><a href="02-module-1-budget-latence.html#-mesurer-sans-se-tromper-1315">📏 Mesurer sans se tromper (1.3–1.5)</a></li>
+<li><a href="02-module-1-budget-latence.html#-exercices-mentaux">🧠 Exercices mentaux</a></li>
+<li><a href="02-module-1-budget-latence.html#-pièges-classiques">⚠️ Pièges classiques</a></li>
+<li><a href="02-module-1-budget-latence.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-nic-pcie-irq.html">Module 2 — NIC, PCIe, DMA, queues et interruptions</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-nic-pcie-irq.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-le-problème-de-départ--où-va-le-paquet-avant-que-ton-code-le-voie-">❓ Le problème de départ : où va le paquet avant que ton code le voie ?</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-1-la-nic-est-un-pipeline-pas-une-prise">🔧 1. La NIC est un pipeline, pas une prise</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-2-descripteurs-rings-et-buffers--ne-pas-confondre">🎯 2. Descripteurs, rings et buffers : ne pas confondre</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-3-rss-rps-rfs-xps--qui-choisit-la-file-et-le-cœur-">🧭 3. RSS, RPS, RFS, XPS : qui choisit la file et le cœur ?</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-4-irq-msi-x-napi-coalescing-et-busy-polling">🔔 4. IRQ, MSI-X, NAPI, coalescing et busy polling</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-5-pcie-numa-et-iommu--le-matériel-autour-de-la-nic">🏭 5. PCIe, NUMA et IOMMU : le matériel autour de la NIC</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-6-diagnostiquer--les-commandes-et-leur-lecture">🩺 6. Diagnostiquer : les commandes et leur lecture</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-7-tp-2--auditer-la-répartition-des-queues-et-des-irq">🧪 7. TP 2 — Auditer la répartition des queues et des IRQ</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-pièges-classiques">⚠️ Pièges classiques</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="03-module-2-nic-pcie-irq.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-tcp-udp.html">Module 3 — TCP/UDP et tuning socket</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-tcp-udp.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-tcp-udp.html#-1-le-problème--pourquoi-tcp-peut-retarder-un-message-minuscule">🧩 1. Le problème : pourquoi TCP peut retarder un message minuscule</a></li>
+<li><a href="04-module-3-tcp-udp.html#-2-tcp-vs-udp--deux-contrats-pas-deux-vitesses">📜 2. TCP vs UDP : deux contrats, pas deux vitesses</a></li>
+<li><a href="04-module-3-tcp-udp.html#-3-le-coût-caché-du-handshake-et-des-connexions">🤝 3. Le coût caché du handshake et des connexions</a></li>
+<li><a href="04-module-3-tcp-udp.html#-4-bdp-fenêtres-et-congestion--pourquoi--le-lien-est-rapide-mais-le-débit-est-bas-">🚚 4. BDP, fenêtres et congestion : pourquoi « le lien est rapide mais le débit est bas »</a></li>
+<li><a href="04-module-3-tcp-udp.html#-5-les-options-socket-qui-changent-la-latence">⚙️ 5. Les options socket qui changent la latence</a></li>
+<li><a href="04-module-3-tcp-udp.html#-6-pacing-tsq-zerocopy-et-offloads">🧱 6. Pacing, TSQ, zerocopy et offloads</a></li>
+<li><a href="04-module-3-tcp-udp.html#-7-timestamping--mesurer-sans-se-mentir">📡 7. Timestamping : mesurer sans se mentir</a></li>
+<li><a href="04-module-3-tcp-udp.html#-8-diagnostiquer-un-flux-tcp-qui-déçoit">🩺 8. Diagnostiquer un flux TCP qui déçoit</a></li>
+<li><a href="04-module-3-tcp-udp.html#-9-tp-3--calculer-le-bdp-et-dimensionner-les-buffers">🧮 9. TP 3 — Calculer le BDP et dimensionner les buffers</a></li>
+<li><a href="04-module-3-tcp-udp.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="04-module-3-tcp-udp.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="04-module-3-tcp-udp.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 4 — Kernel bypass et frameworks</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-le-problème-de-départ--où-part-le-temps-entre-la-nic-et-ton-code-">❓ Le problème de départ : où part le temps entre la NIC et ton code ?</a></li>
+<li><a href="#-1-ce-quon-gagne-ce-quon-perd">⚖️ 1. Ce qu&#x27;on gagne, ce qu&#x27;on perd</a></li>
+<li><a href="#-2-le-poll-mode--regarder-le-tapis-au-lieu-dattendre-la-sonnette">⚡ 2. Le poll mode : regarder le tapis au lieu d&#x27;attendre la sonnette</a></li>
+<li><a href="#-3-les-grandes-familles-de-frameworks">🧰 3. Les grandes familles de frameworks</a></li>
+<li><a href="#-4-mémoire-hugepages-mempool-et-batch">🧠 4. Mémoire, hugepages, mempool et batch</a></li>
+<li><a href="#-5-flow-steering-et-placement-des-flux">🎛️ 5. Flow steering et placement des flux</a></li>
+<li><a href="#-6-capacité--combien-de-cœurs-combien-de-paquets-">📊 6. Capacité : combien de cœurs, combien de paquets ?</a></li>
+<li><a href="#-7-tp-4--comparer-des-profils-de-capacité">🧪 7. TP 4 — Comparer des profils de capacité</a></li>
+<li><a href="#-8-observabilité-et-sécurité-dun-chemin-bypass">🩺 8. Observabilité et sécurité d&#x27;un chemin bypass</a></li>
+<li><a href="#-9-matrice-de-sélection">🧭 9. Matrice de sélection</a></li>
+<li><a href="#-10-concevoir-un-benchmark-qui-tient">🧾 10. Concevoir un benchmark qui tient</a></li>
+<li><a href="#-11-pièges-classiques">⚠️ 11. Pièges classiques</a></li>
+<li><a href="#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-ptp.html">Module 5 — Horodatage, PTP et synchronisation</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-ptp.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-ptp.html#-1-le-problème---lheure--nexiste-pas-il-ny-a-que-des-horloges">🕰️ 1. Le problème : « l&#x27;heure » n&#x27;existe pas, il n&#x27;y a que des horloges</a></li>
+<li><a href="06-module-5-ptp.html#-2-comment-ptp-calcule-lécart--léchange-à-quatre-timestamps">🧮 2. Comment PTP calcule l&#x27;écart : l&#x27;échange à quatre timestamps</a></li>
+<li><a href="06-module-5-ptp.html#-3-bmca-transparent-clocks-et-boundary-clocks">🏆 3. BMCA, transparent clocks et boundary clocks</a></li>
+<li><a href="06-module-5-ptp.html#-4-phc-et-timestamping-matériel--dater-au-plus-près-du-fil">🎯 4. PHC et timestamping matériel : dater au plus près du fil</a></li>
+<li><a href="06-module-5-ptp.html#-5-holdover-pannes-et-sécurité">⏳ 5. Holdover, pannes et sécurité</a></li>
+<li><a href="06-module-5-ptp.html#-6-ptp-vs-ntp--ce-nest-pas--la-même-chose-en-mieux-">🆚 6. PTP vs NTP : ce n&#x27;est pas « la même chose en mieux »</a></li>
+<li><a href="06-module-5-ptp.html#-7-tp-5--lire-des-offsets-calculer-une-dérive-décider">🧪 7. TP 5 — Lire des offsets, calculer une dérive, décider</a></li>
+<li><a href="06-module-5-ptp.html#-8-mesurer-et-vérifier-sans-se-tromper">🩺 8. Mesurer et vérifier sans se tromper</a></li>
+<li><a href="06-module-5-ptp.html#-9-pièges-classiques">⚠️ 9. Pièges classiques</a></li>
+<li><a href="06-module-5-ptp.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="06-module-5-ptp.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-diagnostic.html">Module 6 — Capture, observabilité et diagnostic</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-diagnostic.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-diagnostic.html#-1-le-problème--un-symptôme-plusieurs-suspects">🕵️ 1. Le problème : un symptôme, plusieurs suspects</a></li>
+<li><a href="07-module-6-diagnostic.html#-2-les-niveaux-dobservabilité-et-leur-coût">🧱 2. Les niveaux d&#x27;observabilité et leur coût</a></li>
+<li><a href="07-module-6-diagnostic.html#-3-les-compteurs--que-regarder-comment-les-lire">🩺 3. Les compteurs : que regarder, comment les lire</a></li>
+<li><a href="07-module-6-diagnostic.html#-4-capturer-des-paquets-sans-se-tirer-une-balle-dans-le-pied">🧰 4. Capturer des paquets sans se tirer une balle dans le pied</a></li>
+<li><a href="07-module-6-diagnostic.html#-5-perf-ftrace-et-ebpf--voir-le-noyau-sans-le-noyer">🔬 5. perf, ftrace et eBPF : voir le noyau sans le noyer</a></li>
+<li><a href="07-module-6-diagnostic.html#-6-du-symptôme-à-la-preuve--la-méthode">🧭 6. Du symptôme à la preuve : la méthode</a></li>
+<li><a href="07-module-6-diagnostic.html#-7-playbooks-dincident-ciblés">📋 7. Playbooks d&#x27;incident ciblés</a></li>
+<li><a href="07-module-6-diagnostic.html#-8-atelier--analyser-une-trace-synthétique">🧪 8. Atelier — analyser une trace synthétique</a></li>
+<li><a href="07-module-6-diagnostic.html#-9-pièges-classiques">⚠️ 9. Pièges classiques</a></li>
+<li><a href="07-module-6-diagnostic.html#-10-quiz-de-sortie">🧠 10. Quiz de sortie</a></li>
+<li><a href="07-module-6-diagnostic.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-architecture.html">Module 7 — Architecture du chemin critique</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-architecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-architecture.html#-1-le-problème--le-chemin-le-plus-court-nest-pas-toujours-le-meilleur">🗺️ 1. Le problème : le chemin le plus court n&#x27;est pas toujours le meilleur</a></li>
+<li><a href="08-module-7-architecture.html#-2-les-briques-du-chemin-critique">🧩 2. Les briques du chemin critique</a></li>
+<li><a href="08-module-7-architecture.html#-3-architectures-de-référence-et-compromis">🏗️ 3. Architectures de référence et compromis</a></li>
+<li><a href="08-module-7-architecture.html#-4-redondance-et-domaines-de-panne--le-piège-des-fausses-garanties">🛡️ 4. Redondance et domaines de panne : le piège des fausses garanties</a></li>
+<li><a href="08-module-7-architecture.html#-5-multicast-de-production">📡 5. Multicast de production</a></li>
+<li><a href="08-module-7-architecture.html#-6-firewall-et-contrôle--hors-du-chemin-pas-dedans">🧱 6. Firewall et contrôle : hors du chemin, pas dedans</a></li>
+<li><a href="08-module-7-architecture.html#-7-temps-capacité-et-supervision-intégrés">⏱️ 7. Temps, capacité et supervision intégrés</a></li>
+<li><a href="08-module-7-architecture.html#-8-budget-de-latence-et-slo">🧮 8. Budget de latence et SLO</a></li>
+<li><a href="08-module-7-architecture.html#-9-atelier--auditer-une-conception">🧪 9. Atelier — auditer une conception</a></li>
+<li><a href="08-module-7-architecture.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="08-module-7-architecture.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="08-module-7-architecture.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-securite.html">Module 8 — Sécurité, isolation et durcissement</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-securite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-securite.html#-1-le-problème--penser-en-zones-et-en-frontières-pas-en-outils">🏰 1. Le problème : penser en zones et en frontières, pas en outils</a></li>
+<li><a href="09-module-8-securite.html#-2-isolation-en-profondeur--du-matériel-à-lapplication">🧅 2. Isolation en profondeur : du matériel à l&#x27;application</a></li>
+<li><a href="09-module-8-securite.html#-3-segmentation-réseau-et-plan-de-management">🌐 3. Segmentation réseau et plan de management</a></li>
+<li><a href="09-module-8-securite.html#-4-secrets-sessions-et-journalisation">🔐 4. Secrets, sessions et journalisation</a></li>
+<li><a href="09-module-8-securite.html#-5-chaîne-dapprovisionnement-ddos-et-kill-switch">📦 5. Chaîne d&#x27;approvisionnement, DDoS et kill switch</a></li>
+<li><a href="09-module-8-securite.html#-6-réponse-à-incident">🚨 6. Réponse à incident</a></li>
+<li><a href="09-module-8-securite.html#-7-atelier--auditer-une-configuration">🧪 7. Atelier — auditer une configuration</a></li>
+<li><a href="09-module-8-securite.html#-8-pièges-classiques">⚠️ 8. Pièges classiques</a></li>
+<li><a href="09-module-8-securite.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="09-module-8-securite.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="10-module-9-capacite.html">Module 9 — Capacité, benchmarks et validation</a>
+<ul class="toc-sub">
+<li><a href="10-module-9-capacite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="10-module-9-capacite.html#-1-le-problème--la-capacité-dun-restaurant-nest-pas--500-clients-">🍽️ 1. Le problème : la capacité d&#x27;un restaurant n&#x27;est pas « 500 clients »</a></li>
+<li><a href="10-module-9-capacite.html#-2-charge-ouverte-vs-charge-fermée--le-piège-numéro-un">🔁 2. Charge ouverte vs charge fermée : le piège numéro un</a></li>
+<li><a href="10-module-9-capacite.html#-3-lomission-coordonnée-coordinated-omission">🕳️ 3. L&#x27;omission coordonnée (coordinated omission)</a></li>
+<li><a href="10-module-9-capacite.html#-4-lire-les-percentiles-sans-se-raconter-dhistoires">📊 4. Lire les percentiles sans se raconter d&#x27;histoires</a></li>
+<li><a href="10-module-9-capacite.html#-5-théorie-des-files--pourquoi-ça-explose-près-de-100-">📐 5. Théorie des files : pourquoi ça explose près de 100 %</a></li>
+<li><a href="10-module-9-capacite.html#-6-capacité-sûre-marge-et-saturation-locale">🎯 6. Capacité sûre, marge et saturation locale</a></li>
+<li><a href="10-module-9-capacite.html#-7-construire-un-benchmark-reproductible">🧪 7. Construire un benchmark reproductible</a></li>
+<li><a href="10-module-9-capacite.html#-8-tp-6--modéliser-la-latence-de-queue-et-choisir-une-cible">🧮 8. TP 6 — Modéliser la latence de queue et choisir une cible</a></li>
+<li><a href="10-module-9-capacite.html#-9-exercices-supplémentaires">🧮 9. Exercices supplémentaires</a></li>
+<li><a href="10-module-9-capacite.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="10-module-9-capacite.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="10-module-9-capacite.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="11-module-10-runbook.html">Module 10 — Projet réel et runbook</a>
+<ul class="toc-sub">
+<li><a href="11-module-10-runbook.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="11-module-10-runbook.html#-1-le-problème--un-beau-système-que-personne-ne-sait-exploiter">✈️ 1. Le problème : un beau système que personne ne sait exploiter</a></li>
+<li><a href="11-module-10-runbook.html#-2-le-dossier-de-conception-et-ses-livrables">📦 2. Le dossier de conception et ses livrables</a></li>
+<li><a href="11-module-10-runbook.html#-3-sli-slo-budget-derreur-et-burn-rate">🎯 3. SLI, SLO, budget d&#x27;erreur et burn rate</a></li>
+<li><a href="11-module-10-runbook.html#-4-le-runbook-exploitable">📘 4. Le runbook exploitable</a></li>
+<li><a href="11-module-10-runbook.html#-5-gestion-dincident">🚨 5. Gestion d&#x27;incident</a></li>
+<li><a href="11-module-10-runbook.html#-6-rollback-migration-et-réversibilité">🔄 6. Rollback, migration et réversibilité</a></li>
+<li><a href="11-module-10-runbook.html#-7-coût-total-et-arbitrages">💰 7. Coût total et arbitrages</a></li>
+<li><a href="11-module-10-runbook.html#-8-post-mortem-et-amélioration-continue">📝 8. Post-mortem et amélioration continue</a></li>
+<li><a href="11-module-10-runbook.html#-9-atelier--valider-un-dossier-et-un-runbook">🧪 9. Atelier — valider un dossier et un runbook</a></li>
+<li><a href="11-module-10-runbook.html#-10-pièges-classiques">⚠️ 10. Pièges classiques</a></li>
+<li><a href="11-module-10-runbook.html#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="11-module-10-runbook.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="12-examen-annexes.html">Examen final et annexes — s&#x27;entraîner et réviser</a>
+<ul class="toc-sub">
+<li><a href="12-examen-annexes.html#-mode-demploi">📖 Mode d&#x27;emploi</a></li>
+<li><a href="12-examen-annexes.html#-1-format-et-stratégie">🎯 1. Format et stratégie</a></li>
+<li><a href="12-examen-annexes.html#-2-partie-1--questions-de-compréhension-corrigé">🧠 2. Partie 1 — Questions de compréhension (corrigé)</a></li>
+<li><a href="12-examen-annexes.html#-3-partie-2--analyse-et-calcul-corrigés">🧮 3. Partie 2 — Analyse et calcul (corrigés)</a></li>
+<li><a href="12-examen-annexes.html#-4-partie-3--études-de-cas-corrigés">🧩 4. Partie 3 — Études de cas (corrigés)</a></li>
+<li><a href="12-examen-annexes.html#-5-annexe-a--glossaire-essentiel">📚 5. Annexe A — Glossaire essentiel</a></li>
+<li><a href="12-examen-annexes.html#-6-annexe-b--checklists">✅ 6. Annexe B — Checklists</a></li>
+<li><a href="12-examen-annexes.html#-7-annexe-c--aide-mémoire-commandes">🛠️ 7. Annexe C — Aide-mémoire commandes</a></li>
+<li><a href="12-examen-annexes.html#-8-plan-de-révision-sur-7-jours">🗓️ 8. Plan de révision sur 7 jours</a></li>
+<li><a href="12-examen-annexes.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 4 — Kernel bypass et frameworks</span></p>
+<h1 id="module-4--kernel-bypass-et-frameworks">Module 4 — Kernel bypass et frameworks</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-le-problème-de-départ--où-part-le-temps-entre-la-nic-et-ton-code-">❓ Le problème de départ : où part le temps entre la NIC et ton code ?</a></li>
+<li><a href="#-1-ce-quon-gagne-ce-quon-perd">⚖️ 1. Ce qu&#x27;on gagne, ce qu&#x27;on perd</a></li>
+<li><a href="#-2-le-poll-mode--regarder-le-tapis-au-lieu-dattendre-la-sonnette">⚡ 2. Le poll mode : regarder le tapis au lieu d&#x27;attendre la sonnette</a></li>
+<li><a href="#-3-les-grandes-familles-de-frameworks">🧰 3. Les grandes familles de frameworks</a></li>
+<li><a href="#-4-mémoire-hugepages-mempool-et-batch">🧠 4. Mémoire, hugepages, mempool et batch</a></li>
+<li><a href="#-5-flow-steering-et-placement-des-flux">🎛️ 5. Flow steering et placement des flux</a></li>
+<li><a href="#-6-capacité--combien-de-cœurs-combien-de-paquets-">📊 6. Capacité : combien de cœurs, combien de paquets ?</a></li>
+<li><a href="#-7-tp-4--comparer-des-profils-de-capacité">🧪 7. TP 4 — Comparer des profils de capacité</a></li>
+<li><a href="#-8-observabilité-et-sécurité-dun-chemin-bypass">🩺 8. Observabilité et sécurité d&#x27;un chemin bypass</a></li>
+<li><a href="#-9-matrice-de-sélection">🧭 9. Matrice de sélection</a></li>
+<li><a href="#-10-concevoir-un-benchmark-qui-tient">🧾 10. Concevoir un benchmark qui tient</a></li>
+<li><a href="#-11-pièges-classiques">⚠️ 11. Pièges classiques</a></li>
+<li><a href="#-quiz-de-sortie">🧠 Quiz de sortie</a></li>
+<li><a href="#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li></ul></details>
+<blockquote>
+<p><a href="04-module-3-tcp-udp.html">← Module 3</a> · <a href="index.html">Index</a> · <a href="06-module-5-ptp.html">Module 5 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Le noyau Linux fait beaucoup pour toi : il route, filtre, gère TCP, protège la mémoire et fournit des outils de diagnostic. Ce service coûte <strong>des interruptions, des copies, des réveils et des changements de contexte</strong>. Le kernel bypass consiste à ne plus passer par ce chef d'orchestre pour les paquets critiques.</p>
+<p><strong>Durée</strong> : 4 h 30 · <strong>TP associé</strong> : TP 4 (capacité poll-mode).</p>
+<hr>
+<h2 id="-le-problème-de-départ--où-part-le-temps-entre-la-nic-et-ton-code-">❓ Le problème de départ : où part le temps entre la NIC et ton code ?</h2>
+<p>Sur un chemin kernel classique, un paquet traverse :</p>
+<pre><code class="language-text">NIC → DMA → ring → IRQ → softirq → IP → TCP/UDP → socket → réveil → ton code
+</code></pre>
+<p>Même optimisé, ce chemin paie :</p>
+<ul>
+<li>l'<strong>interruption</strong> et le réveil du softirq ;</li>
+<li>la construction d'un <code>sk_buff</code> et les <strong>copies</strong> ;</li>
+<li>la traversée de la pile IP/TCP/UDP ;</li>
+<li>le dépôt dans le buffer du socket ;</li>
+<li>le <strong>réveil de ton processus</strong> et un changement de contexte ;</li>
+<li>éventuellement l'ordonnanceur, qui peut migrer le thread.</li>
+</ul>
+<p>Pour un budget de quelques microsecondes, chacun de ces étages compte.</p>
+<blockquote>
+<p><strong>L'analogie du courrier :</strong> le chemin kernel est un service postal complet : boîte, centre de tri, camion, facteur, accusé de réception. Le bypass, c'est un coursier dédié qui prend le colis au quai et te le remet en main propre. Tu gagnes du temps, mais tu dois organiser <strong>toi-même</strong> la sécurité, le suivi, les horaires et les imprévus.</p>
+</blockquote>
+<p><img alt="Chemin classique vs kernel bypass" src="diagrams/chemin-bypass.svg"></p>
+<hr>
+<h2 id="-1-ce-quon-gagne-ce-quon-perd">⚖️ 1. Ce qu'on gagne, ce qu'on perd</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ce qu'on <strong>gagne</strong></th>
+<th>Ce qu'on <strong>perd</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>moins d'interruptions</td>
+<td>routage IP fourni par le noyau</td>
+</tr>
+<tr>
+<td>moins de copies mémoire</td>
+<td>pile TCP prête à l'emploi</td>
+</tr>
+<tr>
+<td>moins de changements de contexte</td>
+<td>pare-feu et netfilter sur le chemin</td>
+</tr>
+<tr>
+<td>latence plus prévisible (poll mode)</td>
+<td>visibilité <code>tcpdump</code>, <code>ss</code>, <code>ip -s</code></td>
+</tr>
+<tr>
+<td>débit par cœur souvent supérieur</td>
+<td>isolation automatique entre locataires</td>
+</tr>
+<tr>
+<td>contrôle total du scheduling</td>
+<td>simplicité d'exploitation</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Le kernel bypass n'est pas « le réseau sans le noyau ».</strong> C'est un <strong>déplacement de responsabilités</strong> vers ton application ou ta bibliothèque.</p>
+<h3 id="les-trois-questions-à-se-poser-avant-de-bypasser">Les trois questions à se poser avant de bypasser</h3>
+<ol>
+<li><strong>Quel budget de latence je dois tenir ?</strong> En nanosecondes ? En microsecondes ? Le kernel ne suffit-il vraiment pas ?</li>
+<li><strong>Qui fournit TCP, le routage, la sécurité et l'observabilité après ?</strong></li>
+<li><strong>Que se passe-t-il en cas de panne, de mise à jour ou de faille dans le pilote ?</strong> Existe-t-il un chemin de repli kernel ?</li>
+</ol>
+<blockquote>
+<p><strong>Idée clé :</strong> un bypass se justifie par un budget chiffré et une analyse des compromis, jamais par « c'est plus rapide ». Un POC qui gagne 20 µs mais empêche de diagnostiquer une panne ou de patcher un pilote n'est pas un bon investissement.</p>
+</blockquote>
+<hr>
+<h2 id="-2-le-poll-mode--regarder-le-tapis-au-lieu-dattendre-la-sonnette">⚡ 2. Le poll mode : regarder le tapis au lieu d'attendre la sonnette</h2>
+<p>Sur un chemin classique, la NIC sonne (IRQ), le noyau traite, puis réveille ton thread. En poll mode :</p>
+<pre><code class="language-text">boucle:
+  rx_burst(file, paquets[], B)   ← regarde les descripteurs, sans IRQ
+  si vide: continue
+  traiter les paquets
+  tx_burst(file, sortants[], N)
+</code></pre>
+<h3 id="ce-que-ça-change">Ce que ça change</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>IRQ / NAPI</th>
+<th>Poll mode pur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Réveil</td>
+<td>coût IRQ + ordonnanceur</td>
+<td>aucun</td>
+</tr>
+<tr>
+<td>Latence à vide</td>
+<td>dépend du matériel</td>
+<td>le thread voit le paquet en ns/µs</td>
+</tr>
+<tr>
+<td>CPU à vide</td>
+<td>quasi nul</td>
+<td><strong>un cœur à 100 %</strong></td>
+</tr>
+<tr>
+<td>Débit par cœur</td>
+<td>bon, mais limité par les interruptions</td>
+<td>très élevé</td>
+</tr>
+<tr>
+<td>Chaleur / énergie</td>
+<td>modérée</td>
+<td>élevée en permanence</td>
+</tr>
+<tr>
+<td>Prévisibilité</td>
+<td>jitter d'IRQ/réveil</td>
+<td>excellente si le cœur est isolé</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="le-batch--le-compromis-latence--débit">Le batch : le compromis latence / débit</h3>
+<p>Un <code>rx_burst</code> récupère jusqu'à <code>B</code> paquets d'un coup. Plus <code>B</code> est grand, plus tu amortis le coût par paquet (fetch des descripteurs, prefetch, écritures groupées)… mais plus le <strong>dernier</strong> paquet du lot attend.</p>
+<p>Exemple : <code>B = 32</code>, débit de 10 Mpps sur la file. En moyenne, un paquet attend <code>(B − 1) / (2λ)</code> ≈ <strong>1,55 µs</strong> avant même d'être traité. À <code>B = 1</code>, cette attente disparaît, mais le débit par cœur s'effondre à cause du coût de boucle.</p>
+<p>En pratique : <strong>8 à 32</strong> en latence critique, <strong>32 à 64</strong> en débit, ou un batch adaptatif (petit à vide, grand en charge).</p>
+<h3 id="isoler-le-cœur-de-polling">Isoler le cœur de polling</h3>
+<p>Un cœur de polling doit être <strong>dédié</strong>. Sinon, chaque tick, IRQ ou callbacks RCU ajoute une pause. Les leviers :</p>
+<ul>
+<li><code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code> : retirent les cœurs du scheduling général et des ticks ;</li>
+<li>affinité IRQ : aucune IRQ ne doit tomber sur le cœur de polling ;</li>
+<li><code>performance</code> governor et C-states profonds désactivés : moins de jitter de fréquence et de réveil ;</li>
+<li>SMT / hyperthreading : le jumeau d'un cœur chargé partage les unités d'exécution ; isole les deux siblings ou désactive SMT.</li>
+</ul>
+<blockquote>
+<p><strong>Piège :</strong> le poll mode ne rend pas un mauvais dimensionnement magique. Un cœur qui « tourne à 100 % » peut être à 100 % <strong>à vide</strong> : regarde les paquets traités par seconde et les cycles par paquet, pas seulement l'utilisation CPU.</p>
+</blockquote>
+<hr>
+<h2 id="-3-les-grandes-familles-de-frameworks">🧰 3. Les grandes familles de frameworks</h2>
+<h3 id="af_xdp--le-guichet-spécial-du-noyau">AF_XDP : le guichet spécial du noyau</h3>
+<p>AF_XDP expose à ton processus des <strong>rings en mémoire partagée</strong> : RX, TX, FILL (buffers fournis au noyau) et COMPLETION (buffers rendus). Tu enregistres une zone mémoire, l'<code>UMEM</code>, découpée en frames de 2 ou 4 Ko, puis un programme XDP redirige les paquets vers ta socket (<code>XDP_REDIRECT</code>).</p>
+<ul>
+<li><strong>Zero-copy</strong> : la NIC écrit directement dans ton UMEM. C'est le mode rapide.</li>
+<li><strong>Copy</strong> : le noyau copie le paquet du <code>sk_buff</code> vers ton UMEM. Plus lent, mais fonctionne souvent sur plus de pilotes.</li>
+</ul>
+<p>AF_XDP reste <strong>intégré au noyau</strong> : tu peux laisser un programme XDP renvoyer le trafic de contrôle vers la pile (<code>XDP_PASS</code>) pendant que le flux critique va vers ta socket. En revanche, <strong>AF_XDP ne fournit pas TCP</strong> : ton application gère UDP/IP ou son propre protocole.</p>
+<pre><code class="language-text">NIC → XDP program ──XDP_PASS──→ pile kernel (SSH, contrôle)
+                  └─XDP_REDIRECT→ socket AF_XDP → ton application (poll)
+</code></pre>
+<h3 id="dpdk--tu-deviens-le-chauffeur">DPDK : tu deviens le chauffeur</h3>
+<p>DPDK fournit des <strong>pilotes poll-mode en espace utilisateur</strong> (PMD), un gestionnaire de mémoire (<code>mempool</code> de <code>mbuf</code>), des files par cœur (lcores) et des API comme <code>rte_eth_rx_burst</code>.</p>
+<ul>
+<li>Tout est en espace utilisateur : tu pilotes la NIC via <strong>VFIO</strong> et l'IOMMU.</li>
+<li>Les paquets sont traités par lots, sans IRQ, sans copie vers un <code>sk_buff</code>.</li>
+<li><strong>Tu fournis tout le reste</strong> : parsing, protocole, gestion des buffers, télémétrie, cycle de vie.</li>
+</ul>
+<p>C'est l'approche la plus performante, et la plus exigeante. Les pilotes « bifurcated » (ex. mlx5) gardent une partie du contrôle dans le noyau ; leur compatibilité dépend de la version du firmware et du pilote.</p>
+<h3 id="rdma--roce--écrire-directement-dans-la-mémoire-dune-autre-machine">RDMA / RoCE : écrire directement dans la mémoire d'une autre machine</h3>
+<p>Avec <strong>RDMA</strong> (<em>Remote Direct Memory Access</em>), la NIC d'une machine écrit directement dans la mémoire d'une autre. L'application travaille avec des <strong>Queue Pairs</strong> (QP) et des <strong>Completion Queues</strong> (CQ), et enregistre des régions mémoire (<code>MR</code>, clé <code>rkey</code>).</p>
+<ul>
+<li>Les opérations <strong>one-sided</strong> (<code>RDMA_WRITE</code>, <code>RDMA_READ</code>) n'utilisent pas le CPU de la cible.</li>
+<li>Latence et CPU très faibles.</li>
+<li><strong>RoCE</strong> transporte RDMA sur Ethernet : il exige un réseau correctement configuré (PFC, ECN/DCQCN, MTU, isolation des QP). Un mauvais réglage PFC peut geler un lien entier par propagation de pause.</li>
+<li>InfiniBand est plus déterministe mais impose son écosystème.</li>
+</ul>
+<h3 id="onload--accélérer-tcp-sans-réécrire-lapplication">Onload : accélérer TCP sans réécrire l'application</h3>
+<p>Onload (Solarflare / XtremeScale) intercepte l'API socket (<code>LD_PRELOAD</code> ou liaison directe) et fait tourner la pile TCP en espace utilisateur sur du matériel compatible. L'application garde ses sockets et une grande partie de son outillage ; on gagne le chemin utilisateur et l'affinité. Dépendances : matériel, licence, versions de noyau, outillage spécifique.</p>
+<p>C'est souvent le compromis <strong>le moins invasif</strong> quand l'application est déjà en sockets et que la latence TCP doit baisser.</p>
+<h3 id="io_uring--un-guichet-plus-rapide-pas-un-bypass">io_uring : un guichet plus rapide, pas un bypass</h3>
+<p>io_uring partage des files de soumission et de complétion entre l'application et le noyau, avec des opérations comme <code>IORING_OP_SEND/RECV</code>, <code>SEND_ZC</code>, et un mode <code>SQPOLL</code>. Il réduit le coût des appels système et des copies… mais <strong>TCP/UDP restent dans le noyau</strong>, avec les mêmes files et la même congestion.</p>
+<p>Utile pour un serveur à haut débit de requêtes ou pour préparer des E/S. Rarement le levier décisif pour la latence d'un paquet critique. Un <code>SQPOLL</code> mal configuré consomme un cœur et peut ajouter du réveil.</p>
+<h3 id="ebpf--xdp--le-videur-programmable-à-lentrée">eBPF / XDP : le videur programmable à l'entrée</h3>
+<p>Un programme eBPF attaché tôt (pilote, generic, offload) décide du sort d'un paquet : <code>XDP_PASS</code>, <code>XDP_DROP</code>, <code>XDP_TX</code>, <code>XDP_REDIRECT</code> (vers un autre port, une <code>cpumap</code>, une socket AF_XDP), <code>XDP_ABORTED</code>.</p>
+<ul>
+<li>Coût très bas, avant la pile.</li>
+<li>Idéal pour le <strong>filtrage</strong>, les <strong>compteurs</strong>, la <strong>redirection</strong> et la <strong>politique</strong>.</li>
+<li>XDP ne remplace pas une pile TCP complète.</li>
+<li>Modes d'attachement : le mode <strong>native</strong> est le plus rapide ; le mode <strong>generic</strong> copie et arrive plus tard.</li>
+</ul>
+<h3 id="vfio--donner-les-clés-de-la-nic-sous-garde">VFIO : donner les clés de la NIC, sous garde</h3>
+<p>VFIO permet à un processus utilisateur de piloter un périphérique PCIe : groupes, conteneurs, régions DMA mappées par l'IOMMU, interruptions via <code>eventfd</code>. C'est la base du contrôle d'une NIC par DPDK ou d'une VM passthrough.</p>
+<blockquote>
+<p><strong>Sans IOMMU ou avec des groupes VFIO mal isolés, un accès utilisateur à la NIC peut lire/écrire n'importe quelle mémoire physique.</strong> C'est un accès équivalent à root. À traiter comme tel.</p>
+</blockquote>
+<hr>
+<h2 id="-4-mémoire-hugepages-mempool-et-batch">🧠 4. Mémoire, hugepages, mempool et batch</h2>
+<h3 id="hugepages--moins-de-page-walks">Hugepages : moins de page walks</h3>
+<p>Avec des pages de 4 Ko, 512 entrées de TLB couvrent 2 Mo. Avec des pages de 2 Mo, elles couvrent 1 Go ; avec des pages de 1 Go, 512 Go. Un pool de plusieurs centaines de Mo en 4 Ko provoque des milliers de <em>page walks</em>.</p>
+<pre><code class="language-bash">grep -i huge /proc/meminfo
+cat /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages
+</code></pre>
+<p>Réserve-les <strong>au démarrage</strong> : <code>default_hugepagesz=1G hugepagesz=1G hugepages=8</code> ou <code>vm.nr_hugepages=...</code> pour les 2 Mo. Réserver après coup fonctionne si la mémoire n'est pas fragmentée ; sinon <code>HugePages_Free</code> reste bas et l'allocation échoue.</p>
+<h3 id="mempool--compter-les-buffers-avant-de-manquer">Mempool : compter les buffers avant de manquer</h3>
+<p>Un <code>mempool</code> DPDK contient des <code>mbuf</code> préalloués. Dimensionne par file :</p>
+<pre><code class="language-text">4 files × 2 048 descripteurs      = 8 192 mbufs (rings)
++ bursts en cours (4 × 4 096)     = 16 384 mbufs
++ buffers applicatifs en vol      = quelques milliers
+→ souvent plus de 30 000 mbufs, ~60 Mo à 2 Ko hors en-têtes
+</code></pre>
+<p>Un mempool trop petit donne des drops <strong>silencieux</strong> (<code>rte_eth_stats.rx_nombuf</code>) alors que le CPU n'est pas saturé.</p>
+<h3 id="numa-et-premier-contact">NUMA et premier contact</h3>
+<p>Alloue pools, rings et buffers sur le <strong>nœud de la NIC</strong>, et touche les pages depuis le thread qui les utilisera. Vérifie avec :</p>
+<pre><code class="language-bash">cat /sys/class/net/eth0/device/numa_node
+lstopo --of console 2&gt;/dev/null
+numactl -H
+</code></pre>
+<h3 id="alignement-et-verrouillage">Alignement et verrouillage</h3>
+<p>Sépare les structures chaudes par cœur sur des lignes de cache (64 o) pour éviter le <em>false sharing</em>. <code>mlockall</code> / <code>MAP_LOCKED</code> évitent le swap mais butent sur <code>RLIMIT_MEMLOCK</code> et les limites des conteneurs.</p>
+<hr>
+<h2 id="-5-flow-steering-et-placement-des-flux">🎛️ 5. Flow steering et placement des flux</h2>
+<p>Le flow steering choisit la file d'un flux : RSS/RETA, règles <code>ntuple</code> ou <code>rte_flow</code> (match MAC/IP/port/VLAN → action file/drop), <code>tc flower</code> offloadé.</p>
+<p>Pour un flux critique :</p>
+<ol>
+<li>Épingle-le sur une <strong>file dédiée</strong> (règle matérielle si le pilote le permet).</li>
+<li>Associe cette file à un <strong>cœur isolé</strong>.</li>
+<li>Place buffers et application sur le <strong>même nœud NUMA</strong>.</li>
+<li>Garde une file « par défaut » ou un chemin kernel pour le contrôle, le management et le repli.</li>
+<li>Vérifie les limites matérielles : nombre de règles, champs supportés, collisions de priorité.</li>
+</ol>
+<blockquote>
+<p><strong>Piège :</strong> modifier la RETA en cours de session déplace des flux en vol et peut casser l'ordre ou la localité. Change-la hors fenêtre critique, ou pas du tout.</p>
+</blockquote>
+<hr>
+<h2 id="-6-capacité--combien-de-cœurs-combien-de-paquets-">📊 6. Capacité : combien de cœurs, combien de paquets ?</h2>
+<h3 id="formule-de-base">Formule de base</h3>
+<pre><code class="language-text">capacité par cœur ≈ fréquence / cycles par paquet
+</code></pre>
+<p>Exemple : cœur à 3,2 GHz, 180 cycles/paquet (profil DPDK) →</p>
+<pre><code class="language-text">3,2e9 / 180 ≈ 17,8 Mpps par cœur
+</code></pre>
+<p>Avec 1 200 cycles/paquet (profil kernel) →</p>
+<pre><code class="language-text">3,2e9 / 1200 ≈ 2,67 Mpps par cœur
+</code></pre>
+<h3 id="attention-au--profil-">Attention au « profil »</h3>
+<p>Les chiffres de cycles par paquet dépendent du matériel, de la taille des paquets, du parsing, des accès mémoire et du batch. Ce sont des ordres de grandeur, pas des garanties. Mesure sur ta plateforme avec ton trafic.</p>
+<h3 id="line-rate-et-taille-des-paquets">Line rate et taille des paquets</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lien</th>
+<th style="text-align: right;">64 o</th>
+<th style="text-align: right;">256 o</th>
+<th style="text-align: right;">1 500 o</th>
+<th style="text-align: right;">IMIX ~420 o</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 Gbit/s</td>
+<td style="text-align: right;">14,88 Mpps</td>
+<td style="text-align: right;">4,53 Mpps</td>
+<td style="text-align: right;">0,81 Mpps</td>
+<td style="text-align: right;">2,80 Mpps</td>
+</tr>
+<tr>
+<td>25 Gbit/s</td>
+<td style="text-align: right;">37,20 Mpps</td>
+<td style="text-align: right;">11,33 Mpps</td>
+<td style="text-align: right;">2,03 Mpps</td>
+<td style="text-align: right;">7,01 Mpps</td>
+</tr>
+<tr>
+<td>100 Gbit/s</td>
+<td style="text-align: right;">148,81 Mpps</td>
+<td style="text-align: right;">45,32 Mpps</td>
+<td style="text-align: right;">8,13 Mpps</td>
+<td style="text-align: right;">28,05 Mpps</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un flux de 14 Mpps en paquets de 1 500 o représente ~170 Gbit/s, pas 10 Gbit/s. Documente toujours la <strong>taille moyenne</strong>, la <strong>distribution</strong> et le <strong>sens</strong>.</p>
+<h3 id="la-limite-mono-flux">La limite mono-flux</h3>
+<p>Un flux TCP ou UDP atterrit sur <strong>une seule file RSS</strong>, donc sur un seul lcore. Même si 8 cœurs offrent 8 × 17,8 = 142 Mpps théoriques, un flux unique ne dépassera pas la capacité d'un cœur. Pour aller au-delà :</p>
+<ul>
+<li>plusieurs flux (sessions, instruments, clients) ;</li>
+<li>un hash plus fin si le matériel le permet ;</li>
+<li>un découpage applicatif ;</li>
+<li>ou accepter la limite.</li>
+</ul>
+<blockquote>
+<p><strong>C'est l'erreur de dimensionnement la plus fréquente :</strong> regarder la moyenne de la machine (« 9,8 % de 8 cœurs ») alors que le cœur du flux critique est à 79 %.</p>
+</blockquote>
+<h3 id="le-budget-de-cœurs">Le budget de cœurs</h3>
+<p>Prévois :</p>
+<ul>
+<li>les cœurs de <strong>polling</strong> ;</li>
+<li>les cœurs <strong>applicatifs</strong> ;</li>
+<li>au moins un cœur pour le <strong>système</strong>, l'observabilité et le management ;</li>
+<li>un ou deux cœurs de <strong>réserve</strong> pour le basculement et les pics.</li>
+</ul>
+<p>Ne planifie jamais un système à 100 % de tous les cœurs : tu perds la capacité de diagnostiquer et de basculer.</p>
+<hr>
+<h2 id="-7-tp-4--comparer-des-profils-de-capacité">🧪 7. TP 4 — Comparer des profils de capacité</h2>
+<h3 id="énoncé">Énoncé</h3>
+<p>Cible : <strong>12 Mpps</strong>, 8 cœurs à 3,2 GHz. Trois profils :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Profil</th>
+<th style="text-align: right;">Cycles / paquet</th>
+<th style="text-align: right;">Capacité par cœur</th>
+<th style="text-align: right;">Cœurs pour 12 Mpps</th>
+<th style="text-align: right;">Utilisation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kernel classique</td>
+<td style="text-align: right;">1 200</td>
+<td style="text-align: right;">2,67 Mpps</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12 / (5 × 2,67) ≈ 90 %</td>
+</tr>
+<tr>
+<td>AF_XDP</td>
+<td style="text-align: right;">350</td>
+<td style="text-align: right;">9,14 Mpps</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">66 %</td>
+</tr>
+<tr>
+<td>DPDK</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">17,78 Mpps</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">67 %</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="lecture">Lecture</h3>
+<ul>
+<li>En kernel classique, il faut 5 cœurs <strong>théoriques</strong> rien que pour le traitement : il ne reste presque rien pour l'application et le système. En pratique, il faut plus de cœurs ou réduire la cible.</li>
+<li>En AF_XDP, 2 cœurs suffisent pour le traitement, avec une marge pour l'application.</li>
+<li>En DPDK, 1 cœur traite le flux… <strong>si c'est un seul flux</strong>. Attention : si ce flux est un flux unique et que le taux par cœur est proche de la limite, le p99 explose avant la saturation moyenne.</li>
+</ul>
+<h3 id="questions">Questions</h3>
+<ol>
+<li>Pourquoi la capacité réelle est-elle souvent inférieure au calcul théorique ?</li>
+<li>Quelle marge gardes-tu entre la charge nominale et la capacité ?</li>
+<li>Pourquoi un flux unique change-t-il complètement le calcul ?</li>
+<li>Que se passe-t-il si le mempool est sous-dimensionné ?</li>
+</ol>
+<details class="answer"><summary>Voir les réponses</summary>
+<ol>
+<li>Cycles réels supérieurs au profil (cache misses, accès NUMA, PCIe), fréquence qui baisse (turbo, thermique), hyperthreading partagé, latence mémoire, batchs trop petits, et travail de contrôle (IRQ, logs, management).</li>
+<li>Une règle courante est de viser <strong>60–70 %</strong> de la capacité mesurée pour le nominal, avec test du mode dégradé. La marge absorbe les rafales, la perte de redondance et les pics.</li>
+<li>Un flux unique ne peut pas être réparti par RSS sur plusieurs cœurs : sa capacité est celle d'un seul lcore, même si la machine a 8 cœurs. Il faut plusieurs flux ou accepter la limite.</li>
+<li>Les buffers libres manquent : <code>rx_nombuf</code> augmente et les paquets sont jetés silencieusement, alors que le CPU n'est pas saturé. C'est un drop « bête » qui ressemble à une panne réseau.</li>
+</ol>
+</details>
+<hr>
+<h2 id="-8-observabilité-et-sécurité-dun-chemin-bypass">🩺 8. Observabilité et sécurité d'un chemin bypass</h2>
+<h3 id="le-problème--ton-paquet-nexiste-plus-pour-les-outils-kernel">Le problème : ton paquet n'existe plus pour les outils kernel</h3>
+<p>Un paquet traité en espace utilisateur <strong>n'apparaît pas</strong> dans <code>tcpdump</code>, <code>ss</code> ou <code>ip -s link</code>. Si tu ne prévois pas d'observabilité dès la conception, tu pilotes sans tableau de bord.</p>
+<p>À prévoir :</p>
+<ul>
+<li>compteurs <strong>par file</strong> et matériels (<code>ethtool -S</code>, <code>rte_eth_xstats</code>, télémétrie DPDK) ;</li>
+<li>métriques applicatives par cœur : pps, Gbit/s, cycles/paquet, profondeur de file, p50/p99/p999 ;</li>
+<li><strong>heartbeat</strong> par lcore : un cœur bloqué ne génère plus de paquets, il faut le voir ;</li>
+<li><strong>capture</strong> par miroir de port (SPAN), tap ou capture matérielle vers un port dédié ;</li>
+<li>profilage <code>perf</code> sur les lcores, en tenant compte de son coût ;</li>
+<li>télémétrie de contrôle : versions firmware/pilote, fréquence, température, état des liens, erreurs PCIe/AER.</li>
+</ul>
+<h3 id="sécurité--ce-que-le-bypass-contourne">Sécurité : ce que le bypass contourne</h3>
+<p>Un pare-feu kernel ne voit pas les paquets bypass. Si tu ne reproduis pas les ACL dans le matériel ou l'application, <strong>tu as supprimé le contrôle</strong>. Exige :</p>
+<ul>
+<li>IOMMU activé, groupes VFIO isolés ;</li>
+<li>processus non-root avec capacités minimales ;</li>
+<li>firmware signé et à jour ;</li>
+<li>règles de flow versionnées et relues ;</li>
+<li>séparation contrôle / données et chemin d'exception auditable ;</li>
+<li>nettoyage des secrets en mémoire après usage ;</li>
+<li>plan de repli vers le kernel.</li>
+</ul>
+<h3 id="le-plan-de-repli">Le plan de repli</h3>
+<p>Même un bypass réussi a besoin d'un chemin de secours : carte de management, interface kernel dédiée, seconde machine, ou bascule vers la pile standard. Teste ce repli <strong>avant</strong> d'en avoir besoin.</p>
+<hr>
+<h2 id="-9-matrice-de-sélection">🧭 9. Matrice de sélection</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Latence</th>
+<th>Débit</th>
+<th>TCP fourni ?</th>
+<th>Changement appli</th>
+<th>Observabilité</th>
+<th>Risque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AF_XDP</td>
+<td>très basse</td>
+<td>élevé</td>
+<td>non (UDP/IP ou app)</td>
+<td>moyen à fort</td>
+<td>moyenne</td>
+<td>support pilote, fallback copy</td>
+</tr>
+<tr>
+<td>DPDK</td>
+<td>très basse</td>
+<td>très élevé</td>
+<td>non (à écrire)</td>
+<td>très fort</td>
+<td>à construire</td>
+<td>élevé (PMD, firmware, cœurs)</td>
+</tr>
+<tr>
+<td>RDMA/RoCE</td>
+<td>la plus basse</td>
+<td>très élevé</td>
+<td>non (verbs)</td>
+<td>très fort</td>
+<td>moyenne</td>
+<td>élevé (PFC/ECN, réseau dédié)</td>
+</tr>
+<tr>
+<td>Onload</td>
+<td>basse</td>
+<td>élevé</td>
+<td>oui (API socket)</td>
+<td>faible</td>
+<td>bonne (outils dédiés)</td>
+<td>moyen (matériel, licence)</td>
+</tr>
+<tr>
+<td>io_uring</td>
+<td>proche kernel</td>
+<td>élevé (requêtes)</td>
+<td>oui</td>
+<td>moyen</td>
+<td>bonne</td>
+<td>faible à moyen</td>
+</tr>
+<tr>
+<td>eBPF/XDP</td>
+<td>basse (politique)</td>
+<td>très élevé (filtrage)</td>
+<td>non</td>
+<td>moyen</td>
+<td>bonne</td>
+<td>moyen (vérificateur, limites)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Comment choisir :</strong></p>
+<ul>
+<li><strong>Tu veux garder ton application sockets et gagner en TCP</strong> → Onload, ou d'abord un tuning kernel sérieux.</li>
+<li><strong>Tu veux du débit par cœur et tu contrôles ton protocole</strong> → AF_XDP, puis DPDK si nécessaire.</li>
+<li><strong>Tu veux filtrer/compter/rediriger sans quitter le kernel</strong> → eBPF/XDP.</li>
+<li><strong>Tu es sur un cluster dédié et tu veux écrire dans la mémoire distante</strong> → RDMA/RoCE, avec l'équipe réseau qui va avec.</li>
+<li><strong>Tu veux juste réduire les appels système</strong> → io_uring, sans illusion sur la pile TCP.</li>
+</ul>
+<hr>
+<h2 id="-10-concevoir-un-benchmark-qui-tient">🧾 10. Concevoir un benchmark qui tient</h2>
+<ol>
+<li><strong>Séparer générateur et cible.</strong> Vérifie la capacité maximale du générateur à vide, sinon c'est lui qui plafonne.</li>
+<li><strong>Profil réaliste</strong> : tailles, nombre de flux, rafales, sessions, pertes.</li>
+<li><strong>Mesurer trois axes</strong> : débit (pps/Gbit/s), latence (p50/p99/p999 + histogramme) et CPU (cycles/paquet, cœurs, fréquence).</li>
+<li><strong>Éviter les artefacts</strong> : TSO/GRO non documentés, turbo, hyperthreading, cache chaud, échantillon trop petit, coordinated omission, warm-up non séparé.</li>
+<li><strong>Tester les pannes</strong> : perte de paquet, flux inattendu, mempool plein, ring plein, surcharge d'un lcore, bascule de lien.</li>
+<li><strong>Archiver</strong> : version du code, firmware, pilote, noyau, config, graine, résultats. Un résultat non reproductible n'est pas une preuve.</li>
+</ol>
+<hr>
+<h2 id="-11-pièges-classiques">⚠️ 11. Pièges classiques</h2>
+<ul>
+<li><strong>« DPDK est plus rapide, donc DPDK est mieux. »</strong> Sans budget, sans compétences, sans observabilité ni rollback, c'est une dette technique.</li>
+<li><strong>« Le polling coûte moins cher. »</strong> Il coûte un cœur <strong>en permanence</strong>, même sans trafic.</li>
+<li><strong>« AF_XDP est toujours zero-copy. »</strong> Vérifie le mode réellement actif : un fallback silencieux en copy change la latence.</li>
+<li><strong>« On n'a plus besoin de pare-feu, on est en bypass. »</strong> Tu as surtout supprimé le pare-feu. Reproduis les ACL ailleurs.</li>
+<li><strong>« On verra les paquets avec tcpdump. »</strong> Non : le chemin bypass ne passe pas par la pile kernel.</li>
+<li><strong>« IOMMU désactivé pour gagner quelques µs. »</strong> C'est un accès mémoire arbitraire potentiel. Jamais sans analyse de sécurité documentée.</li>
+<li><strong>« Un flux unique utilisera 8 cœurs. »</strong> Non : une file RSS, un lcore.</li>
+</ul>
+<hr>
+<h2 id="-quiz-de-sortie">🧠 Quiz de sortie</h2>
+<ol>
+<li>Cite trois coûts du chemin kernel que le bypass supprime, et trois services qu'il fait perdre.</li>
+<li>Pourquoi le poll mode pur consomme-t-il 100 % d'un cœur même sans trafic ?</li>
+<li>Quelle est la différence entre AF_XDP et DPDK ?</li>
+<li>Qu'est-ce que l'UMEM dans AF_XDP ?</li>
+<li>Pourquoi RDMA/RoCE exige-t-il PFC et ECN ?</li>
+<li>Pourquoi io_uring n'est-il pas un kernel bypass ?</li>
+<li>Un cœur à 3,2 GHz traite 200 cycles par paquet. Quelle est sa capacité théorique en Mpps ?</li>
+<li>Pourquoi un mempool sous-dimensionné est-il dangereux ?</li>
+</ol>
+<details class="answer"><summary>Voir les réponses</summary>
+<ol>
+<li>Gagné : moins d'interruptions, moins de copies, moins de changements de contexte (aussi : moins de traversée de pile). Perdu : routage IP, pile TCP, pare-feu/netfilter, visibilité tcpdump/ss/ip, isolation automatique.</li>
+<li>Parce qu'il interroge les descripteurs en boucle, sans mécanisme de réveil passif : le cœur exécute des instructions en continu.</li>
+<li>AF_XDP reste intégré au noyau via une socket et des rings partagés, avec un programme XDP qui redirige ; DPDK fournit des pilotes poll-mode entièrement en espace utilisateur et laisse toute la pile à l'application.</li>
+<li>C'est la zone mémoire enregistrée par l'application, découpée en frames (souvent 2 ou 4 Ko), dans laquelle la NIC (zero-copy) ou le noyau (copy) écrit les paquets.</li>
+<li>Parce que RDMA suppose un réseau sans perte et une congestion maîtrisée. PFC évite les drops en émettant des pauses par priorité ; ECN/DCQCN signale la congestion. Mal réglés, ils créent des blocages en cascade.</li>
+<li>Parce que les opérations réseau (TCP/UDP) restent exécutées par la pile du noyau. io_uring optimise la soumission et la complétion des appels, pas la traversée de la pile.</li>
+<li><code>3,2e9 / 200 = 16 Mpps</code> théoriques.</li>
+<li>Parce que les buffers manquent à l'arrivée : <code>rx_nombuf</code> augmente et les paquets sont jetés silencieusement, même si le CPU et le réseau ont de la marge.</li>
+</ol>
+</details>
+<hr>
+<h2 id="-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</h2>
+<ul>
+<li>Expliquer ce qu'un bypass supprime, ce qu'il déplace et ce qu'il coûte.</li>
+<li>Distinguer AF_XDP, DPDK, RDMA/RoCE, Onload, io_uring et eBPF/XDP, et choisir selon le besoin.</li>
+<li>Décrire le poll mode, le batch, les hugepages, le mempool et le placement NUMA.</li>
+<li>Estimer une capacité en pps par cœur et repérer la limite mono-flux.</li>
+<li>Lister les obligations d'observabilité et de sécurité d'un chemin bypass.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir :</strong> le kernel bypass est un <strong>choix d'architecture</strong>, pas un réglage. Il échange des services du noyau contre de la latence. Tu ne gagnes que si tu sais quelle latence tu vises, qui fournit TCP, routage, sécurité et observabilité, et comment tu reviens en arrière.</p>
+</blockquote>
+<hr>
+<p><a href="04-module-3-tcp-udp.html">← Module 3</a> · <a href="index.html">Index</a> · <a href="06-module-5-ptp.html">Module 5 →</a></p>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="04-module-3-tcp-udp.html"><small>Chapitre précédent</small>← Module 3 — TCP/UDP et tuning socket</a><a class="next" href="06-module-5-ptp.html"><small>Chapitre suivant</small>Module 5 — Horodatage, PTP et synchronisation →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+
+</body>
+</html>

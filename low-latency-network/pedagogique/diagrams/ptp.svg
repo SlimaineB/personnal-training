@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0e7c86"/>
+    </marker>
+    <marker id="arrGold" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#9a5b06"/>
+    </marker>
+    <marker id="arrRed" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#a4261b"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="640" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">PTP : synchroniser les horloges au millionième</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">Un échange de messages horodatés permet d'estimer l'écart entre l'esclave et le Grandmaster.</text>
+
+  <!-- Topologie -->
+  <rect x="34" y="90" width="212" height="82" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.6"/>
+  <text x="140" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">GRANDMASTER</text>
+  <text x="140" y="135" text-anchor="middle" font-size="11" fill="#475569">horloge de référence (GNSS)</text>
+  <text x="140" y="154" text-anchor="middle" font-size="10.5" fill="#9a5b06">dates Sync à l'émission : t1</text>
+
+  <rect x="372" y="90" width="216" height="82" rx="10" fill="#e8f1fb" stroke="#14375f" stroke-width="1.6"/>
+  <text x="480" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">SWITCH TRANSPARENT</text>
+  <text x="480" y="135" text-anchor="middle" font-size="11" fill="#475569">mesure le temps de résidence</text>
+  <text x="480" y="154" text-anchor="middle" font-size="10.5" fill="#14375f">et l'ajoute au correctionField</text>
+
+  <rect x="714" y="90" width="212" height="82" rx="10" fill="#e6f7f7" stroke="#0e7c86" stroke-width="1.6"/>
+  <text x="820" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">ESCLAVE (ton serveur)</text>
+  <text x="820" y="135" text-anchor="middle" font-size="11" fill="#475569">NIC avec PHC (/dev/ptpN)</text>
+  <text x="820" y="154" text-anchor="middle" font-size="10.5" fill="#0a5b62">reçoit à t2, émet Delay_Req à t3</text>
+
+  <!-- Lien topologie -->
+  <line x1="246" y1="131" x2="364" y2="131" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="588" y1="131" x2="706" y2="131" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Échange de messages -->
+  <text x="34" y="206" font-size="12" font-weight="700" fill="#14375f">L'ÉCHANGE À QUATRE TIMESTAMPS</text>
+
+  <!-- Sync -->
+  <line x1="250" y1="226" x2="706" y2="226" stroke="#0e7c86" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="478" y="219" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0a5b62">Sync (+ Follow_Up en two-step)  ·  t1 → t2</text>
+  <text x="270" y="240" font-size="10" fill="#475569">t1 = départ</text>
+  <text x="690" y="240" text-anchor="end" font-size="10" fill="#475569">t2 = arrivée</text>
+
+  <!-- Delay_Req -->
+  <line x1="712" y1="264" x2="256" y2="264" stroke="#9a5b06" stroke-width="2" marker-end="url(#arrGold)"/>
+  <text x="478" y="257" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9a5b06">Delay_Req  ·  t3 (émission esclave) → t4 (réception maître)</text>
+  <text x="690" y="278" text-anchor="end" font-size="10" fill="#475569">t3 = départ</text>
+  <text x="270" y="278" font-size="10" fill="#475569">t4 = arrivée</text>
+
+  <!-- Delay_Resp -->
+  <line x1="250" y1="302" x2="706" y2="302" stroke="#0e7c86" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+  <text x="478" y="318" text-anchor="middle" font-size="10.5" fill="#475569">Delay_Resp transporte t4 vers l'esclave</text>
+
+  <!-- Cartes bas -->
+  <!-- Formules -->
+  <rect x="34" y="342" width="430" height="228" rx="10" fill="#ffffff" stroke="#14375f" stroke-width="1.5"/>
+  <text x="54" y="370" font-size="14" font-weight="700" fill="#14375f">Les formules (et leur hypothèse)</text>
+
+  <text x="54" y="398" font-size="11.5" fill="#172033">Aller  : t2 − t1 = offset + délai_aller</text>
+  <text x="54" y="418" font-size="11.5" fill="#172033">Retour : t4 − t3 = −offset + délai_retour</text>
+  <line x1="54" y1="432" x2="444" y2="432" stroke="#cbd5e1"/>
+  <text x="54" y="456" font-size="12.5" font-weight="700" fill="#0a5b62">offset = ((t2 − t1) − (t4 − t3)) / 2</text>
+  <text x="54" y="480" font-size="12.5" font-weight="700" fill="#0a5b62">délai  = ((t2 − t1) + (t4 − t3)) / 2</text>
+
+  <rect x="54" y="498" width="390" height="54" rx="7" fill="#fff7e8" stroke="#d6a84b"/>
+  <text x="66" y="518" font-size="10.8" font-weight="700" fill="#9a5b06">Hypothèse cachée : même délai à l'aller et au retour.</text>
+  <text x="66" y="535" font-size="10.8" fill="#172033">Asymétrie δ → offset faux de δ/2. D'où switches PTP-aware.</text>
+
+  <!-- Exemple -->
+  <rect x="486" y="342" width="440" height="228" rx="10" fill="#f0fdfa" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="506" y="370" font-size="14" font-weight="700" fill="#0a5b62">Exemple chiffré</text>
+  <text x="506" y="397" font-size="11.5" fill="#172033">t1 = 1 000,000 000 ms       t2 = 1 000,080 000 ms</text>
+  <text x="506" y="417" font-size="11.5" fill="#172033">t3 = 1 000,120 000 ms       t4 = 1 000,180 000 ms</text>
+  <text x="506" y="447" font-size="11.5" fill="#172033">t2 − t1 = 80,0 µs          t4 − t3 = 60,0 µs</text>
+  <text x="506" y="477" font-size="12.5" font-weight="700" fill="#0a5b62">offset = (80 − 60) / 2 = +10,0 µs</text>
+  <text x="506" y="498" font-size="11" fill="#475569">L'esclave est en retard de 10 µs sur le maître.</text>
+  <text x="506" y="523" font-size="12.5" font-weight="700" fill="#0a5b62">délai = (80 + 60) / 2 = 70,0 µs</text>
+  <text x="506" y="545" font-size="10.5" font-style="italic" fill="#475569">Si l'asymétrie réelle est de 10 µs, l'offset est faux de 5 µs.</text>
+
+  <!-- Offset / drift / jitter -->
+  <rect x="34" y="586" width="892" height="38" rx="8" fill="#0b1f3a"/>
+  <text x="54" y="610" font-size="11.5" font-weight="700" fill="#ffffff">OFFSET</text>
+  <text x="120" y="610" font-size="11" fill="#cbd5e1">écart instantané (µs, ns)</text>
+  <text x="311" y="610" font-size="11.5" font-weight="700" fill="#ffffff">DÉRIVE</text>
+  <text x="370" y="610" font-size="11" fill="#cbd5e1">pente en ppm · 1 ppm = 3,6 ms/h</text>
+  <text x="600" y="610" font-size="11.5" font-weight="700" fill="#ffffff">JITTER</text>
+  <text x="655" y="610" font-size="11" fill="#cbd5e1">variation rapide autour de la tendance</text>
+  <line x1="292" y1="596" x2="292" y2="614" stroke="#475569"/>
+  <line x1="581" y1="596" x2="581" y2="614" stroke="#475569"/>
+</svg>

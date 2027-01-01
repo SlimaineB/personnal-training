@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Module 4 — Tetragon : traçage, politiques et enforcement — Formation pédagogique Sécurité runtime &amp; observabilité eBPF</title>
+<meta name="description" content="Module 4 — Tetragon : traçage, politiques et enforcement (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et d&#x27;observabilité eBPF…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/05-module-4-tetragon.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Module 4 — Tetragon : traçage, politiques et enforcement — Formation pédagogique Sécurité runtime &amp; observabilité eBPF">
+<meta property="og:description" content="Module 4 — Tetragon : traçage, politiques et enforcement (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et d&#x27;observabilité eBPF…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/05-module-4-tetragon.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Module 4 — Tetragon : traçage, politiques et enforcement — Formation pédagogique Sécurité runtime &amp; observabilité eBPF">
+<meta name="twitter:description" content="Module 4 — Tetragon : traçage, politiques et enforcement (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et d&#x27;observabilité eBPF…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 — Tetragon : traçage, politiques et enforcement — Formation pédagogique Sécurité runtime & observabilité eBPF", "description": "Module 4 — Tetragon : traçage, politiques et enforcement (Sécurité runtime & observabilité eBPF) : Cours avancé de sécurité runtime et d'observabilité eBPF…", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/05-module-4-tetragon.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/05-module-4-tetragon.html", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Sécurité runtime & observabilité eBPF", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}, {"@type": "ListItem", "position": 3, "name": "Formation pédagogique", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/"}, {"@type": "ListItem", "position": 4, "name": "Module 4 — Tetragon : traçage, politiques et enforcement", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/05-module-4-tetragon.html"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Sécurité runtime &amp; observabilité eBPF <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-lab-et-sécurité">⚠️ Avertissement lab et sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Les bases indispensables de l&#x27;observabilité et de la sécurité eBPF</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lusine-et-ses-capteurs">🏭 L&#x27;analogie du prof : l&#x27;usine et ses capteurs</a></li>
+<li><a href="01-preliminaires.html#01-espace-utilisateur-noyau-et-appels-système">0.1 Espace utilisateur, noyau et appels système</a></li>
+<li><a href="01-preliminaires.html#02-programme-ebpf-hook-verifier-et-jit">0.2 Programme eBPF, hook, verifier et JIT</a></li>
+<li><a href="01-preliminaires.html#03-maps-et-ring-buffer--comment-le-noyau-te-parle">0.3 Maps et ring buffer : comment le noyau te parle</a></li>
+<li><a href="01-preliminaires.html#04-btf-et-co-re--le-même-capteur-plusieurs-bâtiments">0.4 BTF et CO-RE : le même capteur, plusieurs bâtiments</a></li>
+<li><a href="01-preliminaires.html#05-privilèges-et-capacités--qui-a-le-droit-de-toucher-au-noyau">0.5 Privilèges et capacités : qui a le droit de toucher au noyau</a></li>
+<li><a href="01-preliminaires.html#06-ebpf-face-à-auditd-strace-et-perf">0.6 eBPF face à auditd, strace et perf</a></li>
+<li><a href="01-preliminaires.html#07-ce-quebpf-voit-et-ce-quil-ne-voit-pas">0.7 Ce qu&#x27;eBPF voit… et ce qu&#x27;il ne voit pas</a></li>
+<li><a href="01-preliminaires.html#08-limites-à-connaître-et-sécurité-du-lab">0.8 Limites à connaître et sécurité du lab</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-fondations-ebpf.html">Module 1 — Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-fondations-ebpf.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-lanalogie-du-prof--les-capteurs-dans-les-murs-de-lusine">🏭 L&#x27;analogie du prof : les capteurs dans les murs de l&#x27;usine</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#11-pourquoi-ebpf-pour-la-sécurité-et-lobservabilité">1.1 Pourquoi eBPF pour la sécurité et l&#x27;observabilité</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#12-architecture-noyau--espace-utilisateur">1.2 Architecture noyau / espace utilisateur</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#13-hooks--où-brancher-avec-quel-compromis">1.3 Hooks : où brancher, avec quel compromis</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#14-maps-et-communication-noyau--utilisateur">1.4 Maps et communication noyau → utilisateur</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#15-btf-et-co-re--portabilité-des-programmes">1.5 BTF et CO-RE : portabilité des programmes</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#16-verifier-privilèges-et-limites">1.6 Verifier, privilèges et limites</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#17-tp-1--btf-bpftool-bpftrace-mesure-de-coût-et-nettoyage">1.7 TP 1 — BTF, bpftool, bpftrace, mesure de coût et nettoyage</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-observabilite-runtime.html">Module 2 — Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-observabilite-runtime.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-lanalogie-du-prof--les-portes-et-les-caméras">🏠 L&#x27;analogie du prof : les portes et les caméras</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#22-ce-quebpf-apporte-face-à-un-agent-lourd">2.2 Ce qu&#x27;eBPF apporte face à un agent lourd</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#23-boîte-à-outils--bpftrace-bcc-et-bpftool">2.3 Boîte à outils : bpftrace, BCC et bpftool</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#24-hubble-et-cilium--la-visibilité-réseau-par-le-datapath">2.4 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#25-choisir-ses-hooks-et-tenir-un-budget-de-performance">2.5 Choisir ses hooks et tenir un budget de performance</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#26-corrélation--du-pid-au-pod-et-au-service">2.6 Corrélation : du PID au pod et au service</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#27-tp-2--observabilité-latence-appels-système-et-flux-réseau">2.7 TP 2 — Observabilité latence, appels système et flux réseau</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-falco.html">Module 3 — Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-falco.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-falco.html#-lanalogie-du-prof--le-poste-de-garde-et-le-classeur">🏠 L&#x27;analogie du prof : le poste de garde et le classeur</a></li>
+<li><a href="04-module-3-falco.html#31-pourquoi-falco">3.1 Pourquoi Falco</a></li>
+<li><a href="04-module-3-falco.html#32-architecture-de-falco">3.2 Architecture de Falco</a></li>
+<li><a href="04-module-3-falco.html#33-règles-macros-listes-et-priorités">3.3 Règles, macros, listes et priorités</a></li>
+<li><a href="04-module-3-falco.html#34-exceptions-faux-positifs-tuning-et-alertes">3.4 Exceptions, faux positifs, tuning et alertes</a></li>
+<li><a href="04-module-3-falco.html#35-tp-3--falco-sur-kind-shell-dans-un-conteneur-règle-et-exception">3.5 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</a></li>
+<li><a href="04-module-3-falco.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="04-module-3-falco.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 4 — Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-poste-de-contrôle-aux-serrures-intérieures">🏠 L&#x27;analogie du prof : le poste de contrôle aux serrures intérieures</a></li>
+<li><a href="#41-architecture--de-la-crd-au-ring-buffer">4.1 Architecture : de la CRD au ring buffer</a></li>
+<li><a href="#42-écrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
+<li><a href="#43-actions--observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
+<li><a href="#44-kubernetes-awareness-limites-et-coût">4.4 Kubernetes awareness, limites et coût</a></li>
+<li><a href="#45-tp-4--exec-fichier-réseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 — exec, fichier, réseau et enforcement sur un processus de test</a></li>
+<li><a href="#46-pièges-de-production">4.6 Pièges de production</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-cilium-securite.html">Module 5 — Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-cilium-securite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-cilium-securite.html#-lanalogie-du-prof--le-bâtiment-à-badges">🏠 L&#x27;analogie du prof : le bâtiment à badges</a></li>
+<li><a href="06-module-5-cilium-securite.html#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
+<li><a href="06-module-5-cilium-securite.html#52-identités-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
+<li><a href="06-module-5-cilium-securite.html#53-l7-dns-et-sorties-maîtrisées">5.3 L7, DNS et sorties maîtrisées</a></li>
+<li><a href="06-module-5-cilium-securite.html#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
+<li><a href="06-module-5-cilium-securite.html#55-hubble--voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
+<li><a href="06-module-5-cilium-securite.html#56-limites-et-pièges">5.6 Limites et pièges</a></li>
+<li><a href="06-module-5-cilium-securite.html#57-tp-5--cilium-sur-kind--l3l4-l7dns-refus-prouvé-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
+<li><a href="06-module-5-cilium-securite.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="06-module-5-cilium-securite.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-detection-reponse.html">Module 6 — Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-detection-reponse.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-detection-reponse.html#-lanalogie-du-prof--lenquête-sur-une-scène-de-crime-jetable">🏠 L&#x27;analogie du prof : l&#x27;enquête sur une scène de crime jetable</a></li>
+<li><a href="07-module-6-detection-reponse.html#61-mitre-attck-pour-conteneurs--la-carte-des-tactiques">6.1 MITRE ATT&amp;CK pour conteneurs : la carte des tactiques</a></li>
+<li><a href="07-module-6-detection-reponse.html#62-scénarios-et-compositions-de-détection-multi-signaux">6.2 Scénarios et compositions de détection multi-signaux</a></li>
+<li><a href="07-module-6-detection-reponse.html#63-corrélation-multi-sources--une-horloge-des-clés-zéro-double-comptage">6.3 Corrélation multi-sources : une horloge, des clés, zéro double comptage</a></li>
+<li><a href="07-module-6-detection-reponse.html#64-preuves-chaîne-de-conservation-faux-positifs-et-pièges">6.4 Preuves, chaîne de conservation, faux positifs et pièges</a></li>
+<li><a href="07-module-6-detection-reponse.html#65-confinement-gradué-kill-switch-chronologie-et-runbooks">6.5 Confinement gradué, kill switch, chronologie et runbooks</a></li>
+<li><a href="07-module-6-detection-reponse.html#66-tp-6--chaîne-dattaque-simulée-détection-croisée-confinement-et-rapport">6.6 TP 6 — Chaîne d&#x27;attaque simulée, détection croisée, confinement et rapport</a></li>
+<li><a href="07-module-6-detection-reponse.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-detection-reponse.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-performance-production.html">Module 7 — Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-performance-production.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-performance-production.html#-lanalogie-du-prof--des-capteurs-sur-un-avion-en-vol">🏭 L&#x27;analogie du prof : des capteurs sur un avion en vol</a></li>
+<li><a href="08-module-7-performance-production.html#71-où-part-le-coût-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
+<li><a href="08-module-7-performance-production.html#72-mesurer-avant-de-supposer--charge-de-référence-et-budget">7.2 Mesurer avant de supposer : charge de référence et budget</a></li>
+<li><a href="08-module-7-performance-production.html#73-ring-buffer-pertes-dévénements-et-dimensionnement">7.3 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
+<li><a href="08-module-7-performance-production.html#74-cpu-par-cœur-pinning-et-isolation">7.4 CPU par cœur, pinning et isolation</a></li>
+<li><a href="08-module-7-performance-production.html#75-tuning-des-hooks-filtres-et-règles--supprimer-filtrer-agréger-mesurer">7.5 Tuning des hooks, filtres et règles : supprimer, filtrer, agréger, mesurer</a></li>
+<li><a href="08-module-7-performance-production.html#76-déploiement-progressif-slo-et-coût">7.6 Déploiement progressif, SLO et coût</a></li>
+<li><a href="08-module-7-performance-production.html#77-atelier-7--tenir-un-budget-de-performance-exercice-chiffré">7.7 Atelier 7 — Tenir un budget de performance (exercice chiffré)</a></li>
+<li><a href="08-module-7-performance-production.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-performance-production.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-projet-plateforme.html">Module 8 — Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-projet-plateforme.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-lanalogie-du-prof--laéroport-à-plusieurs-terminaux">🏭 L&#x27;analogie du prof : l&#x27;aéroport à plusieurs terminaux</a></li>
+<li><a href="09-module-8-projet-plateforme.html#81-architecture-multi-tenant-et-frontières-de-confiance">8.1 Architecture multi-tenant et frontières de confiance</a></li>
+<li><a href="09-module-8-projet-plateforme.html#82-politiques-as-code-et-gitops">8.2 Politiques as code et GitOps</a></li>
+<li><a href="09-module-8-projet-plateforme.html#83-pipeline-de-collecte-normalisation-et-corrélation">8.3 Pipeline de collecte, normalisation et corrélation</a></li>
+<li><a href="09-module-8-projet-plateforme.html#84-rétention-coûts-et-conformité">8.4 Rétention, coûts et conformité</a></li>
+<li><a href="09-module-8-projet-plateforme.html#85-slo-métriques-et-santé-des-capteurs">8.5 SLO, métriques et santé des capteurs</a></li>
+<li><a href="09-module-8-projet-plateforme.html#86-ha-dr-et-montées-de-version">8.6 HA, DR et montées de version</a></li>
+<li><a href="09-module-8-projet-plateforme.html#87-menaces-angles-morts-et-preuves-daudit">8.7 Menaces, angles morts et preuves d&#x27;audit</a></li>
+<li><a href="09-module-8-projet-plateforme.html#88-plan-de-déploiement-rollout-et-rollback">8.8 Plan de déploiement, rollout et rollback</a></li>
+<li><a href="09-module-8-projet-plateforme.html#89-le-projet-final--énoncé-livrables-scénarios-et-barème">8.9 Le projet final : énoncé, livrables, scénarios et barème</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-examen-final.html">Examen final — Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="10-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="10-examen-final.html#partie-1--questions-courtes-20-points">Partie 1 — Questions courtes (20 points)</a></li>
+<li><a href="10-examen-final.html#partie-2--exercices-pratiques-sur-clusterlab-60-points">Partie 2 — Exercices pratiques sur cluster/lab (60 points)</a></li>
+<li><a href="10-examen-final.html#partie-3--cas-dincident-20-points">Partie 3 — Cas d&#x27;incident (20 points)</a></li>
+<li><a href="10-examen-final.html#grille-dauto-évaluation">Grille d&#x27;auto-évaluation</a></li>
+<li><a href="10-examen-final.html#-synthèse--ce-que-lexamen-évalue">✅ Synthèse — ce que l&#x27;examen évalue</a></li>
+</ul>
+</li>
+<li><a href="11-annexes.html">Annexes — Glossaire, checklists, aide-mémoire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="11-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="11-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="11-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="11-annexes.html#annexe-c--sources-primaires">Annexe C — Sources primaires</a></li>
+<li><a href="11-annexes.html#annexe-d--aide-mémoire-des-commandes">Annexe D — Aide-mémoire des commandes</a></li>
+<li><a href="11-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+<li><a href="11-annexes.html#-formulaire-de-poche">🧾 Formulaire de poche</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 4 — Tetragon : traçage, politiques et enforcement</span></p>
+<h1 id="module-4--tetragon--traçage-politiques-et-enforcement">Module 4 — Tetragon : traçage, politiques et enforcement</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-poste-de-contrôle-aux-serrures-intérieures">🏠 L&#x27;analogie du prof : le poste de contrôle aux serrures intérieures</a></li>
+<li><a href="#41-architecture--de-la-crd-au-ring-buffer">4.1 Architecture : de la CRD au ring buffer</a></li>
+<li><a href="#42-écrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
+<li><a href="#43-actions--observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
+<li><a href="#44-kubernetes-awareness-limites-et-coût">4.4 Kubernetes awareness, limites et coût</a></li>
+<li><a href="#45-tp-4--exec-fichier-réseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 — exec, fichier, réseau et enforcement sur un processus de test</a></li>
+<li><a href="#46-pièges-de-production">4.6 Pièges de production</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li></ul></details>
+<blockquote>
+<p><a href="04-module-3-falco.html">← Module 3</a> · <a href="index.html">Index</a> · <a href="06-module-5-cilium-securite.html">Module 5 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu as vu Falco <strong>détecter</strong> ; tu vas voir Tetragon <strong>empêcher</strong>. L'objectif : comprendre comment un agent eBPF transforme des <code>TracingPolicy</code> Kubernetes en programmes attachés aux hooks du noyau, distinguer ce qui observe (<code>Post</code>) de ce qui agit (<code>Sigkill</code>, <code>Signal</code>, <code>Override</code>), puis dérouler le TP 4 sur kind — observation exec, fichier et réseau, enforcement ciblé sur un seul processus de test, preuve de non-impact, rollback.</p>
+<p><strong>Durée</strong> : 4 h · <strong>TP associé</strong> : TP 4 · <strong>Prérequis</strong> : modules 1 et 2, <code>kubectl</code>, <code>helm</code>, <code>kind</code>, noyau Linux ≥ 5.3 (5.15 ou plus recommandé pour les programmes larges et les hooks LSM), BTF, 4 Go de RAM libres.</p>
+<h2 id="-lanalogie-du-prof--le-poste-de-contrôle-aux-serrures-intérieures">🏠 L'analogie du prof : le poste de contrôle aux serrures intérieures</h2>
+<p>Falco est une caméra qui regarde la porte et alerte le PC sécurité. Tetragon est le même poste de contrôle, mais avec des <strong>serrures posées à l'intérieur des portes</strong>. Chaque <code>TracingPolicy</code> est une consigne : « si ce binaire est exécuté, préviens-moi (<code>Post</code>) », « si <code>/tmp/lab-deny</code> est exécuté, tue le processus (<code>Sigkill</code>) », « si un shell crée ce dossier, renvoie une erreur (<code>Override</code>) ».</p>
+<p>La différence : le gardien peut <strong>fermer la porte au moment de l'ouverture</strong>. Mais la consigne s'exécute dans le noyau de chaque nœud : une erreur de ciblage ne donne pas seulement un faux positif, elle peut tuer un job de règlement ou un composant <code>kube-system</code>.</p>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : Tetragon n'est pas « Falco avec un bouton tuer ». Une <code>TracingPolicy</code> est un changement à haut risque, exécuté dans le noyau de chaque nœud, potentiellement sur tous les processus de l'hôte.</p>
+</blockquote>
+<h2 id="41-architecture--de-la-crd-au-ring-buffer">4.1 Architecture : de la CRD au ring buffer</h2>
+<p>Tetragon est l'agent eBPF de Cilium pour l'observabilité et l'enforcement runtime. Sa logique de sélection n'est pas un fichier de règles textuel, mais un <strong>objet Kubernetes</strong> (<code>TracingPolicy</code>, CRD <code>cilium.io/v1alpha1</code>) que l'agent compile, charge dans le noyau et détache à la suppression.</p>
+<pre class="mermaid">flowchart TD
+    API[&quot;API Kubernetes : TracingPolicy / TracingPolicyNamespaced&quot;] --&gt;|&quot;watch / reconcile&quot;| AG[&quot;Agent tetragon (DaemonSet kube-system)&quot;]
+    AG --&gt; PROG[&quot;Programmes eBPF : kprobes, tracepoints, LSM, uprobes&quot;]
+    PROG --&gt; RB[&quot;Ring buffer d&#x27;evenements&quot;]
+    RB --&gt; ENR[&quot;Enrichissement processus / conteneur / pod / labels&quot;]
+    ENR --&gt; GRPC[&quot;gRPC, metriques, export-stdout JSON&quot;]
+    GRPC --&gt; TETRA[&quot;CLI tetra getevents&quot;]
+    GRPC --&gt; SIEM[&quot;SIEM / collecteur / alertes&quot;]
+    AG --&gt;|&quot;action noyau&quot;| ACT[&quot;Sigkill / Signal / Override&quot;]</pre>
+<p>📐 <strong><a href="diagrams/cycle-tetragon.svg">Schéma : le cycle d'une TracingPolicy, de la CRD au hook noyau puis à l'événement</a></strong></p>
+<p>Les points structurants :</p>
+<ul>
+<li><strong>Politiques déclaratives</strong> : l'agent surveille <code>TracingPolicy</code> et <code>TracingPolicyNamespaced</code>. À la création, il charge et attache les programmes aux hooks ; à la suppression, il les détache. La politique est un objet Kubernetes versionnable, soumis à RBAC, revu comme du code.</li>
+<li><strong>Hooks multiples</strong> : <code>kprobes</code> (entrée, retour), <code>tracepoints</code>, <code>lsmhooks</code>, <code>uprobes</code>. Les kprobes observent les fonctions internes et peuvent modifier un retour sur les fonctions injectables ; les hooks LSM refusent une opération dans le cadre du contrôle d'accès noyau.</li>
+<li><strong>Événements enrichis</strong> : PID, binaire, arguments, parent, <code>exec_id</code>, conteneur, et si disponible pod, namespace, labels. <code>process_exec</code> / <code>process_exit</code> décrivent le cycle de vie des processus ; <code>process_kprobe</code> / <code>process_lsm</code> portent les événements de tes politiques.</li>
+<li><strong>Enforcement noyau</strong> : <code>Sigkill</code> et <code>Signal</code> sont exécutés par le programme eBPF au moment du hook ; <code>Override</code> remplace la valeur de retour. L'action ne dépend plus de l'espace utilisateur, mais les événements peuvent être perdus si l'agent ou le buffer sature.</li>
+<li><strong>Export</strong> : <code>export-stdout</code> écrit les événements en JSON sur stdout, collectés par le DaemonSet de logs ou un agent. Métriques Prometheus pour le monitoring, API gRPC pour <code>tetra</code>.</li>
+<li><strong>Sécurité de l'agent</strong> : le DaemonSet est privilégié et peut tuer des processus de l'hôte. Réserve la création/modification des politiques à l'équipe plateforme/sécurité, active TLS pour gRPC exposé, et n'autorise jamais un namespace applicatif à modifier des politiques globales.</li>
+</ul>
+<blockquote>
+<p>🛠️ <strong>Commande</strong> : <code>tetra getevents</code> lit le flux du démon local. Ce n'est <strong>pas</strong> une base historique : sans collecte en aval, rien n'est conservé.</p>
+</blockquote>
+<h2 id="42-écrire-une-tracingpolicy">4.2 Écrire une <code>TracingPolicy</code></h2>
+<pre><code class="language-yaml">apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: lab-exec-observe
+spec:
+  kprobes:
+    - call: &quot;sys_execve&quot;
+      syscall: true
+      args:
+        - index: 0
+          type: &quot;string&quot;
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: &quot;Equal&quot;
+              values: [&quot;/tmp/lab-exec&quot;]
+          matchActions:
+            - action: Post
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>kind</code> : <code>TracingPolicy</code> est <strong>cluster-scoped</strong> ; <code>TracingPolicyNamespaced</code> limite la politique aux workloads d'un namespace, mais pas à un pod précis sans sélecteur.</li>
+<li><code>kprobes[].call</code> : nom de la fonction. Avec <code>syscall: true</code>, Tetragon gère la convention d'appel de l'architecture (<code>sys_execve</code> plutôt que <code>__x64_sys_execve</code>). En cas d'échec, lis les journaux de l'agent et vérifie le symbole de ton noyau.</li>
+<li><code>args</code> : <code>index</code> et <code>type</code> (<code>string</code>, <code>int</code>, <code>uint32</code>, <code>file</code>, <code>sock</code>, <code>linux_binprm</code>, <code>path</code>, etc.). Un mauvais index ou type donne un filtre qui ne matche jamais, ou une erreur de chargement.</li>
+<li><code>selectors</code> : chaque entrée est un <strong>OR</strong> ; à l'intérieur, tous les filtres sont des <strong>AND</strong>. Un sélecteur sans filtre matche tout.</li>
+<li><code>matchArgs</code> : compare l'argument 0 (<code>string</code>) à <code>/tmp/lab-exec</code> avec <code>Equal</code>. Opérateurs courants : <code>Equal</code>, <code>NotEqual</code>, <code>Prefix</code>, <code>Postfix</code>, <code>Mask</code>, <code>FileType</code>.</li>
+<li><code>matchActions</code> : <code>Post</code> émet sans modifier l'opération. Sans action, le défaut est aussi <code>Post</code> ; <code>NoPost</code> filtre sans émettre.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Filtre</th>
+<th>Ce qu'il compare</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>matchBinaries</code></td>
+<td>Binaire appelant (interpréteur pour un shebang)</td>
+<td>Cibler <code>/usr/bin/curl</code></td>
+</tr>
+<tr>
+<td><code>matchParentBinaries</code></td>
+<td>Binaire parent (map des parents activée)</td>
+<td>Détecter <code>node</code> qui lance un shell</td>
+</tr>
+<tr>
+<td><code>matchArgs</code></td>
+<td>Arguments déclarés dans <code>args</code></td>
+<td>Chemin, port, drapeaux</td>
+</tr>
+<tr>
+<td><code>matchPIDs</code></td>
+<td>PID hôte, option <code>followForks</code></td>
+<td>Cibler un processus de test</td>
+</tr>
+<tr>
+<td><code>matchNamespaces</code></td>
+<td>Namespace Linux (PID, montage, réseau)</td>
+<td>Détecter un accès depuis l'hôte</td>
+</tr>
+<tr>
+<td><code>matchCapabilities</code></td>
+<td>Capacités effectives/permises</td>
+<td>Gain de <code>CAP_SYS_ADMIN</code></td>
+</tr>
+<tr>
+<td><code>matchWorkloads</code></td>
+<td>Sélecteurs pod/conteneur/hôte</td>
+<td>Restreindre à un namespace ou des labels</td>
+</tr>
+<tr>
+<td><code>podSelector</code> / <code>hostSelector</code> / <code>containerSelector</code></td>
+<td>Niveau supérieur de la politique</td>
+<td>Limiter toute la politique</td>
+</tr>
+</tbody>
+</table></div>
+<p>Selon le hook, les arguments changent : <strong>fichier</strong> avec <code>security_file_permission</code> (<code>syscall: false</code>, <code>return: true</code>, args <code>file</code> index 0 et <code>int</code> index 1, <code>returnArg</code> pour l'issue, <code>MAY_READ</code> = <code>4</code>) ; <strong>réseau</strong> avec <code>tcp_connect</code> (argument 0 de type <code>sock</code> pour extraire adresses et ports).</p>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : un sélecteur qui matche <code>sys_execve</code> sans chemin précis, ou une politique sans sélecteur, transforme <code>Sigkill</code> en arme de destruction massive. Pod jetable, chemin unique, <code>TracingPolicyNamespaced</code> ou <code>podSelector</code> étroit, et événement vérifié en <code>Post</code> d'abord.</p>
+</blockquote>
+<h2 id="43-actions--observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Effet</th>
+<th>Paramètre</th>
+<th>Ce qu'elle garantit — et pas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Post</code></td>
+<td>Émet l'événement</td>
+<td>—</td>
+<td>Observation seule ; l'opération continue</td>
+</tr>
+<tr>
+<td><code>NoPost</code></td>
+<td>N'émet pas</td>
+<td>—</td>
+<td>Filtre d'exclusion ; ne bloque rien</td>
+</tr>
+<tr>
+<td><code>Sigkill</code></td>
+<td><code>SIGKILL</code> synchrone au processus courant</td>
+<td>—</td>
+<td>Termine le processus ; l'opération a pu avoir des effets partiels</td>
+</tr>
+<tr>
+<td><code>Signal</code></td>
+<td>Signal choisi au processus courant</td>
+<td><code>argSig</code> (9, 15)</td>
+<td><code>9</code> équivaut à <code>Sigkill</code> ; <code>15</code> peut être ignoré ; pas de rollback</td>
+</tr>
+<tr>
+<td><code>Override</code></td>
+<td>Remplace la valeur de retour</td>
+<td><code>argError</code></td>
+<td>Évite la suite <strong>si</strong> le hook accepte l'injection d'erreur ; ne tue pas</td>
+</tr>
+</tbody>
+</table></div>
+<p>Trois nuances :</p>
+<ol>
+<li><strong>Tuer n'est pas annuler.</strong> Un <code>Sigkill</code> sur <code>write</code> ne garantit pas que rien n'a été écrit : copie partielle, verrou pris, page sale peuvent subsister. Pour empêcher, il faut un hook de décision : LSM avec <code>Override</code> en <code>fmod_ret</code>, ou <code>Override</code> sur une fonction injectable.</li>
+<li><strong><code>Override</code> est conditionnel.</strong> Sur kprobe, il dépend de <code>CONFIG_BPF_KPROBE_OVERRIDE</code> et des fonctions <code>ALLOW_ERROR_INJECTION</code>. Sur LSM <code>fmod_ret</code>, <code>argError</code> doit être <strong>non nul</strong> pour refuser ; sur un <code>security_*</code>, le retour <code>0</code> signifie « continuer ».</li>
+<li><strong>Les signaux se négocient.</strong> <code>Signal</code> avec <code>argSig: 15</code> laisse une chance d'arrêt propre, mais un attaquant peut l'ignorer ; <code>argSig: 9</code> est radical et se traduit souvent par un code <code>137</code>.</li>
+</ol>
+<p>Exemple LSM (à ne pas appliquer sans <code>CONFIG_BPF_LSM</code> et <code>lsm=...,bpf</code>) :</p>
+<pre><code class="language-yaml">apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: lab-lsm-exec
+spec:
+  lsmhooks:
+    - hook: &quot;bprm_check_security&quot;
+      args:
+        - index: 0
+          type: &quot;linux_binprm&quot;
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: &quot;Postfix&quot;
+              values: [&quot;/tmp/lab-deny&quot;]
+          matchActions:
+            - action: Override
+              argError: -1
+</code></pre>
+<p>Le hook LSM s'écrit sans préfixe <code>security_</code> dans les exemples Tetragon ; vérifie le nom exact dans ta version. Avec <code>argError: -1</code>, tout binaire finissant par <code>/tmp/lab-deny</code> est refusé, quel que soit le shell appelant : plus robuste qu'un filtre sur le nom de processus, mais il faut le support LSM BPF et un plan de retour arrière. Un refus LSM peut avoir des effets de bord si le hook est emprunté par d'autres opérations.</p>
+<pre class="mermaid">flowchart TD
+    S[&quot;Besoin : detecter ou empecher&quot;] --&gt; Q1{&quot;Comportement deja observe ?&quot;}
+    Q1 --&gt;|&quot;Non&quot;| POST[&quot;Etape 1 : Post + TracingPolicyNamespaced ou podSelector&quot;]
+    Q1 --&gt;|&quot;Oui&quot;| Q2{&quot;Faut-il seulement alerter ?&quot;}
+    POST --&gt; OBS[&quot;Mesurer volume, faux positifs, cout&quot;]
+    OBS --&gt; Q2
+    Q2 --&gt;|&quot;Oui&quot;| KEEP[&quot;Rester en Post et exporter vers le SIEM&quot;]
+    Q2 --&gt;|&quot;Non&quot;| Q3{&quot;Empecher l&#x27;operation ou tuer ?&quot;}
+    Q3 --&gt;|&quot;Tuer&quot;| SIG[&quot;Signal argSig 15 ou Sigkill&quot;]
+    Q3 --&gt;|&quot;Empecher&quot;| Q4{&quot;Hook LSM ou fonction injectable ?&quot;}
+    Q4 --&gt;|&quot;Oui&quot;| OVR[&quot;Override avec argError non nul&quot;]
+    Q4 --&gt;|&quot;Non&quot;| TEST[&quot;Tester le hook, sinon combiner et documenter&quot;]</pre>
+<blockquote>
+<p>💡 <strong>Idée clé</strong> : <code>Post</code> d'abord, toujours. Le passage à l'enforcement se justifie par des événements observés, un périmètre étroit et un test de non-régression réussi.</p>
+</blockquote>
+<h2 id="44-kubernetes-awareness-limites-et-coût">4.4 Kubernetes awareness, limites et coût</h2>
+<p>Tetragon rattache un événement à un pod grâce au <strong>cgroup</strong> et au runtime conteneur. Les politiques se restreignent par <code>podSelector</code> (labels), <code>hostSelector</code>, <code>containerSelector</code> ou <code>matchWorkloads</code>, et les événements contiennent namespace, pod (nom et UID), conteneur et labels. On peut alors dire « <code>curl</code> du pod <code>payments-api</code> dans <code>prod</code> a tenté de lire <code>/etc/shadow</code> » plutôt que « PID 4821 a lu un fichier ».</p>
+<p>Limites : un processus <strong>hôte</strong> n'a pas de pod ; un pod <strong>recréé</strong> change d'identité (nom, UID) ; les labels sont ceux du moment de l'événement ; une politique globale voit <strong>tout</strong>, y compris <code>kube-system</code> et le runtime.</p>
+<p>Coût :</p>
+<ul>
+<li>chaque hook s'exécute à <strong>chaque occurrence</strong>, même si le sélecteur rejette ensuite : le filtrage noyau réduit le transport, pas le coût du hook. Mesure sur les fonctions chaudes (<code>sys_execve</code>, <code>tcp_connect</code>, <code>security_file_permission</code>) ;</li>
+<li><code>process_exec</code> / <code>process_exit</code> sont très nombreux sur un cluster actif : filtre au collecteur, ne conserve pas tout ;</li>
+<li>le <strong>ring buffer est fini</strong> : surveille les métriques de pertes et de volume de l'agent et de <code>export-stdout</code> ;</li>
+<li>plusieurs politiques sur un même hook multiplient programmes et événements : regroupe les sélecteurs ou n'active qu'une politique pendant les tests ;</li>
+<li><code>Sigkill</code> / <code>Signal</code> agissent dans le noyau, mais l'agent doit rester disponible pour charger les politiques et exporter les événements : pas d'audit fiable si les journaux sont perdus.</li>
+</ul>
+<p><strong>Tetragon ou Falco ?</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>Falco</th>
+<th>Tetragon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logique</td>
+<td>Règles YAML, macros, exceptions</td>
+<td>Politiques CRD, sélecteurs, actions</td>
+</tr>
+<tr>
+<td>Détection</td>
+<td>Espace utilisateur, ruleset large</td>
+<td>Événements eBPF + politiques ciblées</td>
+</tr>
+<tr>
+<td>Enforcement</td>
+<td>Non par défaut (Talon pour la réponse)</td>
+<td><code>Sigkill</code>, <code>Signal</code>, <code>Override</code> noyau</td>
+</tr>
+<tr>
+<td>Kubernetes</td>
+<td>Enrichissement k8s, chart mature</td>
+<td>CRD natives, namespaced, sélecteurs pods</td>
+</tr>
+<tr>
+<td>Coût</td>
+<td>Sonde syscall large + règles</td>
+<td>Dépend des hooks et politiques</td>
+</tr>
+<tr>
+<td>Idéal pour</td>
+<td>Détection comportementale, SIEM</td>
+<td>Traçage précis, prévention ciblée</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>🏦 <strong>En production</strong> : Falco en filet de détection large, Tetragon pour les contrôles ciblés à haute valeur (shell dans un namespace de trading, lecture de secrets). N'active pas deux fois le même hook sans mesurer. Exige test positif, test négatif, non-régression sur un processus synthétique et désactivation testée.</p>
+</blockquote>
+<h2 id="45-tp-4--exec-fichier-réseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 — exec, fichier, réseau et enforcement sur un processus de test</h2>
+<p><strong>Objectif</strong> : installer Tetragon sur kind, observer exec, fichier et réseau, appliquer un <code>Sigkill</code> ciblé, prouver cas positifs et négatifs, nettoyer. Pod de test : <code>debian:12-slim</code> (bash, <code>cat</code>, <code>sleep</code>).</p>
+<h3 id="étape-1--installation-et-flux-dévénements">Étape 1 — Installation et flux d'événements</h3>
+<pre><code class="language-bash">kind create cluster --name lab-tetragon
+helm repo add cilium https://helm.cilium.io/
+helm repo update
+helm install tetragon cilium/tetragon -n kube-system
+kubectl -n kube-system rollout status ds/tetragon --timeout=180s
+kubectl get crd | grep -i tracingpolicy
+kubectl -n kube-system get pods -l app.kubernetes.io/name=tetragon
+
+kubectl run lab-tetragon --image=debian:12-slim --restart=Never --command -- sleep 3600
+kubectl wait --for=condition=Ready pod/lab-tetragon --timeout=120s
+
+# Terminal B : flux filtré sur le pod de test
+kubectl exec -n kube-system ds/tetragon -c tetragon -- \
+  tetra getevents -o compact --pods lab-tetragon
+</code></pre>
+<p>CRD attendues : <code>tracingpolicies.cilium.io</code> et <code>tracingpoliciesnamespaced.cilium.io</code>. <code>-o json</code> donne le JSON complet pour <code>jq</code>. Si <code>tetra</code> manque dans le conteneur selon la version, installe la CLI sur l'hôte et branche-la sur <code>export-stdout</code> : <code>kubectl logs -n kube-system -l app.kubernetes.io/name=tetragon -c export-stdout -f | tetra getevents -o compact --pods lab-tetragon</code>.</p>
+<p><strong>Erreur</strong> : <code>CrashLoopBackOff</code> → <code>kubectl -n kube-system logs ds/tetragon -c tetragon --tail=100</code> ; causes fréquentes : BTF absent, noyau trop ancien, programmes BPF trop gros.</p>
+<h3 id="étape-2--observer-les-exécutions">Étape 2 — Observer les exécutions</h3>
+<p>Applique la politique de 4.2 (<code>lab-exec-observe</code>), puis :</p>
+<pre><code class="language-bash">kubectl exec lab-tetragon -- sh -c \
+  'printf &quot;#!/bin/sh\necho lab-exec-ok\n&quot; &gt; /tmp/lab-exec; chmod +x /tmp/lab-exec'
+kubectl exec lab-tetragon -- /tmp/lab-exec
+kubectl exec lab-tetragon -- sh -c \
+  'printf &quot;#!/bin/sh\necho lab-ok\n&quot; &gt; /tmp/lab-ok; chmod +x /tmp/lab-ok; /tmp/lab-ok'
+</code></pre>
+<p><strong>Attendu</strong> : un événement kprobe/exec <code>sys_execve</code> avec <code>/tmp/lab-exec</code> et le processus <code>sh</code> (ou <code>lab-exec</code>), et <code>lab-exec-ok</code> s'affiche. <code>/tmp/lab-ok</code> <strong>ne doit pas</strong> produire d'événement : test négatif du sélecteur. <strong>Diagnostic</strong> : <code>kubectl describe tracingpolicy lab-exec-observe</code>, <code>kubectl get tracingpolicy</code>, journaux. Certains noyaux exigent <code>__x64_sys_execve</code> (x86_64) ou <code>__arm64_sys_execve</code> (arm64) avec <code>syscall: false</code> ; adapte et documente.</p>
+<h3 id="étape-3--observer-les-accès-fichier">Étape 3 — Observer les accès fichier</h3>
+<p><code>lab-file-observe</code> : kprobe <code>security_file_permission</code>, <code>syscall: false</code>, <code>return: true</code>, args <code>file</code> (0) et <code>int</code> (1), <code>returnArg</code> index 0 <code>int</code>, sélecteur sur <code>/etc/shadow</code> <strong>et</strong> masque <code>4</code> (<code>MAY_READ</code>), action <code>Post</code>.</p>
+<pre><code class="language-bash">kubectl apply -f /tmp/lab-file-observe.yaml
+kubectl exec lab-tetragon -- cat /etc/shadow &gt;/dev/null; echo &quot;shadow_exit=$?&quot;
+kubectl exec lab-tetragon -- cat /etc/hostname &gt;/dev/null
+</code></pre>
+<p><strong>Attendu</strong> : événement pour <code>cat</code> sur <code>/etc/shadow</code> et <code>shadow_exit=0</code> — la lecture réussit, <code>Post</code> n'empêche rien ; rien pour <code>/etc/hostname</code>. <strong>Pièges</strong> : si <code>/etc/shadow</code> manque ou si le chemin résolu diffère (overlay, montage), rien ne matche ; vérifie avec <code>ls -l /etc/shadow</code>. <code>MAY_READ</code> peut se déclencher plusieurs fois pour une même lecture (lectures partielles) : observe le volume.</p>
+<h3 id="étape-4--observer-les-connexions-réseau">Étape 4 — Observer les connexions réseau</h3>
+<p><code>lab-net-observe</code> : kprobe <code>tcp_connect</code>, <code>syscall: false</code>, argument 0 <code>sock</code>, sélecteur sans filtre, <code>Post</code>.</p>
+<pre><code class="language-bash">kubectl apply -f /tmp/lab-net-observe.yaml
+kubectl exec lab-tetragon -- bash -c \
+  'timeout 2 bash -c &quot;exec 3&lt;&gt;/dev/tcp/1.1.1.1/80&quot; || true'
+</code></pre>
+<p><strong>Attendu</strong> : événement pod <code>lab-tetragon</code>, processus <code>bash</code>, destination <code>1.1.1.1:80</code>, même si la sortie est refusée (un <code>connect</code> en échec appelle quand même <code>tcp_connect</code>). Test négatif : <code>sleep 1</code> ne produit rien. <strong>Pièges</strong> : la politique est <strong>globale</strong> et capte tout l'hôte ; acceptable sur kind le temps du TP, remplace-la en production par <code>podSelector</code>, <code>TracingPolicyNamespaced</code>, un filtre de binaire ou une politique Cilium. Sans <code>/dev/tcp</code>, utilise <code>wget -T 2 -O /dev/null http://1.1.1.1/</code> ou <code>curl</code> ; depuis l'hôte, l'événement n'est pas rattaché au pod.</p>
+<h3 id="étape-5--enforcement-ciblé-et-preuve-de-non-impact">Étape 5 — Enforcement ciblé et preuve de non-impact</h3>
+<p><code>lab-exec-enforce</code> : même <code>sys_execve</code>, même sélecteur <code>Equal /tmp/lab-deny</code>, action <code>Sigkill</code>.</p>
+<pre><code class="language-bash">kubectl apply -f /tmp/lab-exec-enforce.yaml
+kubectl exec lab-tetragon -- sh -c \
+  'printf &quot;#!/bin/sh\necho should-not-run\n&quot; &gt; /tmp/lab-deny; chmod +x /tmp/lab-deny'
+kubectl exec lab-tetragon -- /tmp/lab-deny; echo &quot;deny_exit=$?&quot;
+kubectl exec lab-tetragon -- /tmp/lab-ok; echo &quot;ok_exit=$?&quot;
+kubectl exec lab-tetragon -- true; echo &quot;alive_exit=$?&quot;
+</code></pre>
+<p><strong>Attendu</strong> : <code>kubectl exec</code> échoue avec <code>137</code> (<code>128 + 9</code>) et/ou « command terminated with exit code 137 » ; <code>should-not-run</code> ne s'affiche jamais ; le terminal B montre <code>SIGKILL</code>. <code>lab-ok</code> s'exécute (<code>ok_exit=0</code>) et le pod reste vivant (<code>alive_exit=0</code>) : <strong>seul</strong> le processus ciblé est mort, c'est la preuve de non-impact. Si <code>lab-ok</code> est tué aussi, ton sélecteur est trop large ou une autre politique s'applique : désactive et recommence.</p>
+<p><strong>Variante <code>Signal</code></strong> : <code>action: Signal</code>, <code>argSig: 15</code> (SIGTERM) ou <code>9</code> (SIGKILL) ; code de sortie <code>143</code> pour SIGTERM, et un processus peut l'ignorer. <strong><code>Override</code></strong> n'est pas dans le TP principal : il dépend de <code>CONFIG_BPF_KPROBE_OVERRIDE</code> et des fonctions injectables ; pour l'essayer, pars de l'exemple officiel <code>override-security.yaml</code> (kprobe <code>security_inode_mkdir</code>, <code>argError: -1</code>) sur un pod jetable, vérifie la config noyau et attends un refus sans <code>Sigkill</code>.</p>
+<h3 id="étape-6--rollback-nettoyage-critères">Étape 6 — Rollback, nettoyage, critères</h3>
+<p>Rollback : supprimer la politique d'enforcement, ou repasser son action à <code>Post</code>.</p>
+<pre><code class="language-bash">kubectl delete tracingpolicy lab-exec-enforce --ignore-not-found
+kubectl get tracingpolicies
+
+kubectl delete tracingpolicy lab-exec-observe lab-file-observe lab-net-observe lab-exec-enforce --ignore-not-found
+kubectl delete pod lab-tetragon --ignore-not-found
+helm uninstall tetragon -n kube-system
+kind delete cluster --name lab-tetragon
+rm -f /tmp/lab-exec-observe.yaml /tmp/lab-file-observe.yaml /tmp/lab-net-observe.yaml /tmp/lab-exec-enforce.yaml
+</code></pre>
+<p>Les politiques sont cluster-scoped : supprime-les explicitement avant le cluster ; sur un cluster partagé, seulement celles que tu as créées.</p>
+<p><strong>Critères de réussite</strong> : CRD présentes ; événement exec pour <code>/tmp/lab-exec</code> et absence pour <code>/tmp/lab-ok</code> ; événement fichier pour <code>/etc/shadow</code> et absence pour <code>/etc/hostname</code> ; événement réseau pour la tentative TCP et absence sans connexion ; <code>/tmp/lab-deny</code> tué avec code 137, <code>/tmp/lab-ok</code> et shell intacts ; variante <code>Signal</code> documentée ; nettoyage complet.</p>
+<h2 id="46-pièges-de-production">4.6 Pièges de production</h2>
+<ul>
+<li><strong>Ne tue jamais un PID hôte.</strong> Un <code>matchPIDs</code> mal posé ou une politique globale peut viser le PID 1, le runtime ou l'agent lui-même. Cible un chemin unique ou un pod de test, jamais un numéro de PID au hasard.</li>
+<li><strong>Le scope est ta première barrière.</strong> <code>TracingPolicy</code> = tout le cluster et l'hôte ; <code>TracingPolicyNamespaced</code> = un namespace ; <code>podSelector</code> / <code>matchWorkloads</code> = des workloads précis. Sans filtre, <code>tcp_connect</code> ou <code>sys_execve</code> voient <code>kube-system</code> et les processus hôtes.</li>
+<li><strong>Une politique peut casser le cluster.</strong> Un <code>Sigkill</code> sur <code>sys_execve</code> sans filtre tue les composants système au démarrage. Teste sur kind ou nœud canari, avec suppression immédiate possible.</li>
+<li><strong>Un hook coûte même quand il ne matche pas</strong> : filtre pour réduire le transport, mais mesure sur les fonctions chaudes ; un ring buffer saturé perd des événements.</li>
+</ul>
+<h2 id="-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</h2>
+<ol>
+<li>Quelle différence entre <code>TracingPolicy</code> et <code>TracingPolicyNamespaced</code>, et pourquoi cela ne suffit-il pas à cibler un pod ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p><code>TracingPolicy</code> est cluster-scoped et s'applique à tous les processus visibles par l'agent ; <code>TracingPolicyNamespaced</code> limite la politique aux workloads d'un namespace. Elle ne cible pas un pod unique sans <code>podSelector</code> ou <code>matchWorkloads</code>, ne couvre pas les processus hôtes, et un pod recréé change de nom et d'UID.</p>
+</details>
+<ol start="2">
+<li>Pourquoi un <code>Sigkill</code> sur <code>write</code> ne garantit-il pas qu'aucune donnée n'a été écrite ? Que choisir pour empêcher l'opération ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que <code>Sigkill</code> intervient quand le hook est atteint : copie partielle, verrou pris ou page sale peuvent déjà exister, et le signal ne défait pas ces effets. Pour empêcher l'opération, il faut un hook de décision : LSM avec <code>Override</code> en <code>fmod_ret</code>, ou <code>Override</code> sur une fonction compatible avec l'injection d'erreur, en vérifiant la sémantique du hook. Combiner les deux peut être nécessaire.</p>
+</details>
+<ol start="3">
+<li>Explique <code>Post</code>, <code>Sigkill</code>, <code>Signal</code> avec <code>argSig: 15</code> et <code>Override</code> avec <code>argError: -1</code>. Laquelle modifie la valeur de retour ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p><code>Post</code> émet un événement sans modifier l'opération. <code>Sigkill</code> termine le processus par SIGKILL. <code>Signal</code> envoie le signal <code>argSig</code> (15 = SIGTERM, 9 = SIGKILL). <code>Override</code> avec <code>argError: -1</code> force le retour à -1 : c'est la seule des quatre qui modifie le retour. Sur LSM <code>fmod_ret</code>, <code>argError</code> doit être non nul pour refuser.</p>
+</details>
+<ol start="4">
+<li>Pourquoi une politique sans <code>podSelector</code> peut-elle affecter les processus de <code>kube-system</code> ou de l'hôte ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que les politiques cluster-scoped s'attachent aux hooks pour tous les processus de l'hôte et du cluster. Sans <code>podSelector</code>, <code>matchWorkloads</code>, <code>matchNamespaces</code> ou sélecteur de processus, un hook comme <code>tcp_connect</code> ou <code>sys_execve</code> voit et peut tuer les composants <code>kube-system</code>, le runtime et les processus hôtes. <code>TracingPolicyNamespaced</code> réduit la portée, mais l'agent reste privilégié.</p>
+</details>
+<ol start="5">
+<li>Comment prouves-tu qu'une politique d'enforcement est sûre avant de l'activer en production ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>D'abord en <code>Post</code> sur un pod canari ou un namespace, avec métriques de volume et de pertes : tu vérifies faux positifs, processus voisins et coût sur une charge représentative. Tu écris des tests positifs, négatifs et de non-régression, tu fais revoir la politique (RBAC, sélecteurs étroits, rollback), puis tu actives progressivement (un pod, un namespace, un nœud canari) avec surveillance et suppression rapide possible. Le rollback lui-même doit être testé.</p>
+</details>
+<ol start="6">
+<li>Quels trois résultats du TP prouvent que le <code>Sigkill</code> est resté ciblé sur <code>/tmp/lab-deny</code> ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p><code>kubectl exec</code> sur <code>/tmp/lab-deny</code> échoue avec le code <code>137</code> et <code>should-not-run</code> ne s'affiche jamais ; <code>/tmp/lab-ok</code> s'exécute normalement (<code>ok_exit=0</code>) ; le shell ou le pod reste vivant (<code>alive_exit=0</code>). Si <code>lab-ok</code> était tué, le sélecteur serait trop large ou une autre politique s'appliquerait.</p>
+</details>
+<ol start="7">
+<li>Pourquoi <code>security_file_permission</code> peut-il produire plusieurs événements pour une seule lecture de <code>/etc/shadow</code> ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que le hook vérifie les permissions à chaque accès et qu'une lecture peut être découpée en plusieurs appels, ou le masque <code>MAY_READ</code> (valeur <code>4</code>) déclenché plusieurs fois pour la même lecture. C'est à surveiller côté volume : le sélecteur est correct, mais le nombre d'événements surprend.</p>
+</details>
+<h2 id="-synthèse">✅ Synthèse</h2>
+<ul>
+<li>Tetragon = agent eBPF privilégié de Cilium, piloté par des CRD <code>TracingPolicy</code> / <code>TracingPolicyNamespaced</code>, événements enrichis via gRPC, métriques et <code>export-stdout</code>.</li>
+<li>Une politique déclare un hook (<code>kprobes</code>, <code>tracepoints</code>, <code>lsmhooks</code>, <code>uprobes</code>), des <code>args</code> typés, des <code>selectors</code> (OR entre sélecteurs, AND à l'intérieur) et des <code>matchActions</code>.</li>
+<li><code>Post</code> observe ; <code>NoPost</code> filtre ; <code>Sigkill</code> et <code>Signal</code> (<code>argSig</code> 9 ou 15) agissent sur le processus ; <code>Override</code> (<code>argError</code> non nul) remplace le retour, uniquement sur hooks compatibles (<code>CONFIG_BPF_KPROBE_OVERRIDE</code>, <code>ALLOW_ERROR_INJECTION</code>, LSM <code>fmod_ret</code>).</li>
+<li><code>Sigkill</code> n'annule pas une opération commencée : pour empêcher, vise un hook de décision et vérifie sa sémantique.</li>
+<li>Kubernetes awareness : pod, namespace, conteneur, labels via cgroup et runtime ; un processus hôte n'a pas de pod, un pod recréé change d'identité.</li>
+<li>Le coût se paie à chaque occurrence du hook ; le ring buffer est fini et peut perdre des événements — surveille les pertes et cible les politiques.</li>
+<li>TP 4 : installer Tetragon sur kind, observer exec, fichier et réseau en <code>Post</code>, prouver les tests négatifs, obtenir le code <code>137</code> sur <code>/tmp/lab-deny</code> sans toucher <code>lab-ok</code> ni le shell, puis nettoyer politiques, pod, release et cluster.</li>
+<li>Falco pour la détection large, Tetragon pour la prévention ciblée ; jamais deux fois le même hook sans mesurer.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir :</strong> Tetragon déplace la sécurité dans le noyau, au moment exact du hook. C'est sa force — et la raison pour laquelle chaque politique est un déploiement à haut risque : <code>Post</code> d'abord, périmètre étroit, preuves positif/négatif, rollback testé.</p>
+</blockquote>
+<p><a href="04-module-3-falco.html">← Module 3</a> · <a href="index.html">Index</a> · <a href="06-module-5-cilium-securite.html">Module 5 →</a></p>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="04-module-3-falco.html"><small>Chapitre précédent</small>← Module 3 — Détection comportementale avec Falco</a><a class="next" href="06-module-5-cilium-securite.html"><small>Chapitre suivant</small>Module 5 — Cilium : réseau, politiques et visibilité eBPF →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Sécurité runtime &amp; observabilité eBPF — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script src="../../assets/mermaid.min.js?v=581ed7d74b"></script>
+</body>
+</html>

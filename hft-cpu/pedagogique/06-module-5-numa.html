@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Module 5 — NUMA, allocation et politiques mémoire — Formation pédagogique CPU &amp; HFT</title>
+<meta name="description" content="Module 5 — NUMA, allocation et politiques mémoire (CPU &amp; HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/06-module-5-numa.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Module 5 — NUMA, allocation et politiques mémoire — Formation pédagogique CPU &amp; HFT">
+<meta property="og:description" content="Module 5 — NUMA, allocation et politiques mémoire (CPU &amp; HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/06-module-5-numa.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Module 5 — NUMA, allocation et politiques mémoire — Formation pédagogique CPU &amp; HFT">
+<meta name="twitter:description" content="Module 5 — NUMA, allocation et politiques mémoire (CPU &amp; HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 — NUMA, allocation et politiques mémoire — Formation pédagogique CPU & HFT", "description": "Module 5 — NUMA, allocation et politiques mémoire (CPU & HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS…", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/06-module-5-numa.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/06-module-5-numa.html", "isPartOf": {"@type": "Course", "name": "CPU & HFT", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CPU & HFT", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/"}, {"@type": "ListItem", "position": 3, "name": "Formation pédagogique", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/"}, {"@type": "ListItem", "position": 4, "name": "Module 5 — NUMA, allocation et politiques mémoire", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/06-module-5-numa.html"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">CPU &amp; HFT <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-sécurité">⚠️ Avertissement sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Préliminaires : les bases CPU indispensables</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lusine-et-le-bibliothécaire">🏭 L&#x27;analogie du prof : l&#x27;usine et le bibliothécaire</a></li>
+<li><a href="01-preliminaires.html#01-binaire-hexadécimal-et-unités">0.1 Binaire, hexadécimal et unités</a></li>
+<li><a href="01-preliminaires.html#02-du-socket-au-thread--la-carte-du-processeur">0.2 Du socket au thread : la carte du processeur</a></li>
+<li><a href="01-preliminaires.html#03-registres-instructions-et-pipeline">0.3 Registres, instructions et pipeline</a></li>
+<li><a href="01-preliminaires.html#04-exécution-dans-le-désordre-et-prédiction-de-branches">0.4 Exécution dans le désordre et prédiction de branches</a></li>
+<li><a href="01-preliminaires.html#05-mémoire-et-hiérarchie-de-caches">0.5 Mémoire et hiérarchie de caches</a></li>
+<li><a href="01-preliminaires.html#06-pagination-tlb-et-mémoire-virtuelle">0.6 Pagination, TLB et mémoire virtuelle</a></li>
+<li><a href="01-preliminaires.html#07-noyau-utilisateur-interruptions-et-irq">0.7 Noyau, utilisateur, interruptions et IRQ</a></li>
+<li><a href="01-preliminaires.html#08-numa--mémoire-locale-et-distante">0.8 NUMA : mémoire locale et distante</a></li>
+<li><a href="01-preliminaires.html#09-lire-lscpu-numactl--h-et-perf-stat">0.9 Lire lscpu, numactl -H et perf stat</a></li>
+<li><a href="01-preliminaires.html#010-auto-évaluation-et-manipulations-guidées">0.10 Auto-évaluation et manipulations guidées</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-latence.html">Module 1 — Latence, débit et déterminisme</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-latence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-latence.html#-lanalogie-du-prof--le-péage-autoroutier">🛣️ L&#x27;analogie du prof : le péage autoroutier</a></li>
+<li><a href="02-module-1-latence.html#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
+<li><a href="02-module-1-latence.html#12-la-chaîne-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
+<li><a href="02-module-1-latence.html#13-les-métriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
+<li><a href="02-module-1-latence.html#14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</a></li>
+<li><a href="02-module-1-latence.html#15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</a></li>
+<li><a href="02-module-1-latence.html#16-tp-1--banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 — Banc de mesure de latence et d&#x27;histogramme</a></li>
+<li><a href="02-module-1-latence.html#17-les-pièges-du-module-1">1.7 Les pièges du module 1</a></li>
+<li><a href="02-module-1-latence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="02-module-1-latence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-microarchitecture.html">Module 2 — Microarchitecture et topologie</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-microarchitecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-microarchitecture.html#-lanalogie-du-prof--la-cuisine-de-restaurant">🎼 L&#x27;analogie du prof : la cuisine de restaurant</a></li>
+<li><a href="03-module-2-microarchitecture.html#21-où-passent-les-cycles--pipeline-µops-et-ports">2.1 Où passent les cycles : pipeline, µops et ports</a></li>
+<li><a href="03-module-2-microarchitecture.html#22-dépendances-exécution-dans-le-désordre-et-branches">2.2 Dépendances, exécution dans le désordre et branches</a></li>
+<li><a href="03-module-2-microarchitecture.html#23-ipc-fréquence-et-latence">2.3 IPC, fréquence et latence</a></li>
+<li><a href="03-module-2-microarchitecture.html#24-lire-la-topologie--sockets-numa-smt-llc">2.4 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
+<li><a href="03-module-2-microarchitecture.html#25-mitigations-matérielles-et-sécurité">2.5 Mitigations matérielles et sécurité</a></li>
+<li><a href="03-module-2-microarchitecture.html#26-bios-firmware-et-virtualisation">2.6 BIOS, firmware et virtualisation</a></li>
+<li><a href="03-module-2-microarchitecture.html#27-atelier-pratique--mesurer-ipc-et-dépendances">2.7 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="03-module-2-microarchitecture.html#28-les-pièges-du-module-2">2.8 Les pièges du module 2</a></li>
+<li><a href="03-module-2-microarchitecture.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-microarchitecture.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-caches.html">Module 3 — Caches et localité</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-caches.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-caches.html#-lanalogie-du-prof--le-bureau-de-létudiant-bien-rangé">🗄️ L&#x27;analogie du prof : le bureau de l&#x27;étudiant bien rangé</a></li>
+<li><a href="04-module-3-caches.html#31-la-hiérarchie-mémoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
+<li><a href="04-module-3-caches.html#32-la-ligne-de-cache--64-octets-lunité-de-tout">3.2 La ligne de cache : 64 octets, l&#x27;unité de tout</a></li>
+<li><a href="04-module-3-caches.html#33-ensembles-voies-et-conflits-dassociativité">3.3 Ensembles, voies et conflits d&#x27;associativité</a></li>
+<li><a href="04-module-3-caches.html#34-localité-temporelle-et-spatiale--les-deux-moteurs-du-cache">3.4 Localité temporelle et spatiale : les deux moteurs du cache</a></li>
+<li><a href="04-module-3-caches.html#35-cohérence-et-partage-entre-cœurs">3.5 Cohérence et partage entre cœurs</a></li>
+<li><a href="04-module-3-caches.html#36-concevoir-pour-le-cache--alignement-anneaux-structures">3.6 Concevoir pour le cache : alignement, anneaux, structures</a></li>
+<li><a href="04-module-3-caches.html#37-prefetch-et-écritures-non-temporelles">3.7 Prefetch et écritures non temporelles</a></li>
+<li><a href="04-module-3-caches.html#38-mesurer-les-caches-avec-perf">3.8 Mesurer les caches avec perf</a></li>
+<li><a href="04-module-3-caches.html#39-tp-2--cache-alignement-et-false-sharing">3.9 TP 2 — Cache, alignement et false sharing</a></li>
+<li><a href="04-module-3-caches.html#310-les-pièges-du-module-3">3.10 Les pièges du module 3</a></li>
+<li><a href="04-module-3-caches.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="04-module-3-caches.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-tlb.html">Module 4 — TLB, pagination et huge pages</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-tlb.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-tlb.html#-lanalogie-du-prof--lannuaire-à-quatre-niveaux">📇 L&#x27;analogie du prof : l&#x27;annuaire à quatre niveaux</a></li>
+<li><a href="05-module-4-tlb.html#41-pourquoi-la-pagination-coûte">4.1 Pourquoi la pagination coûte</a></li>
+<li><a href="05-module-4-tlb.html#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
+<li><a href="05-module-4-tlb.html#43-tlb-tlb-miss-et-portée">4.3 TLB, TLB miss et portée</a></li>
+<li><a href="05-module-4-tlb.html#44-tlb-shootdowns-pcid-et-changements-de-mapping">4.4 TLB shootdowns, PCID et changements de mapping</a></li>
+<li><a href="05-module-4-tlb.html#45-pages-géantes--thp-hugetlbfs-et-1-go">4.5 Pages géantes : THP, hugetlbfs et 1 Go</a></li>
+<li><a href="05-module-4-tlb.html#46-diagnostic-et-mesure">4.6 Diagnostic et mesure</a></li>
+<li><a href="05-module-4-tlb.html#47-tp-3--tlb--4-kio-2-mio-et-1-go">4.7 TP 3 — TLB : 4 Kio, 2 Mio et 1 Go</a></li>
+<li><a href="05-module-4-tlb.html#48-les-pièges-du-module-4">4.8 Les pièges du module 4</a></li>
+<li><a href="05-module-4-tlb.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="05-module-4-tlb.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 5 — NUMA, allocation et politiques mémoire</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--les-deux-entrepôts-du-libraire">🏭 L&#x27;analogie du prof : les deux entrepôts du libraire</a></li>
+<li><a href="#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
+<li><a href="#52-first-touch--la-règle-dor-de-lallocation">5.2 First-touch : la règle d&#x27;or de l&#x27;allocation</a></li>
+<li><a href="#53-les-politiques-mémoire-linux">5.3 Les politiques mémoire Linux</a></li>
+<li><a href="#54-allocateurs-pools-et-verrouillage-mémoire">5.4 Allocateurs, pools et verrouillage mémoire</a></li>
+<li><a href="#55-fichiers-mmap-et-page-cache">5.5 Fichiers, mmap et page cache</a></li>
+<li><a href="#56-tp-4--numa-first-touch-et-politiques-mémoire">5.6 TP 4 — NUMA, first-touch et politiques mémoire</a></li>
+<li><a href="#57-les-pièges-du-module-5">5.7 Les pièges du module 5</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-ordonnancement.html">Module 6 — Ordonnancement, isolation et interruptions</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-ordonnancement.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-ordonnancement.html#-lanalogie-du-prof--le-chirurgien-et-la-salle-dopération">🩺 L&#x27;analogie du prof : le chirurgien et la salle d&#x27;opération</a></li>
+<li><a href="07-module-6-ordonnancement.html#61-ce-qui-peut-interrompre-un-thread">6.1 Ce qui peut interrompre un thread</a></li>
+<li><a href="07-module-6-ordonnancement.html#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
+<li><a href="07-module-6-ordonnancement.html#63-isolation--isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
+<li><a href="07-module-6-ordonnancement.html#64-interruptions-réseau-et-routage-des-irq">6.4 Interruptions réseau et routage des IRQ</a></li>
+<li><a href="07-module-6-ordonnancement.html#65-mesurer-les-perturbations">6.5 Mesurer les perturbations</a></li>
+<li><a href="07-module-6-ordonnancement.html#66-tp-5--isoler-un-cœur-et-mesurer-le-bruit">6.6 TP 5 — Isoler un cœur et mesurer le bruit</a></li>
+<li><a href="07-module-6-ordonnancement.html#67-les-pièges-du-module-6">6.7 Les pièges du module 6</a></li>
+<li><a href="07-module-6-ordonnancement.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-ordonnancement.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-frequence-bios.html">Module 7 — Fréquence, énergie, BIOS et politiques CPU</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-frequence-bios.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-frequence-bios.html#-lanalogie-du-prof--la-voiture-de-course-et-son-régulateur">🏎️ L&#x27;analogie du prof : la voiture de course et son régulateur</a></li>
+<li><a href="08-module-7-frequence-bios.html#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
+<li><a href="08-module-7-frequence-bios.html#72-governors-et-réglages">7.2 Governors et réglages</a></li>
+<li><a href="08-module-7-frequence-bios.html#73-biosuefi--les-réglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
+<li><a href="08-module-7-frequence-bios.html#74-mitigations-cpu-et-sécurité">7.4 Mitigations CPU et sécurité</a></li>
+<li><a href="08-module-7-frequence-bios.html#75-mesurer-fréquence-énergie-et-stabilité">7.5 Mesurer fréquence, énergie et stabilité</a></li>
+<li><a href="08-module-7-frequence-bios.html#76-les-pièges-du-module-7">7.6 Les pièges du module 7</a></li>
+<li><a href="08-module-7-frequence-bios.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-frequence-bios.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-coherence.html">Module 8 — Cohérence, concurrence et communication inter-cœurs</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-coherence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-coherence.html#-lanalogie-du-prof--les-deux-bureaux-et-le-carnet-partagé">📮 L&#x27;analogie du prof : les deux bureaux et le carnet partagé</a></li>
+<li><a href="09-module-8-coherence.html#81-le-modèle-mémoire-du-matériel-au-langage">8.1 Le modèle mémoire, du matériel au langage</a></li>
+<li><a href="09-module-8-coherence.html#82-verrous-atomiques-et-files">8.2 Verrous, atomiques et files</a></li>
+<li><a href="09-module-8-coherence.html#83-anneau-spsc-en-pratique">8.3 Anneau SPSC en pratique</a></li>
+<li><a href="09-module-8-coherence.html#84-latence-et-débit-de-communication-entre-cœurs">8.4 Latence et débit de communication entre cœurs</a></li>
+<li><a href="09-module-8-coherence.html#85-tp--mesurer-un-anneau-spsc">8.5 TP — Mesurer un anneau SPSC</a></li>
+<li><a href="09-module-8-coherence.html#86-les-pièges-du-module-8">8.6 Les pièges du module 8</a></li>
+<li><a href="09-module-8-coherence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-coherence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-module-9-mesure.html">Module 9 — Mesure, profilage et chasse aux latences</a>
+<ul class="toc-sub">
+<li><a href="10-module-9-mesure.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="10-module-9-mesure.html#-lanalogie-du-prof--le-photographe-au-bord-de-la-piste">📷 L&#x27;analogie du prof : le photographe au bord de la piste</a></li>
+<li><a href="10-module-9-mesure.html#91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu&#x27;on mesure et comment le mesurer</a></li>
+<li><a href="10-module-9-mesure.html#92-boîte-à-outils">9.2 Boîte à outils</a></li>
+<li><a href="10-module-9-mesure.html#93-méthode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
+<li><a href="10-module-9-mesure.html#94-investigation-guidée--un-système-qui--a-des-pics-">9.4 Investigation guidée : un système qui « a des pics »</a></li>
+<li><a href="10-module-9-mesure.html#95-atelier-pratique--préparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="10-module-9-mesure.html#96-les-pièges-du-module-9">9.6 Les pièges du module 9</a></li>
+<li><a href="10-module-9-mesure.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="10-module-9-mesure.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="11-module-10-architecture.html">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
+<ul class="toc-sub">
+<li><a href="11-module-10-architecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="11-module-10-architecture.html#-lanalogie-du-prof--le-relais-4100-mètres">🏁 L&#x27;analogie du prof : le relais 4×100 mètres</a></li>
+<li><a href="11-module-10-architecture.html#101-du-besoin-métier-au-budget-tick-to-trade">10.1 Du besoin métier au budget tick-to-trade</a></li>
+<li><a href="11-module-10-architecture.html#102-architecture-de-référence">10.2 Architecture de référence</a></li>
+<li><a href="11-module-10-architecture.html#103-tp-6--audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</a></li>
+<li><a href="11-module-10-architecture.html#104-exploitation-validation-et-sécurité">10.4 Exploitation, validation et sécurité</a></li>
+<li><a href="11-module-10-architecture.html#105-les-pièges-du-module-10">10.5 Les pièges du module 10</a></li>
+<li><a href="11-module-10-architecture.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="11-module-10-architecture.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="12-examen-final.html">Examen final — CPU &amp; HFT en pratique</a>
+<ul class="toc-sub">
+<li><a href="12-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="12-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="12-examen-final.html#grille-dévaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="12-examen-final.html#-auto-contrôle-avant-de-rendre">✅ Auto-contrôle avant de rendre</a></li>
+<li><a href="12-examen-final.html#-pour-réviser">📚 Pour réviser</a></li>
+</ul>
+</li>
+<li><a href="13-annexes.html">Annexes — Glossaire, checklists, formulaire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="13-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="13-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="13-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="13-annexes.html#annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</a></li>
+<li><a href="13-annexes.html#annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</a></li>
+<li><a href="13-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 5 — NUMA, allocation et politiques mémoire</span></p>
+<h1 id="module-5--numa-allocation-et-politiques-mémoire">Module 5 — NUMA, allocation et politiques mémoire</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--les-deux-entrepôts-du-libraire">🏭 L&#x27;analogie du prof : les deux entrepôts du libraire</a></li>
+<li><a href="#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
+<li><a href="#52-first-touch--la-règle-dor-de-lallocation">5.2 First-touch : la règle d&#x27;or de l&#x27;allocation</a></li>
+<li><a href="#53-les-politiques-mémoire-linux">5.3 Les politiques mémoire Linux</a></li>
+<li><a href="#54-allocateurs-pools-et-verrouillage-mémoire">5.4 Allocateurs, pools et verrouillage mémoire</a></li>
+<li><a href="#55-fichiers-mmap-et-page-cache">5.5 Fichiers, mmap et page cache</a></li>
+<li><a href="#56-tp-4--numa-first-touch-et-politiques-mémoire">5.6 TP 4 — NUMA, first-touch et politiques mémoire</a></li>
+<li><a href="#57-les-pièges-du-module-5">5.7 Les pièges du module 5</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li></ul></details>
+<blockquote>
+<p><a href="05-module-4-tlb.html">← Module 4</a> · <a href="index.html">Index</a> · <a href="07-module-6-ordonnancement.html">Module 6 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu vas apprendre que sur un serveur multi-sockets, <strong>toute la mémoire n'est pas à la même distance du CPU</strong>. Un accès local coûte 80 à 120 ns ; un accès distant 130 à 220 ns, parfois plus quand l'interconnexion est congestionnée. Le piège : rien dans ton code ne dit « je suis sur le mauvais nœud ». Seuls le placement réel des pages, l'affinité des threads et quelques outils (<code>numactl</code>, <code>numastat</code>, <code>numa_maps</code>) le révèlent. À la fin, tu sauras expliquer le <strong>first-touch</strong>, choisir une <strong>politique mémoire</strong> (<code>MPOL_BIND</code>, <code>MPOL_PREFERRED</code>, <code>MPOL_INTERLEAVE</code>), gérer des <strong>pools par cœur</strong>, <strong>verrouiller</strong> la mémoire sans te rendre vulnérable à l'OOM, et mesurer le tout au TP 4.</p>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 3 et 4 · <strong>TP associé</strong> : TP 4.</p>
+<blockquote>
+<p>⚠️ <strong>Avertissement</strong> : ce chapitre manipule <code>numactl</code>, <code>mbind</code>, <code>set_mempolicy</code>, <code>kernel.numa_balancing</code>, <code>mlockall</code>, le swap et les pools de pages géantes par nœud. Toutes ces opérations se font sur une <strong>machine de test</strong>. Les commandes système sont accompagnées de leur rollback ; ne désactive jamais le swap ou <code>numa_balancing</code> sur une production sans mesure ni plan de retour.</p>
+</blockquote>
+<hr>
+<h2 id="-lanalogie-du-prof--les-deux-entrepôts-du-libraire">🏭 L'analogie du prof : les deux entrepôts du libraire</h2>
+<p>Un libraire possède deux entrepôts : celui <strong>derrière sa boutique</strong> (mémoire locale) et celui <strong>de l'autre côté de la ville</strong> (mémoire distante). Quand il prépare une commande, il prend les livres dans l'entrepôt du quartier : quelques minutes. S'il doit traverser la ville, il lui faut <strong>une fois et demie à deux fois plus de temps</strong>, et le camion est partagé avec tous les autres libraires (bande passante de l'interconnexion).</p>
+<p>Qui décide où vont les livres ? <strong>Le premier geste</strong> : quand une palette arrive, elle est rangée dans l'entrepôt où se trouve la personne qui la décharge. C'est le <strong>first-touch</strong>. Si l'apprenti du quartier 0 décharge toute la marchandise destinée à la boutique du quartier 1, chaque client du quartier 1 traversera la ville pour chaque livre.</p>
+<p>Les <strong>politiques mémoire</strong> sont les consignes données aux magasiniers : « range uniquement dans l'entrepôt 0, et si c'est plein, refuse la palette » (<code>MPOL_BIND</code>) ; « préfère l'entrepôt 0, mais débrouille-toi ailleurs s'il est plein » (<code>MPOL_PREFERRED</code>) ; « répartis les palettes en alternance entre les deux entrepôts » (<code>MPOL_INTERLEAVE</code>, bon pour le débit, mauvais pour la latence).</p>
+<p>Enfin, <code>mlock</code> est le <strong>cadenas</strong> qu'on met sur une palette pour qu'elle ne parte pas au sous-sol (le swap) : il ne change pas l'entrepôt où elle se trouve. Et <code>numa_balancing</code>, c'est un livreur nocturne qui déplace des palettes selon les commandes de la veille : pratique en général, mais il met le désordre pendant l'inventaire.</p>
+<hr>
+<h2 id="51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</h2>
+<p>Chaque socket (ou groupe de cœurs, selon le mode BIOS) est un <strong>nœud NUMA</strong> doté de son propre contrôleur mémoire. Un cœur accède :</p>
+<ul>
+<li>à la <strong>mémoire locale</strong> (même nœud) via son contrôleur : latence et bande passante maximales ;</li>
+<li>à la <strong>mémoire distante</strong> (autre nœud) via l'interconnexion inter-sockets (UPI, Infinity Fabric) : latence souvent <strong>multipliée par 1,5 à 2</strong>, bande passante réduite et <strong>partagée</strong>.</li>
+</ul>
+<blockquote>
+<p>🛠️ <strong>Commande</strong> : lire la carte NUMA avant toute mesure.
+</p>
+</blockquote>
+<pre><code class="language-bash">numactl -H
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE</code></pre>
+<p>Exemple de sortie indicative :</p>
+<pre><code class="language-text">available: 2 nodes (0-1)
+node 0 cpus: 0 1 2 ...
+node 0 size: 515000 MB
+node 0 free: 12000 MB
+node distances:
+node   0   1
+  0:  10  21
+  1:  21  10
+</code></pre>
+<h3 id="lecture-pas-à-pas-de-numactl--h">Lecture pas à pas de <code>numactl -H</code></h3>
+<ul>
+<li><code>available: 2 nodes (0-1)</code> : nombre de nœuds exposés par le noyau. Il dépend du BIOS (NPS/SNC) et peut <strong>dépasser le nombre de sockets</strong>.</li>
+<li><code>node 0 cpus:</code> et <code>node 1 cpus:</code> : CPU logiques rattachés à chaque nœud. Sers-t'en pour choisir les cœurs critiques et vérifier qu'ils ne sont pas à cheval sur deux nœuds.</li>
+<li><code>size</code> / <code>free</code> : capacité totale et mémoire libre du nœud. Un <code>free</code> faible sur un nœud alors que l'autre est libre explique un échec de <code>MPOL_BIND</code>.</li>
+<li><code>node distances</code> : matrice <strong>relative</strong> — 10 sur la diagonale (local), 21 entre sockets ici. Ce n'est <strong>pas</strong> une latence en nanosecondes, mais un ordre de grandeur : 21 ≈ deux fois plus loin que 10.</li>
+<li><code>lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE</code> complète la carte : <code>CPU</code> est le numéro logique (SMT inclus), <code>CORE</code> le cœur physique, <code>SOCKET</code> le paquet, <code>NODE</code> le nœud NUMA. Un même <code>CORE</code> sur deux lignes = deux threads SMT ; un même <code>NODE</code> avec des <code>CORE</code> différents = cœurs physiques partageant le même contrôleur.</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    subgraph N0[&quot;Nœud NUMA 0&quot;]
+        C0[&quot;Cœurs du socket 0&lt;br/&gt;et leur L3&quot;]
+        M0[&quot;Contrôleur mémoire 0&lt;br/&gt;DRAM locale 80 à 120 ns&quot;]
+    end
+    subgraph N1[&quot;Nœud NUMA 1&quot;]
+        C1[&quot;Cœurs du socket 1&lt;br/&gt;et leur L3&quot;]
+        M1[&quot;Contrôleur mémoire 1&lt;br/&gt;DRAM locale 80 à 120 ns&quot;]
+    end
+    C0 --&gt;|&quot;accès local, distance 10&quot;| M0
+    C1 --&gt;|&quot;accès local, distance 10&quot;| M1
+    C0 --&gt;|&quot;accès distant, distance 21&lt;br/&gt;130 à 220 ns&quot;| M1
+    C1 --&gt;|&quot;accès distant, distance 21&quot;| M0
+    style N0 fill:#e8f1fb,stroke:#1d4ed8
+    style N1 fill:#e8f7f1,stroke:#047857
+    style M0 fill:#fff7e8,stroke:#9a5b06
+    style M1 fill:#fff7e8,stroke:#9a5b06</pre>
+<p>📐 <strong><a href="diagrams/numa.svg">Schéma : NUMA, first-touch et politiques mémoire</a></strong></p>
+<h3 id="traduire-la-distance-en-temps">Traduire la distance en temps</h3>
+<p>Un accès local à la DRAM se situe souvent autour de <strong>80 à 120 ns</strong> sur les serveurs récents ; un accès distant <strong>1,5 à 2 fois plus lent</strong>, soit <strong>130 à 220 ns</strong>, parfois davantage selon la congestion. L'écart paraît faible, mais il s'applique à <strong>chaque accès qui rate les caches</strong>.</p>
+<p><strong>Exemple chiffré</strong> : 90 ns en local contre 160 ns en distant, soit <strong>70 ns de plus</strong>, c'est-à-dire <strong>210 cycles à 3 GHz par accès</strong>. Un parcours dépendant de 1 000 accès paie donc <strong>70 µs de plus</strong> — et jusqu'à 100 à 150 µs quand l'écart atteint 100 à 150 ns par accès. Ce coût peut dépasser tout le budget de latence d'une décision.</p>
+<p><strong>La bande passante est locale elle aussi</strong> : saturer le contrôleur d'un nœud ralentit tous ses cœurs, même si l'autre nœud est libre. Un cœur qui lit sur un autre socket consomme la bande passante de son socket émetteur <strong>et</strong> du socket cible via le lien. Un benchmark mono-thread sur un buffer distant peut sembler acceptable alors que la charge réelle multi-threads s'effondre, car le lien devient partagé.</p>
+<p><strong>Topologies modernes</strong> : AMD EPYC expose souvent 8, 12 ou 16 canaux mémoire répartis en plusieurs nœuds (NPS1, NPS4…) et des CCD avec leur propre L3 ; Intel Xeon peut exposer 2 nœuds par socket ou des modes SNC (<em>Sub-NUMA Clustering</em>). Un réglage NPS/SNC change radicalement les distances ; <code>lstopo</code> et le BIOS donnent la topologie réelle.</p>
+<blockquote>
+<p>💡 <strong>Idée clé</strong> : <strong>un thread critique, ses buffers, ses piles, ses files réseau et ses interruptions doivent être sur le même nœud NUMA.</strong> Le code, les données froides et la télémétrie peuvent être ailleurs.</p>
+</blockquote>
+<hr>
+<h2 id="52-first-touch--la-règle-dor-de-lallocation">5.2 First-touch : la règle d'or de l'allocation</h2>
+<p>Linux alloue les pages physiques <strong>au premier toucher</strong> (<em>first-touch</em>), sur le nœud du CPU qui déclenche le défaut de page. Un <code>malloc</code> ou un <code>mmap</code> ne réserve souvent que l'<strong>espace virtuel</strong> : aucune page physique n'est choisie avant le premier accès.</p>
+<p>Conséquence : si ton thread principal (nœud 0) alloue et initialise tous les buffers avant de créer les threads de travail (nœud 1), les buffers sont sur le nœud 0 et les threads du nœud 1 font des <strong>accès distants</strong>. Le mécanisme est celui du défaut de page : le noyau alloue un cadre dans la zone du nœud correspondant à la <strong>politique du thread courant au moment du défaut</strong>, met à jour la table de pages, puis reprend l'instruction.</p>
+<p><strong>Exemple chiffré du piège.</strong> Un buffer de 256 Mio représente <code>256 × 1024 / 4 = 65 536</code> pages de 4 Kio. Le thread principal, épinglé sur le nœud 0, alloue et remplit le buffer : les 65 536 pages sont sur le nœud 0. Un thread de travail sur le nœud 1 parcourt ensuite une table de 1 000 entrées pointant dans ce buffer. Si chaque accès rate les caches et vise une page du nœud 0, chaque accès paie 160 ns au lieu de 90 ns : <strong>70 µs de plus</strong> pour 1 000 accès dépendants. Après correction, <code>numastat -p &lt;pid&gt;</code> doit montrer les pages du thread 1 sur le nœud 1, et <code>numa_maps</code> afficher <code>N0=65536 N1=0</code> pour un buffer local au nœud 0.</p>
+<p><strong>Les bons réflexes</strong> :</p>
+<ol>
+<li><strong>Créer et épingler les threads avant</strong> d'allouer et de toucher leurs buffers ; chaque thread alloue et initialise ses propres buffers locaux.</li>
+<li><strong>Toucher explicitement</strong> chaque page (écrire un octet par page, ou <code>MAP_POPULATE</code>) pour matérialiser l'allocation avant la phase critique.</li>
+<li><strong>Vérifier</strong> avec <code>numastat -p &lt;pid&gt;</code>, <code>/proc/&lt;pid&gt;/numa_maps</code>, <code>move_pages</code> ou <code>numastat -m</code>.</li>
+<li><strong>Éviter les allocations paresseuses sur le hot path</strong> : un premier accès provoque un défaut de page, voire une compaction ou une migration.</li>
+</ol>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : <code>malloc</code> ou <code>mmap</code> « n'appartient » pas au nœud où l'appel a été fait, et <code>mlock</code> ne fixe pas le placement. C'est le <strong>premier accès</strong> qui décide. Autre erreur : lancer un benchmark avec <code>numactl --membind=0</code> puis conclure sur le NUMA en oubliant que le benchmark a lui-même modifié le placement qu'il prétend mesurer.</p>
+</blockquote>
+<p><strong>MAP_POPULATE</strong> pré-fault les pages au <code>mmap</code> en suivant la politique du processus : pour les pages anonymes, cela évite des défauts ultérieurs, mais peut bloquer à l'appel si la mémoire est sous pression. Pour un mapping de fichier, cela lit le fichier ; <code>mlock</code> empêche l'expulsion ultérieure.</p>
+<p><strong>Deux threads, un seul buffer ?</strong> Deux threads sur des nœuds différents ne peuvent pas être tous les deux locaux sur la même copie. Il faut <strong>dupliquer le buffer par nœud</strong> (chacun avec sa copie alimentée localement) ou déplacer le thread sur le nœud des données.</p>
+<pre class="mermaid">flowchart TD
+    A[&quot;mmap ou malloc&lt;br/&gt;aucune page physique&quot;] --&gt; B[&quot;Politique appliquée avant le toucher&lt;br/&gt;set_mempolicy, mbind ou numactl&quot;]
+    B --&gt; C[&quot;Premier accès en écriture&lt;br/&gt;défaut de page&quot;]
+    C --&gt; D{&quot;Politique du thread&lt;br/&gt;au moment du défaut&quot;}
+    D --&gt;|&quot;MPOL_DEFAULT ou LOCAL&quot;| E[&quot;Page sur le nœud du CPU&lt;br/&gt;qui touche en premier&quot;]
+    D --&gt;|&quot;MPOL_BIND&quot;| F[&quot;Page sur un nœud de la liste&lt;br/&gt;sinon échec&quot;]
+    D --&gt;|&quot;MPOL_PREFERRED&quot;| G[&quot;Nœud préféré, repli&lt;br/&gt;sur un autre si plein&quot;]
+    D --&gt;|&quot;MPOL_INTERLEAVE&quot;| H[&quot;Nœuds en tourniquet&lt;br/&gt;débit élevé, latence variable&quot;]
+    E --&gt; I[&quot;Vérifier avec numa_maps&lt;br/&gt;et numastat -p&quot;]
+    F --&gt; I
+    G --&gt; I
+    H --&gt; I
+    style A fill:#e8f1fb,stroke:#1d4ed8
+    style C fill:#fdecec,stroke:#b91c1c
+    style D fill:#fff7e8,stroke:#9a5b06
+    style I fill:#e8f7f1,stroke:#047857</pre>
+<hr>
+<h2 id="53-les-politiques-mémoire-linux">5.3 Les politiques mémoire Linux</h2>
+<p>Un processus a une politique par défaut (<code>set_mempolicy</code>) et peut appliquer une politique à une région (<code>mbind</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Politique</th>
+<th>Signification</th>
+<th>Usage HFT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MPOL_DEFAULT</code></td>
+<td>politique locale / nœud du CPU, ou politique du bloc mémoire parent</td>
+<td>comportement par défaut, dépend du first-touch</td>
+</tr>
+<tr>
+<td><code>MPOL_LOCAL</code></td>
+<td>allouer sur le nœud du CPU courant</td>
+<td>buffer local au thread</td>
+</tr>
+<tr>
+<td><code>MPOL_BIND</code></td>
+<td>allouer <strong>uniquement</strong> sur une liste de nœuds ; si impossible, échouer</td>
+<td>épingler un buffer sur un nœud précis</td>
+</tr>
+<tr>
+<td><code>MPOL_PREFERRED</code></td>
+<td>préférer un nœud, basculer ailleurs s'il est indisponible</td>
+<td>souplesse avec préférence locale</td>
+</tr>
+<tr>
+<td><code>MPOL_INTERLEAVE</code></td>
+<td>répartir les pages entre les nœuds en tourniquet</td>
+<td>bande passante agrégée, latence variable ; rarement sur le hot path</td>
+</tr>
+<tr>
+<td><code>MPOL_WEIGHTED_INTERLEAVE</code></td>
+<td>interleave pondéré (noyaux récents)</td>
+<td>cas spécifiques de bande passante</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="mbind-et-set_mempolicy-en-c"><code>mbind</code> et <code>set_mempolicy</code> en C</h3>
+<pre><code class="language-c">#include &lt;numaif.h&gt;
+#include &lt;numa.h&gt;
+
+/* Placer une région sur le nœud 0 AVANT de la toucher */
+unsigned long nodemask = 1UL &lt;&lt; 0;               /* bit 0 = nœud 0 ; nœud 1 : 1UL &lt;&lt; 1 */
+if (mbind(ptr, len, MPOL_BIND, &amp;nodemask, sizeof(nodemask) * 8,
+          MPOL_MF_STRICT | MPOL_MF_MOVE) != 0)
+    perror(&quot;mbind&quot;);
+
+/* Politique par défaut du thread appelant : nœud 0 uniquement */
+if (set_mempolicy(MPOL_BIND, &amp;nodemask, sizeof(nodemask) * 8) != 0)
+    perror(&quot;set_mempolicy&quot;);
+</code></pre>
+<p><strong>Lecture pas à pas du code</strong> :</p>
+<ul>
+<li><code>#include &lt;numaif.h&gt;</code> déclare <code>mbind</code>, <code>set_mempolicy</code> et les constantes <code>MPOL_*</code> ; <code>#include &lt;numa.h&gt;</code> fournit libnuma (édition de liens avec <code>-lnuma</code> si tu utilises ses utilitaires).</li>
+<li><code>unsigned long nodemask = 1UL &lt;&lt; 0;</code> : le bit 0 désigne le nœud 0 ; <code>(1UL &lt;&lt; 0) | (1UL &lt;&lt; 1)</code> désigne les nœuds 0 et 1.</li>
+<li><code>mbind(ptr, len, MPOL_BIND, &amp;nodemask, sizeof(nodemask) * 8, flags)</code> : <code>ptr</code> doit être aligné sur une page et <code>len</code> couvre la plage. Le cinquième argument est le <strong>nombre de bits valides</strong> du masque (<code>sizeof(unsigned long) * 8</code>), pas le nombre d'octets. <code>MPOL_BIND</code> impose la liste.</li>
+<li><strong>Sans <code>MPOL_MF_MOVE</code></strong>, seules les pages <strong>pas encore touchées</strong> respectent la politique. Avec <code>MPOL_MF_MOVE</code>, le noyau tente de déplacer les pages existantes : allocation sur le nœud cible, copie, mise à jour des tables et <strong>TLB shootdowns</strong> ; sur un buffer de plusieurs centaines de mégaoctets, cela peut prendre des millisecondes. À réserver à l'initialisation.</li>
+<li><code>MPOL_MF_STRICT</code> fait échouer (ou signale, selon les options) si des pages ne peuvent pas respecter la politique ; sans <code>MPOL_MF_MOVE</code>, un <code>mbind</code> sur des pages déjà résidentes peut renvoyer <code>EFAULT</code> s'il détecte des pages hors politique.</li>
+<li><code>set_mempolicy(...)</code> fixe la politique par défaut du <strong>thread appelant</strong> pour ses allocations futures : elle n'est ni rétroactive, ni partagée avec les autres threads. Un nouveau thread hérite de la politique de son créateur à la création, mais un changement ultérieur dans un thread n'affecte pas les autres. Appelle-la dans chaque thread après son épinglage.</li>
+<li><strong>L'ordre correct</strong> : <code>mmap</code>/<code>malloc</code> (réservation virtuelle) → <code>mbind</code>/<code>set_mempolicy</code> → pré-touch sur le nœud cible. L'ordre inverse (allouer, toucher, puis <code>mbind</code>) ne déplace rien sans <code>MPOL_MF_MOVE</code>.</li>
+<li>Vérifie toujours le retour (<code>perror</code>) : un <code>mbind</code> sur une plage déjà peuplée ou hors cpuset peut échouer ; et contrôle le résultat dans <code>/proc/&lt;pid&gt;/numa_maps</code> (<code>N0=… N1=…</code>), pas seulement dans le code de retour.</li>
+</ul>
+<h3 id="numactl-en-ligne-de-commande"><code>numactl</code> en ligne de commande</h3>
+<pre><code class="language-bash">numactl --cpunodebind=0 --membind=0 ./app    # thread et mémoire forcés sur le nœud 0
+numactl --cpunodebind=0 --preferred=0 ./app  # préférence, repli possible
+numactl --cpunodebind=0 --membind=1 ./app    # thread nœud 0, mémoire nœud 1 : distant
+numactl --interleave=all ./app               # tourniquet sur tous les nœuds
+numactl --show                               # politique effective du processus
+</code></pre>
+<ul>
+<li><code>--cpunodebind=0</code> restreint l'affinité du processus aux CPU du nœud 0 ; <code>--membind=0</code> impose les allocations sur le nœud 0 (équivalent pratique de <code>MPOL_BIND</code>). Ensemble, ils forcent le couple thread + mémoire sur le même nœud.</li>
+<li><code>--preferred=0</code> est plus tolérant mais moins déterministe ; <code>--interleave=all</code> maximise la bande passante agrégée mais rend une partie de la mémoire distante pour un buffer critique.</li>
+<li><code>numactl</code> applique la politique au <strong>lancement</strong> ; un thread qui change ensuite sa politique ou un cgroup <code>cpuset</code> plus restrictif modifient le résultat effectif. Vérifie avec <code>numactl --show</code> dans le processus et <code>numa_maps</code> sur le mapping.</li>
+</ul>
+<p><strong>cpuset et cgroup</strong> : un cgroup cpuset restreint à la fois les CPU (<code>cpuset.cpus</code>) et les nœuds mémoire (<code>cpuset.mems</code>). Le processus ne peut pas allouer hors de son <code>mems</code> (échec ou contrainte selon les cas). Combiné à <code>MemoryMax</code>/<code>MemoryHigh</code>, c'est une isolation forte ; mais une politique qui référence un nœud extérieur échoue ou est filtrée : vérifie <code>cpuset.mems</code> et <code>numactl -H</code> dans le même environnement (<code>/proc/&lt;pid&gt;/numa_maps</code> indique aussi <code>mems_allowed</code>).</p>
+<h3 id="numa_balancing-autonuma"><code>numa_balancing</code> (AutoNUMA)</h3>
+<p>Le noyau détecte les accès distants et <strong>migre automatiquement pages et threads</strong> : il marque temporairement des PTE non présentes pour intercepter les accès, compte les fautes par nœud, puis planifie une migration si le seuil est dépassé. Chaque interception provoque un défaut de page et incrémente <code>numa_pte_updates</code> ; le scanner périodique peut aussi déplacer un thread, dégradant l'affinité que tu avais fixée.</p>
+<p>C'est utile pour les charges générales, mais en HFT ces migrations, promotions/démotions de pages et <strong>TLB shootdowns</strong> créent de la variabilité au pire moment. On le désactive généralement et on gère le placement explicitement.</p>
+<blockquote>
+<p>🛠️ <strong>Commande système</strong> : à faire sur machine de test (ou via paramètre de boot).
+</p>
+</blockquote>
+<pre><code class="language-bash">cat /proc/sys/kernel/numa_balancing
+cat /proc/vmstat | grep -E &#x27;numa_pte_updates|numa_hint_faults&#x27;
+sudo sysctl -w kernel.numa_balancing=0     # désactivation à chaud
+# rollback : sudo sysctl -w kernel.numa_balancing=1</code></pre>
+<blockquote>
+<p>Après désactivation, <code>numa_pte_updates</code> et <code>numa_hint_faults</code> doivent rester stables pendant la charge nominale. Vérifie aussi que <code>numad</code> ou un service de gestion mémoire n'ajoute pas sa propre politique.</p>
+<p>✅ <strong>À retenir</strong> : le first-touch décide du placement ; <code>mbind</code> et <code>set_mempolicy</code> s'appliquent <strong>avant</strong> le toucher ; <code>get_mempolicy</code> lit la politique, tandis que <code>move_pages</code> et <code>migratepages</code> déplacent des pages au diagnostic ou au démarrage, jamais sur le hot path.</p>
+</blockquote>
+<hr>
+<h2 id="54-allocateurs-pools-et-verrouillage-mémoire">5.4 Allocateurs, pools et verrouillage mémoire</h2>
+<p>Dans le hot path, <strong>la meilleure allocation est celle qui n'a pas lieu</strong>. Les allocateurs modernes (jemalloc, tcmalloc, mimalloc, rpmalloc) sont excellents, mais restent plus lents qu'un accès à un pool local.</p>
+<p><strong>Ce que fait vraiment glibc <code>malloc</code></strong> : un petit objet vient d'un bac ou du cache par thread (<code>tcache</code>), sans verrou dans le cas courant ; un objet plus gros vient d'une arène par thread ; une allocation très grande passe par <code>mmap</code>, et une libération peut rendre la zone au noyau par <code>munmap</code>. Le seuil de <code>mmap</code> est dynamique. Résultat : une bibliothèque qui crée et détruit des objets de taille moyenne peut basculer entre le tas et des mappings dédiés, provoquer des défauts de page, des changements de tables et des <strong>shootdowns</strong>, et laisser de la mémoire fragmentée. Même avec jemalloc, une libération croisée entre threads peut traverser plusieurs arènes.</p>
+<p><strong>Stratégies pour le hot path</strong> :</p>
+<ol>
+<li><strong>Pré-allouer</strong> toutes les structures pendant l'initialisation, avant la phase de trading, et les pré-toucher.</li>
+<li><strong>Pools par cœur</strong> : chaque thread possède sa liste d'objets libres, sans verrou, de préférence sur <strong>sa</strong> mémoire NUMA ; tailles fixes ou classes de tailles.</li>
+<li><strong>Arènes / slab / bump allocator</strong> pour des tailles variées ; réutiliser ring buffers, tableaux de messages, objets d'ordre et de carnet.</li>
+<li><strong>Éviter</strong> <code>new</code>/<code>delete</code>, <code>std::string</code> (allocation si SSO dépassé), <code>std::map</code> (un nœud par insertion), <code>std::function</code>, <code>std::vector</code> qui s'agrandit, <code>shared_ptr</code> (comptage atomique partagé) sur le hot path.</li>
+<li><strong>Pages géantes</strong> pour les gros buffers : pools alignés, <code>MAP_HUGETLB</code> ou THP <code>MADV_HUGEPAGE</code> + pré-touch, <strong>sur le bon nœud</strong>.</li>
+<li><strong>Allocateurs alternatifs</strong> pour le contrôle et la fragmentation, mesurés avec <code>perf</code>, en vérifiant qu'aucun <code>mmap</code>/<code>munmap</code> fréquent n'apparaît.</li>
+</ol>
+<blockquote>
+<p>⚠️ <strong>Piège des destructeurs</strong> : un <code>shared_ptr</code> libéré dans le thread critique peut exécuter un destructeur non trivial qui libère de la mémoire ou prend un verrou, alors que le comptage de références lui-même est atomique et partagé. Préfère des indices, des pools et des types triviaux à durée de vie explicite. Audite le hot path avec <code>perf</code> ou des wrappers d'allocation en debug.</p>
+</blockquote>
+<h3 id="mlock-et-mlockall"><code>mlock</code> et <code>mlockall</code></h3>
+<p>Sans verrouillage, les pages anonymes peuvent partir au swap et les pages de fichier être évincées du page cache sous pression.</p>
+<pre><code class="language-c">mlockall(MCL_CURRENT | MCL_FUTURE);
+/* ou, après pré-touch : mlock(ptr, len); */
+</code></pre>
+<ul>
+<li>Vérifie <code>ulimit -l</code> (<code>RLIMIT_MEMLOCK</code>) et, avec systemd, <code>LimitMEMLOCK=infinity</code>.</li>
+<li><code>mlockall(MCL_FUTURE)</code> peut faire <strong>échouer les allocations futures</strong> si la limite est dépassée : dimensionne et surveille.</li>
+<li><code>mlock</code> empêche l'expulsion et le swap mais <strong>ne choisit pas le nœud NUMA</strong> : un buffer verrouillé peut rester distant.</li>
+<li><code>mlock2</code> avec <code>MLOCK_ONFAULT</code> verrouille paresseusement : cela évite un blocage d'initialisation, mais laisse des <strong>défauts de page</strong> au premier accès, souvent inacceptables sur le hot path.</li>
+</ul>
+<h3 id="swap-overcommit-et-oom">Swap, overcommit et OOM</h3>
+<p>Pour un serveur HFT, on désactive le swap ou on le réduit au minimum, et on dimensionne la mémoire avec une marge. <code>vm.overcommit_memory=1</code> peut masquer une sursouscription ; <code>=2</code> (strict) peut faire échouer des allocations volumineuses. Le choix dépend de la plateforme : documente-le et surveille <code>CommitLimit</code>/<code>Committed_AS</code>.</p>
+<blockquote>
+<p>⚠️ <strong>Commande système sensible</strong> : <code>swapoff -a</code> supprime le swap de la machine et peut faire échouer des allocations si la RAM est insuffisante. Sur un serveur de test seulement, après avoir vérifié <code>free -h</code> et <code>swapon --show</code>. Rollback : <code>sudo swapon -a</code> (ou <code>swapon /chemin/vers/swapfile</code>).</p>
+</blockquote>
+<p>Si la mémoire est épuisée, l'<strong>OOM killer</strong> tue un processus (ou un cgroup avec <code>memory.oom.group</code>). Un processus HFT tué au pire moment est un risque majeur : pools dimensionnés, marges, limites cgroup, <code>oom_score_adj</code> avec prudence (<code>-1000</code> ne protège pas de l'OOM de cgroup), surveillance PSI, redémarrage contrôlé, tests de charge mémoire.</p>
+<hr>
+<h2 id="55-fichiers-mmap-et-page-cache">5.5 Fichiers, <code>mmap</code> et page cache</h2>
+<p>Deux façons de lire un fichier : <code>read()</code> (copie vers un buffer utilisateur) ou <code>mmap()</code> (projette le page cache dans l'espace virtuel).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approche</th>
+<th>Avantages</th>
+<th>Pièges en HFT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read()</code></td>
+<td>simple ; le page cache est déjà là si le fichier est chaud</td>
+<td>coût de la copie ; c'est le buffer utilisateur qu'il faut placer et verrouiller</td>
+</tr>
+<tr>
+<td><code>mmap()</code></td>
+<td>pas de copie ; accès direct aux pages</td>
+<td>défauts de page mineurs au premier accès, TLB misses, pages <strong>récupérables</strong> sous pression (défaut majeur au rechargement)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>mmap</code> : <code>MAP_POPULATE</code> pré-charge les pages au mapping ; <code>madvise(MADV_WILLNEED)</code> donne un indice de prélecture ; <code>mlock</code> verrouille les pages utiles. Le page cache reste récupérable : sous pression, le noyau évince les pages propres et un accès ultérieur refait un défaut majeur.</li>
+<li><code>read</code> : <code>posix_fadvise(POSIX_FADV_WILLNEED)</code> précharge, <code>POSIX_FADV_DONTNEED</code> libère.</li>
+<li>Un fichier de données de marché de plusieurs gigaoctets ne se mappe pas puis ne se lit pas au hasard sur le hot path sans préchargement ni contrôle du placement NUMA : en pratique, on mappe ou lit à l'initialisation, on touche les pages utiles, on les verrouille, puis on les indexe dans des structures compactes.</li>
+<li>Pour les <strong>journaux</strong>, préfère un buffer pré-alloué et un thread d'écriture dédié sur un cœur et un appareil dédiés, plutôt qu'un <code>mmap</code> partagé que le noyau peut salir ou récupérer.</li>
+<li><code>O_DIRECT</code> contourne le page cache mais impose des I/O synchrones et des alignements : rarement utile pour la latence CPU.</li>
+</ul>
+<blockquote>
+<p>💡 <strong>Idée clé</strong> : un mapping de fichier n'est pas une promesse de résidence. Précharge, touche, <code>mlock</code> pendant l'initialisation, puis vérifie le placement (<code>numa_maps</code>) et la résidence (<code>smaps_rollup</code>).</p>
+</blockquote>
+<hr>
+<h2 id="56-tp-4--numa-first-touch-et-politiques-mémoire">5.6 TP 4 — NUMA, first-touch et politiques mémoire</h2>
+<p><strong>Objectif</strong> : reproduire un problème de first-touch, le corriger par une politique mémoire et mesurer l'effet des accès distants. <strong>Prérequis</strong> : machine à au moins deux nœuds NUMA (ou variante mono-nœud pour les politiques, sans accès distant). Les cinq étapes : <strong>1)</strong> relever la topologie et les distances ; <strong>2)</strong> forcer un first-touch distant (<code>--membind=1</code> depuis un CPU du nœud 0) et vérifier le placement ; <strong>3)</strong> corriger par un first-touch local (<code>--membind=0</code>) ; <strong>4)</strong> remplacer <code>numactl</code> par <code>mbind</code>/<code>MPOL_BIND</code> avant le toucher, y compris le cas volontairement distant, et observer les échecs ; <strong>5)</strong> combiner pages géantes et NUMA, puis tester <code>numa_balancing</code>.</p>
+<h3 id="étape-1--topologie">Étape 1 — Topologie</h3>
+<pre><code class="language-bash">numactl -H
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+numastat -m          # état de la mémoire par nœud AVANT l'expérience
+</code></pre>
+<h3 id="programme-numa_touchc--pré-toucher-256-mio">Programme <code>numa_touch.c</code> : pré-toucher 256 Mio</h3>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;time.h&gt;
+#include &lt;unistd.h&gt;
+
+static double now(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &amp;ts);
+    return ts.tv_sec + ts.tv_nsec * 1e-9;
+}
+int main(int argc, char **argv) {
+    size_t mb = argc &gt; 1 ? strtoul(argv[1], NULL, 10) : 256;
+    unsigned delay = argc &gt; 2 ? (unsigned)strtoul(argv[2], NULL, 10) : 0;
+    size_t bytes = mb &lt;&lt; 20;
+    char *p = mmap(NULL, bytes, PROT_READ | PROT_WRITE,
+                   MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (p == MAP_FAILED) { perror(&quot;mmap&quot;); return 1; }
+    double t0 = now();
+    uint64_t sum = 0;
+    for (size_t i = 0; i &lt; bytes; i += 4096) {   /* un octet par page de 4 Kio */
+        p[i] = (char)(i &gt;&gt; 12);
+        sum += (unsigned char)p[i];
+    }
+    double elapsed = now() - t0;
+    printf(&quot;%zu MiB touchés en %.4f s (%.1f Mo/s) sum=%llu\n&quot;,
+           mb, elapsed, mb / elapsed, (unsigned long long)sum);
+    if (delay) sleep(delay);                     /* pour inspecter pendant la vie du processus */
+    return 0;
+}
+</code></pre>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/numa_touch /tmp/numa_touch.c
+numactl -H
+numastat -m
+numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256
+numactl --cpunodebind=0 --membind=1 /tmp/numa_touch 256
+numactl --cpunodebind=0 --preferred=0 /tmp/numa_touch 256
+perf stat -e cycles,instructions,page-faults,minor-faults \
+  numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256
+</code></pre>
+<h3 id="étape-2--observer-le-placement-pendant-lexécution">Étape 2 — Observer le placement pendant l'exécution</h3>
+<pre><code class="language-bash">numactl --cpunodebind=0 --membind=1 /tmp/numa_touch 256 30 &amp;
+PID=$!
+numastat -p &quot;$PID&quot;
+grep -H . /proc/&quot;$PID&quot;/numa_maps | head
+wait &quot;$PID&quot;
+</code></pre>
+<ul>
+<li><code>--cpunodebind=0 --membind=1</code> : le thread tourne sur le nœud 0 mais toutes ses pages sont allouées sur le nœud 1. Chaque défaut de page passe par l'inter-socket : le débit de pré-touch baisse.</li>
+<li>L'argument <code>30</code> maintient le processus vivant pour lire <code>numastat -p</code> et <code>numa_maps</code> ; il ne fait pas partie de la mesure. Dans <code>numa_maps</code>, la ligne du mapping affiche la politique et le nombre de pages par nœud. Si tu lis <code>N0=0 N1=65536</code> alors que le thread est sur le nœud 0, la politique ou le thread d'allocation n'est pas celui attendu.</li>
+</ul>
+<h3 id="étape-3--correction-par-first-touch-local">Étape 3 — Correction par first-touch local</h3>
+<pre><code class="language-bash">numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256 30 &amp;
+PID=$!
+numastat -p &quot;$PID&quot;
+wait &quot;$PID&quot;
+</code></pre>
+<p>Les pages sont allouées et touchées sur le nœud du CPU qui les utilise : tu dois lire <code>N0=65536 N1=0</code> pour 256 Mio sur le nœud 0.</p>
+<h3 id="étape-4--politique-explicite-mbind">Étape 4 — Politique explicite <code>mbind</code></h3>
+<p>Écris une variante qui appelle <code>mbind(ptr, len, MPOL_BIND, &amp;mask_n0, ..., MPOL_MF_STRICT)</code> <strong>avant</strong> le pré-touch, puis une variante où le thread tourne sur le nœud 1 avec un buffer lié au nœud 0 (accès distant forcé). Compare les deux. Que se passe-t-il si <code>MPOL_BIND</code> pointe vers un nœud sans mémoire disponible, ou avec <code>MPOL_MF_STRICT</code> sur des pages déjà touchées ailleurs ? Attends-toi à <code>ENOMEM</code>/<code>EFAULT</code> ou à un refus : c'est <strong>préférable</strong> à une allocation silencieuse sur le mauvais nœud.</p>
+<h3 id="étape-5--huge-pages-et-numa-numa_balancing">Étape 5 — Huge pages et NUMA, <code>numa_balancing</code></h3>
+<blockquote>
+<p>⚠️ <strong>Commande système sensible</strong> : répartir un pool de pages géantes par nœud retire de la RAM au reste du système. Sur machine de test uniquement ; libère le pool après l'expérience.
+</p>
+</blockquote>
+<pre><code class="language-bash">echo 256 | sudo tee /sys/devices/system/node/node0/hugepages/hugepages-2048kB/nr_hugepages
+echo 256 | sudo tee /sys/devices/system/node/node1/hugepages/hugepages-2048kB/nr_hugepages
+grep -H hugepages /sys/devices/system/node/node*/meminfo
+# ... expérience avec MAP_HUGETLB sur le nœud local ...
+echo 0 | sudo tee /sys/devices/system/node/node0/hugepages/hugepages-2048kB/nr_hugepages
+echo 0 | sudo tee /sys/devices/system/node/node1/hugepages/hugepages-2048kB/nr_hugepages   # rollback</code></pre>
+<p>Vérifie <code>numastat -m</code> et <code>smaps_rollup</code> (<code>HugetlbPages</code>). Compare ensuite <code>numa_balancing</code> activé puis désactivé (sysctl ci-dessus, ou paramètre de boot), et observe <code>numa_pte_updates</code> et <code>numa_hint_faults</code> dans <code>/proc/vmstat</code>.</p>
+<h3 id="lecture-pas-à-pas-du-programme-et-des-commandes">Lecture pas à pas du programme et des commandes</h3>
+<ul>
+<li><code>size_t bytes = mb &lt;&lt; 20;</code> : 256 Mio = 268 435 456 octets, soit <strong>65 536 pages de 4 Kio</strong>. Le paramètre est en Mio pour lire facilement la taille.</li>
+<li><code>mmap(... MAP_PRIVATE | MAP_ANONYMOUS ...)</code> : réserve la plage virtuelle ; aucune page physique n'est choisie. Le nœud dépendra du thread qui touche chaque page et de sa politique au moment du défaut.</li>
+<li><code>clock_gettime(CLOCK_MONOTONIC, ...)</code> : chronomètre monotone, insensible aux changements d'heure. Il mesure la durée du <strong>premier toucher</strong> (allocation + mapping), pas une lecture chaude.</li>
+<li><code>for (i = 0; i &lt; bytes; i += 4096) { p[i] = ...; sum += p[i]; }</code> : écrit puis relit un octet par page. Chaque itération provoque un <strong>défaut de page mineur</strong> puis matérialise la page sur le nœud courant. Le pas 4 096 correspond à la page de la plateforme ; avec des pages géantes, cette boucle ne créerait pas de THP à elle seule (il faut <code>madvise</code> ou le pool).</li>
+<li><code>printf(... mb / elapsed ...)</code> : débit de pré-touch en Mio/s. Un débit plus faible en distant est le symptôme attendu, mais ce n'est <strong>pas</strong> une mesure de latence d'accès chaude : pour cela, utilise le parcours aléatoire du TP 3 ou une boucle de lecture après pré-touch.</li>
+<li><code>numastat -m</code> agrège par nœud les statistiques mémoire (<code>MemTotal</code>, <code>MemFree</code>, <code>Active</code>, <code>Shmem</code>, etc.) ; pour les compteurs globaux <code>Numa_Hit</code>/<code>Numa_Miss</code>, utilise <code>numastat</code> <strong>sans</strong> <code>-m</code>. Attention : <code>numa_miss</code> <strong>ne compte pas les lectures distantes</strong> : il signale qu'une allocation contrainte vers un nœud n'a pas pu y être satisfaite. Pour quantifier les accès distants, compare les débits locaux et distants, ou utilise des événements <code>perf</code> mémoire/uncore selon le matériel.</li>
+<li><code>perf stat -e page-faults,minor-faults</code> : attends-toi à environ <strong>65 536 défauts mineurs</strong> pour 256 Mio, un par page. Un écart important (beaucoup plus de fautes) signale des THP, des migrations ou de la fragmentation.</li>
+<li>Ne compare que des runs avec la même charge, le même nombre de pages et le même état de fragmentation : un premier run après démarrage peut être plus rapide qu'un run après plusieurs expériences.</li>
+</ul>
+<h3 id="dépannage-du-tp">Dépannage du TP</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mémoire toujours sur le nœud 0</td>
+<td>thread d'allocation sur le nœud 0, first-touch</td>
+<td>allouer et toucher depuis le thread cible, <code>mbind</code> avant le toucher</td>
+</tr>
+<tr>
+<td><code>mbind</code> sans effet</td>
+<td>pages déjà touchées, options absentes</td>
+<td>appliquer avant le first-touch ou ajouter <code>MPOL_MF_MOVE</code> (coûteux)</td>
+</tr>
+<tr>
+<td><code>ENOMEM</code> ou <code>EFAULT</code> sur <code>mbind</code></td>
+<td>nœud hors cpuset, politique impossible, <code>MPOL_MF_STRICT</code></td>
+<td>vérifier <code>numactl -H</code> et <code>cpuset.mems</code>, assouplir ou changer de nœud</td>
+</tr>
+<tr>
+<td>Latence instable malgré placement</td>
+<td><code>numa_balancing</code> actif, IRQ distantes, migrations</td>
+<td>désactiver <code>numa_balancing</code>, vérifier affinité et IRQ, isoler les cœurs</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="57-les-pièges-du-module-5">5.7 Les pièges du module 5</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piège</th>
+<th>Réalité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« <code>malloc</code> appartient au nœud de l'appelant »</td>
+<td>seule la page physique compte, et elle est choisie au <strong>premier toucher</strong> par le thread qui touche</td>
+</tr>
+<tr>
+<td>« <code>mlock</code> fixe le placement NUMA »</td>
+<td>il empêche le swap et l'expulsion, pas le choix du nœud</td>
+</tr>
+<tr>
+<td>« <code>MPOL_BIND</code> échoue toujours proprement »</td>
+<td>sans vérifier le retour et <code>numa_maps</code>, on peut croire à une politique appliquée ; <code>MPOL_MF_STRICT</code> aide à détecter</td>
+</tr>
+<tr>
+<td>« <code>mbind</code> après allocation suffit »</td>
+<td>sans <code>MPOL_MF_MOVE</code>, les pages existantes ne bougent pas ; avec, c'est coûteux et source de shootdowns</td>
+</tr>
+<tr>
+<td>« <code>numa_balancing</code> aide toujours »</td>
+<td>il ajoute défauts de page, migrations et variabilité sur le hot path</td>
+</tr>
+<tr>
+<td>« <code>MLOCK_ONFAULT</code> est un bon compromis HFT »</td>
+<td>il laisse les défauts de page au premier accès critique</td>
+</tr>
+<tr>
+<td>« <code>numa_miss</code> compte les accès distants »</td>
+<td>non : il compte les allocations contraintes non satisfaites sur le nœud demandé</td>
+</tr>
+<tr>
+<td>« <code>numactl --membind=0</code> mesure le NUMA »</td>
+<td>le benchmark modifie lui-même le placement qu'il prétend mesurer</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</h2>
+<p><strong>1.</strong> Pourquoi une allocation <code>malloc</code> n'a-t-elle pas de nœud NUMA avant le premier accès ? Comment garantir le placement ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que Linux alloue les pages physiques au <strong>premier toucher</strong> : <code>malloc</code>/<code>mmap</code> ne réserve que l'espace virtuel. La page est placée sur le nœud du CPU qui déclenche le défaut, selon sa politique au moment du défaut. Pour garantir le placement : faire allouer <strong>et</strong> toucher le buffer par le thread qui l'utilisera (épinglé sur le bon nœud), ou appliquer <code>mbind</code>/<code>set_mempolicy</code> (ou <code>numactl --membind</code>) <strong>avant</strong> le first-touch, puis vérifier avec <code>numa_maps</code> et <code>numastat -p</code>.</p>
+</details>
+<p><strong>2.</strong> Quelle est la différence entre <code>MPOL_BIND</code> et <code>MPOL_PREFERRED</code> quand la mémoire du nœud choisi est insuffisante ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p><code>MPOL_BIND</code> restreint l'allocation à la liste de nœuds fournie : si la mémoire y est insuffisante ou hors cpuset, l'allocation échoue (<code>ENOMEM</code>, ou <code>EFAULT</code> avec <code>MPOL_MF_STRICT</code> sur des pages déjà placées ailleurs). <code>MPOL_PREFERRED</code> essaie le nœud préféré puis se rabat sur un autre nœud : plus tolérant, mais la localité n'est plus garantie. En HFT, un échec explicite est souvent préférable à une allocation silencieuse sur le mauvais nœud.</p>
+</details>
+<p><strong>3.</strong> Pourquoi <code>numa_balancing</code> peut-il dégrader un système HFT ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce qu'AutoNUMA intercepte des accès en marquant des PTE non présentes, ce qui provoque des défauts de page et incrémente <code>numa_pte_updates</code> ; il migre ensuite des pages (copies, mises à jour de tables, TLB shootdowns) et peut déplacer des threads, dégradant l'affinité fixée. Toute cette activité introduit de la variabilité et des pics de latence au moment où l'on cherche le déterminisme. On le désactive généralement et on gère le placement explicitement.</p>
+</details>
+<p><strong>4.</strong> Pourquoi <code>mlock</code> ne remplace-t-il pas une politique NUMA ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que <code>mlock</code>/<code>mlockall</code> empêchent seulement le swap et l'éviction des pages ; ils ne choisissent pas le nœud où elles sont allouées. Un buffer verrouillé peut donc rester sur un nœud distant et payer la pénalité inter-sockets à chaque accès. Il faut d'abord un first-touch local ou un <code>mbind</code>/<code>MPOL_BIND</code> correct, puis verrouiller.</p>
+</details>
+<p><strong>5.</strong> Pourquoi <code>MLOCK_ONFAULT</code> est-il risqué pour un hot path ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que <code>mlock2(..., MLOCK_ONFAULT)</code> ne verrouille les pages qu'au premier accès : les pages restent non résidentes jusqu'à ce moment, ce qui provoque des défauts de page (et éventuellement allocation, compaction ou migration) sur le chemin critique. C'est acceptable pour réduire le temps d'initialisation, pas pour une latence déterministe : pré-touche puis <code>mlock</code> avant la phase critique.</p>
+</details>
+<p><strong>6.</strong> Pourquoi les pages géantes doivent-elles être réservées et réparties par nœud NUMA ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que le pool HugeTLB est <strong>global</strong> par défaut : un <code>mmap</code> peut consommer des pages allouées sur un autre nœud que celui du thread, et une page géante distante reste un accès distant, avec une granularité grossière qui peut monopoliser de la mémoire distante. Il faut écrire les compteurs <code>nr_hugepages</code> sous <code>/sys/devices/system/node/nodeN/hugepages/</code>, mapper et toucher sur le nœud cible, puis vérifier avec <code>grep -H hugepages /sys/devices/system/node/node*/meminfo</code> et <code>numastat -m</code>.</p>
+</details>
+<hr>
+<h2 id="-synthèse">✅ Synthèse</h2>
+<ul>
+<li>Sur un serveur multi-sockets, chaque socket (ou groupe de cœurs selon NPS/SNC) est un <strong>nœud NUMA</strong> : accès local 80 à 120 ns, distant 130 à 220 ns (facteur 1,5 à 2), avec une <strong>bande passante partagée</strong> sur l'interconnexion.</li>
+<li><code>numactl -H</code> donne la carte et les <strong>distances relatives</strong> (10 = local, 21 ≈ 2×) ; <code>lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE</code> associe CPU, cœur, socket et nœud. Ce ne sont pas des nanosecondes.</li>
+<li>Le <strong>first-touch</strong> décide du placement réel : la page physique est allouée sur le nœud du CPU qui la touche en premier, selon la politique du thread à ce moment. <strong>Alloue et touche depuis le thread qui utilisera le buffer</strong>, ou applique la politique avant.</li>
+<li><strong><code>MPOL_BIND</code></strong> garantit la localité ou échoue ; <strong><code>MPOL_PREFERRED</code></strong> tolère le repli ; <strong><code>MPOL_INTERLEAVE</code></strong> privilégie la bande passante au détriment de la latence ; <strong><code>MPOL_LOCAL</code></strong> suit le CPU courant. <code>set_mempolicy</code> s'applique au <strong>thread</strong> et aux allocations futures ; <code>mbind</code> s'applique à une <strong>plage</strong>, et <code>MPOL_MF_MOVE</code> déplace les pages existantes au prix de copies et de shootdowns.</li>
+<li><strong>cpuset</strong> (<code>cpuset.cpus</code>, <code>cpuset.mems</code>) est la manière propre d'isoler un service dans une partition NUMA ; <strong><code>numa_balancing</code></strong> doit être désactivé pour un placement stable.</li>
+<li><strong>Pré-alloue, pools par cœur, pré-touche, <code>mlock</code></strong> : aucune allocation dynamique sur le hot path ; <code>mlock</code> ne choisit pas le nœud et <code>MLOCK_ONFAULT</code> laisse des défauts de page. Surveille <code>RLIMIT_MEMLOCK</code> (<code>LimitMEMLOCK=infinity</code>) et ne confonds pas <code>numa_miss</code> avec des lectures distantes.</li>
+<li>Pour les <strong>fichiers</strong> : <code>mmap</code> évite la copie mais reste récupérable (défauts mineurs puis majeurs) ; précharge, touche et verrouille à l'initialisation, et place les journaux hors du hot path.</li>
+<li><strong>Réserve les pages géantes par nœud</strong>, mappe et touche localement : une page géante ne corrige pas un mauvais placement NUMA.</li>
+<li>Le TP 4 se réussit quand tu as identifié le placement avant et après correction, mesuré le surcoût distant, et su choisir entre first-touch, <code>mbind</code>, <code>MPOL_BIND</code>, <code>MPOL_PREFERRED</code> et <code>cpuset</code>.</li>
+</ul>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="05-module-4-tlb.html"><small>Chapitre précédent</small>← Module 4 — TLB, pagination et huge pages</a><a class="next" href="07-module-6-ordonnancement.html"><small>Chapitre suivant</small>Module 6 — Ordonnancement, isolation et interruptions →</a></nav>
+  </main>
+  <p class="print-hint"><strong>CPU &amp; HFT — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script src="../../assets/mermaid.min.js?v=581ed7d74b"></script>
+</body>
+</html>

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Module 1 — Latence, débit et déterminisme — Formation pédagogique CPU &amp; HFT</title>
+<meta name="description" content="Module 1 — Latence, débit et déterminisme (CPU &amp; HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/02-module-1-latence.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Module 1 — Latence, débit et déterminisme — Formation pédagogique CPU &amp; HFT">
+<meta property="og:description" content="Module 1 — Latence, débit et déterminisme (CPU &amp; HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/02-module-1-latence.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Module 1 — Latence, débit et déterminisme — Formation pédagogique CPU &amp; HFT">
+<meta name="twitter:description" content="Module 1 — Latence, débit et déterminisme (CPU &amp; HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 — Latence, débit et déterminisme — Formation pédagogique CPU & HFT", "description": "Module 1 — Latence, débit et déterminisme (CPU & HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure…", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/02-module-1-latence.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/02-module-1-latence.html", "isPartOf": {"@type": "Course", "name": "CPU & HFT", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CPU & HFT", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/"}, {"@type": "ListItem", "position": 3, "name": "Formation pédagogique", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/"}, {"@type": "ListItem", "position": 4, "name": "Module 1 — Latence, débit et déterminisme", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/02-module-1-latence.html"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">CPU &amp; HFT <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-sécurité">⚠️ Avertissement sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Préliminaires : les bases CPU indispensables</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lusine-et-le-bibliothécaire">🏭 L&#x27;analogie du prof : l&#x27;usine et le bibliothécaire</a></li>
+<li><a href="01-preliminaires.html#01-binaire-hexadécimal-et-unités">0.1 Binaire, hexadécimal et unités</a></li>
+<li><a href="01-preliminaires.html#02-du-socket-au-thread--la-carte-du-processeur">0.2 Du socket au thread : la carte du processeur</a></li>
+<li><a href="01-preliminaires.html#03-registres-instructions-et-pipeline">0.3 Registres, instructions et pipeline</a></li>
+<li><a href="01-preliminaires.html#04-exécution-dans-le-désordre-et-prédiction-de-branches">0.4 Exécution dans le désordre et prédiction de branches</a></li>
+<li><a href="01-preliminaires.html#05-mémoire-et-hiérarchie-de-caches">0.5 Mémoire et hiérarchie de caches</a></li>
+<li><a href="01-preliminaires.html#06-pagination-tlb-et-mémoire-virtuelle">0.6 Pagination, TLB et mémoire virtuelle</a></li>
+<li><a href="01-preliminaires.html#07-noyau-utilisateur-interruptions-et-irq">0.7 Noyau, utilisateur, interruptions et IRQ</a></li>
+<li><a href="01-preliminaires.html#08-numa--mémoire-locale-et-distante">0.8 NUMA : mémoire locale et distante</a></li>
+<li><a href="01-preliminaires.html#09-lire-lscpu-numactl--h-et-perf-stat">0.9 Lire lscpu, numactl -H et perf stat</a></li>
+<li><a href="01-preliminaires.html#010-auto-évaluation-et-manipulations-guidées">0.10 Auto-évaluation et manipulations guidées</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 1 — Latence, débit et déterminisme</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-péage-autoroutier">🛣️ L&#x27;analogie du prof : le péage autoroutier</a></li>
+<li><a href="#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
+<li><a href="#12-la-chaîne-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
+<li><a href="#13-les-métriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
+<li><a href="#14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</a></li>
+<li><a href="#15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</a></li>
+<li><a href="#16-tp-1--banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 — Banc de mesure de latence et d&#x27;histogramme</a></li>
+<li><a href="#17-les-pièges-du-module-1">1.7 Les pièges du module 1</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-microarchitecture.html">Module 2 — Microarchitecture et topologie</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-microarchitecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-microarchitecture.html#-lanalogie-du-prof--la-cuisine-de-restaurant">🎼 L&#x27;analogie du prof : la cuisine de restaurant</a></li>
+<li><a href="03-module-2-microarchitecture.html#21-où-passent-les-cycles--pipeline-µops-et-ports">2.1 Où passent les cycles : pipeline, µops et ports</a></li>
+<li><a href="03-module-2-microarchitecture.html#22-dépendances-exécution-dans-le-désordre-et-branches">2.2 Dépendances, exécution dans le désordre et branches</a></li>
+<li><a href="03-module-2-microarchitecture.html#23-ipc-fréquence-et-latence">2.3 IPC, fréquence et latence</a></li>
+<li><a href="03-module-2-microarchitecture.html#24-lire-la-topologie--sockets-numa-smt-llc">2.4 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
+<li><a href="03-module-2-microarchitecture.html#25-mitigations-matérielles-et-sécurité">2.5 Mitigations matérielles et sécurité</a></li>
+<li><a href="03-module-2-microarchitecture.html#26-bios-firmware-et-virtualisation">2.6 BIOS, firmware et virtualisation</a></li>
+<li><a href="03-module-2-microarchitecture.html#27-atelier-pratique--mesurer-ipc-et-dépendances">2.7 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="03-module-2-microarchitecture.html#28-les-pièges-du-module-2">2.8 Les pièges du module 2</a></li>
+<li><a href="03-module-2-microarchitecture.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-microarchitecture.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-caches.html">Module 3 — Caches et localité</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-caches.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-caches.html#-lanalogie-du-prof--le-bureau-de-létudiant-bien-rangé">🗄️ L&#x27;analogie du prof : le bureau de l&#x27;étudiant bien rangé</a></li>
+<li><a href="04-module-3-caches.html#31-la-hiérarchie-mémoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
+<li><a href="04-module-3-caches.html#32-la-ligne-de-cache--64-octets-lunité-de-tout">3.2 La ligne de cache : 64 octets, l&#x27;unité de tout</a></li>
+<li><a href="04-module-3-caches.html#33-ensembles-voies-et-conflits-dassociativité">3.3 Ensembles, voies et conflits d&#x27;associativité</a></li>
+<li><a href="04-module-3-caches.html#34-localité-temporelle-et-spatiale--les-deux-moteurs-du-cache">3.4 Localité temporelle et spatiale : les deux moteurs du cache</a></li>
+<li><a href="04-module-3-caches.html#35-cohérence-et-partage-entre-cœurs">3.5 Cohérence et partage entre cœurs</a></li>
+<li><a href="04-module-3-caches.html#36-concevoir-pour-le-cache--alignement-anneaux-structures">3.6 Concevoir pour le cache : alignement, anneaux, structures</a></li>
+<li><a href="04-module-3-caches.html#37-prefetch-et-écritures-non-temporelles">3.7 Prefetch et écritures non temporelles</a></li>
+<li><a href="04-module-3-caches.html#38-mesurer-les-caches-avec-perf">3.8 Mesurer les caches avec perf</a></li>
+<li><a href="04-module-3-caches.html#39-tp-2--cache-alignement-et-false-sharing">3.9 TP 2 — Cache, alignement et false sharing</a></li>
+<li><a href="04-module-3-caches.html#310-les-pièges-du-module-3">3.10 Les pièges du module 3</a></li>
+<li><a href="04-module-3-caches.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="04-module-3-caches.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-tlb.html">Module 4 — TLB, pagination et huge pages</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-tlb.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-tlb.html#-lanalogie-du-prof--lannuaire-à-quatre-niveaux">📇 L&#x27;analogie du prof : l&#x27;annuaire à quatre niveaux</a></li>
+<li><a href="05-module-4-tlb.html#41-pourquoi-la-pagination-coûte">4.1 Pourquoi la pagination coûte</a></li>
+<li><a href="05-module-4-tlb.html#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
+<li><a href="05-module-4-tlb.html#43-tlb-tlb-miss-et-portée">4.3 TLB, TLB miss et portée</a></li>
+<li><a href="05-module-4-tlb.html#44-tlb-shootdowns-pcid-et-changements-de-mapping">4.4 TLB shootdowns, PCID et changements de mapping</a></li>
+<li><a href="05-module-4-tlb.html#45-pages-géantes--thp-hugetlbfs-et-1-go">4.5 Pages géantes : THP, hugetlbfs et 1 Go</a></li>
+<li><a href="05-module-4-tlb.html#46-diagnostic-et-mesure">4.6 Diagnostic et mesure</a></li>
+<li><a href="05-module-4-tlb.html#47-tp-3--tlb--4-kio-2-mio-et-1-go">4.7 TP 3 — TLB : 4 Kio, 2 Mio et 1 Go</a></li>
+<li><a href="05-module-4-tlb.html#48-les-pièges-du-module-4">4.8 Les pièges du module 4</a></li>
+<li><a href="05-module-4-tlb.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="05-module-4-tlb.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-numa.html">Module 5 — NUMA, allocation et politiques mémoire</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-numa.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-numa.html#-lanalogie-du-prof--les-deux-entrepôts-du-libraire">🏭 L&#x27;analogie du prof : les deux entrepôts du libraire</a></li>
+<li><a href="06-module-5-numa.html#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
+<li><a href="06-module-5-numa.html#52-first-touch--la-règle-dor-de-lallocation">5.2 First-touch : la règle d&#x27;or de l&#x27;allocation</a></li>
+<li><a href="06-module-5-numa.html#53-les-politiques-mémoire-linux">5.3 Les politiques mémoire Linux</a></li>
+<li><a href="06-module-5-numa.html#54-allocateurs-pools-et-verrouillage-mémoire">5.4 Allocateurs, pools et verrouillage mémoire</a></li>
+<li><a href="06-module-5-numa.html#55-fichiers-mmap-et-page-cache">5.5 Fichiers, mmap et page cache</a></li>
+<li><a href="06-module-5-numa.html#56-tp-4--numa-first-touch-et-politiques-mémoire">5.6 TP 4 — NUMA, first-touch et politiques mémoire</a></li>
+<li><a href="06-module-5-numa.html#57-les-pièges-du-module-5">5.7 Les pièges du module 5</a></li>
+<li><a href="06-module-5-numa.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="06-module-5-numa.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-ordonnancement.html">Module 6 — Ordonnancement, isolation et interruptions</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-ordonnancement.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-ordonnancement.html#-lanalogie-du-prof--le-chirurgien-et-la-salle-dopération">🩺 L&#x27;analogie du prof : le chirurgien et la salle d&#x27;opération</a></li>
+<li><a href="07-module-6-ordonnancement.html#61-ce-qui-peut-interrompre-un-thread">6.1 Ce qui peut interrompre un thread</a></li>
+<li><a href="07-module-6-ordonnancement.html#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
+<li><a href="07-module-6-ordonnancement.html#63-isolation--isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
+<li><a href="07-module-6-ordonnancement.html#64-interruptions-réseau-et-routage-des-irq">6.4 Interruptions réseau et routage des IRQ</a></li>
+<li><a href="07-module-6-ordonnancement.html#65-mesurer-les-perturbations">6.5 Mesurer les perturbations</a></li>
+<li><a href="07-module-6-ordonnancement.html#66-tp-5--isoler-un-cœur-et-mesurer-le-bruit">6.6 TP 5 — Isoler un cœur et mesurer le bruit</a></li>
+<li><a href="07-module-6-ordonnancement.html#67-les-pièges-du-module-6">6.7 Les pièges du module 6</a></li>
+<li><a href="07-module-6-ordonnancement.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-ordonnancement.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-frequence-bios.html">Module 7 — Fréquence, énergie, BIOS et politiques CPU</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-frequence-bios.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-frequence-bios.html#-lanalogie-du-prof--la-voiture-de-course-et-son-régulateur">🏎️ L&#x27;analogie du prof : la voiture de course et son régulateur</a></li>
+<li><a href="08-module-7-frequence-bios.html#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
+<li><a href="08-module-7-frequence-bios.html#72-governors-et-réglages">7.2 Governors et réglages</a></li>
+<li><a href="08-module-7-frequence-bios.html#73-biosuefi--les-réglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
+<li><a href="08-module-7-frequence-bios.html#74-mitigations-cpu-et-sécurité">7.4 Mitigations CPU et sécurité</a></li>
+<li><a href="08-module-7-frequence-bios.html#75-mesurer-fréquence-énergie-et-stabilité">7.5 Mesurer fréquence, énergie et stabilité</a></li>
+<li><a href="08-module-7-frequence-bios.html#76-les-pièges-du-module-7">7.6 Les pièges du module 7</a></li>
+<li><a href="08-module-7-frequence-bios.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-frequence-bios.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-coherence.html">Module 8 — Cohérence, concurrence et communication inter-cœurs</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-coherence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-coherence.html#-lanalogie-du-prof--les-deux-bureaux-et-le-carnet-partagé">📮 L&#x27;analogie du prof : les deux bureaux et le carnet partagé</a></li>
+<li><a href="09-module-8-coherence.html#81-le-modèle-mémoire-du-matériel-au-langage">8.1 Le modèle mémoire, du matériel au langage</a></li>
+<li><a href="09-module-8-coherence.html#82-verrous-atomiques-et-files">8.2 Verrous, atomiques et files</a></li>
+<li><a href="09-module-8-coherence.html#83-anneau-spsc-en-pratique">8.3 Anneau SPSC en pratique</a></li>
+<li><a href="09-module-8-coherence.html#84-latence-et-débit-de-communication-entre-cœurs">8.4 Latence et débit de communication entre cœurs</a></li>
+<li><a href="09-module-8-coherence.html#85-tp--mesurer-un-anneau-spsc">8.5 TP — Mesurer un anneau SPSC</a></li>
+<li><a href="09-module-8-coherence.html#86-les-pièges-du-module-8">8.6 Les pièges du module 8</a></li>
+<li><a href="09-module-8-coherence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-coherence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-module-9-mesure.html">Module 9 — Mesure, profilage et chasse aux latences</a>
+<ul class="toc-sub">
+<li><a href="10-module-9-mesure.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="10-module-9-mesure.html#-lanalogie-du-prof--le-photographe-au-bord-de-la-piste">📷 L&#x27;analogie du prof : le photographe au bord de la piste</a></li>
+<li><a href="10-module-9-mesure.html#91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu&#x27;on mesure et comment le mesurer</a></li>
+<li><a href="10-module-9-mesure.html#92-boîte-à-outils">9.2 Boîte à outils</a></li>
+<li><a href="10-module-9-mesure.html#93-méthode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
+<li><a href="10-module-9-mesure.html#94-investigation-guidée--un-système-qui--a-des-pics-">9.4 Investigation guidée : un système qui « a des pics »</a></li>
+<li><a href="10-module-9-mesure.html#95-atelier-pratique--préparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="10-module-9-mesure.html#96-les-pièges-du-module-9">9.6 Les pièges du module 9</a></li>
+<li><a href="10-module-9-mesure.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="10-module-9-mesure.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="11-module-10-architecture.html">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
+<ul class="toc-sub">
+<li><a href="11-module-10-architecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="11-module-10-architecture.html#-lanalogie-du-prof--le-relais-4100-mètres">🏁 L&#x27;analogie du prof : le relais 4×100 mètres</a></li>
+<li><a href="11-module-10-architecture.html#101-du-besoin-métier-au-budget-tick-to-trade">10.1 Du besoin métier au budget tick-to-trade</a></li>
+<li><a href="11-module-10-architecture.html#102-architecture-de-référence">10.2 Architecture de référence</a></li>
+<li><a href="11-module-10-architecture.html#103-tp-6--audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</a></li>
+<li><a href="11-module-10-architecture.html#104-exploitation-validation-et-sécurité">10.4 Exploitation, validation et sécurité</a></li>
+<li><a href="11-module-10-architecture.html#105-les-pièges-du-module-10">10.5 Les pièges du module 10</a></li>
+<li><a href="11-module-10-architecture.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="11-module-10-architecture.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="12-examen-final.html">Examen final — CPU &amp; HFT en pratique</a>
+<ul class="toc-sub">
+<li><a href="12-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="12-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="12-examen-final.html#grille-dévaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="12-examen-final.html#-auto-contrôle-avant-de-rendre">✅ Auto-contrôle avant de rendre</a></li>
+<li><a href="12-examen-final.html#-pour-réviser">📚 Pour réviser</a></li>
+</ul>
+</li>
+<li><a href="13-annexes.html">Annexes — Glossaire, checklists, formulaire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="13-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="13-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="13-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="13-annexes.html#annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</a></li>
+<li><a href="13-annexes.html#annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</a></li>
+<li><a href="13-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 1 — Latence, débit et déterminisme</span></p>
+<h1 id="module-1--latence-débit-et-déterminisme">Module 1 — Latence, débit et déterminisme</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-péage-autoroutier">🛣️ L&#x27;analogie du prof : le péage autoroutier</a></li>
+<li><a href="#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
+<li><a href="#12-la-chaîne-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
+<li><a href="#13-les-métriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
+<li><a href="#14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</a></li>
+<li><a href="#15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</a></li>
+<li><a href="#16-tp-1--banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 — Banc de mesure de latence et d&#x27;histogramme</a></li>
+<li><a href="#17-les-pièges-du-module-1">1.7 Les pièges du module 1</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li></ul></details>
+<blockquote>
+<p><a href="01-preliminaires.html">← Chapitre 0</a> · <a href="index.html">Index</a> · <a href="03-module-2-microarchitecture.html">Module 2 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu vas apprendre à <strong>mesurer ce qui compte vraiment</strong> dans un système de trading à très faible latence : non pas une moyenne rassurante, mais la <strong>distribution</strong> des temps de traitement, surtout sa queue (p99, p99.9, p99.99, max) et sa <strong>régularité</strong> (jitter). Nous allons décomposer la chaîne <em>tick-to-trade</em>, distinguer débit, latence et déterminisme, apprendre à convertir des cycles en nanosecondes sans se tromper d'horloge, construire une baseline reproductible, puis réaliser le <strong>TP 1</strong> : un banc de mesure qui produit un histogramme exploitable.</p>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Linux, notions de C/C++ et de réseau · <strong>TP associé</strong> : TP 1.</p>
+<blockquote>
+<p>💡 <strong>Idée clé</strong> : Un système peut être excellent en moyenne et <strong>perdre de l'argent</strong> parce que 0,1 % de ses ordres partent trop tard. En HFT, la moyenne ne dit presque rien : la queue de distribution est le produit.</p>
+<p>Toutes les durées citées sont des <strong>ordres de grandeur</strong> à remplacer par tes mesures.</p>
+</blockquote>
+<hr>
+<h2 id="-lanalogie-du-prof--le-péage-autoroutier">🛣️ L'analogie du prof : le péage autoroutier</h2>
+<p>Imagine un péage autoroutier. Ajouter des voies augmente le <strong>débit</strong> : plus de voitures par minute. Mais si un camion bloque une voie pendant une minute, les voitures arrivées à ce moment subissent une <strong>latence de queue</strong> que la moyenne horaire ne montre pas. Le <strong>déterminisme</strong>, c'est la régularité du temps de passage : un péage qui traite chaque voiture en 10 secondes est plus prévisible qu'un péage qui en traite dix en 1 seconde puis bloque tout pendant 90 secondes, même si les deux ont la même moyenne.</p>
+<p>Le <em>tick-to-trade</em> est le trajet complet de la voiture, de la barrière d'entrée (message de marché reçu par la NIC) à la sortie (ordre envoyé à la bourse). Chaque tronçon a son temps typique et ses embouteillages ; un budget en médianes ne garantit rien sur le pire jour de pluie. Et la <strong>loi de Little</strong> est la loi de la file d'attente : si le service ralentit alors que les voitures arrivent au même rythme, la file s'allonge jusqu'à saturer le parking.</p>
+<hr>
+<h2 id="11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</h2>
+<p>Dans un marché électronique, la valeur d'une information décroît avec le temps. Un signal qui prédit un mouvement de prix pendant quelques microsecondes ne vaut rien s'il est exploité après la disparition de l'opportunité. Pour un teneur de marché, être plus lent qu'un concurrent signifie :</p>
+<ul>
+<li><strong>perdre la file d'attente</strong> (<em>queue position</em>) : le prix affiché n'est plus le vôtre en premier, donc vous ne recevez pas l'exécution au moment où le marché bouge ;</li>
+<li><strong>subir la sélection adverse</strong> : vos ordres sont exécutés précisément quand le prix va contre vous, parce que les acteurs plus rapides ont déjà annulé ou décalé les leurs ;</li>
+<li><strong>laisser fuir l'alpha</strong> : un signal d'arbitrage ou de <em>momentum</em> se périme en quelques dizaines de microsecondes.</li>
+</ul>
+<p>La compétition n'est donc pas seulement « qui a le meilleur modèle », mais <strong>qui traite l'événement le plus tôt, avec le moins de variance</strong>. Un système dont la latence médiane est de 2 µs mais qui produit des pics à 80 µs une fois par minute perdra sur les moments qui comptent : les pics arrivent justement lors des rafales de marché, des changements de volatilité et des événements réseau.</p>
+<p>Le mécanisme économique est simple. Le carnet d'ordres d'une bourse est un objet <strong>séquentiel</strong> : les messages sont horodatés et traités dans un ordre total par le <em>matching engine</em>. À un niveau de prix, la priorité est d'abord le temps d'arrivée, puis éventuellement le volume. Deux participants qui envoient un ordre au même prix à 3 µs d'intervalle n'ont pas une chance « presque égale » : le premier est dans la file, le second attend derrière. Quand un ordre de marché arrive, les teneurs plus rapides annulent leur quote avant que le prix ne traverse ; le plus lent voit son ordre exécuté au moment où le prix devient défavorable. C'est pourquoi on raisonne en <strong>distribution conditionnelle aux moments actifs</strong> : la latence pendant une rafale compte davantage que celle d'un marché calme, et un percentile global mélangeant les deux peut masquer le comportement critique.</p>
+<p>La latence a deux composantes à optimiser séparément :</p>
+<ol>
+<li><strong>La latence centrale</strong> (médiane, p50) : le coût moyen du chemin critique — instructions, accès mémoire, appels système, copies.</li>
+<li><strong>La queue de latence</strong> (p99, p99.9, p99.99, max) et le <strong>jitter</strong> : les événements rares et non déterministes — interruption, page fault, migration de tâche, compaction mémoire, TLB shootdown, contention de verrou, changement de fréquence, contention de bande passante.</li>
+</ol>
+<blockquote>
+<p>⚠️ <strong>Piège — optimiser la moyenne</strong> : un benchmark qui affiche « latence moyenne : 1,8 µs » ne dit rien sur la queue. On peut améliorer sa moyenne en supprimant du travail sur les cas fréquents tout en dégradant les pics (par exemple en déclenchant des réveils du noyau ou des allocations sur les cas rares). Publie toujours une distribution, au minimum p50, p99, p99.9 et max, avec le nombre d'échantillons et la durée de la mesure.</p>
+</blockquote>
+<hr>
+<h2 id="12-la-chaîne-tick-to-trade">1.2 La chaîne tick-to-trade</h2>
+<p>Le chemin critique type d'un système de trading se décompose en étages. Les durées sont des ordres de grandeur à remplacer par tes mesures ; elles servent à raisonner sur les budgets.</p>
+<pre class="mermaid">flowchart LR
+    N[&quot;1. NIC + PCIe + DMA&quot;] --&gt; K[&quot;2. Bypass ou pile réseau&quot;]
+    K --&gt; P[&quot;3. Parseur&quot;]
+    P --&gt; O[&quot;4. Carnet d&#x27;ordres&quot;]
+    O --&gt; S[&quot;5. Stratégie&quot;]
+    S --&gt; R[&quot;6. Risque pré-trade&quot;]
+    R --&gt; E[&quot;7. Émission&quot;]
+    E --&gt; NIC[&quot;8. Ring TX vers NIC&quot;]
+    style N fill:#e8f1fb,stroke:#1d4ed8
+    style K fill:#e8f7f1,stroke:#047857
+    style P fill:#e8f7f1,stroke:#047857
+    style O fill:#fff7e8,stroke:#9a5b06
+    style S fill:#fff7e8,stroke:#9a5b06
+    style R fill:#fdecec,stroke:#b91c1c
+    style E fill:#f3e8ff,stroke:#6b21a8
+    style NIC fill:#f3e8ff,stroke:#6b21a8</pre>
+<p>Chaque frontière est un point de mesure potentiel : avant/après un ring buffer, à l'entrée et à la sortie du parseur, avant et après la décision. Un <strong>budget tick-to-trade</strong> se construit de bas en haut :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étage</th>
+<th>Budget cible (exemple)</th>
+<th>Poste de latence dominant</th>
+<th>Levier principal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NIC / PCIe / DMA</td>
+<td>300-800 ns</td>
+<td>latence PCIe, traitement NIC, coalescence</td>
+<td>régler la NIC, le polling, la localité</td>
+</tr>
+<tr>
+<td>Pile réseau / bypass</td>
+<td>200-700 ns</td>
+<td>interruptions, copies, syscalls</td>
+<td>kernel bypass, busy polling, IRQ sur le bon cœur</td>
+</tr>
+<tr>
+<td>Décodage</td>
+<td>150-500 ns</td>
+<td>accès mémoire, branches, format</td>
+<td>parseur sans allocation, données compactes</td>
+</tr>
+<tr>
+<td>Carnet</td>
+<td>200-800 ns</td>
+<td>cache misses, pointeurs, contention</td>
+<td>structures compactes, localité, sharding</td>
+</tr>
+<tr>
+<td>Stratégie</td>
+<td>100-1000 ns</td>
+<td>calcul, branches, appels</td>
+<td>code droit, pas d'allocation, pas de lock</td>
+</tr>
+<tr>
+<td>Risque</td>
+<td>50-300 ns</td>
+<td>accès partagés, atomicité</td>
+<td>état local, règles bornées</td>
+</tr>
+<tr>
+<td>Émission + NIC</td>
+<td>300-800 ns</td>
+<td>encodage, ring, porte, PCIe</td>
+<td>émission directe, batching maîtrisé</td>
+</tr>
+</tbody>
+</table></div>
+<p>La somme d'un budget réaliste se situe souvent entre <strong>1 et 5 µs</strong> pour un chemin critique très optimisé, et entre <strong>10 et 100 µs</strong> pour un système classique en espace utilisateur avec pile noyau. Les acteurs les plus rapides descendent sous la microseconde sur certaines étapes grâce à du matériel dédié (FPGA, NIC intelligente), mais le coût d'ingénierie et de validation croît brutalement.</p>
+<p>📐 <strong><a href="diagrams/anatomie-latence.svg">Schéma : l'échelle des latences et le budget tick-to-trade</a></strong></p>
+<p><strong>Exemple chiffré.</strong> Supposons un chemin kernel bypass sur un serveur colocalisé : réception NIC et DMA 350 ns, polling et désencapsulation 250 ns, décodage binaire 300 ns, mise à jour du carnet 450 ns, décision de stratégie 200 ns, contrôle de risque 100 ns, encodage et émission 350 ns. La somme des médianes vaut <strong>2 000 ns</strong>, soit 2 µs. Ce chiffre n'est pas la latence p99 : chaque étage a sa propre queue. Si la mise à jour du carnet rate la LLC dans 1 % des cas et coûte alors 2 µs de plus, et si le décodage subit un défaut de page ou une IRQ à 5 µs une fois sur mille, le p99 du chemin complet se situe plutôt autour de <strong>5 à 8 µs</strong>, et le p99.9 peut dépasser <strong>20 µs</strong>. Les queues ne s'additionnent pas linéairement, et un même événement (migration de page, rafale de marché) peut dégrader plusieurs étages à la fois. Pour dimensionner un SLA, mesure la distribution <strong>par étage</strong> sur la même charge, puis vérifie empiriquement la distribution de bout en bout.</p>
+<p>La <strong>loi de Little</strong>, $L = \lambda W$, donne un second outil de raisonnement. Si un flux de 100 000 messages par seconde traverse un étage dont le temps de séjour moyen est de 20 µs, le nombre moyen d'éléments en cours vaut $100\,000 \times 20\cdot10^{-6} = 2$. Si la latence double à cause d'une contention, le nombre en vol double à débit constant ; si le débit entrant reste le même alors que le service ralentit, la file croît au rythme de la différence entre arrivées et départs. Un buffer dimensionné pour « le débit moyen » sans marge de latence se remplit donc pendant les rafales ; une fois plein, la politique de rejet ou de blocage détermine la perte.</p>
+<p><strong>Débit ou latence ?</strong> On ne peut pas maximiser les deux au même moment. Le <em>batching</em> (traiter 10 paquets à la fois) améliore le débit et l'efficacité CPU mais ajoute l'attente du dernier paquet du lot. Le <em>busy polling</em> réduit la latence de réveil mais consomme un cœur entier et de l'énergie. En HFT, on privilégie la latence <strong>bornée</strong> et le débit <strong>suffisant</strong> : traiter un flux soutenu sans construire de files qui explosent en cas de rafale.</p>
+<hr>
+<h2 id="13-les-métriques-qui-comptent">1.3 Les métriques qui comptent</h2>
+<h3 id="distribution-et-percentiles">Distribution et percentiles</h3>
+<p>Soit une série de $N$ mesures de latence triées $t_{(1)} \le \dots \le t_{(N)}$. La <strong>médiane</strong> est $t_{(N/2)}$, le <strong>p99</strong> est la valeur en dessous de laquelle 99 % des mesures tombent, le <strong>p99.9</strong> la valeur à 99,9 %, etc. Le maximum seul est fragile (un seul échantillon aberrant peut le déplacer), mais un maximum proche du p99.99 signale une queue lourde structurelle.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Métrique</th>
+<th>Ce qu'elle raconte</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Moyenne</td>
+<td>Coût moyen</td>
+<td>Masque complètement les pics</td>
+</tr>
+<tr>
+<td>p50</td>
+<td>Comportement typique</td>
+<td>Rassure à tort sur les rafales</td>
+</tr>
+<tr>
+<td>p99 / p99.9</td>
+<td>Expérience des pires instants fréquents</td>
+<td>Nécessite assez d'échantillons pour être stable</td>
+</tr>
+<tr>
+<td>p99.99 / max</td>
+<td>Événements rares : OOM, compaction, IRQ</td>
+<td>Très sensible au volume et à la charge</td>
+</tr>
+<tr>
+<td>Écart-type</td>
+<td>Dispersion globale</td>
+<td>Suppose une distribution gaussienne, faux ici</td>
+</tr>
+<tr>
+<td>Jitter</td>
+<td>Variation d'une mesure à l'autre ou de l'intervalle entre événements</td>
+<td>Sensible à la définition utilisée</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Combien d'échantillons ?</strong> Pour estimer un p99.9 de façon raisonnable, il faut au moins <strong>plusieurs milliers</strong> d'observations, idéalement des dizaines de milliers. Un p99.99 stable demande des <strong>centaines de milliers</strong> d'échantillons sur des heures. Pour un quantile $q$, le nombre d'observations attendues au-dessus du seuil est $N(1-q)$ :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">$N$</th>
+<th style="text-align: right;">$q$</th>
+<th style="text-align: right;">Observations attendues dans la queue</th>
+<th>Lecture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">0,999</td>
+<td style="text-align: right;">0,5</td>
+<td>le « p99.9 » est le 1er ou 2e pire : c'est le hasard</td>
+</tr>
+<tr>
+<td style="text-align: right;">10 000</td>
+<td style="text-align: right;">0,999</td>
+<td style="text-align: right;">10</td>
+<td>ordre de grandeur de la queue visible, estimation encore bruitée</td>
+</tr>
+<tr>
+<td style="text-align: right;">1 000 000</td>
+<td style="text-align: right;">0,999</td>
+<td style="text-align: right;">1 000</td>
+<td>estimation solide ; quelques exceptions ne déplacent plus le seuil</td>
+</tr>
+</tbody>
+</table></div>
+<p>Si tu mesures 500 ordres, le p99.9 tombe sur la première ou la deuxième pire valeur : tu ne mesures pas le p99.9, tu mesures le hasard. En pratique, les percentiles élevés ne sont pas des propriétés intrinsèques du code mais des <strong>statistiques d'échantillon</strong> : publie toujours $N$, la durée de la fenêtre, la charge et le seuil exact de troncature éventuelle. Si tu tronques les latences à 1 ms dans l'histogramme, dis-le, car cela change la lecture de la queue.</p>
+<h3 id="le-coordinated-omission">Le <em>coordinated omission</em></h3>
+<p>Le biais appelé <strong>coordinated omission</strong> se produit quand le système est ralenti par une pause et que la mesure « saute » les événements qui auraient dû arriver pendant cette pause. Exemple classique : un générateur envoie une requête toutes les <strong>100 µs pendant 10 secondes</strong>, soit <strong>100 000 requêtes</strong>, et attend la réponse avant d'envoyer la suivante. Une pause de <strong>10 ms</strong> survient : pendant cette pause, <strong>100 échéances</strong> ne sont jamais émises. Le système enregistre 99 900 requêtes à latence normale et <strong>une seule</strong> requête à 10 ms. Sur 100 000 échantillons, le p99.9 correspond aux 100 observations les plus élevées : avec la mesure biaisée, une seule valeur élevée est disponible et le seuil estimé reste proche des latences normales, alors qu'une mesure corrigée produirait <strong>100 échantillons à 10 ms</strong> et placerait le p99.9 dans cette queue. Le biais peut déplacer le p99.9 d'un <strong>facteur plusieurs</strong> sans qu'aucune requête n'ait été perdue.</p>
+<p>La correction consiste à mesurer en <strong>boucle ouverte</strong> (générer ou recevoir à intervalle planifié) et à enregistrer pour chaque échéance l'<strong>heure prévue</strong> et l'<strong>heure réelle</strong> : la latence corrigée est l'heure de fin moins l'heure prévue, et les échéances manquées produisent des échantillons de latence élevée même si aucune requête n'a été envoyée. En production, l'horodatage matériel du NIC et l'horodatage applicatif donnent deux points fiables ; le reste est une estimation de la file d'attente.</p>
+<h3 id="latence-de-service-latence-dattente-latence-de-bout-en-bout">Latence de service, latence d'attente, latence de bout en bout</h3>
+<ul>
+<li><strong>Latence de traitement</strong> : temps CPU entre le début et la fin d'une fonction (par exemple le parseur). Utile pour optimiser un étage, insuffisante pour juger l'expérience.</li>
+<li><strong>Latence d'attente</strong> : temps passé dans une file avant d'être traité. C'est ici que le batching, le manque de cœurs ou une pause GC/logging se voient.</li>
+<li><strong>Latence de bout en bout</strong> : de l'événement externe (timestamp NIC à l'entrée de la bourse) à l'effet externe (timestamp NIC de sortie ou acquittement bourse). C'est la seule qui compte pour le P&amp;L, mais elle exige une horloge comparable entre les points.</li>
+</ul>
+<hr>
+<h2 id="14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</h2>
+<h3 id="tsc--le-compteur-de-cycles-de-référence">TSC : le compteur de cycles de référence</h3>
+<p>Sur x86, le <strong>Time Stamp Counter</strong> (<code>rdtsc</code>) est un compteur 64 bits incrémenté à une <strong>fréquence constante</strong> (<code>constant_tsc</code>, <code>nonstop_tsc</code>). Ce n'est pas le nombre de cycles du cœur à chaque instant : il suit une fréquence de référence, alors que le cœur peut turboter ou changer de fréquence. Pour convertir des ticks TSC en nanosecondes, on mesure la fréquence TSC une fois au démarrage, ou on récupère la valeur dans <code>/proc/cpuinfo</code> / <code>dmesg</code>.</p>
+<pre><code class="language-cpp">#include &lt;x86intrin.h&gt;
+#include &lt;cstdint&gt;
+
+inline uint64_t tsc_begin() {
+    _mm_lfence();            // empêche la réordonnancement avant rdtsc
+    return __rdtsc();
+}
+inline uint64_t tsc_end() {
+    uint64_t t = __rdtscp(nullptr);  // rdtscp est partiellement sérialisant
+    _mm_lfence();
+    return t;
+}
+</code></pre>
+<p><code>rdtsc</code> peut être réordonné par le processeur autour de la charge mesurée ; <code>lfence</code> avant/après ou <code>rdtscp</code> limite ce réordonnancement, et <code>rdtsc</code> n'est pas une barrière de mémoire complète. Pour des intervalles de quelques nanosecondes, la précision est mauvaise ; pour des fonctions de centaines de cycles, elle est excellente. Le coût de <code>lfence</code> et <code>rdtscp</code> est de l'ordre de <strong>quelques dizaines de cycles</strong> : pour une fonction de 200 cycles, l'instrumentation peut représenter <strong>10 à 30 %</strong> du temps mesuré. Mesure le coût d'une paire vide (<code>begin(); end();</code>) et soustrais-le, ou évite d'instrumenter chaque itération.</p>
+<p><strong>TSC et fréquence du cœur.</strong> Un cœur qui tourne à 3,8 GHz exécute environ <strong>1,52 cycle cœur par tick TSC</strong> si le TSC est à 2,5 GHz ; à 2,2 GHz, <strong>0,88</strong>. Un même code de 1 000 cycles cœur dure <strong>263 ns à 3,8 GHz</strong> et <strong>455 ns à 2,2 GHz</strong> ; exprimé en ticks TSC à 2,5 GHz, il mesure respectivement <strong>658</strong> et <strong>1 138 ticks</strong>. <code>perf stat</code> distingue <code>cycles</code> (cycles du cœur) et <code>ref-cycles</code> (fréquence de référence) : leur rapport indique la fréquence relative. Si le governor change de fréquence pendant la mesure, tes résultats deviennent incomparables : pour les benchmarks, fixe la fréquence ou verrouille le governor (Module 7), et documente la fréquence réelle (<code>turbostat</code>).</p>
+<h3 id="horloge-monotone-et-horodatage-matériel">Horloge monotone et horodatage matériel</h3>
+<p><code>clock_gettime(CLOCK_MONOTONIC_RAW, ...)</code> est implémenté via <strong>vDSO</strong> : pas d'appel système, mais un coût de l'ordre de <strong>15-30 ns</strong> et une précision dépendante de la source d'horloge. Pour le P&amp;L et la corrélation avec la bourse, la référence est l'<strong>horodatage matériel</strong> : NIC avec PTP, commutateurs et horloges de bourse. Soigne alors la synchronisation (PTP, <code>phc2sys</code>, vérification de l'offset et de la dérive) et sache <strong>quel</strong> timestamp est pris (avant/après la désérialisation, à la sortie du PHY, etc.).</p>
+<p><strong>Le coût de l'instrumentation</strong> : écrire un timestamp dans un tableau à chaque événement ajoute un accès mémoire, parfois un défaut de cache, et peut changer le comportement du code. En production, on échantillonne, on agrège dans des compteurs par cœur, ou on enregistre dans un ring buffer dédié à un cœur de télémétrie. En benchmark, on peut mesurer chaque itération mais on vérifie que le résultat ne dépend pas de la mesure (comparer avec/sans instrumentation).</p>
+<hr>
+<h2 id="15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</h2>
+<p>Une mesure isolée ne vaut rien. Une baseline doit documenter :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>À noter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matériel</td>
+<td>CPU, microcode, BIOS, sockets, NUMA, SMT, RAM (fréquence, canaux), NIC, disque</td>
+</tr>
+<tr>
+<td>Noyau</td>
+<td>Version, paramètres de boot (<code>/proc/cmdline</code>), mitigations actives, modules</td>
+</tr>
+<tr>
+<td>Politiques</td>
+<td>Governor, C-states, turbo, <code>isolcpus</code>, <code>nohz_full</code>, IRQ, THP, huge pages, <code>numa_balancing</code></td>
+</tr>
+<tr>
+<td>Logiciel</td>
+<td>Commit, options de compilation (<code>-O3</code>, <code>-march=native</code>, LTO), versions des bibliothèques</td>
+</tr>
+<tr>
+<td>Charge</td>
+<td>Débit, taille des messages, nombre de flux, durée, taux de rafale, warmup</td>
+</tr>
+<tr>
+<td>Méthode</td>
+<td>Boucle ouverte/fermée, point de mesure, nombre d'échantillons, pinning, fréquence effective</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Protocole minimal</strong> : (1) isoler la machine de toute charge non nécessaire ; (2) épingler le processus de mesure et la cible sur des cœurs dédiés ; (3) fixer la fréquence ou mesurer la fréquence à chaque run ; (4) faire un warmup suffisant pour charger le code et les données ; (5) alterner A/B (A, B, A, B, ou A/B/B/A) pour annuler la dérive thermique et les effets de cache ; (6) répéter le run et publier la variabilité entre runs ; (7) conserver les histogrammes bruts.</p>
+<pre class="mermaid">flowchart TD
+    A[&quot;Définir la métrique et le point de mesure&quot;] --&gt; B[&quot;Isoler et épingler sur un cœur&quot;]
+    B --&gt; C[&quot;Fixer ou mesurer la fréquence&quot;]
+    C --&gt; D[&quot;Warm-up du code et des données&quot;]
+    D --&gt; E[&quot;Mesurer N échantillons en boucle ouverte&quot;]
+    E --&gt; F[&quot;Trier et calculer p50, p99, p99.9, max, jitter&quot;]
+    F --&gt; G[&quot;Alterner A/B/B/A et répéter&quot;]
+    G --&gt; H[&quot;Publier N, charge, dispersion, histogrammes bruts&quot;]
+    style A fill:#e8f1fb,stroke:#1d4ed8
+    style B fill:#e8f7f1,stroke:#047857
+    style C fill:#e8f7f1,stroke:#047857
+    style D fill:#fff7e8,stroke:#9a5b06
+    style E fill:#fff7e8,stroke:#9a5b06
+    style F fill:#fdecec,stroke:#b91c1c
+    style G fill:#f3e8ff,stroke:#6b21a8
+    style H fill:#f3e8ff,stroke:#6b21a8</pre>
+<p>Le <strong>warm-up</strong> n'est pas une formalité : au premier passage, le code et les données froides paient des défauts de page, des remplissages de TLB, des chargements de lignes dans L1/L2/L3 et l'entraînement des prédicteurs de branche. Sur un banc de 20 000 itérations, les premières centaines d'itérations peuvent être <strong>deux à dix fois plus lentes</strong> et contaminer le p99 si elles sont incluses. Le nombre d'itérations de chauffe doit couvrir au moins la taille des structures utilisées et laisser les préfetcheurs se stabiliser. Inversement, un warm-up trop long peut masquer une pathologie réelle (allocation paresseuse qui ne se produit qu'au premier événement) : si la production inclut des démarrages à froid ou des reprises après incident, mesure aussi ce cas séparément.</p>
+<p>L'alternance A/B/B/A répond à un autre biais : la fréquence et la température dérivent au cours d'une session, et un run A toujours en premier peut sembler plus rapide grâce à un turbo plus élevé ou des caches plus propres. Compare toujours la <strong>dispersion entre runs</strong> à l'écart que tu cherches à mesurer : un gain de 5 % sur un banc dont la variabilité inter-runs est de 10 % n'est pas démontré. Pour les microbenchmarks, publie au minimum la médiane, le p99 et l'écart entre le meilleur et le pire run ; en production, conserve les histogrammes bruts pour recalculer les percentiles et détecter une dérive de distribution.</p>
+<blockquote>
+<p>⚠️ <strong>Piège — le banc qui mesure le banc</strong> : un benchmark qui alloue dynamiquement, écrit sur stdout, fait des appels système ou mesure avec une horloge coûteuse sur chaque événement mesure surtout le coût de son instrumentation. Vérifie que la latence observée ne s'effondre pas quand tu retires l'instrumentation, et que l'ordre de grandeur est cohérent avec le nombre d'instructions et les accès mémoire attendus.</p>
+</blockquote>
+<hr>
+<h2 id="16-tp-1--banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 — Banc de mesure de latence et d'histogramme</h2>
+<p><strong>Objectif</strong> : écrire un petit banc qui mesure la latence d'une fonction et produit un histogramme en percentiles, sur un cœur épinglé.</p>
+<h3 id="étape-1--préparer-la-machine">Étape 1 — Préparer la machine</h3>
+<p>Vérifie la topologie et la fréquence :</p>
+<pre><code class="language-bash">lscpu -e
+cat /proc/cmdline
+cpupower frequency-info | head -30
+taskset -pc $$
+</code></pre>
+<p>Note un cœur isolé (par exemple le CPU 4) que tu utiliseras pour le banc. Pour un premier TP, contente-toi d'épingler le processus avec <code>taskset -c 4</code> ; l'isolation complète sera vue au Module 6.</p>
+<blockquote>
+<p>🛠️ <strong>Commande</strong> : <code>lscpu -e</code> et <code>taskset -pc $$</code> vérifient la topologie et l'affinité courante (lectures non destructives). <code>cpupower frequency-info</code> et <code>cat /proc/cmdline</code> documentent la fréquence et les paramètres de boot avant toute mesure. Pour un run propre, vérifie ensuite <code>turbostat --show Bzy_MHz</code> et <code>perf stat -e cycles,ref-cycles</code>.</p>
+</blockquote>
+<h3 id="étape-2--écrire-et-compiler-le-banc">Étape 2 — Écrire et compiler le banc</h3>
+<p>Le programme suivant mesure une fonction de hachage ou une somme de tableau, collecte des milliers d'échantillons et imprime un résumé en percentiles ; juste après, nous verrons comment le transformer en histogramme logarithmique.</p>
+<pre><code class="language-cpp">#include &lt;x86intrin.h&gt;
+#include &lt;algorithm&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+
+static inline uint64_t begin() { _mm_lfence(); return __rdtsc(); }
+static inline uint64_t end()   { uint64_t t = __rdtscp(nullptr); _mm_lfence(); return t; }
+
+// Travail à mesurer : remplacez par votre fonction.
+__attribute__((noinline))
+uint64_t work(uint64_t x, const uint64_t* data, size_t n) {
+    for (size_t i = 0; i &lt; n; ++i) x = (x ^ data[i]) * 1099511628211ULL;
+    return x;
+}
+
+int main() {
+    const size_t N = 20000;
+    std::vector&lt;uint64_t&gt; data(4096, 0x9e3779b97f4a7c15ULL);
+    std::vector&lt;uint64_t&gt; samples; samples.reserve(N);
+    uint64_t x = 1;
+    for (int i = 0; i &lt; 2000; ++i) x ^= work(x, data.data(), data.size()); // warmup
+    for (size_t i = 0; i &lt; N; ++i) {
+        uint64_t a = begin();
+        x ^= work(x, data.data(), data.size());
+        uint64_t b = end();
+        samples.push_back(b - a);
+    }
+    std::sort(samples.begin(), samples.end());
+    auto pct = [&amp;](double p) { return samples[(size_t)(p * (samples.size() - 1))]; };
+    double tsc_ghz = 2.5; // mesurez la vôtre !
+    printf(&quot;tsc_ghz=%.3f  p50=%.0f cyc (%.0f ns)  p99=%.0f cyc (%.0f ns)  p99.9=%.0f cyc  max=%.0f cyc\n&quot;,
+           tsc_ghz,
+           (double)pct(0.50), pct(0.50) / tsc_ghz,
+           (double)pct(0.99), pct(0.99) / tsc_ghz,
+           (double)pct(0.999), (double)pct(1.0));
+    return 0;
+}
+</code></pre>
+<p>Compile et exécute :</p>
+<pre><code class="language-bash">g++ -O3 -march=native -std=c++20 bench.cpp -o bench
+taskset -c 4 ./bench
+taskset -c 4 ./bench
+</code></pre>
+<h3 id="lecture-pas-à-pas-du-programme">Lecture pas à pas du programme</h3>
+<ul>
+<li><code>begin()</code> / <code>end()</code> : lisent le compteur TSC avec une barrière <code>lfence</code> avant et un <code>rdtscp</code> partiellement sérialisant à la fin. On obtient un <strong>delta en ticks TSC</strong>, pas en cycles du cœur.</li>
+<li><code>work(...)</code> : la boucle est volontairement <strong>dépendante</strong> (<code>x</code> réinjecté à chaque itération) et <code>noinline</code> empêche le compilateur de la fondre dans <code>main</code>. <code>1099511628211ULL</code> est le multiplicateur du checksum FNV-1a, classique pour illustrer une chaîne de dépendances.</li>
+<li><code>data(4096, ...)</code> : 4 096 <code>uint64_t</code>, soit 32 Kio — de quoi tenir dans L1d/L2 et faire réagir le banc quand tu changes la taille.</li>
+<li><code>for (int i = 0; i &lt; 2000; ++i) ... // warmup</code> : charge le code et les données avant de mesurer, pour que le p99 ne soit pas dominé par les premiers défauts de cache et de TLB. Ces itérations ne sont pas enregistrées.</li>
+<li><code>for (size_t i = 0; i &lt; N; ++i)</code> : enregistre <strong>20 000</strong> échantillons, un par appel de <code>work</code>. Le résultat <code>x</code> est réinjecté pour empêcher le compilateur de supprimer le travail.</li>
+<li><code>std::sort(samples.begin(), samples.end())</code> : trie les échantillons ; <code>pct(p)</code> retourne l'élément à l'indice <code>p × (N - 1)</code>. <code>pct(0.999)</code> est le p99.9, <code>pct(1.0)</code> le maximum.</li>
+<li><code>tsc_ghz = 2.5</code> : <strong>exemple</strong> de fréquence TSC. Remplace-la par la tienne (via <code>/proc/cpuinfo</code>, <code>dmesg</code>, ou une mesure avec <code>clock_gettime</code>). La sortie divise des ticks par des ticks/ns pour donner des nanosecondes ; les <code>cyc</code> affichés sont en réalité des <strong>ticks TSC</strong>, pas des cycles cœur.</li>
+<li><code>taskset -c 4 ./bench</code> : force le processus sur le CPU logique 4. Sans épinglage, le thread peut migrer et la mesure devient bruitée ; vérifie que le CPU 4 n'est pas le frère SMT d'un autre thread critique.</li>
+</ul>
+<p><strong>Du tri à l'histogramme.</strong> Le tri des <code>samples</code> donne des percentiles exacts mais ne montre pas la forme de la distribution. Pour un véritable histogramme logarithmique, définis des classes de largeur géométrique (par exemple des bornes en <code>2^k</code> ticks ou des pas de 16/32/64 cycles), compte les échantillons par classe, puis affiche le nombre ou la fréquence de chaque classe : tu vois immédiatement si la queue est un pic isolé, une traîne régulière ou une bimodalité. Les percentiles se lisent aussi sur la distribution cumulée ; conserve toujours les <code>samples</code> bruts pour pouvoir changer les bornes a posteriori.</p>
+<h3 id="ce-quon-observe-et-ce-quil-faut-mesurer">Ce qu'on observe et ce qu'il faut mesurer</h3>
+<p><strong>Résultat attendu</strong> : des valeurs de l'ordre de <strong>quelques centaines à quelques milliers de cycles</strong> selon la taille du tableau, avec un p99 proche du p50 si rien ne perturbe le banc. Si tu observes des pics à <strong>10 000-50 000 cycles</strong>, cherche : fréquence variable, contention, IRQ sur le cœur, migration (vérifie avec <code>taskset -pc</code>), défauts de cache du warmup, ou compilateur qui a supprimé/transformé le travail.</p>
+<p><strong>Étape 3 — Faire varier la charge.</strong> Réduis <code>data.size()</code> à <strong>64</strong> puis augmente à <strong>1 000 000</strong> d'éléments. Que devient la latence ? Pourquoi ? (Indice : L1/L2/L3, TLB, DRAM.) Tu dois voir le coût par élément sauter quand les données ne tiennent plus dans les caches, et le p99 se dégrader dès que des accès manquent la DRAM ou le TLB.</p>
+<p><strong>Étape 4 — Instrumenter sans mesurer.</strong> Enregistre la fréquence effective avec <code>turbostat --show Bzy_MHz</code> ou <code>perf stat -e cycles,ref-cycles</code> pendant le run. Refais le run avec le gouvernor <code>performance</code> (si tu peux) et compare les <strong>cycles</strong>, pas seulement les nanosecondes.</p>
+<pre><code class="language-bash">turbostat --show Bzy_MHz --interval 1 taskset -c 4 ./bench
+perf stat -e cycles,ref-cycles,instructions,branches,branch-misses -r 5 taskset -c 4 ./bench
+sudo cpupower frequency-set -g performance   # laboratoire uniquement, voir rollback ci-dessous
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>Commande système sensible — gouvernor de fréquence</strong> : <code>cpupower frequency-set</code> modifie la politique de fréquence de la machine. Avant, relève <code>cpupower frequency-info | grep -i governor</code> (ou <code>cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor</code>) pour connaître la valeur d'origine, souvent <code>powersave</code> ou <code>schedutil</code> selon la distribution et le CPU. <strong>Rollback</strong> : <code>sudo cpupower frequency-set -g &lt;gouvernor_initial&gt;</code> (par exemple <code>schedutil</code> ou <code>powersave</code>), et vérifie avec <code>cat /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor</code>. En VM ou sur un hôte managé, l'opération peut être refusée ou sans effet. Ne laisse jamais un réglage de laboratoire sur un serveur partagé.</p>
+</blockquote>
+<p><strong>Critères de réussite</strong> : tu sais convertir des ticks TSC en ns, tu as produit un histogramme, tu as vérifié l'épinglage et la fréquence, et tu peux expliquer l'écart entre deux runs.</p>
+<h3 id="dépannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Temps négatif ou aberrant</td>
+<td><code>rdtsc</code> non sérialisé, migration, TSC instable</td>
+<td><code>lfence</code>/<code>rdtscp</code>, épinglage, vérifier <code>constant_tsc</code></td>
+</tr>
+<tr>
+<td>Latence multipliée par 2-3</td>
+<td>Fréquence du cœur changée, turbo</td>
+<td>Fixer le gouvernor ou mesurer <code>cycles</code> et la fréquence</td>
+</tr>
+<tr>
+<td>Pics réguliers</td>
+<td>IRQ, tick noyau, tâche de fond</td>
+<td>Isoler les cœurs (Module 6), surveiller <code>/proc/interrupts</code></td>
+</tr>
+<tr>
+<td>Code trop rapide</td>
+<td>Le compilateur a optimisé le travail</td>
+<td><code>noinline</code>, <code>asm volatile("" : "+r"(x))</code>, lire le résultat</td>
+</tr>
+<tr>
+<td>p99.9 identique au max</td>
+<td>Trop peu d'échantillons</td>
+<td>Augmenter N ou mesurer plus longtemps</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="17-les-pièges-du-module-1">1.7 Les pièges du module 1</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piège</th>
+<th>Réalité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« La moyenne suffit »</td>
+<td>elle masque les pics qui coûtent de l'argent ; publie p50, p99, p99.9, p99.99, max et N</td>
+</tr>
+<tr>
+<td>« 500 échantillons donnent un p99.9 »</td>
+<td>le p99.9 tombe sur la 1re ou 2e pire valeur : c'est le maximum déguisé</td>
+</tr>
+<tr>
+<td>« Le générateur en boucle fermée mesure la latence »</td>
+<td><em>coordinated omission</em> : les échéances manquées disparaissent de la distribution</td>
+</tr>
+<tr>
+<td>« Les ticks TSC sont des cycles cœur »</td>
+<td>le TSC suit une fréquence de référence ; le cœur turbine ou ralentit</td>
+</tr>
+<tr>
+<td>« La fréquence est constante »</td>
+<td>turbo, P-states, thermique et nombre de cœurs actifs la font varier</td>
+</tr>
+<tr>
+<td>« Le warm-up est optionnel »</td>
+<td>les premières centaines d'itérations peuvent être 2 à 10 fois plus lentes</td>
+</tr>
+<tr>
+<td>« Deux runs suffisent »</td>
+<td>compare la dispersion inter-runs à l'écart mesuré ; alterne A/B/B/A</td>
+</tr>
+<tr>
+<td>« Le benchmark mesure le code »</td>
+<td>s'il alloue, écrit sur stdout ou appelle le noyau, il mesure surtout son instrumentation</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</h2>
+<ol>
+<li>Pourquoi la latence moyenne est-elle une métrique trompeuse pour un système HFT ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que la queue de distribution (p99.9, pire cas) détermine les pertes lors des rafales et des pics de volatilité : des pics rares peuvent dominer le P&amp;L alors que la moyenne reste basse. Un système à médiane excellente peut perdre de l'argent si 0,1 % de ses ordres partent trop tard.</p>
+</details>
+<ol start="2">
+<li>Qu'est-ce que le <em>coordinated omission</em> et comment le corriger ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Le générateur cesse d'envoyer pendant une pause et ne mesure qu'une seule latence élevée au lieu de toutes les échéances manquées ; la queue est sous-estimée. Il faut mesurer en boucle ouverte et enregistrer l'écart entre l'échéance prévue et l'événement réellement traité (ou l'heure de fin moins l'heure prévue).</p>
+</details>
+<ol start="3">
+<li>Quelle est la différence entre un cycle TSC et un cycle du cœur ? Pourquoi faut-il mesurer la fréquence pour convertir des cycles en nanosecondes ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Le TSC suit une fréquence de référence constante (par exemple 2,5 GHz) tandis que le cœur peut changer de fréquence (turbo, P-states). Un tick TSC ne vaut donc pas un cycle cœur ; convertir des ticks en ns exige la fréquence TSC, et comparer au nombre de cycles cœur exige la fréquence effective ou les compteurs <code>cycles</code> et <code>ref-cycles</code>.</p>
+</details>
+<ol start="4">
+<li>Pourquoi un p99.9 estimé sur 500 événements n'est-il pas fiable ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que $N(1-q) = 500 \times 0{,}001 = 0{,}5$ : le p99.9 tomberait sur la première ou la deuxième valeur extrême d'une série trop courte. C'est un maximum déguisé, très instable statistiquement ; il faut plusieurs milliers, idéalement des dizaines de milliers d'échantillons.</p>
+</details>
+<ol start="5">
+<li>Que mesure la loi de Little et quel est son intérêt pour dimensionner une file ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>La loi de Little $L = \lambda W$ dit que le nombre moyen d'éléments dans un système est le débit multiplié par le temps de séjour. À débit constant, une hausse de la latence fait croître la file : cela permet de dimensionner les buffers et de détecter les points de saturation avant qu'ils ne débordent.</p>
+</details>
+<ol start="6">
+<li>Cite trois éléments à documenter dans une baseline de performance.</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Par exemple : matériel/BIOS/microcode, version du noyau et paramètres de boot, politiques CPU (governor, C-states, turbo), options de compilation, charge et méthode de mesure, fréquence effective, point de mesure et nombre d'échantillons. Toute combinaison de trois de ces éléments est acceptée.</p>
+</details>
+<hr>
+<h2 id="-synthèse">✅ Synthèse</h2>
+<ul>
+<li><strong>La distribution est le produit</strong> : optimise p50, p99, p99.9, p99.99, le jitter et le pire cas aux moments actifs, pas la moyenne.</li>
+<li><strong>La chaîne tick-to-trade</strong> se décompose en étages mesurables (NIC/PCIe, pile ou bypass, parseur, carnet, stratégie, risque, émission) ; un budget réaliste se situe souvent entre 1 et 5 µs en très optimisé, 10 à 100 µs en système classique.</li>
+<li><strong>Les percentiles sont des statistiques d'échantillon</strong> : $N(1-q)$ observations attendues dans la queue ; 500 échantillons ne donnent pas un p99.9 fiable, des centaines de milliers sur des heures sont nécessaires pour un p99.99 stable.</li>
+<li><strong>Le <em>coordinated omission</em></strong> sous-estime la queue : mesure en boucle ouverte et compare l'heure réelle à l'échéance prévue.</li>
+<li><strong>TSC ≠ cycles cœur</strong> : <code>rdtsc</code> suit une fréquence de référence ; <code>lfence</code>/<code>rdtscp</code> bornent le réordonnancement, et l'instrumentation coûte quelques dizaines de cycles (10 à 30 % sur une fonction de 200 cycles).</li>
+<li><strong>Baseline reproductible</strong> : documente matériel, noyau, politiques, logiciel, charge et méthode ; isole, épingle, mesure la fréquence, fais un warm-up, alterne A/B/B/A, répète et conserve les histogrammes bruts.</li>
+<li><strong>TP 1</strong> : <code>bench.cpp</code> mesure 20 000 échantillons après 2 000 itérations de chauffe, trie les delta TSC et affiche p50, p99, p99.9 et max ; fais varier <code>data.size()</code> de 64 à 1 000 000 et compare cycles plutôt que nanosecondes.</li>
+<li><strong>Mesure avant de régler</strong> : un réglage non mesuré est une croyance ; conserve les versions, la charge et le point de mesure.</li>
+</ul>
+<blockquote>
+<p>✅ <strong>À retenir</strong> : la question n'est jamais « quelle est la latence ? » mais « quelle est la distribution de la latence, pour quel volume d'échantillons, dans quelles conditions, et comparée à quelle baseline ? ».</p>
+</blockquote>
+<hr>
+<blockquote>
+<p><a href="01-preliminaires.html">← Chapitre 0</a> · <a href="index.html">Index</a> · <a href="03-module-2-microarchitecture.html">Module 2 →</a></p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="01-preliminaires.html"><small>Chapitre précédent</small>← Chapitre 0 — Préliminaires : les bases CPU indispensables</a><a class="next" href="03-module-2-microarchitecture.html"><small>Chapitre suivant</small>Module 2 — Microarchitecture et topologie →</a></nav>
+  </main>
+  <p class="print-hint"><strong>CPU &amp; HFT — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script src="../../assets/mermaid.min.js?v=581ed7d74b"></script>
+</body>
+</html>

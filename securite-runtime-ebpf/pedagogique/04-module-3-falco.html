@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Module 3 — Détection comportementale avec Falco — Formation pédagogique Sécurité runtime &amp; observabilité eBPF</title>
+<meta name="description" content="Module 3 — Détection comportementale avec Falco (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et d&#x27;observabilité eBPF …">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/04-module-3-falco.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Module 3 — Détection comportementale avec Falco — Formation pédagogique Sécurité runtime &amp; observabilité eBPF">
+<meta property="og:description" content="Module 3 — Détection comportementale avec Falco (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et d&#x27;observabilité eBPF …">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/04-module-3-falco.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Module 3 — Détection comportementale avec Falco — Formation pédagogique Sécurité runtime &amp; observabilité eBPF">
+<meta name="twitter:description" content="Module 3 — Détection comportementale avec Falco (Sécurité runtime &amp; observabilité eBPF) : Cours avancé de sécurité runtime et d&#x27;observabilité eBPF …">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 — Détection comportementale avec Falco — Formation pédagogique Sécurité runtime & observabilité eBPF", "description": "Module 3 — Détection comportementale avec Falco (Sécurité runtime & observabilité eBPF) : Cours avancé de sécurité runtime et d'observabilité eBPF …", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/04-module-3-falco.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/04-module-3-falco.html", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Sécurité runtime & observabilité eBPF", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}, {"@type": "ListItem", "position": 3, "name": "Formation pédagogique", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/"}, {"@type": "ListItem", "position": 4, "name": "Module 3 — Détection comportementale avec Falco", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/04-module-3-falco.html"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Sécurité runtime &amp; observabilité eBPF <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-lab-et-sécurité">⚠️ Avertissement lab et sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Les bases indispensables de l&#x27;observabilité et de la sécurité eBPF</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lusine-et-ses-capteurs">🏭 L&#x27;analogie du prof : l&#x27;usine et ses capteurs</a></li>
+<li><a href="01-preliminaires.html#01-espace-utilisateur-noyau-et-appels-système">0.1 Espace utilisateur, noyau et appels système</a></li>
+<li><a href="01-preliminaires.html#02-programme-ebpf-hook-verifier-et-jit">0.2 Programme eBPF, hook, verifier et JIT</a></li>
+<li><a href="01-preliminaires.html#03-maps-et-ring-buffer--comment-le-noyau-te-parle">0.3 Maps et ring buffer : comment le noyau te parle</a></li>
+<li><a href="01-preliminaires.html#04-btf-et-co-re--le-même-capteur-plusieurs-bâtiments">0.4 BTF et CO-RE : le même capteur, plusieurs bâtiments</a></li>
+<li><a href="01-preliminaires.html#05-privilèges-et-capacités--qui-a-le-droit-de-toucher-au-noyau">0.5 Privilèges et capacités : qui a le droit de toucher au noyau</a></li>
+<li><a href="01-preliminaires.html#06-ebpf-face-à-auditd-strace-et-perf">0.6 eBPF face à auditd, strace et perf</a></li>
+<li><a href="01-preliminaires.html#07-ce-quebpf-voit-et-ce-quil-ne-voit-pas">0.7 Ce qu&#x27;eBPF voit… et ce qu&#x27;il ne voit pas</a></li>
+<li><a href="01-preliminaires.html#08-limites-à-connaître-et-sécurité-du-lab">0.8 Limites à connaître et sécurité du lab</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-fondations-ebpf.html">Module 1 — Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-fondations-ebpf.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-lanalogie-du-prof--les-capteurs-dans-les-murs-de-lusine">🏭 L&#x27;analogie du prof : les capteurs dans les murs de l&#x27;usine</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#11-pourquoi-ebpf-pour-la-sécurité-et-lobservabilité">1.1 Pourquoi eBPF pour la sécurité et l&#x27;observabilité</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#12-architecture-noyau--espace-utilisateur">1.2 Architecture noyau / espace utilisateur</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#13-hooks--où-brancher-avec-quel-compromis">1.3 Hooks : où brancher, avec quel compromis</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#14-maps-et-communication-noyau--utilisateur">1.4 Maps et communication noyau → utilisateur</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#15-btf-et-co-re--portabilité-des-programmes">1.5 BTF et CO-RE : portabilité des programmes</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#16-verifier-privilèges-et-limites">1.6 Verifier, privilèges et limites</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#17-tp-1--btf-bpftool-bpftrace-mesure-de-coût-et-nettoyage">1.7 TP 1 — BTF, bpftool, bpftrace, mesure de coût et nettoyage</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-observabilite-runtime.html">Module 2 — Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-observabilite-runtime.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-lanalogie-du-prof--les-portes-et-les-caméras">🏠 L&#x27;analogie du prof : les portes et les caméras</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#22-ce-quebpf-apporte-face-à-un-agent-lourd">2.2 Ce qu&#x27;eBPF apporte face à un agent lourd</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#23-boîte-à-outils--bpftrace-bcc-et-bpftool">2.3 Boîte à outils : bpftrace, BCC et bpftool</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#24-hubble-et-cilium--la-visibilité-réseau-par-le-datapath">2.4 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#25-choisir-ses-hooks-et-tenir-un-budget-de-performance">2.5 Choisir ses hooks et tenir un budget de performance</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#26-corrélation--du-pid-au-pod-et-au-service">2.6 Corrélation : du PID au pod et au service</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#27-tp-2--observabilité-latence-appels-système-et-flux-réseau">2.7 TP 2 — Observabilité latence, appels système et flux réseau</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 3 — Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-poste-de-garde-et-le-classeur">🏠 L&#x27;analogie du prof : le poste de garde et le classeur</a></li>
+<li><a href="#31-pourquoi-falco">3.1 Pourquoi Falco</a></li>
+<li><a href="#32-architecture-de-falco">3.2 Architecture de Falco</a></li>
+<li><a href="#33-règles-macros-listes-et-priorités">3.3 Règles, macros, listes et priorités</a></li>
+<li><a href="#34-exceptions-faux-positifs-tuning-et-alertes">3.4 Exceptions, faux positifs, tuning et alertes</a></li>
+<li><a href="#35-tp-3--falco-sur-kind-shell-dans-un-conteneur-règle-et-exception">3.5 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-tetragon.html">Module 4 — Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-tetragon.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-tetragon.html#-lanalogie-du-prof--le-poste-de-contrôle-aux-serrures-intérieures">🏠 L&#x27;analogie du prof : le poste de contrôle aux serrures intérieures</a></li>
+<li><a href="05-module-4-tetragon.html#41-architecture--de-la-crd-au-ring-buffer">4.1 Architecture : de la CRD au ring buffer</a></li>
+<li><a href="05-module-4-tetragon.html#42-écrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
+<li><a href="05-module-4-tetragon.html#43-actions--observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
+<li><a href="05-module-4-tetragon.html#44-kubernetes-awareness-limites-et-coût">4.4 Kubernetes awareness, limites et coût</a></li>
+<li><a href="05-module-4-tetragon.html#45-tp-4--exec-fichier-réseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 — exec, fichier, réseau et enforcement sur un processus de test</a></li>
+<li><a href="05-module-4-tetragon.html#46-pièges-de-production">4.6 Pièges de production</a></li>
+<li><a href="05-module-4-tetragon.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="05-module-4-tetragon.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-cilium-securite.html">Module 5 — Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-cilium-securite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-cilium-securite.html#-lanalogie-du-prof--le-bâtiment-à-badges">🏠 L&#x27;analogie du prof : le bâtiment à badges</a></li>
+<li><a href="06-module-5-cilium-securite.html#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
+<li><a href="06-module-5-cilium-securite.html#52-identités-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
+<li><a href="06-module-5-cilium-securite.html#53-l7-dns-et-sorties-maîtrisées">5.3 L7, DNS et sorties maîtrisées</a></li>
+<li><a href="06-module-5-cilium-securite.html#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
+<li><a href="06-module-5-cilium-securite.html#55-hubble--voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
+<li><a href="06-module-5-cilium-securite.html#56-limites-et-pièges">5.6 Limites et pièges</a></li>
+<li><a href="06-module-5-cilium-securite.html#57-tp-5--cilium-sur-kind--l3l4-l7dns-refus-prouvé-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
+<li><a href="06-module-5-cilium-securite.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="06-module-5-cilium-securite.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-detection-reponse.html">Module 6 — Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-detection-reponse.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-detection-reponse.html#-lanalogie-du-prof--lenquête-sur-une-scène-de-crime-jetable">🏠 L&#x27;analogie du prof : l&#x27;enquête sur une scène de crime jetable</a></li>
+<li><a href="07-module-6-detection-reponse.html#61-mitre-attck-pour-conteneurs--la-carte-des-tactiques">6.1 MITRE ATT&amp;CK pour conteneurs : la carte des tactiques</a></li>
+<li><a href="07-module-6-detection-reponse.html#62-scénarios-et-compositions-de-détection-multi-signaux">6.2 Scénarios et compositions de détection multi-signaux</a></li>
+<li><a href="07-module-6-detection-reponse.html#63-corrélation-multi-sources--une-horloge-des-clés-zéro-double-comptage">6.3 Corrélation multi-sources : une horloge, des clés, zéro double comptage</a></li>
+<li><a href="07-module-6-detection-reponse.html#64-preuves-chaîne-de-conservation-faux-positifs-et-pièges">6.4 Preuves, chaîne de conservation, faux positifs et pièges</a></li>
+<li><a href="07-module-6-detection-reponse.html#65-confinement-gradué-kill-switch-chronologie-et-runbooks">6.5 Confinement gradué, kill switch, chronologie et runbooks</a></li>
+<li><a href="07-module-6-detection-reponse.html#66-tp-6--chaîne-dattaque-simulée-détection-croisée-confinement-et-rapport">6.6 TP 6 — Chaîne d&#x27;attaque simulée, détection croisée, confinement et rapport</a></li>
+<li><a href="07-module-6-detection-reponse.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-detection-reponse.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-performance-production.html">Module 7 — Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-performance-production.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-performance-production.html#-lanalogie-du-prof--des-capteurs-sur-un-avion-en-vol">🏭 L&#x27;analogie du prof : des capteurs sur un avion en vol</a></li>
+<li><a href="08-module-7-performance-production.html#71-où-part-le-coût-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
+<li><a href="08-module-7-performance-production.html#72-mesurer-avant-de-supposer--charge-de-référence-et-budget">7.2 Mesurer avant de supposer : charge de référence et budget</a></li>
+<li><a href="08-module-7-performance-production.html#73-ring-buffer-pertes-dévénements-et-dimensionnement">7.3 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
+<li><a href="08-module-7-performance-production.html#74-cpu-par-cœur-pinning-et-isolation">7.4 CPU par cœur, pinning et isolation</a></li>
+<li><a href="08-module-7-performance-production.html#75-tuning-des-hooks-filtres-et-règles--supprimer-filtrer-agréger-mesurer">7.5 Tuning des hooks, filtres et règles : supprimer, filtrer, agréger, mesurer</a></li>
+<li><a href="08-module-7-performance-production.html#76-déploiement-progressif-slo-et-coût">7.6 Déploiement progressif, SLO et coût</a></li>
+<li><a href="08-module-7-performance-production.html#77-atelier-7--tenir-un-budget-de-performance-exercice-chiffré">7.7 Atelier 7 — Tenir un budget de performance (exercice chiffré)</a></li>
+<li><a href="08-module-7-performance-production.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-performance-production.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-projet-plateforme.html">Module 8 — Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-projet-plateforme.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-lanalogie-du-prof--laéroport-à-plusieurs-terminaux">🏭 L&#x27;analogie du prof : l&#x27;aéroport à plusieurs terminaux</a></li>
+<li><a href="09-module-8-projet-plateforme.html#81-architecture-multi-tenant-et-frontières-de-confiance">8.1 Architecture multi-tenant et frontières de confiance</a></li>
+<li><a href="09-module-8-projet-plateforme.html#82-politiques-as-code-et-gitops">8.2 Politiques as code et GitOps</a></li>
+<li><a href="09-module-8-projet-plateforme.html#83-pipeline-de-collecte-normalisation-et-corrélation">8.3 Pipeline de collecte, normalisation et corrélation</a></li>
+<li><a href="09-module-8-projet-plateforme.html#84-rétention-coûts-et-conformité">8.4 Rétention, coûts et conformité</a></li>
+<li><a href="09-module-8-projet-plateforme.html#85-slo-métriques-et-santé-des-capteurs">8.5 SLO, métriques et santé des capteurs</a></li>
+<li><a href="09-module-8-projet-plateforme.html#86-ha-dr-et-montées-de-version">8.6 HA, DR et montées de version</a></li>
+<li><a href="09-module-8-projet-plateforme.html#87-menaces-angles-morts-et-preuves-daudit">8.7 Menaces, angles morts et preuves d&#x27;audit</a></li>
+<li><a href="09-module-8-projet-plateforme.html#88-plan-de-déploiement-rollout-et-rollback">8.8 Plan de déploiement, rollout et rollback</a></li>
+<li><a href="09-module-8-projet-plateforme.html#89-le-projet-final--énoncé-livrables-scénarios-et-barème">8.9 Le projet final : énoncé, livrables, scénarios et barème</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-examen-final.html">Examen final — Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="10-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="10-examen-final.html#partie-1--questions-courtes-20-points">Partie 1 — Questions courtes (20 points)</a></li>
+<li><a href="10-examen-final.html#partie-2--exercices-pratiques-sur-clusterlab-60-points">Partie 2 — Exercices pratiques sur cluster/lab (60 points)</a></li>
+<li><a href="10-examen-final.html#partie-3--cas-dincident-20-points">Partie 3 — Cas d&#x27;incident (20 points)</a></li>
+<li><a href="10-examen-final.html#grille-dauto-évaluation">Grille d&#x27;auto-évaluation</a></li>
+<li><a href="10-examen-final.html#-synthèse--ce-que-lexamen-évalue">✅ Synthèse — ce que l&#x27;examen évalue</a></li>
+</ul>
+</li>
+<li><a href="11-annexes.html">Annexes — Glossaire, checklists, aide-mémoire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="11-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="11-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="11-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="11-annexes.html#annexe-c--sources-primaires">Annexe C — Sources primaires</a></li>
+<li><a href="11-annexes.html#annexe-d--aide-mémoire-des-commandes">Annexe D — Aide-mémoire des commandes</a></li>
+<li><a href="11-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+<li><a href="11-annexes.html#-formulaire-de-poche">🧾 Formulaire de poche</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 3 — Détection comportementale avec Falco</span></p>
+<h1 id="module-3--détection-comportementale-avec-falco">Module 3 — Détection comportementale avec Falco</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-poste-de-garde-et-le-classeur">🏠 L&#x27;analogie du prof : le poste de garde et le classeur</a></li>
+<li><a href="#31-pourquoi-falco">3.1 Pourquoi Falco</a></li>
+<li><a href="#32-architecture-de-falco">3.2 Architecture de Falco</a></li>
+<li><a href="#33-règles-macros-listes-et-priorités">3.3 Règles, macros, listes et priorités</a></li>
+<li><a href="#34-exceptions-faux-positifs-tuning-et-alertes">3.4 Exceptions, faux positifs, tuning et alertes</a></li>
+<li><a href="#35-tp-3--falco-sur-kind-shell-dans-un-conteneur-règle-et-exception">3.5 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li></ul></details>
+<blockquote>
+<p><a href="03-module-2-observabilite-runtime.html">← Module 2</a> · <a href="index.html">Index</a> · <a href="05-module-4-tetragon.html">Module 4 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Déployer Falco sur Kubernetes avec la sonde eBPF moderne, écrire des règles, prouver qu'une alerte <strong>détecte sans bloquer</strong>, maîtriser les faux positifs par des exceptions étroites et tuner le routage des alertes vers le SIEM.</p>
+<p><strong>Durée estimée</strong> : 4 h · <strong>TP associé</strong> : TP 3 · <strong>Prérequis</strong> : module 1, <code>kind</code>, <code>kubectl</code>, <code>helm</code>, hôte Linux noyau ≥ 5.8 avec BTF (<code>/sys/kernel/btf/vmlinux</code>), <code>docker</code> ou <code>podman</code>, 4 Go de RAM libres.</p>
+<hr>
+<h2 id="-lanalogie-du-prof--le-poste-de-garde-et-le-classeur">🏠 L'analogie du prof : le poste de garde et le classeur</h2>
+<p>Falco est un <strong>poste de garde avec un classeur de règles</strong>. La sonde eBPF est la ronde qui observe les portes et les appels ; le moteur de règles est le gardien qui compare ce qu'il voit aux règles (« un shell interactif dans un conteneur », « lecture de <code>/etc/shadow</code> ») ; les sorties sont les alertes envoyées au PC sécurité. Le gardien décrit l'infraction et appelle du renfort, mais <strong>il ne bloque pas physiquement la porte</strong> : c'est le rôle d'un serrurier (politique d'admission, Tetragon, Talon). Les <strong>exceptions</strong> sont des laissez-passer nominatifs : plus ils sont larges, plus ils laissent passer d'intrus.</p>
+<hr>
+<h2 id="31-pourquoi-falco">3.1 Pourquoi Falco</h2>
+<p>Falco est souvent le premier capteur runtime déployé sur Kubernetes : <strong>dizaines de règles prêtes à l'emploi</strong> et intégration SIEM rapide. Pour un hedge fund, trois exigences s'y ajoutent :</p>
+<ul>
+<li><strong>Prouver</strong> que l'événement détecté est réel, par des tests positif et négatif.</li>
+<li><strong>Maîtriser</strong> les faux positifs qui épuisent les équipes.</li>
+<li><strong>Savoir</strong> que l'alerte n'a pas arrêté l'attaquant.</li>
+</ul>
+<p>Un shell en production ou une lecture de secret doit déclencher une alerte fiable, sans bloquer un processus de marché légitime, avec une trace exploitable par l'équipe d'incident.</p>
+<hr>
+<h2 id="32-architecture-de-falco">3.2 Architecture de Falco</h2>
+<p>Falco sépare <strong>collecte et décision</strong> : la sonde noyau remonte des événements enrichis ; Falco les confronte aux règles en espace utilisateur. Une règle lourde (macros, expressions complexes) consomme du CPU côté Falco, pas dans le noyau ; à l'inverse, une sonde qui capture trop de syscalls remplit le buffer.</p>
+<p>📐 <strong><a href="diagrams/pipeline-falco.svg">Schéma : pipeline Falco, de la sonde eBPF aux sorties d'alerte</a></strong></p>
+<pre class="mermaid">flowchart LR
+    P[&quot;Processus, conteneurs, hôte&quot;] --&gt; D[&quot;Sonde noyau&lt;br/&gt;modern_ebpf (CO-RE) ou kmod&quot;]
+    D --&gt;|&quot;ring buffer&quot;| S[&quot;libscap / libsinsp&lt;br/&gt;table processus, enrichissement conteneurs&quot;]
+    S --&gt; M[&quot;Moteur de règles YAML&lt;br/&gt;condition, macros, listes, exceptions&quot;]
+    M --&gt; O[&quot;Sorties&lt;br/&gt;stdout, syslog, fichier, HTTP, gRPC&quot;]
+    O --&gt; K[&quot;Falcosidekick&lt;br/&gt;routage&quot;]
+    K --&gt; SI[&quot;SIEM / Loki&quot;]
+    K --&gt; AL[&quot;PagerDuty / Slack&quot;]
+    K --&gt; TA[&quot;Talon&lt;br/&gt;réponse optionnelle&quot;]
+    style M fill:#eef8f8,stroke:#0e7c86</pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Driver</th>
+<th>Nature</th>
+<th>Quand le choisir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>modern_ebpf</code></td>
+<td>Sonde eBPF <strong>CO-RE</strong> intégrée au binaire Falco, tracepoints syscall + ring buffer</td>
+<td><strong>Défaut depuis Falco 0.38</strong> ; noyau récent avec BTF (généralement ≥ 5.8), pas de compilation ni d'en-têtes</td>
+</tr>
+<tr>
+<td><code>kmod</code></td>
+<td>Module noyau</td>
+<td>Repli de compatibilité ; demande des en-têtes et une compilation</td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>Sélection au démarrage</td>
+<td>Proposé par la chart Helm récente</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Sonde moderne</strong> : compilée CO-RE et embarquée dans le binaire, sans en-têtes noyau ni compilation ; l'ancienne sonde <code>ebpf</code> compilée sur l'hôte a été retirée des versions récentes. Un mauvais driver donne des événements manquants ou un pod qui ne démarre pas, pas un faux positif.</li>
+<li><strong>Ring buffer</strong> : la sonde moderne écrit dans un buffer noyau partagé, consommé en continu par Falco ; le module noyau historique utilise un autre buffer partagé. Les deux exposent des compteurs de pertes : un buffer n'est pas une archive.</li>
+<li><strong>Enrichissement</strong> : <code>libsinsp</code> maintient une table des processus (PID, parent, ligne de commande, conteneur) et s'appuie sur les collecteurs de conteneurs (containerd, CRI-O, Docker, Podman). Le collecteur Kubernetes optionnel (<code>k8s-metacollector</code> + plugin <code>k8smeta</code>) fournit pods, labels et namespaces ; sans lui, ces champs peuvent être absents ou <code>N/A</code>.</li>
+<li><strong>Sorties</strong> : stdout, syslog, fichier, HTTP, gRPC. Falcosidekick se charge du routage vers Slack, PagerDuty, Elastic, Loki, etc., mais n'est <strong>ni un détecteur ni un bloqueur</strong>. Falco expose aussi des métriques internes (webserver sur <code>:8765</code> selon configuration).</li>
+</ul>
+<blockquote>
+<p>🏦 <strong>En production</strong> : le choix du driver est un prérequis de plateforme, pas une découverte en incident. Teste le chargement sur chaque version de noyau, documente le driver actif et surveille les drops. Sur kind, la sonde voit le noyau de l'hôte : le TP reproduit le mécanisme, pas les performances d'un nœud de production.</p>
+</blockquote>
+<hr>
+<h2 id="33-règles-macros-listes-et-priorités">3.3 Règles, macros, listes et priorités</h2>
+<p>Une règle Falco est une condition sur un événement enrichi :</p>
+<pre><code class="language-yaml">- rule: Read Sensitive File in Container Lab
+  desc: Détecte la lecture de /etc/shadow par un processus conteneurisé
+  condition: &gt;
+    evt.type in (open, openat, openat2)
+    and evt.is_open_read=true
+    and fd.name=/etc/shadow
+    and container
+  output: &gt;
+    Sensitive file read (user=%user.name process=%proc.name
+    cmdline=%proc.cmdline file=%fd.name container=%container.name
+    image=%container.image.repository)
+  priority: WARNING
+  tags: [filesystem, mitre_credential_access]
+  exceptions:
+    - name: trusted_reader
+      fields: [proc.name, container.name]
+      comps: [=, =]
+      values:
+        - [legit-cat, lab-falco]
+</code></pre>
+<ul>
+<li><code>rule</code> : identifiant unique, visible dans l'alerte et les filtres ; évite les doublons avec les règles par défaut.</li>
+<li><code>condition</code> : <code>evt.type in (open, openat, openat2)</code> couvre les trois variantes ; <code>evt.is_open_read=true</code> ne garde que les lectures ; <code>fd.name=/etc/shadow</code> cible le chemin résolu ; <code>container</code> est une macro qui restreint aux processus conteneurisés (sans elle, l'alerte se déclencherait aussi sur l'hôte).</li>
+<li><code>output</code> : champs <code>%...</code> (<code>%user.name</code>, <code>%proc.name</code>, <code>%proc.cmdline</code>, <code>%container.name</code>, <code>%container.image.repository</code>). N'y mets jamais de secrets : les lignes de commande peuvent en contenir.</li>
+<li><code>priority</code> : sévérité pour le routage et seuil de chargement, pas un ordre d'exécution ; <code>tags</code> : routage et cartographie MITRE, sans filtrage.</li>
+<li><code>exceptions</code> : le bloc <code>trusted_reader</code> ajoute implicitement <code>and not ((proc.name=legit-cat and container.name=lab-falco))</code>. <code>fields</code>, <code>comps</code> et chaque tuple de <code>values</code> sont associés positionnellement. Sans <code>values</code>, une autre règle locale peut les fournir via un <code>override</code> : c'est la mécanique de surcharge des règles par défaut.</li>
+</ul>
+<p><strong>Macros et listes</strong> : une macro factorise une condition (<code>spawned_process</code>, <code>container</code>, <code>open_read</code>), une liste nomme des valeurs (<code>shell_binaries</code>, <code>sensitive_files</code>). Exemple autonome :</p>
+<pre><code class="language-yaml">- list: lab_shell_binaries
+  items: [bash, sh, dash, zsh, ksh]
+
+- macro: lab_container_shell
+  condition: container and spawned_process and proc.name in (lab_shell_binaries) and proc.tty != 0
+</code></pre>
+<p><code>proc.tty != 0</code> distingue un shell attaché à un terminal (<code>kubectl exec -it</code>) d'un shell lancé sans TTY par un processus applicatif. Le ruleset par défaut contient déjà une règle proche (« Terminal shell in container ») : ne duplique pas son nom.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Priorité</th>
+<th>Sévérité</th>
+<th>Usage typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EMERGENCY</code></td>
+<td>Maximale</td>
+<td>Compromission active, action destructrice critique</td>
+</tr>
+<tr>
+<td><code>ALERT</code></td>
+<td>Très haute</td>
+<td>Intrusion ou exfiltration en cours</td>
+</tr>
+<tr>
+<td><code>CRITICAL</code></td>
+<td>Haute</td>
+<td>Élévation de privilèges, évasion confirmée</td>
+</tr>
+<tr>
+<td><code>ERROR</code></td>
+<td>Moyenne-haute</td>
+<td>Comportement interdit, impact limité</td>
+</tr>
+<tr>
+<td><code>WARNING</code></td>
+<td>Moyenne</td>
+<td>Lecture de fichier sensible, changement suspect</td>
+</tr>
+<tr>
+<td><code>NOTICE</code></td>
+<td>Faible-moyenne</td>
+<td>Shell interactif, événement anormal non critique</td>
+</tr>
+<tr>
+<td><code>INFORMATIONAL</code></td>
+<td>Faible</td>
+<td>Information de contexte</td>
+</tr>
+<tr>
+<td><code>DEBUG</code></td>
+<td>Très faible</td>
+<td>Diagnostic, à ne pas router vers l'astreinte</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>falco.priority</code> dans <code>falco.yaml</code> fixe le <strong>niveau minimum de règle chargée</strong> : avec <code>notice</code>, les règles <code>informational</code> et <code>debug</code> ne sont pas chargées. Vérifie ce que tu perds avant de baisser le seuil : mieux vaut garder les règles et filtrer en aval.</p>
+<hr>
+<h2 id="34-exceptions-faux-positifs-tuning-et-alertes">3.4 Exceptions, faux positifs, tuning et alertes</h2>
+<p><strong>Bonnes pratiques d'exception</strong> :</p>
+<ul>
+<li>Nomme l'exception par sa <strong>raison</strong> (<code>backup_legit_read</code>, <code>rotation_vault</code>), pas par un processus isolé (<code>not_noisy</code>).</li>
+<li>Combine au moins deux champs stables (<code>proc.name</code>, <code>proc.pname</code>, <code>proc.cmdline</code>, <code>container.image.repository</code>, <code>fd.name</code>) ; évite <code>container.id</code> et les PID volatils.</li>
+<li>Préfère <code>comps: [=, =]</code> ou <code>[startswith, =]</code> à un <code>not proc.name in (...)</code> global dans la condition.</li>
+<li>Date et attribue chaque exception ; ajoute un test négatif qui vérifie qu'elle ne masque pas un autre processus.</li>
+<li>Après un changement, exécute les tests avant déploiement ; <code>falco --validate &lt;fichier&gt;</code> vérifie la syntaxe selon la version.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : désactiver une règle (<code>enabled: false</code>) ou ajouter <code>proc.name != cat</code> dès le premier faux positif crée un <strong>angle mort permanent</strong>. Analyse le contexte (image, chemin, parent, namespace), ajoute une exception étroite, puis teste qu'un processus voisin déclenche toujours. Le bruit se traite par la donnée, pas par la suppression de la détection.</p>
+</blockquote>
+<p><strong>Boucle de tuning</strong> :</p>
+<ol>
+<li><strong>Collecter</strong> : active les règles sur un périmètre représentatif (lab, préproduction, namespace peu critique) pendant plusieurs jours, sans astreinte.</li>
+<li><strong>Mesurer</strong> : compte les alertes par règle, image et processus ; identifie les règles qui produisent 90 % du bruit et les processus légitimes derrière.</li>
+<li><strong>Comprendre</strong> : observe <code>proc.pname</code>, <code>proc.cmdline</code>, <code>fd.name</code>, le conteneur et le moment ; un <code>cat</code> lancé par une sauvegarde n'a pas le sens d'un <code>cat</code> lancé par un shell interactif.</li>
+<li><strong>Réduire</strong> : affine la condition (chemin, utilisateur, image) ou ajoute une exception étroite et nommée ; si la règle est générique et inévitable, déplace le tri vers le routage.</li>
+<li><strong>Prouver</strong> : test positif (le comportement interdit alerte encore), test négatif (le cas légitime n'alerte plus), test voisin (un processus similaire non excepté alerte toujours).</li>
+<li><strong>Réviser</strong> : images, chemins et processus changent ; une exception sans revue devient un trou.</li>
+</ol>
+<pre class="mermaid">flowchart TD
+    R[&quot;Règle YAML&lt;br/&gt;condition, output, priority&quot;] --&gt; E[&quot;Événement enrichi&lt;br/&gt;proc, fd, container, k8s&quot;]
+    E --&gt; C{&quot;Condition vraie&lt;br/&gt;hors exception ?&quot;}
+    C --&gt;|&quot;non&quot;| N[&quot;Aucune alerte&quot;]
+    C --&gt;|&quot;oui&quot;| A[&quot;Alerte Falco&lt;br/&gt;détection, pas blocage&quot;]
+    A --&gt; B[&quot;L&#x27;action a réussi&lt;br/&gt;exit_code=0&quot;]
+    A --&gt; T[&quot;Tri et routage&lt;br/&gt;priorité, SIEM, astreinte&quot;]
+    T --&gt; X[&quot;Exception étroite&lt;br/&gt;name, fields, comps, values&quot;]
+    X --&gt; P[&quot;Test positif&lt;br/&gt;le cas excepté n&#x27;alerte plus&quot;]
+    X --&gt; G[&quot;Test voisin&lt;br/&gt;un processus proche alerte&quot;]
+    P --&gt; V[&quot;Revue datée&lt;br/&gt;propriétaire et périmètre&quot;]
+    G --&gt; V
+    V --&gt; R
+    style A fill:#fdf1e3,stroke:#9a5b06</pre>
+<p><strong>Coût et pertes</strong> : la sonde remonte les appels système utilisés par les règles chargées ; activer toutes les règles ou <code>base_syscalls.all</code> augmente les syscalls tracés et le CPU. Surveille <code>syscall_event_drops</code> (configuration, journaux, métriques) ; si des drops apparaissent, réduis le périmètre (règles, namespaces) et vérifie le CPU et la sortie stdout.</p>
+<p><strong>Intégration</strong> : active <code>json_output: true</code> et route via Falcosidekick vers le SIEM et l'astreinte. Notifie immédiatement les alertes critiques (shell interactif en production hors maintenance, <code>/etc/shadow</code>, binaire lancé depuis <code>/tmp</code>), envoie le contexte au tableau de bord et stocke la conformité avec une rétention contrôlée. Lignes de commande et chemins peuvent contenir des jetons ou des données client : minimise les champs, rétention courte, accès restreint ; Falcosidekick et le webhook doivent être authentifiés.</p>
+<p><strong>Ce que Falco ne fait pas</strong> : il n'empêche pas la lecture de <code>/etc/shadow</code>, ne supprime pas un pod, ne bloque pas une connexion. Une alerte est une <strong>preuve d'observation</strong> ; la réponse est humaine (SOC) ou automatisée via Talon, Tetragon ou une politique réseau (module 4).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piège</th>
+<th>Réalité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« Falco bloque l'action »</td>
+<td>Il détecte et alerte ; le TP prouve que <code>cat /etc/shadow</code> réussit (<code>exit_code=0</code>)</td>
+</tr>
+<tr>
+<td>Désactiver une règle bruyante</td>
+<td>Angle mort permanent ; préfère une exception étroite, datée et testée</td>
+</tr>
+<tr>
+<td>Absence d'alerte = activité propre</td>
+<td>Peut être un drop (<code>syscall_event_drops</code>), un mauvais driver ou une règle non chargée</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="35-tp-3--falco-sur-kind-shell-dans-un-conteneur-règle-et-exception">3.5 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</h2>
+<p><strong>Objectif</strong> : déployer Falco avec la sonde eBPF moderne sur un cluster kind, détecter un shell interactif, écrire une règle de lecture de fichier sensible, ajouter une exception légitime étroite, prouver que Falco n'a pas bloqué l'action et nettoyer. Vérifie <code>kind --version</code>, <code>helm version</code>, <code>kubectl version --client</code>, <code>test -r /sys/kernel/btf/vmlinux &amp;&amp; echo BTF_OK</code> et les valeurs de la chart (par exemple 9.x pour Falco 0.45) avec <code>helm show values falcosecurity/falco | head -50</code>.</p>
+<h3 id="étape-1--créer-le-cluster-et-installer-falco-avec-une-règle-custom">Étape 1 — Créer le cluster et installer Falco avec une règle custom</h3>
+<pre><code class="language-bash">kind create cluster --name lab-falco
+kubectl cluster-info --context kind-lab-falco
+
+cat &gt; /tmp/lab-falco-values.yaml &lt;&lt;'YAML'
+driver:
+  kind: modern_ebpf
+tty: true
+falco:
+  json_output: false
+  priority: debug
+customRules:
+  lab-rules.yaml: |-
+    - rule: Read Sensitive File in Container Lab
+      desc: Détecte la lecture de /etc/shadow par un processus conteneurisé
+      condition: &gt;
+        evt.type in (open, openat, openat2)
+        and evt.is_open_read=true
+        and fd.name=/etc/shadow
+        and container
+      output: &gt;
+        Sensitive file read (user=%user.name process=%proc.name
+        cmdline=%proc.cmdline file=%fd.name container=%container.name
+        image=%container.image.repository)
+      priority: WARNING
+      tags: [filesystem, mitre_credential_access]
+      exceptions:
+        - name: trusted_reader
+          fields: [proc.name, container.name]
+          comps: [=, =]
+          values:
+            - [legit-cat, lab-falco]
+YAML
+
+helm repo add falcosecurity https://falcosecurity.github.io/charts
+helm repo update
+helm install falco falcosecurity/falco -n falco --create-namespace -f /tmp/lab-falco-values.yaml
+kubectl -n falco rollout status ds/falco --timeout=180s
+</code></pre>
+<ul>
+<li><code>driver.kind: modern_ebpf</code> force la sonde moderne ; en cas d'échec de driver, vérifie noyau/BTF et version de Falco, puis en dernier recours <code>auto</code> ou <code>kmod</code> avec en-têtes.</li>
+<li><code>tty: true</code> force des journaux non bufferisés pour le TP (pas nécessaire à la détection) ; <code>json_output: false</code> garde des lignes lisibles, à passer à <code>true</code> en production.</li>
+<li><code>falco.priority: debug</code> charge toutes les règles en lab ; choisis ce seuil consciemment en production.</li>
+<li><code>customRules</code> crée un ConfigMap monté dans <code>/etc/falco/rules.d/</code>, chargé en plus du ruleset par défaut :</li>
+</ul>
+<pre><code class="language-bash">kubectl -n falco get pods -o wide
+kubectl -n falco logs ds/falco -c falco --tail=80 | grep -iE 'modern|driver|loading rules|lab-rules' || true
+</code></pre>
+<p>Attendu : pod <code>Running</code>, mention de la sonde moderne et chargement de <code>lab-rules.yaml</code>.</p>
+<h3 id="étape-2--lancer-le-flux-dalertes-dans-un-terminal">Étape 2 — Lancer le flux d'alertes dans un terminal</h3>
+<pre><code class="language-bash">kubectl -n falco logs -f -l app.kubernetes.io/name=falco -c falco
+</code></pre>
+<p>Laisse ce terminal ouvert ; si le sélecteur de labels diffère selon la chart, utilise <code>kubectl -n falco logs -f &lt;pod&gt; -c falco</code>.</p>
+<h3 id="étape-3--shell-interactif-dans-un-conteneur">Étape 3 — Shell interactif dans un conteneur</h3>
+<pre><code class="language-bash">kubectl run lab-falco --image=debian:12-slim --restart=Never --command -- sleep 3600
+kubectl wait --for=condition=Ready pod/lab-falco --timeout=120s
+kubectl exec -it lab-falco -- /bin/sh
+# dans le shell : id; cat /etc/hostname; exit
+</code></pre>
+<p><code>kubectl exec -it</code> alloue un TTY : la règle par défaut « Terminal shell in container » attend un shell avec <code>proc.tty != 0</code>. Tu dois voir une alerte <code>Notice</code> mentionnant <code>container=lab-falco</code> et <code>sh</code> ; le nom ou la condition peut varier selon la version du ruleset. <strong>Test négatif</strong> : <code>kubectl exec lab-falco -- /bin/sh -c 'id'</code> (sans <code>-t</code>) ne doit pas déclencher cette règle, faute de terminal attaché.</p>
+<h3 id="étape-4--règle-personnalisée-et-preuve-de-non-blocage">Étape 4 — Règle personnalisée et preuve de non-blocage</h3>
+<pre><code class="language-bash">kubectl exec lab-falco -- cat /etc/shadow
+echo &quot;exit_code=$?&quot;
+</code></pre>
+<p>Attendu : alerte <code>Read Sensitive File in Container Lab</code>, priorité <code>WARNING</code>, avec <code>process=cat</code>, <code>file=/etc/shadow</code>, <code>container=lab-falco</code>. Le contenu de <code>/etc/shadow</code> s'affiche et <code>exit_code=0</code> : <strong>Falco a détecté mais n'a pas bloqué</strong>. L'action a réussi, l'alerte est une preuve d'observation. <strong>Test négatif</strong> : <code>kubectl exec lab-falco -- cat /etc/hostname</code> ne doit pas déclencher la règle custom.</p>
+<h3 id="étape-5--exception-légitime-étroite">Étape 5 — Exception légitime étroite</h3>
+<pre><code class="language-bash">kubectl exec lab-falco -- cp /bin/cat /tmp/legit-cat
+kubectl exec lab-falco -- /tmp/legit-cat /etc/shadow &gt;/dev/null
+echo &quot;legit_exit=$?&quot;
+kubectl exec lab-falco -- cat /etc/shadow &gt;/dev/null
+</code></pre>
+<p>Le binaire copié s'appelle <code>legit-cat</code> : <code>proc.name=legit-cat</code> et <code>container.name=lab-falco</code> correspondent à l'exception <code>trusted_reader</code>, qui empêche l'alerte custom. Le <code>cat</code> standard dans le même conteneur doit <strong>toujours</strong> déclencher l'alerte : c'est le test voisin qui prouve que l'exception n'est pas trop large. Piège : les règles par défaut peuvent aussi alerter sur <code>/etc/shadow</code> (par exemple « Read sensitive file untrusted ») ; filtre le terminal sur <code>Read Sensitive File in Container Lab</code>.</p>
+<h3 id="étape-6--nettoyage-et-critères-de-réussite">Étape 6 — Nettoyage et critères de réussite</h3>
+<pre><code class="language-bash">kubectl delete pod lab-falco --ignore-not-found
+helm uninstall falco -n falco
+kubectl delete namespace falco --ignore-not-found
+kind delete cluster --name lab-falco
+rm -f /tmp/lab-falco-values.yaml
+</code></pre>
+<p><strong>Critères de réussite</strong> : sonde eBPF moderne active ; alerte de shell interactif observée et test sans TTY négatif ; alerte custom sur <code>/etc/shadow</code> ; commande réussie malgré l'alerte (<code>exit_code=0</code>) ; exception <code>legit-cat</code> sans supprimer l'alerte pour <code>cat</code> standard ; test négatif sur <code>/etc/hostname</code> ; cluster et release supprimés. Si la sonde moderne ne démarre pas, documente l'erreur exacte et ne valide pas le TP avec un autre driver sans le préciser.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Erreur</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod Falco en échec, erreur de driver</td>
+<td>Noyau trop ancien ou BTF absent</td>
+<td>Vérifier <code>test -r /sys/kernel/btf/vmlinux</code> ; en dernier recours <code>driver.kind=auto</code> ou <code>kmod</code></td>
+</tr>
+<tr>
+<td>Alerte custom absente</td>
+<td>Règle non chargée, priorité filtrée, mauvais flux de logs</td>
+<td>Vérifier <code>lab-rules.yaml</code> dans les logs et le bon pod/conteneur</td>
+</tr>
+<tr>
+<td>Exception <code>legit-cat</code> sans effet</td>
+<td><code>proc.name</code> ou <code>container.name</code> différents</td>
+<td>Afficher <code>process=</code> et <code>container=</code> dans l'alerte et ajuster les valeurs</td>
+</tr>
+<tr>
+<td>Le <code>cat</code> standard n'alerte plus</td>
+<td>Exception trop large ou règle désactivée</td>
+<td>Restreindre <code>fields</code>/<code>values</code> et rejouer le test voisin</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</h2>
+<ol>
+<li>Quelle est la différence entre la sonde eBPF moderne et le module noyau, et laquelle choisir sur un noyau récent ?</li>
+<li>Pourquoi une alerte Falco ne constitue-t-elle pas un blocage, et comment le prouver dans le TP ?</li>
+<li>À quoi servent <code>evt.is_open_read=true</code> et <code>container</code> dans la règle de lecture de <code>/etc/shadow</code> ?</li>
+<li>Comment écrire une exception sans créer un angle mort trop large ?</li>
+<li>Que faire si aucune alerte n'apparaît alors que l'action a été exécutée ?</li>
+<li>Quel est le rôle respectif de Falcosidekick et de Talon ?</li>
+<li>Comment <code>falco.priority</code> et <code>base_syscalls.all</code> influencent-ils le bruit et le coût ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>La sonde <code>modern_ebpf</code> est compilée CO-RE et intégrée au binaire Falco ; elle utilise BTF et un ring buffer, sans en-têtes noyau ni compilation de module. Le <code>kmod</code> est un module noyau, plus compatible avec les vieux noyaux mais demande en-têtes et installation. Sur un noyau récent avec BTF, <code>modern_ebpf</code> (ou <code>auto</code>) est le choix par défaut.</p>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Falco évalue des règles en espace utilisateur et émet des alertes ; il n'annule pas la décision noyau. Dans le TP, <code>cat /etc/shadow</code> renvoie le contenu et <code>exit_code=0</code> tout en déclenchant l'alerte. Le blocage demande un hook d'action (LSM, XDP/tc, Tetragon <code>Sigkill</code>/<code>Override</code>) ou une réponse automatisée testée comme Talon.</p>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<p><code>evt.is_open_read=true</code> restreint aux ouvertures en lecture (pas les écritures) et <code>container</code> restreint aux processus dans un conteneur, évitant de déclencher sur les lectures légitimes de l'hôte. Le type d'événement (<code>open</code>, <code>openat</code>, <code>openat2</code>) et <code>fd.name=/etc/shadow</code> complètent le ciblage.</p>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Nom explicite, champs stables et combinés (<code>proc.name</code> + <code>container.name</code>, idéalement l'image ou le parent), opérateurs précis (<code>=</code>, <code>startswith</code>), valeurs minimales, propriétaire et date de revue. Teste un cas positif (le cas excepté n'alerte plus) et un cas voisin (un processus similaire alerte toujours).</p>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Vérifie dans l'ordre : action conforme à la condition (bon syscall, chemin résolu, TTY), règle chargée et active, Falco qui tourne et voit les événements (driver, BTF, privilèges), <code>falco.priority</code> qui ne filtre pas, absence de drops ou de buffer bloqué, journaux du bon pod. Un test négatif et la vérification du chargement éliminent la plupart des causes.</p>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Falcosidekick est un <strong>routeur d'alertes</strong> : il reçoit les événements Falco et les envoie vers Slack, PagerDuty, Elastic, Loki ou un webhook, sans détecter ni bloquer. Talon est un <strong>moteur de réponse</strong> qui applique des actions (labels, cordon, suppression de pod) à partir des alertes selon des règles dédiées ; il n'est pas activé par défaut et n'est pas couvert par le TP.</p>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<p><code>falco.priority</code> fixe le niveau minimum de règle chargée : avec <code>notice</code>, les règles <code>informational</code> et <code>debug</code> ne sont pas chargées, ce qui réduit le bruit mais crée des angles morts. <code>base_syscalls.all</code> élargit les appels système tracés et augmente le CPU et le risque de drops ; surveille <code>syscall_event_drops</code> et réduis le périmètre (règles, namespaces) plutôt que subir les pertes.</p>
+</details>
+<hr>
+<h2 id="-synthèse">✅ Synthèse</h2>
+<ul>
+<li><strong>Falco</strong> : détection comportementale runtime, règles YAML prêtes à l'emploi, enrichissement processus/conteneurs/Kubernetes, sorties stdout, syslog, fichier, HTTP ou gRPC.</li>
+<li><strong>Architecture</strong> : sonde <code>modern_ebpf</code> (CO-RE, défaut depuis Falco 0.38, BTF, noyau généralement ≥ 5.8) ou <code>kmod</code> ; ring buffer → <code>libscap</code>/<code>libsinsp</code> ; règles en espace utilisateur ; Falcosidekick route, Talon répond.</li>
+<li><strong>Règle</strong> : <code>rule</code>, <code>condition</code>, <code>output</code>, <code>priority</code>, <code>tags</code>, <code>exceptions</code> ; macro = condition nommée, liste = valeurs nommées ; <code>proc.tty != 0</code> distingue un shell interactif.</li>
+<li><strong>Priorités</strong> : huit niveaux, de <code>EMERGENCY</code> à <code>DEBUG</code> ; <code>falco.priority</code> est un seuil de chargement, pas un ordre d'exécution.</li>
+<li><strong>Exception</strong> : ajoute implicitement <code>and not (...)</code> ; champs stables et combinés, opérateurs précis, nom explicite, propriétaire, date de revue, test positif, test négatif et test voisin.</li>
+<li><strong>Tuning</strong> : collecter, mesurer (90 % du bruit), comprendre (<code>proc.pname</code>, <code>cmdline</code>, <code>fd.name</code>), réduire, prouver, réviser ; <code>json_output: true</code>, routage SIEM, données minimisées.</li>
+<li><strong>Coût</strong> : toutes les règles ou <code>base_syscalls.all</code> augmentent syscalls tracés et CPU ; surveiller <code>syscall_event_drops</code>, le CPU et la sortie stdout.</li>
+<li><strong>Non-blocage</strong> : une alerte Falco n'empêche aucune action ; le TP le prouve avec <code>exit_code=0</code>. L'enforcement relève de Tetragon, d'un LSM, de XDP/tc, de Talon ou d'une politique réseau.</li>
+<li><strong>TP 3</strong> : cluster kind, Helm avec <code>driver.kind: modern_ebpf</code>, règle custom sur <code>/etc/shadow</code>, shell interactif (<code>Notice</code>) et test sans TTY négatif, exception <code>legit-cat</code> + test voisin, nettoyage.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir</strong> : une alerte Falco est une <strong>preuve d'observation</strong>, pas une barrière : détecte large, excepte étroit, prouve par un test voisin.</p>
+</blockquote>
+<hr>
+<blockquote>
+<p><a href="03-module-2-observabilite-runtime.html">← Module 2</a> · <a href="index.html">Index</a> · <a href="05-module-4-tetragon.html">Module 4 →</a></p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="03-module-2-observabilite-runtime.html"><small>Chapitre précédent</small>← Module 2 — Observabilité runtime sans agent lourd</a><a class="next" href="05-module-4-tetragon.html"><small>Chapitre suivant</small>Module 4 — Tetragon : traçage, politiques et enforcement →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Sécurité runtime &amp; observabilité eBPF — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script src="../../assets/mermaid.min.js?v=581ed7d74b"></script>
+</body>
+</html>

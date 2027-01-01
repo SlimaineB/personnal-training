@@ -122,3 +122,25 @@
     });
   }
 })();
+
+(function () {
+  if (!window.mermaid || !document.querySelector('pre.mermaid')) return;
+  window.mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      primaryColor: '#eef8f8',
+      primaryTextColor: '#172033',
+      primaryBorderColor: '#0e7c86',
+      lineColor: '#596579',
+      secondaryColor: '#fff7e8',
+      tertiaryColor: '#f7f9fc',
+      fontFamily: 'Segoe UI, Roboto, Arial, sans-serif',
+      fontSize: '14px'
+    }
+  });
+  window.mermaid.run({ querySelector: 'pre.mermaid' }).catch(function (err) {
+    console.error('Mermaid', err);
+  });
+})();

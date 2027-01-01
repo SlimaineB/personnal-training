@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>📈 Trading &amp; Market Data Infrastructure — Résumé pédagogique illustré — Formation pédagogique Trading &amp; Market Data Infrastructure</title>
+<meta name="description" content="📈 Trading &amp; Market Data Infrastructure — Résumé pédagogique illustré (Trading &amp; Market Data Infrastructure) : Cours d&#x27;infrastructure de trading : protocoles…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="📈 Trading &amp; Market Data Infrastructure — Résumé pédagogique illustré — Formation pédagogique Trading &amp; Market Data Infrastructure">
+<meta property="og:description" content="📈 Trading &amp; Market Data Infrastructure — Résumé pédagogique illustré (Trading &amp; Market Data Infrastructure) : Cours d&#x27;infrastructure de trading : protocoles…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="📈 Trading &amp; Market Data Infrastructure — Résumé pédagogique illustré — Formation pédagogique Trading &amp; Market Data Infrastructure">
+<meta name="twitter:description" content="📈 Trading &amp; Market Data Infrastructure — Résumé pédagogique illustré (Trading &amp; Market Data Infrastructure) : Cours d&#x27;infrastructure de trading : protocoles…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "📈 Trading & Market Data Infrastructure — Résumé pédagogique illustré — Formation pédagogique Trading & Market Data Infrastructure", "description": "📈 Trading & Market Data Infrastructure — Résumé pédagogique illustré (Trading & Market Data Infrastructure) : Cours d'infrastructure de trading : protocoles…", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/", "isPartOf": {"@type": "Course", "name": "Trading & Market Data Infrastructure", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Trading & Market Data Infrastructure", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/"}, {"@type": "ListItem", "position": 3, "name": "📈 Trading & Market Data Infrastructure — Résumé pédagogique illustré", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Trading &amp; Market Data Infrastructure <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="#top">Présentation</a>
+<ul class="toc-sub">
+<li><a href="#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="#-avertissement">⚠️ Avertissement</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Les bases indispensables des marchés et de l&#x27;infrastructure de trading</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--la-place-de-marché-et-le-carnet-de-commandes">🏠 L&#x27;analogie du prof : la place de marché et le carnet de commandes</a></li>
+<li><a href="01-preliminaires.html#01-le-vocabulaire-de-base">0.1 Le vocabulaire de base</a></li>
+<li><a href="01-preliminaires.html#02-les-acteurs-et-leurs-contraintes">0.2 Les acteurs et leurs contraintes</a></li>
+<li><a href="01-preliminaires.html#03-deux-chemins-séparés--market-data-et-order-entry">0.3 Deux chemins séparés : market data et order entry</a></li>
+<li><a href="01-preliminaires.html#04-les-types-dordres-de-base">0.4 Les types d&#x27;ordres de base</a></li>
+<li><a href="01-preliminaires.html#05-le-cycle-de-vie-simplifié-dun-ordre">0.5 Le cycle de vie simplifié d&#x27;un ordre</a></li>
+<li><a href="01-preliminaires.html#06-unités-latences-et-réconciliation">0.6 Unités, latences et réconciliation</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-panorama-trading.html">Module 1 — Panorama du trading et de l&#x27;infrastructure</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-panorama-trading.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-panorama-trading.html#-lanalogie-du-prof--la-gare-multimodale">🏭 L&#x27;analogie du prof : la gare multimodale</a></li>
+<li><a href="02-module-1-panorama-trading.html#11-microstructure--carnet-liquidité-sélection-adverse">1.1 Microstructure : carnet, liquidité, sélection adverse</a></li>
+<li><a href="02-module-1-panorama-trading.html#12-venues-modèles-dexécution-et-données-de-référence">1.2 Venues, modèles d&#x27;exécution et données de référence</a></li>
+<li><a href="02-module-1-panorama-trading.html#13-types-dordres-avancés-et-pièges">1.3 Types d&#x27;ordres avancés et pièges</a></li>
+<li><a href="02-module-1-panorama-trading.html#14-participants-et-cycle-de-vie-détaillé-dun-ordre">1.4 Participants et cycle de vie détaillé d&#x27;un ordre</a></li>
+<li><a href="02-module-1-panorama-trading.html#15-chaîne-tick-to-trade-latence-et-horloges">1.5 Chaîne tick-to-trade, latence et horloges</a></li>
+<li><a href="02-module-1-panorama-trading.html#16-régulation-tca-et-impact-de-marché">1.6 Régulation, TCA et impact de marché</a></li>
+<li><a href="02-module-1-panorama-trading.html#17-modèle-de-capacité-et-budget-de-latence">1.7 Modèle de capacité et budget de latence</a></li>
+<li><a href="02-module-1-panorama-trading.html#18-tp-1--modèle-de-flux-et-budget">1.8 TP 1 — Modèle de flux et budget</a></li>
+<li><a href="02-module-1-panorama-trading.html#-quiz">🧠 Quiz</a></li>
+<li><a href="02-module-1-panorama-trading.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-fix-sbe-itch.html">Module 2 — FIX, FIXT, SBE, ITCH et OUCH</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-fix-sbe-itch.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#-lanalogie-du-prof--la-lettre-recommandée-et-la-carte-perforée">🏠 L&#x27;analogie du prof : la lettre recommandée et la carte perforée</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#21-fix-et-fixt--anatomie-dun-message">2.1 FIX et FIXT : anatomie d&#x27;un message</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#22-machine-à-états-dune-session-fix">2.2 Machine à états d&#x27;une session FIX</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#23-séquences-gaps-resendrequest-et-possdupflag">2.3 Séquences, gaps, ResendRequest et PossDupFlag</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#24-sbe--schémas-versionnés-endianness-et-blocs">2.4 SBE : schémas versionnés, endianness et blocs</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#25-itch-et-ouch--types-de-messages-et-sémantique">2.5 ITCH et OUCH : types de messages et sémantique</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#26-parsing-défensif-et-validation">2.6 Parsing défensif et validation</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#27-sécurité-des-sessions-menaces-et-interopérabilité">2.7 Sécurité des sessions, menaces et interopérabilité</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#28-tp-2--construire-parser-et-valider-un-message-fix">2.8 TP 2 — Construire, parser et valider un message FIX</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-fix-sbe-itch.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-market-data-carnets.html">Module 3 — Market data, multicast et carnets d&#x27;ordres</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-market-data-carnets.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-market-data-carnets.html#-lanalogie-du-prof--la-photo-et-les-avenants">🏠 L&#x27;analogie du prof : la photo et les avenants</a></li>
+<li><a href="04-module-3-market-data-carnets.html#31-les-canaux-du-market-data">3.1 Les canaux du market data</a></li>
+<li><a href="04-module-3-market-data-carnets.html#32-snapshots-et-incréments--la-mécanique-de-synchronisation">3.2 Snapshots et incréments : la mécanique de synchronisation</a></li>
+<li><a href="04-module-3-market-data-carnets.html#33-multicast--adhésion-arbre-et-pertes">3.3 Multicast : adhésion, arbre et pertes</a></li>
+<li><a href="04-module-3-market-data-carnets.html#34-conflation-profondeur-et-structures-de-carnet">3.4 Conflation, profondeur et structures de carnet</a></li>
+<li><a href="04-module-3-market-data-carnets.html#35-séquences-gaps-et-récupération">3.5 Séquences, gaps et récupération</a></li>
+<li><a href="04-module-3-market-data-carnets.html#36-qualité-fraîcheur-et-arbitrage-de-sources">3.6 Qualité, fraîcheur et arbitrage de sources</a></li>
+<li><a href="04-module-3-market-data-carnets.html#37-tp-3--reconstruire-un-carnet-et-détecter-un-gap">3.7 TP 3 — Reconstruire un carnet et détecter un gap</a></li>
+<li><a href="04-module-3-market-data-carnets.html#38-pièges-de-production">3.8 Pièges de production</a></li>
+<li><a href="04-module-3-market-data-carnets.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="04-module-3-market-data-carnets.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-order-entry-risk.html">Module 4 — Order entry, gateways et contrôles de risque</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-order-entry-risk.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-order-entry-risk.html#-lanalogie-du-prof--le-bon-de-commande-numéroté">🏭 L&#x27;analogie du prof : le bon de commande numéroté</a></li>
+<li><a href="05-module-4-order-entry-risk.html#41-le-chemin-dun-ordre--de-lintention-à-lexécution">4.1 Le chemin d&#x27;un ordre : de l&#x27;intention à l&#x27;exécution</a></li>
+<li><a href="05-module-4-order-entry-risk.html#42-cycle-de-vie-et-machine-détat-de-la-passerelle">4.2 Cycle de vie et machine d&#x27;état de la passerelle</a></li>
+<li><a href="05-module-4-order-entry-risk.html#43-identifiants-et-corrélation">4.3 Identifiants et corrélation</a></li>
+<li><a href="05-module-4-order-entry-risk.html#44-idempotence--cinq-étages-une-seule-règle">4.4 Idempotence : cinq étages, une seule règle</a></li>
+<li><a href="05-module-4-order-entry-risk.html#45-types-dordres-avancés-et-règles-de-rejet">4.5 Types d&#x27;ordres avancés et règles de rejet</a></li>
+<li><a href="05-module-4-order-entry-risk.html#46-contrôles-pré-trade--le-catalogue">4.6 Contrôles pré-trade : le catalogue</a></li>
+<li><a href="05-module-4-order-entry-risk.html#47-débit-fat-finger-et-crédit">4.7 Débit, fat finger et crédit</a></li>
+<li><a href="05-module-4-order-entry-risk.html#48-sécurité-de-la-passerelle">4.8 Sécurité de la passerelle</a></li>
+<li><a href="05-module-4-order-entry-risk.html#49-réconciliation-kill-switch-et-preuves">4.9 Réconciliation, kill switch et preuves</a></li>
+<li><a href="05-module-4-order-entry-risk.html#410-tp-4--chaîne-de-contrôles-pré-trade-idempotence-et-reprise">4.10 TP 4 — chaîne de contrôles pré-trade, idempotence et reprise</a></li>
+<li><a href="05-module-4-order-entry-risk.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="05-module-4-order-entry-risk.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-ticks-stockage.html">Module 5 — Ticks, stockage et rejeu : Parquet, Kafka et VWAP</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-ticks-stockage.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-ticks-stockage.html#-lanalogie-du-prof--lentrepôt-de-briques-horodatées">🏠 L&#x27;analogie du prof : l&#x27;entrepôt de briques horodatées</a></li>
+<li><a href="06-module-5-ticks-stockage.html#51-le-schéma-de-tick--explicite-typé-versionné">5.1 Le schéma de tick : explicite, typé, versionné</a></li>
+<li><a href="06-module-5-ticks-stockage.html#52-parquet--colonnaire-immutable-compressé">5.2 Parquet : colonnaire, immutable, compressé</a></li>
+<li><a href="06-module-5-ticks-stockage.html#53-partitionnement-formats-de-table-et-rétention">5.3 Partitionnement, formats de table et rétention</a></li>
+<li><a href="06-module-5-ticks-stockage.html#54-kafka--journal-clés-offsets-et-garanties">5.4 Kafka : journal, clés, offsets et garanties</a></li>
+<li><a href="06-module-5-ticks-stockage.html#55-rejeu-reproductibilité-et-qualité">5.5 Rejeu, reproductibilité et qualité</a></li>
+<li><a href="06-module-5-ticks-stockage.html#56-gouvernance--schéma-lineage-rétention-coût">5.6 Gouvernance : schéma, lineage, rétention, coût</a></li>
+<li><a href="06-module-5-ticks-stockage.html#57-tp-5--écrire-relire-et-agréger-des-ticks">5.7 TP 5 — Écrire, relire et agréger des ticks</a></li>
+<li><a href="06-module-5-ticks-stockage.html#58-pièges-de-production">5.8 Pièges de production</a></li>
+<li><a href="06-module-5-ticks-stockage.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="06-module-5-ticks-stockage.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-temps-latence.html">Module 6 — Temps et latence de bout en bout</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-temps-latence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-temps-latence.html#-lanalogie-du-prof--la-course-de-relais-et-ses-chronométreurs">🏠 L&#x27;analogie du prof : la course de relais et ses chronométreurs</a></li>
+<li><a href="07-module-6-temps-latence.html#61-décomposer-la-latence-sans-mélanger-les-horloges">6.1 Décomposer la latence sans mélanger les horloges</a></li>
+<li><a href="07-module-6-temps-latence.html#62-domaines-dhorloge-ptp-et-incertitude">6.2 Domaines d&#x27;horloge, PTP et incertitude</a></li>
+<li><a href="07-module-6-temps-latence.html#63-charge-ouverte-coordinated-omission-et-histogrammes">6.3 Charge ouverte, coordinated omission et histogrammes</a></li>
+<li><a href="07-module-6-temps-latence.html#64-warm-up-reproductibilité-et-protocole-de-test">6.4 Warm-up, reproductibilité et protocole de test</a></li>
+<li><a href="07-module-6-temps-latence.html#65-sli-slo-budget-derreur-et-capacité">6.5 SLI, SLO, budget d&#x27;erreur et capacité</a></li>
+<li><a href="07-module-6-temps-latence.html#66-tp-6--latence-tick-to-trade-de-bout-en-bout">6.6 TP 6 — latence tick-to-trade, de bout en bout</a></li>
+<li><a href="07-module-6-temps-latence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-temps-latence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-deploiement-exploitation.html">Module 7 — Déploiement et exploitation : promotion, fenêtres et rollback</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-deploiement-exploitation.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#-lanalogie-du-prof--la-checklist-avant-le-décollage">🏠 L&#x27;analogie du prof : la checklist avant le décollage</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#71-environnements-parité-et-promotion">7.1 Environnements, parité et promotion</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#72-configuration-versionnée-typée-et-validée">7.2 Configuration versionnée, typée et validée</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#73-secrets--coffre-rotation-et-moindre-exposition">7.3 Secrets : coffre, rotation et moindre exposition</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#74-changement-fenêtres-shadow-et-canary">7.4 Changement, fenêtres, shadow et canary</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#75-health-checks-critères-douverture-et-de-fermeture">7.5 Health checks, critères d&#x27;ouverture et de fermeture</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#76-observabilité-alertes-et-rollback">7.6 Observabilité, alertes et rollback</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#77-atelier-7--valider-un-plan-de-déploiement">7.7 Atelier 7 — Valider un plan de déploiement</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#78-pièges-de-production">7.8 Pièges de production</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-deploiement-exploitation.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-resilience-conformite.html">Module 8 — Résilience, incident et conformité</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-resilience-conformite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-resilience-conformite.html#-lanalogie-du-prof--laéroport-après-lorage">🏭 L&#x27;analogie du prof : l&#x27;aéroport après l&#x27;orage</a></li>
+<li><a href="09-module-8-resilience-conformite.html#81-taxonomie-des-défaillances-et-réponses-bornées">8.1 Taxonomie des défaillances et réponses bornées</a></li>
+<li><a href="09-module-8-resilience-conformite.html#82-reconnexion-resynchronisation-et-idempotence">8.2 Reconnexion, resynchronisation et idempotence</a></li>
+<li><a href="09-module-8-resilience-conformite.html#83-la-boucle-de-réponse-à-incident">8.3 La boucle de réponse à incident</a></li>
+<li><a href="09-module-8-resilience-conformite.html#84-réconciliation-preuves-et-conformité">8.4 Réconciliation, preuves et conformité</a></li>
+<li><a href="09-module-8-resilience-conformite.html#85-sévérité-chronologie-et-post-mortem">8.5 Sévérité, chronologie et post-mortem</a></li>
+<li><a href="09-module-8-resilience-conformite.html#86-atelier-8--qualifier-un-incident">8.6 Atelier 8 — qualifier un incident</a></li>
+<li><a href="09-module-8-resilience-conformite.html#87-cas--position-divergente-après-reconnexion">8.7 Cas — position divergente après reconnexion</a></li>
+<li><a href="09-module-8-resilience-conformite.html#88-lecture-pas-à-pas-et-dépannage">8.8 Lecture pas à pas et dépannage</a></li>
+<li><a href="09-module-8-resilience-conformite.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-resilience-conformite.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-module-9-securite-trading.html">Module 9 — Sécurité des systèmes de trading</a>
+<ul class="toc-sub">
+<li><a href="10-module-9-securite-trading.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="10-module-9-securite-trading.html#-lanalogie-du-prof--laéroport-international">🛫 L&#x27;analogie du prof : l&#x27;aéroport international</a></li>
+<li><a href="10-module-9-securite-trading.html#91-chemin-dun-ordre-et-frontières-de-confiance">9.1 Chemin d&#x27;un ordre et frontières de confiance</a></li>
+<li><a href="10-module-9-securite-trading.html#92-modèle-de-menace-et-scénarios-dattaque">9.2 Modèle de menace et scénarios d&#x27;attaque</a></li>
+<li><a href="10-module-9-securite-trading.html#93-sessions-identités-et-validation-des-messages">9.3 Sessions, identités et validation des messages</a></li>
+<li><a href="10-module-9-securite-trading.html#94-secrets-chiffrement-et-accès-durgence">9.4 Secrets, chiffrement et accès d&#x27;urgence</a></li>
+<li><a href="10-module-9-securite-trading.html#95-segmentation-moindre-privilège-et-sécurité-du-risk">9.5 Segmentation, moindre privilège et sécurité du risk</a></li>
+<li><a href="10-module-9-securite-trading.html#96-chaîne-dapprovisionnement-et-risque-fournisseur">9.6 Chaîne d&#x27;approvisionnement et risque fournisseur</a></li>
+<li><a href="10-module-9-securite-trading.html#97-détection-comportementale-corrélation-et-réponse">9.7 Détection comportementale, corrélation et réponse</a></li>
+<li><a href="10-module-9-securite-trading.html#98-atelier-9--auditer-une-configuration">9.8 Atelier 9 — auditer une configuration</a></li>
+<li><a href="10-module-9-securite-trading.html#99-cas--clé-de-session-exfiltrée">9.9 Cas — clé de session exfiltrée</a></li>
+<li><a href="10-module-9-securite-trading.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="10-module-9-securite-trading.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="11-module-10-projet-runbook.html">Module 10 — Projet réel et runbook</a>
+<ul class="toc-sub">
+<li><a href="11-module-10-projet-runbook.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="11-module-10-projet-runbook.html#-lanalogie-du-prof--lavion-et-son-dossier-de-navigabilité">🏭 L&#x27;analogie du prof : l&#x27;avion et son dossier de navigabilité</a></li>
+<li><a href="11-module-10-projet-runbook.html#101-architecture-contrats-et-décisions">10.1 Architecture, contrats et décisions</a></li>
+<li><a href="11-module-10-projet-runbook.html#102-critères-dacceptation-et-traçabilité">10.2 Critères d&#x27;acceptation et traçabilité</a></li>
+<li><a href="11-module-10-projet-runbook.html#103-coût-capacité-et-exploitation">10.3 Coût, capacité et exploitation</a></li>
+<li><a href="11-module-10-projet-runbook.html#104-rejeu-déterministe-et-données-de-référence">10.4 Rejeu déterministe et données de référence</a></li>
+<li><a href="11-module-10-projet-runbook.html#105-runbook--structure-diagnostic-et-commandes">10.5 Runbook : structure, diagnostic et commandes</a></li>
+<li><a href="11-module-10-projet-runbook.html#106-migration-cutover-et-décommissionnement">10.6 Migration, cutover et décommissionnement</a></li>
+<li><a href="11-module-10-projet-runbook.html#107-atelier-10--valider-les-preuves-finales">10.7 Atelier 10 — valider les preuves finales</a></li>
+<li><a href="11-module-10-projet-runbook.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="11-module-10-projet-runbook.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="12-examen-final.html">Examen final — Trading &amp; Market Data Infrastructure</a>
+<ul class="toc-sub">
+<li><a href="12-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="12-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="12-examen-final.html#-gestion-du-temps-et-méthode">🧭 Gestion du temps et méthode</a></li>
+<li><a href="12-examen-final.html#-grille-dévaluation">📊 Grille d&#x27;évaluation</a></li>
+<li><a href="12-examen-final.html#-barème-détaillé">📝 Barème détaillé</a></li>
+<li><a href="12-examen-final.html#-synthèse--ce-que-lexamen-évalue">✅ Synthèse — ce que l&#x27;examen évalue</a></li>
+</ul>
+</li>
+<li><a href="13-annexes.html">Annexes — Glossaire, checklists, aide-mémoire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="13-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="13-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="13-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="13-annexes.html#annexe-c--sources-et-standards">Annexe C — Sources et standards</a></li>
+<li><a href="13-annexes.html#annexe-d--aide-mémoire-messages-et-commandes">Annexe D — Aide-mémoire messages et commandes</a></li>
+<li><a href="13-annexes.html#annexe-e--corrigés-des-tp-ateliers-et-de-lexamen">Annexe E — Corrigés des TP, ateliers et de l&#x27;examen</a></li>
+<li><a href="13-annexes.html#-formulaire-de-poche">🧾 Formulaire de poche</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-index">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <span>Formation pédagogique</span></p>
+<h1 id="-trading--market-data-infrastructure--résumé-pédagogique-illustré">📈 Trading &amp; Market Data Infrastructure — Résumé pédagogique illustré</h1>
+<details class="toc-box chapter-toc" open><summary>Dans cette page</summary><ul class="chapter-toc-list"><li><a href="#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="#-avertissement">⚠️ Avertissement</a></li></ul></details>
+<blockquote>
+<p><strong>Bienvenue !</strong> Cette formation pédagogique accompagne le cours <a href="../index.html"><strong>Trading &amp; Market Data Infrastructure en pratique</strong></a>, réécrit comme si un professeur expliquait à un élève — avec des schémas, des analogies, des exemples chiffrés, des pièges et des exercices.</p>
+</blockquote>
+<hr>
+<h2 id="-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</h2>
+<p>Tout le cours tient dans une seule phrase, à garder en tête du marché jusqu'au runbook :</p>
+<blockquote>
+<p><strong>Un ordre n'est pas un message : c'est un état qui doit rester exact, traçable et réconcilié.</strong></p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Réponse à chercher</th>
+<th>Où la trouver</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Que dit le marché ?</strong></td>
+<td>prix, quantité, séquence, statut de session, fraîcheur</td>
+<td>flux FIX/SBE/ITCH/OUCH, snapshot + incréments, carnet</td>
+</tr>
+<tr>
+<td><strong>Quel est l'état de l'ordre ?</strong></td>
+<td><code>PendingNew</code>, accepté, partiellement exécuté, annulé, rejeté, inconnu</td>
+<td>passerelle, journaux, <code>ExecReport</code>, réconciliation</td>
+</tr>
+<tr>
+<td><strong>Combien ça coûte ?</strong></td>
+<td>capacité, stockage, bande passante, latence, risque</td>
+<td>modèle de capacité, budget tick-to-trade, SLO, TCA</td>
+</tr>
+<tr>
+<td><strong>Comment prouver ?</strong></td>
+<td>identifiants, horodatage, séquence, preuve de contrôle, audit</td>
+<td>traces, réconciliation, chaîne de conservation, post-mortem</td>
+</tr>
+<tr>
+<td><strong>Que faire en incident ?</strong></td>
+<td>geler, confiner, réconcilier, annuler, basculer, rollback</td>
+<td>runbook, kill switch, commandement d'incident, preuves</td>
+</tr>
+</tbody>
+</table></div>
+<p>La méthode de travail que tu vas acquérir, dans l'ordre :</p>
+<pre class="mermaid">flowchart LR
+    A[&quot;1. Flux&lt;br/&gt;market data,&lt;br/&gt;ordres, exécutions&quot;] --&gt; B[&quot;2. État&lt;br/&gt;carnet, ordre,&lt;br/&gt;position, risque&quot;]
+    B --&gt; C[&quot;3. Temps&lt;br/&gt;séquence, horloges,&lt;br/&gt;latence, fraîcheur&quot;]
+    C --&gt; D[&quot;4. Preuve&lt;br/&gt;journal, réconciliation,&lt;br/&gt;audit, TCA&quot;]
+    D --&gt; E[&quot;5. Décision&lt;br/&gt;publier, corriger,&lt;br/&gt;confiner, rollback&quot;]
+    style A fill:#e8f1fb,stroke:#1d4ed8
+    style B fill:#e8f7f1,stroke:#047857
+    style C fill:#fff7e8,stroke:#9a5b06
+    style D fill:#f3e8ff,stroke:#6b21a8
+    style E fill:#fdecec,stroke:#b91c1c</pre>
+<p>📐 <strong><a href="diagrams/chaine-valeur-trading.svg">Voir la chaîne de valeur du trading en grand</a></strong></p>
+<hr>
+<h2 id="-contenu-du-dossier">📂 Contenu du dossier</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Fichier</th>
+<th>Chapitre du cours</th>
+<th>Ce que tu y trouves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><a href="01-preliminaires.html">01-preliminaires.html</a></td>
+<td>Chapitre 0 — Bases indispensables</td>
+<td>Venues, carnet, spread, liquidité, tick, slippage, acteurs, market data vs order entry, cycle d'un ordre, réconciliation</td>
+</tr>
+<tr>
+<td>1</td>
+<td><a href="02-module-1-panorama-trading.html">02-module-1-panorama-trading.html</a></td>
+<td>Module 1 — Panorama du trading</td>
+<td>Microstructure, types de venues et d'ordres, cycle de vie, latence et horloges, TCA, modèle de capacité, budget, TP 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="03-module-2-fix-sbe-itch.html">03-module-2-fix-sbe-itch.html</a></td>
+<td>Module 2 — FIX, FIXT, SBE, ITCH, OUCH</td>
+<td>Anatomie FIX, session et gaps, <code>ResendRequest</code>, SBE versionné, messages ITCH/OUCH, parsing défensif, TP 2</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="04-module-3-market-data-carnets.html">04-module-3-market-data-carnets.html</a></td>
+<td>Module 3 — Market data et carnets</td>
+<td>Multicast, snapshots/incréments, algorithmes de carnet, séquences et gaps, qualité et fraîcheur, TP 3</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="05-module-4-order-entry-risk.html">05-module-4-order-entry-risk.html</a></td>
+<td>Module 4 — Order entry et risque</td>
+<td>Passerelle, identifiants, idempotence, contrôles pré-trade, throttles, kill switch, réconciliation, TP 4</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="06-module-5-ticks-stockage.html">06-module-5-ticks-stockage.html</a></td>
+<td>Module 5 — Ticks et stockage</td>
+<td>Schéma de tick, Parquet, Kafka, exactly-once, déduplication, rejeu, qualité, VWAP, TP 5</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="07-module-6-temps-latence.html">07-module-6-temps-latence.html</a></td>
+<td>Module 6 — Temps et latence</td>
+<td>Décomposition tick-to-trade, PTP, charge ouverte, coordinated omission, percentiles, SLO, loi de Little, TP 6</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="08-module-7-deploiement-exploitation.html">08-module-7-deploiement-exploitation.html</a></td>
+<td>Module 7 — Déploiement et exploitation</td>
+<td>Parité, configuration, secrets, canary/ombre, gates, health checks, rollback, atelier 7</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="09-module-8-resilience-conformite.html">09-module-8-resilience-conformite.html</a></td>
+<td>Module 8 — Résilience et conformité</td>
+<td>Défaillances, ordre inconnu, reconnexion, réconciliation, incident, preuves, atelier 8</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="10-module-9-securite-trading.html">10-module-9-securite-trading.html</a></td>
+<td>Module 9 — Sécurité des systèmes de trading</td>
+<td>Frontières de confiance, sessions, secrets, segmentation, supply chain, détection, réponse, atelier 9</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="11-module-10-projet-runbook.html">11-module-10-projet-runbook.html</a></td>
+<td>Module 10 — Projet réel et runbook</td>
+<td>Architecture et contrats, acceptation, coût, rejeu déterministe, runbook, cutover, atelier 10</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="12-examen-final.html">12-examen-final.html</a></td>
+<td>Examen final</td>
+<td>Format 2 h, questions, calculs de capacité/carnet/latence, études de cas, barème</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="13-annexes.html">13-annexes.html</a></td>
+<td>Annexes A–E</td>
+<td>Glossaire, checklists, sources, aide-mémoire messages/calculs, corrigés des TP, ateliers et de l'examen</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</h2>
+<h3 id="1-diagrammes-mermaid-dans-les-fichiers-md">1. Diagrammes Mermaid (dans les fichiers <code>.md</code>)</h3>
+<p>Les schémas écrits dans des blocs <code>```mermaid</code> s'affichent automatiquement dans <strong>GitHub/GitLab</strong>, <strong>Obsidian</strong>, <strong>Notion</strong>, <strong>Typora</strong>, <strong>VS Code</strong> (extension <em>Markdown Preview Mermaid Support</em>) ou sur <a href="https://mermaid.live">mermaid.live</a> en collant le code du bloc.</p>
+<blockquote>
+<p>Si ton lecteur Markdown ne supporte pas Mermaid, tu verras le code du diagramme : ouvre alors le fichier dans VS Code ou GitHub.</p>
+</blockquote>
+<h3 id="2-vraies-images-vectorielles-svg-dossier-diagrams">2. Vraies images vectorielles SVG (dossier <code>diagrams/</code>)</h3>
+<p>Ce sont de vrais fichiers <code>.svg</code>, ouvrables dans n'importe quel navigateur, zoomables à l'infini et intégrés dans les chapitres par des liens d'image relatifs.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Illustration</th>
+<th>Fichier</th>
+<th>Ce qu'elle montre</th>
+<th>Chapitre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🔗 Chaîne de valeur</td>
+<td><a href="diagrams/chaine-valeur-trading.svg"><code>diagrams/chaine-valeur-trading.svg</code></a></td>
+<td>Market data, décision, risque, passerelle, exécution, réconciliation, audit</td>
+<td>0, 1</td>
+</tr>
+<tr>
+<td>🔄 Cycle de vie d'un ordre</td>
+<td><a href="diagrams/cycle-vie-ordre.svg"><code>diagrams/cycle-vie-ordre.svg</code></a></td>
+<td>États, transitions, course cancel/fill, <code>ClOrdID</code>/<code>OrderID</code>, réconciliation</td>
+<td>1, 4, 10</td>
+</tr>
+<tr>
+<td>🤝 Session FIX</td>
+<td><a href="diagrams/session-fix.svg"><code>diagrams/session-fix.svg</code></a></td>
+<td>Logon, heartbeats, séquences, gap, <code>ResendRequest</code>, <code>PossDupFlag</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>📚 Market data et carnet</td>
+<td><a href="diagrams/market-data-carnets.svg"><code>diagrams/market-data-carnets.svg</code></a></td>
+<td>Snapshot + incréments, gap, reconstruction, niveaux, contrôles qualité</td>
+<td>3</td>
+</tr>
+<tr>
+<td>🛡️ Order entry et pré-trade</td>
+<td><a href="diagrams/order-entry-risk.svg"><code>diagrams/order-entry-risk.svg</code></a></td>
+<td>Contrôles pré-trade, throttles, kill switch, idempotence, retry</td>
+<td>4</td>
+</tr>
+<tr>
+<td>🗄️ Ticks, Kafka et Parquet</td>
+<td><a href="diagrams/ticks-parquet-kafka.svg"><code>diagrams/ticks-parquet-kafka.svg</code></a></td>
+<td>Ingestion, déduplication, quarantaine, Parquet partitionné, rejeu, VWAP</td>
+<td>5</td>
+</tr>
+<tr>
+<td>⏱️ Latence et horloges</td>
+<td><a href="diagrams/latence-horloges.svg"><code>diagrams/latence-horloges.svg</code></a></td>
+<td>Tick-to-trade, domaines d'horloge, PTP, charge ouverte, percentiles</td>
+<td>6</td>
+</tr>
+<tr>
+<td>🚦 Déploiement et promotion</td>
+<td><a href="diagrams/deploiement-promotion.svg"><code>diagrams/deploiement-promotion.svg</code></a></td>
+<td>CI, recette, canary/ombre, gates, observabilité, rollback, secrets</td>
+<td>7</td>
+</tr>
+<tr>
+<td>🧯 Résilience et incident</td>
+<td><a href="diagrams/resilience-incident.svg"><code>diagrams/resilience-incident.svg</code></a></td>
+<td>Ordre inconnu, reconnexion, réconciliation, confinement, preuves, post-mortem</td>
+<td>8</td>
+</tr>
+<tr>
+<td>🔐 Sécurité du trading</td>
+<td><a href="diagrams/securite-trading.svg"><code>diagrams/securite-trading.svg</code></a></td>
+<td>Frontières de confiance, sessions, secrets, risk, supply chain, audit</td>
+<td>9, 10</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-par-où-commencer-">🗺️ Par où commencer ?</h2>
+<ol>
+<li><strong>Tu découvres les marchés électroniques</strong> : lis <a href="01-preliminaires.html">01-preliminaires.html</a> en entier, puis garde-le comme dictionnaire.</li>
+<li><strong>Tu connais déjà FIX et les carnets</strong> : fais l'auto-évaluation en bas du chapitre 0, puis attaque le module 1.</li>
+<li><strong>Pour chaque module</strong> : regarde d'abord le schéma, puis l'analogie, puis les détails. Essaie de répondre aux questions ⚠️ et 🧠 avant d'ouvrir les réponses repliées.</li>
+<li><strong>Pour réviser</strong> : l'<a href="13-annexes.html#annexe-d--aide-mémoire-messages-et-commandes">aide-mémoire de l'annexe D</a> et les <a href="13-annexes.html#annexe-e--corrigés-des-tp-ateliers-et-de-lexamen">corrigés de l'annexe E</a> sont faits pour être relus la veille de l'examen.</li>
+</ol>
+<h3 id="légende-des-encadrés">Légende des encadrés</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbole</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>📐</td>
+<td>Schéma ou diagramme</td>
+</tr>
+<tr>
+<td>💡</td>
+<td>Idée clé à retenir</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>Piège classique</td>
+</tr>
+<tr>
+<td>🧠</td>
+<td>Exercice mental (réponse cachée dans un <code>&lt;details&gt;</code>)</td>
+</tr>
+<tr>
+<td>🛠️</td>
+<td>Commande ou manipulation de laboratoire</td>
+</tr>
+<tr>
+<td>✅</td>
+<td>Ce que tu sais faire à la fin du chapitre</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-avertissement">⚠️ Avertissement</h2>
+<p>Ce cours parle de systèmes réels de trading, de données de marché, de contrôles de risque et de sécurité. Il ne constitue <strong>pas un conseil d'investissement</strong> ni une prescription réglementaire.</p>
+<ul>
+<li><strong>Travaille sur des données simulées ou un environnement de laboratoire</strong>, jamais sur une session de production ouverte ni avec de vrais ordres.</li>
+<li>Les exemples FIX/SBE/ITCH/OUCH, les politiques de risque et les calculs sont <strong>pédagogiques</strong> : adapte les schémas, tailles de tick, horaires, seuils et obligations à ta venue, ta juridiction et ta salle de marché.</li>
+<li>Toute commande de suppression, de rotation de secret, de kill switch ou de changement de configuration doit avoir un <strong>rollback</strong> et une validation humaine.</li>
+<li>Les chiffres de latence, débit, stockage et coût sont des <strong>ordres de grandeur</strong> à remplacer par tes mesures et tes hypothèses documentées.</li>
+<li>Les incidents décrits sont fictifs et servent à entraîner la méthode : préserver les preuves, ne pas rejouer un ordre inconnu à l'aveugle, réconcilier avant d'agir.</li>
+</ul>
+<hr>
+<p><em>Bon courage pour ta formation ! 🎓</em></p>
+
+  </main>
+  <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script src="../../assets/mermaid.min.js?v=581ed7d74b"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="580" viewBox="0 0 960 580" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrowDark" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0b1f3a"/>
+    </marker>
+    <marker id="arrowTeal" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0e7c86"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" fill="#f7f9fc"/>
+  <text x="480" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Ring Rx — un tapis roulant de descripteurs</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#475569">Le pilote a préparé les buffers ; la NIC écrit et avance « tête » ; le CPU lit et avance « queue ».</text>
+
+  <!-- tête (NIC) au-dessus de la cellule 6 -->
+  <line x1="736" y1="112" x2="736" y2="144" stroke="#0b1f3a" stroke-width="2" marker-end="url(#arrowDark)"/>
+  <text x="736" y="100" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">tête (NIC) — prochaine écriture</text>
+
+  <!-- 8 cellules : x = 64 + i*104 -->
+  <rect x="64" y="150" width="96" height="56" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+  <text x="112" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">desc 0</text>
+  <text x="112" y="192" text-anchor="middle" font-size="10.5" fill="#475569">traité</text>
+
+  <rect x="168" y="150" width="96" height="56" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+  <text x="216" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">desc 1</text>
+  <text x="216" y="192" text-anchor="middle" font-size="10.5" fill="#475569">traité</text>
+
+  <rect x="272" y="150" width="96" height="56" rx="6" fill="#ccfbf1" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="320" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#0a5b62">desc 2</text>
+  <text x="320" y="192" text-anchor="middle" font-size="10.5" fill="#0a5b62">prêt</text>
+
+  <rect x="376" y="150" width="96" height="56" rx="6" fill="#ccfbf1" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="424" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#0a5b62">desc 3</text>
+  <text x="424" y="192" text-anchor="middle" font-size="10.5" fill="#0a5b62">prêt</text>
+
+  <rect x="480" y="150" width="96" height="56" rx="6" fill="#ccfbf1" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="528" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#0a5b62">desc 4</text>
+  <text x="528" y="192" text-anchor="middle" font-size="10.5" fill="#0a5b62">prêt</text>
+
+  <rect x="584" y="150" width="96" height="56" rx="6" fill="#ccfbf1" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="632" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#0a5b62">desc 5</text>
+  <text x="632" y="192" text-anchor="middle" font-size="10.5" fill="#0a5b62">prêt</text>
+
+  <rect x="688" y="150" width="96" height="56" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="736" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">desc 6</text>
+  <text x="736" y="192" text-anchor="middle" font-size="10.5" fill="#64748b">libre</text>
+
+  <rect x="792" y="150" width="96" height="56" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="840" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">desc 7</text>
+  <text x="840" y="192" text-anchor="middle" font-size="10.5" fill="#64748b">libre</text>
+
+  <!-- queue (CPU) sous la cellule 2 -->
+  <line x1="320" y1="210" x2="320" y2="240" stroke="#0e7c86" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <text x="304" y="232" text-anchor="end" font-size="12.5" font-weight="700" fill="#0a5b62">queue (CPU) — prochaine lecture</text>
+
+  <!-- lignes vers les buffers -->
+  <line x1="320" y1="252" x2="320" y2="316" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="424" y1="210" x2="424" y2="316" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="528" y1="210" x2="528" y2="316" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="632" y1="210" x2="632" y2="316" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- buffers -->
+  <rect x="272" y="320" width="96" height="48" rx="6" fill="#f0fdfa" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="320" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#0a5b62">buffer 2</text>
+  <text x="320" y="356" text-anchor="middle" font-size="10.5" fill="#475569">2 Ko</text>
+
+  <rect x="376" y="320" width="96" height="48" rx="6" fill="#f0fdfa" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="424" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#0a5b62">buffer 3</text>
+  <text x="424" y="356" text-anchor="middle" font-size="10.5" fill="#475569">2 Ko</text>
+
+  <rect x="480" y="320" width="96" height="48" rx="6" fill="#f0fdfa" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="528" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#0a5b62">buffer 4</text>
+  <text x="528" y="356" text-anchor="middle" font-size="10.5" fill="#475569">2 Ko</text>
+
+  <rect x="584" y="320" width="96" height="48" rx="6" fill="#f0fdfa" stroke="#0e7c86" stroke-width="1.5"/>
+  <text x="632" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#0a5b62">buffer 5</text>
+  <text x="632" y="356" text-anchor="middle" font-size="10.5" fill="#475569">2 Ko</text>
+
+  <text x="480" y="418" text-anchor="middle" font-size="12.5" fill="#475569">Chaque descripteur (16–32 octets) pointe vers un buffer (souvent 2 Ko) — deux mémoires distinctes !</text>
+  <text x="480" y="438" text-anchor="middle" font-size="12.5" fill="#475569">Un ring de 4 096 entrées = 128 Ko de fiches, mais 4 096 buffers × 2 Ko = 8 Mo de données.</text>
+
+  <rect x="120" y="466" width="720" height="66" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="480" y="493" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9a5b06">⚠ Si le CPU ne rend pas les descripteurs assez vite (refill trop lent)</text>
+  <text x="480" y="515" text-anchor="middle" font-size="13" fill="#7c4a06">le ring se remplit → la NIC jette les paquets suivants : drops matériels souvent invisibles pour l'application.</text>
+</svg>

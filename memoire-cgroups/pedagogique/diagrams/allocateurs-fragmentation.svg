@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="610" viewBox="0 0 960 610" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="610" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Allocateurs, rétention et fragmentation</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">Un malloc n'est pas un appel système ; de la mémoire libre n'est pas forcément un bloc contigu.</text>
+
+  <!-- Trois chemins malloc -->
+  <text x="30" y="92" font-size="11.5" font-weight="700" fill="#0a5b62">TROIS CHEMINS DANS GLIBC (ptmalloc2)</text>
+
+  <rect x="30" y="102" width="275" height="96" rx="10" fill="#e8f1fb" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="46" y="125" font-size="12.5" font-weight="700" fill="#0b1f3a">Petite allocation</text>
+  <text x="46" y="143" font-size="11" fill="#1d4ed8">tcache, fastbins, smallbins</text>
+  <text x="46" y="162" font-size="11" fill="#172033">reste dans l'arène ou le tas</text>
+  <text x="46" y="181" font-size="11" fill="#172033">free() ne rend pas la page au noyau</text>
+
+  <rect x="342" y="102" width="276" height="96" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.4"/>
+  <text x="358" y="125" font-size="12.5" font-weight="700" fill="#0b1f3a">Allocation moyenne</text>
+  <text x="358" y="143" font-size="11" fill="#9a5b06">tas brk() ou arène secondaire</text>
+  <text x="358" y="162" font-size="11" fill="#172033">bloc réutilisé pour une demande future</text>
+  <text x="358" y="181" font-size="11" fill="#172033">le RSS ne baisse pas forcément</text>
+
+  <rect x="654" y="102" width="276" height="96" rx="10" fill="#e8f7f1" stroke="#047857" stroke-width="1.4"/>
+  <text x="670" y="125" font-size="12.5" font-weight="700" fill="#0b1f3a">Grosse allocation (souvent ≥ 128 Kio)</text>
+  <text x="670" y="143" font-size="11" fill="#047857">mmap() anonyme dédié</text>
+  <text x="670" y="162" font-size="11" fill="#172033">free() → munmap() : retour au noyau</text>
+  <text x="670" y="181" font-size="11" fill="#172033">le RSS baisse réellement</text>
+
+  <!-- Panneau fragmentation -->
+  <rect x="30" y="226" width="430" height="204" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="249" font-size="11.5" font-weight="700" fill="#9a5b06">FRAGMENTATION PHYSIQUE</text>
+
+  <text x="46" y="273" font-size="10.5" fill="#475569">Mémoire libre morcelée : beaucoup d'ordre 0, aucun ordre 9</text>
+  <g>
+    <rect x="46" y="282" width="30" height="26" fill="#93c5fd" stroke="#ffffff"/>
+    <rect x="76" y="282" width="30" height="26" fill="#dbeafe" stroke="#ffffff"/>
+    <rect x="106" y="282" width="30" height="26" fill="#93c5fd" stroke="#ffffff"/>
+    <rect x="136" y="282" width="30" height="26" fill="#dbeafe" stroke="#ffffff"/>
+    <rect x="166" y="282" width="30" height="26" fill="#93c5fd" stroke="#ffffff"/>
+    <rect x="196" y="282" width="30" height="26" fill="#dbeafe" stroke="#ffffff"/>
+    <rect x="226" y="282" width="30" height="26" fill="#93c5fd" stroke="#ffffff"/>
+    <rect x="256" y="282" width="30" height="26" fill="#dbeafe" stroke="#ffffff"/>
+    <rect x="286" y="282" width="30" height="26" fill="#93c5fd" stroke="#ffffff"/>
+    <rect x="316" y="282" width="30" height="26" fill="#dbeafe" stroke="#ffffff"/>
+    <rect x="346" y="282" width="30" height="26" fill="#93c5fd" stroke="#ffffff"/>
+    <rect x="376" y="282" width="30" height="26" fill="#dbeafe" stroke="#ffffff"/>
+    <rect x="406" y="282" width="30" height="26" fill="#93c5fd" stroke="#ffffff"/>
+  </g>
+  <text x="46" y="325" font-size="9.5" fill="#475569">bleu = pages utilisées · clair = pages libres isolées</text>
+
+  <text x="46" y="349" font-size="10.5" fill="#475569">Si le noyau doit fabriquer un bloc de 2 Mio : compaction</text>
+  <rect x="46" y="358" width="84" height="28" fill="#93c5fd" stroke="#ffffff"/>
+  <rect x="130" y="358" width="180" height="28" fill="#a7f3d0" stroke="#047857" stroke-width="1.3"/>
+  <text x="220" y="377" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">bloc libre contigu 2 Mio</text>
+  <rect x="310" y="358" width="126" height="28" fill="#93c5fd" stroke="#ffffff"/>
+  <text x="46" y="407" font-size="10.5" font-style="italic" fill="#596579">MemAvailable élevé ≠ allocation contiguë possible.</text>
+
+  <!-- Panneau buddyinfo -->
+  <rect x="490" y="226" width="440" height="204" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="506" y="249" font-size="11.5" font-weight="700" fill="#9a5b06">LIRE /proc/buddyinfo</text>
+  <text x="506" y="270" font-size="10.5" fill="#475569">Node 0, zone Normal — nombre de blocs libres par ordre</text>
+
+  <line x1="506" y1="280" x2="914" y2="280" stroke="#cbd5e1"/>
+  <text x="512" y="297" font-size="10.5" font-weight="700" fill="#475569">ordre</text>
+  <text x="590" y="297" font-size="10.5" font-weight="700" fill="#475569">taille du bloc</text>
+  <text x="752" y="297" font-size="10.5" font-weight="700" fill="#475569">blocs libres</text>
+
+  <text x="512" y="318" font-size="11" fill="#172033">0</text>
+  <text x="590" y="318" font-size="11" fill="#172033">1 page = 4 Kio</text>
+  <rect x="752" y="308" width="130" height="12" rx="3" fill="#93c5fd"/>
+  <text x="888" y="318" font-size="11" fill="#172033">12 480</text>
+
+  <text x="512" y="340" font-size="11" fill="#172033">1</text>
+  <text x="590" y="340" font-size="11" fill="#172033">2 pages = 8 Kio</text>
+  <rect x="752" y="330" width="60" height="12" rx="3" fill="#93c5fd"/>
+  <text x="818" y="340" font-size="11" fill="#172033">5 210</text>
+
+  <text x="512" y="362" font-size="11" fill="#172033">3</text>
+  <text x="590" y="362" font-size="11" fill="#172033">8 pages = 32 Kio</text>
+  <rect x="752" y="352" width="24" height="12" rx="3" fill="#fcd34d"/>
+  <text x="782" y="362" font-size="11" fill="#172033">410</text>
+
+  <text x="512" y="384" font-size="11" font-weight="700" fill="#b91c1c">9</text>
+  <text x="590" y="384" font-size="11" font-weight="700" fill="#b91c1c">512 pages = 2 Mio</text>
+  <rect x="752" y="374" width="130" height="12" rx="3" fill="#fecaca" stroke="#b91c1c"/>
+  <text x="888" y="384" font-size="11" font-weight="700" fill="#b91c1c">0</text>
+
+  <text x="506" y="410" font-size="10.5" fill="#475569">Ordre n = 2ⁿ pages · THP 2 Mio = ordre 9 · 1 Gio = ordre 18</text>
+
+  <!-- THP vs hugetlb -->
+  <rect x="30" y="450" width="430" height="112" rx="10" fill="#e8f7f1" stroke="#047857" stroke-width="1.4"/>
+  <text x="46" y="474" font-size="12.5" font-weight="700" fill="#0b1f3a">THP — transparent huge pages</text>
+  <text x="46" y="494" font-size="11" fill="#172033">Best-effort, automatique (always / madvise)</text>
+  <text x="46" y="513" font-size="11" fill="#172033">Compaction possible ; sinon repli 4 Kio</text>
+  <text x="46" y="532" font-size="11" fill="#047857">thp_fault_alloc · thp_fault_fallback · compact_stall</text>
+  <text x="46" y="551" font-size="10.5" font-style="italic" fill="#475569">Ne réduit pas le RSS : réduit défauts et pression TLB.</text>
+
+  <rect x="490" y="450" width="440" height="112" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.4"/>
+  <text x="506" y="474" font-size="12.5" font-weight="700" fill="#0b1f3a">HugeTLB / hugetlbfs — pool réservé</text>
+  <text x="506" y="494" font-size="11" fill="#172033">Réservation explicite (nr_hugepages), tôt au boot</text>
+  <text x="506" y="513" font-size="11" fill="#172033">Pas de compaction à la demande : échec ENOMEM si vide</text>
+  <text x="506" y="532" font-size="11" fill="#9a5b06">Non swappable, non récupérable, réparti par nœud NUMA</text>
+  <text x="506" y="551" font-size="10.5" font-style="italic" fill="#475569">Un pool surdimensionné retiré à la mémoire générale.</text>
+
+  <text x="480" y="592" text-anchor="middle" font-size="11.5" font-style="italic" fill="#596579">Un RSS élevé après libération peut être de la rétention : tester malloc_trim(0) ou MALLOC_ARENA_MAX avant de crier à la fuite.</text>
+</svg>

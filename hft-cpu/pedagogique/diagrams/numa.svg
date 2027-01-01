@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrR" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="720" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">NUMA — la mémoire n'est pas à la même distance de chaque cœur</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">Sur deux sockets, un accès DRAM local coûte ~80–130 ns ; distant, ~130–250 ns. Le placement des pages compte autant que le code.</text>
+
+  <!-- Panneau topologie -->
+  <rect x="30" y="82" width="580" height="290" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="104" font-size="11.5" font-weight="700" fill="#0a5b62">DEUX SOCKETS, DEUX MÉMOIRES LOCALES</text>
+
+  <!-- Socket 0 -->
+  <rect x="48" y="122" width="250" height="214" rx="10" fill="#e8f1fb" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="173" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b1f3a">Socket 0 · nœud 0</text>
+
+  <rect x="60" y="154" width="52" height="32" rx="5" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="86" y="174" text-anchor="middle" font-size="9" fill="#0b1f3a">cœur 0</text>
+  <rect x="118" y="154" width="52" height="32" rx="5" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="144" y="174" text-anchor="middle" font-size="9" fill="#0b1f3a">cœur 1</text>
+  <rect x="176" y="154" width="52" height="32" rx="5" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="202" y="174" text-anchor="middle" font-size="9" fill="#0b1f3a">cœur 2</text>
+  <rect x="234" y="154" width="52" height="32" rx="5" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="260" y="174" text-anchor="middle" font-size="9" fill="#0b1f3a">cœur 3</text>
+
+  <rect x="60" y="194" width="226" height="34" rx="5" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="173" y="215" text-anchor="middle" font-size="9.4" fill="#0b1f3a">L3 / LLC du socket</text>
+
+  <rect x="60" y="238" width="226" height="40" rx="6" fill="#e8f7f1" stroke="#047857" stroke-width="1.4"/>
+  <text x="173" y="256" text-anchor="middle" font-size="9.8" font-weight="700" fill="#047857">DRAM locale · 80–130 ns</text>
+  <text x="173" y="271" text-anchor="middle" font-size="8.8" fill="#172033">les pages allouées ici sont « proches »</text>
+
+  <text x="173" y="302" text-anchor="middle" font-size="8.8" fill="#475569">first-touch par défaut : nœud du cœur qui touche</text>
+
+  <!-- Socket 1 -->
+  <rect x="360" y="122" width="234" height="214" rx="10" fill="#f3e8ff" stroke="#6b21a8" stroke-width="1.5"/>
+  <text x="477" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b1f3a">Socket 1 · nœud 1</text>
+
+  <rect x="372" y="154" width="48" height="32" rx="5" fill="#ffffff" stroke="#6b21a8"/>
+  <text x="396" y="174" text-anchor="middle" font-size="8.6" fill="#0b1f3a">cœur 8</text>
+  <rect x="426" y="154" width="48" height="32" rx="5" fill="#ffffff" stroke="#6b21a8"/>
+  <text x="450" y="174" text-anchor="middle" font-size="8.6" fill="#0b1f3a">cœur 9</text>
+  <rect x="480" y="154" width="48" height="32" rx="5" fill="#ffffff" stroke="#6b21a8"/>
+  <text x="504" y="174" text-anchor="middle" font-size="8.6" fill="#0b1f3a">cœur 10</text>
+  <rect x="534" y="154" width="48" height="32" rx="5" fill="#ffffff" stroke="#6b21a8"/>
+  <text x="558" y="174" text-anchor="middle" font-size="8.6" fill="#0b1f3a">cœur 11</text>
+
+  <rect x="372" y="194" width="210" height="34" rx="5" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="477" y="215" text-anchor="middle" font-size="9.4" fill="#0b1f3a">L3 / LLC du socket</text>
+
+  <rect x="372" y="238" width="210" height="40" rx="6" fill="#e8f7f1" stroke="#047857" stroke-width="1.4"/>
+  <text x="477" y="256" text-anchor="middle" font-size="9.8" font-weight="700" fill="#047857">DRAM locale · 80–130 ns</text>
+  <text x="477" y="271" text-anchor="middle" font-size="8.8" fill="#172033">les pages allouées ici sont « proches »</text>
+
+  <text x="477" y="302" text-anchor="middle" font-size="8.8" fill="#475569">même principe, pool mémoire distinct</text>
+
+  <!-- Interconnexion -->
+  <line x1="298" y1="222" x2="360" y2="222" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="360" y1="236" x2="298" y2="236" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="329" y="196" text-anchor="middle" font-size="8.6" font-weight="700" fill="#475569">inter-</text>
+  <text x="329" y="208" text-anchor="middle" font-size="8.6" font-weight="700" fill="#475569">socket</text>
+  <text x="329" y="258" text-anchor="middle" font-size="8.4" fill="#b91c1c">+50 à 120 ns</text>
+
+  <!-- Panneau first touch -->
+  <rect x="624" y="82" width="306" height="290" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="640" y="104" font-size="11.5" font-weight="700" fill="#0a5b62">FIRST-TOUCH : QUI TOUCHE LA PAGE LA POSSÈDE</text>
+
+  <rect x="640" y="118" width="274" height="38" rx="7" fill="#e8f1fb" stroke="#1d4ed8"/>
+  <text x="652" y="133" font-size="9.2" font-weight="700" fill="#0b1f3a">1. malloc / mmap</text>
+  <text x="652" y="150" font-size="8.6" fill="#172033">réserve de l'adresse virtuelle ; aucune page physique</text>
+
+  <line x1="777" y1="156" x2="777" y2="172" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="640" y="176" width="274" height="42" rx="7" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="652" y="193" font-size="9.4" font-weight="700" fill="#0b1f3a">2. Premier accès → page fault</text>
+  <text x="652" y="209" font-size="8.8" fill="#172033">le noyau alloue sur le nœud du cœur qui exécute</text>
+
+  <line x1="777" y1="218" x2="777" y2="234" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="640" y="238" width="274" height="42" rx="7" fill="#e8f7f1" stroke="#047857"/>
+  <text x="652" y="255" font-size="9.4" font-weight="700" fill="#047857">3. La page reste sur ce nœud</text>
+  <text x="652" y="271" font-size="8.8" fill="#172033">sauf migration explicite ou rééquilibrage auto</text>
+
+  <rect x="640" y="292" width="274" height="66" rx="7" fill="#fdecec" stroke="#b91c1c"/>
+  <text x="652" y="310" font-size="9.4" font-weight="700" fill="#b91c1c">PIÈGE : le thread migre, la page non</text>
+  <text x="652" y="326" font-size="8.8" fill="#172033">si le cœur 8 alloue puis le cœur 0 lit, chaque accès</text>
+  <text x="652" y="341" font-size="8.8" fill="#172033">traverse l'interconnexion. Épingler le cœur ET la mémoire.</text>
+
+  <!-- Panneau politiques -->
+  <rect x="30" y="388" width="440" height="204" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="410" font-size="11.5" font-weight="700" fill="#0a5b62">POLITIQUES ET OUTILS</text>
+
+  <text x="46" y="432" font-size="9.4" font-weight="700" fill="#1d4ed8">Défaut (local)</text>
+  <text x="180" y="432" font-size="9.2" fill="#172033">alloue près du cœur qui touche</text>
+
+  <text x="46" y="452" font-size="9.4" font-weight="700" fill="#9a5b06">Bind</text>
+  <text x="180" y="452" font-size="9.2" fill="#172033">numactl --membind=0 · mbind() · set_mempolicy()</text>
+
+  <text x="46" y="472" font-size="9.4" font-weight="700" fill="#047857">Preferred</text>
+  <text x="180" y="472" font-size="9.2" fill="#172033">essaie un nœud, bascule si insuffisant</text>
+
+  <text x="46" y="492" font-size="9.4" font-weight="700" fill="#6b21a8">Interleave</text>
+  <text x="180" y="492" font-size="9.2" fill="#172033">répartit par page — débit, pas latence</text>
+
+  <text x="46" y="518" font-size="9.2" fill="#596579">Commandes : numactl -H · numastat -p &lt;pid&gt; · cat /proc/&lt;pid&gt;/numa_maps</text>
+  <text x="46" y="536" font-size="9.2" fill="#596579">Attention : mbind/set_mempolicy ne déplacent pas les pages déjà touchées.</text>
+  <text x="46" y="554" font-size="9.2" fill="#596579">Rollback : revenir à la politique par défaut (MPOL_DEFAULT) ou relancer sans numactl.</text>
+  <text x="46" y="576" font-size="9" font-style="italic" fill="#b91c1c">MPOL_BIND sur un nœud plein → OOM ou fallback non désiré : vérifier la capacité.</text>
+
+  <!-- Panneau allocateurs -->
+  <rect x="484" y="388" width="446" height="204" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="500" y="410" font-size="11.5" font-weight="700" fill="#0a5b62">ALLOCATEURS, POOLS ET MÉMOIRE VERROUILLÉE</text>
+
+  <text x="500" y="432" font-size="9.2" fill="#172033">• Préallouer et « toucher » les buffers au démarrage,</text>
+  <text x="500" y="447" font-size="9.2" fill="#172033">  sur le nœud du thread qui les utilisera (pools par cœur).</text>
+  <text x="500" y="467" font-size="9.2" fill="#172033">• Huge pages : pool par nœud,</text>
+  <text x="500" y="482" font-size="9.2" fill="#172033">  /sys/devices/system/node/node*/hugepages/hugepages-2048kB/nr_hugepages.</text>
+  <text x="500" y="502" font-size="9.2" fill="#172033">• mmap d'un fichier : le page cache naît sur le nœud qui lit ;</text>
+  <text x="500" y="517" font-size="9.2" fill="#172033">  MAP_POPULATE / MADV_WILLNEED préparent les pages.</text>
+  <text x="500" y="537" font-size="9.2" fill="#172033">• mlock : empêche le swap et les page faults majeurs,</text>
+  <text x="500" y="552" font-size="9.2" fill="#172033">  mais ne choisit pas le nœud et ne protège pas de l'OOM.</text>
+  <text x="500" y="574" font-size="9" font-style="italic" fill="#b91c1c">Après mbind, les pages déjà allouées restent où elles sont :</text>
+  <text x="500" y="587" font-size="9" font-style="italic" fill="#b91c1c">utiliser move_pages() ou réallouer.</text>
+
+  <!-- Bandeau final -->
+  <rect x="30" y="608" width="900" height="54" rx="10" fill="#0b1f3a"/>
+  <text x="48" y="631" font-size="11.5" font-weight="700" fill="#ffffff">À RETENIR</text>
+  <text x="146" y="631" font-size="11" fill="#e2e8f0">La latence NUMA se paie à chaque accès distant : épingle le cœur (taskset), la politique (numactl) et la mémoire (pools).</text>
+  <text x="146" y="649" font-size="10.6" fill="#cbd5e1">Un « petit » gain local de 50 ns sur 10 millions d'accès par seconde pèse plus qu'un réglage exotique.</text>
+
+  <text x="480" y="688" text-anchor="middle" font-size="10.2" font-style="italic" fill="#596579">Chiffres indicatifs — la topologie réelle (socket, CCD, nœud, distance) se lit avec numactl -H, lscpu et lstopo.</text>
+  <text x="480" y="706" text-anchor="middle" font-size="10" fill="#64748b">Vérifier aussi /sys/devices/system/node/ et la cohérence entre l'affinité CPU et le placement mémoire.</text>
+</svg>

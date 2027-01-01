@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Module 4 — TLB, pagination et huge pages — Formation pédagogique CPU &amp; HFT</title>
+<meta name="description" content="Module 4 — TLB, pagination et huge pages (CPU &amp; HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure et…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/05-module-4-tlb.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Module 4 — TLB, pagination et huge pages — Formation pédagogique CPU &amp; HFT">
+<meta property="og:description" content="Module 4 — TLB, pagination et huge pages (CPU &amp; HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure et…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/05-module-4-tlb.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Module 4 — TLB, pagination et huge pages — Formation pédagogique CPU &amp; HFT">
+<meta name="twitter:description" content="Module 4 — TLB, pagination et huge pages (CPU &amp; HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure et…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 — TLB, pagination et huge pages — Formation pédagogique CPU & HFT", "description": "Module 4 — TLB, pagination et huge pages (CPU & HFT) : Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure et…", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/05-module-4-tlb.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/05-module-4-tlb.html", "isPartOf": {"@type": "Course", "name": "CPU & HFT", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CPU & HFT", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/"}, {"@type": "ListItem", "position": 3, "name": "Formation pédagogique", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/"}, {"@type": "ListItem", "position": 4, "name": "Module 4 — TLB, pagination et huge pages", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/05-module-4-tlb.html"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">CPU &amp; HFT <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-sécurité">⚠️ Avertissement sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Préliminaires : les bases CPU indispensables</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lusine-et-le-bibliothécaire">🏭 L&#x27;analogie du prof : l&#x27;usine et le bibliothécaire</a></li>
+<li><a href="01-preliminaires.html#01-binaire-hexadécimal-et-unités">0.1 Binaire, hexadécimal et unités</a></li>
+<li><a href="01-preliminaires.html#02-du-socket-au-thread--la-carte-du-processeur">0.2 Du socket au thread : la carte du processeur</a></li>
+<li><a href="01-preliminaires.html#03-registres-instructions-et-pipeline">0.3 Registres, instructions et pipeline</a></li>
+<li><a href="01-preliminaires.html#04-exécution-dans-le-désordre-et-prédiction-de-branches">0.4 Exécution dans le désordre et prédiction de branches</a></li>
+<li><a href="01-preliminaires.html#05-mémoire-et-hiérarchie-de-caches">0.5 Mémoire et hiérarchie de caches</a></li>
+<li><a href="01-preliminaires.html#06-pagination-tlb-et-mémoire-virtuelle">0.6 Pagination, TLB et mémoire virtuelle</a></li>
+<li><a href="01-preliminaires.html#07-noyau-utilisateur-interruptions-et-irq">0.7 Noyau, utilisateur, interruptions et IRQ</a></li>
+<li><a href="01-preliminaires.html#08-numa--mémoire-locale-et-distante">0.8 NUMA : mémoire locale et distante</a></li>
+<li><a href="01-preliminaires.html#09-lire-lscpu-numactl--h-et-perf-stat">0.9 Lire lscpu, numactl -H et perf stat</a></li>
+<li><a href="01-preliminaires.html#010-auto-évaluation-et-manipulations-guidées">0.10 Auto-évaluation et manipulations guidées</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-latence.html">Module 1 — Latence, débit et déterminisme</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-latence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-latence.html#-lanalogie-du-prof--le-péage-autoroutier">🛣️ L&#x27;analogie du prof : le péage autoroutier</a></li>
+<li><a href="02-module-1-latence.html#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
+<li><a href="02-module-1-latence.html#12-la-chaîne-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
+<li><a href="02-module-1-latence.html#13-les-métriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
+<li><a href="02-module-1-latence.html#14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</a></li>
+<li><a href="02-module-1-latence.html#15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</a></li>
+<li><a href="02-module-1-latence.html#16-tp-1--banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 — Banc de mesure de latence et d&#x27;histogramme</a></li>
+<li><a href="02-module-1-latence.html#17-les-pièges-du-module-1">1.7 Les pièges du module 1</a></li>
+<li><a href="02-module-1-latence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="02-module-1-latence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-microarchitecture.html">Module 2 — Microarchitecture et topologie</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-microarchitecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-microarchitecture.html#-lanalogie-du-prof--la-cuisine-de-restaurant">🎼 L&#x27;analogie du prof : la cuisine de restaurant</a></li>
+<li><a href="03-module-2-microarchitecture.html#21-où-passent-les-cycles--pipeline-µops-et-ports">2.1 Où passent les cycles : pipeline, µops et ports</a></li>
+<li><a href="03-module-2-microarchitecture.html#22-dépendances-exécution-dans-le-désordre-et-branches">2.2 Dépendances, exécution dans le désordre et branches</a></li>
+<li><a href="03-module-2-microarchitecture.html#23-ipc-fréquence-et-latence">2.3 IPC, fréquence et latence</a></li>
+<li><a href="03-module-2-microarchitecture.html#24-lire-la-topologie--sockets-numa-smt-llc">2.4 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
+<li><a href="03-module-2-microarchitecture.html#25-mitigations-matérielles-et-sécurité">2.5 Mitigations matérielles et sécurité</a></li>
+<li><a href="03-module-2-microarchitecture.html#26-bios-firmware-et-virtualisation">2.6 BIOS, firmware et virtualisation</a></li>
+<li><a href="03-module-2-microarchitecture.html#27-atelier-pratique--mesurer-ipc-et-dépendances">2.7 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="03-module-2-microarchitecture.html#28-les-pièges-du-module-2">2.8 Les pièges du module 2</a></li>
+<li><a href="03-module-2-microarchitecture.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-microarchitecture.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-caches.html">Module 3 — Caches et localité</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-caches.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-caches.html#-lanalogie-du-prof--le-bureau-de-létudiant-bien-rangé">🗄️ L&#x27;analogie du prof : le bureau de l&#x27;étudiant bien rangé</a></li>
+<li><a href="04-module-3-caches.html#31-la-hiérarchie-mémoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
+<li><a href="04-module-3-caches.html#32-la-ligne-de-cache--64-octets-lunité-de-tout">3.2 La ligne de cache : 64 octets, l&#x27;unité de tout</a></li>
+<li><a href="04-module-3-caches.html#33-ensembles-voies-et-conflits-dassociativité">3.3 Ensembles, voies et conflits d&#x27;associativité</a></li>
+<li><a href="04-module-3-caches.html#34-localité-temporelle-et-spatiale--les-deux-moteurs-du-cache">3.4 Localité temporelle et spatiale : les deux moteurs du cache</a></li>
+<li><a href="04-module-3-caches.html#35-cohérence-et-partage-entre-cœurs">3.5 Cohérence et partage entre cœurs</a></li>
+<li><a href="04-module-3-caches.html#36-concevoir-pour-le-cache--alignement-anneaux-structures">3.6 Concevoir pour le cache : alignement, anneaux, structures</a></li>
+<li><a href="04-module-3-caches.html#37-prefetch-et-écritures-non-temporelles">3.7 Prefetch et écritures non temporelles</a></li>
+<li><a href="04-module-3-caches.html#38-mesurer-les-caches-avec-perf">3.8 Mesurer les caches avec perf</a></li>
+<li><a href="04-module-3-caches.html#39-tp-2--cache-alignement-et-false-sharing">3.9 TP 2 — Cache, alignement et false sharing</a></li>
+<li><a href="04-module-3-caches.html#310-les-pièges-du-module-3">3.10 Les pièges du module 3</a></li>
+<li><a href="04-module-3-caches.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="04-module-3-caches.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 4 — TLB, pagination et huge pages</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--lannuaire-à-quatre-niveaux">📇 L&#x27;analogie du prof : l&#x27;annuaire à quatre niveaux</a></li>
+<li><a href="#41-pourquoi-la-pagination-coûte">4.1 Pourquoi la pagination coûte</a></li>
+<li><a href="#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
+<li><a href="#43-tlb-tlb-miss-et-portée">4.3 TLB, TLB miss et portée</a></li>
+<li><a href="#44-tlb-shootdowns-pcid-et-changements-de-mapping">4.4 TLB shootdowns, PCID et changements de mapping</a></li>
+<li><a href="#45-pages-géantes--thp-hugetlbfs-et-1-go">4.5 Pages géantes : THP, hugetlbfs et 1 Go</a></li>
+<li><a href="#46-diagnostic-et-mesure">4.6 Diagnostic et mesure</a></li>
+<li><a href="#47-tp-3--tlb--4-kio-2-mio-et-1-go">4.7 TP 3 — TLB : 4 Kio, 2 Mio et 1 Go</a></li>
+<li><a href="#48-les-pièges-du-module-4">4.8 Les pièges du module 4</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-numa.html">Module 5 — NUMA, allocation et politiques mémoire</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-numa.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-numa.html#-lanalogie-du-prof--les-deux-entrepôts-du-libraire">🏭 L&#x27;analogie du prof : les deux entrepôts du libraire</a></li>
+<li><a href="06-module-5-numa.html#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
+<li><a href="06-module-5-numa.html#52-first-touch--la-règle-dor-de-lallocation">5.2 First-touch : la règle d&#x27;or de l&#x27;allocation</a></li>
+<li><a href="06-module-5-numa.html#53-les-politiques-mémoire-linux">5.3 Les politiques mémoire Linux</a></li>
+<li><a href="06-module-5-numa.html#54-allocateurs-pools-et-verrouillage-mémoire">5.4 Allocateurs, pools et verrouillage mémoire</a></li>
+<li><a href="06-module-5-numa.html#55-fichiers-mmap-et-page-cache">5.5 Fichiers, mmap et page cache</a></li>
+<li><a href="06-module-5-numa.html#56-tp-4--numa-first-touch-et-politiques-mémoire">5.6 TP 4 — NUMA, first-touch et politiques mémoire</a></li>
+<li><a href="06-module-5-numa.html#57-les-pièges-du-module-5">5.7 Les pièges du module 5</a></li>
+<li><a href="06-module-5-numa.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="06-module-5-numa.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-ordonnancement.html">Module 6 — Ordonnancement, isolation et interruptions</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-ordonnancement.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-ordonnancement.html#-lanalogie-du-prof--le-chirurgien-et-la-salle-dopération">🩺 L&#x27;analogie du prof : le chirurgien et la salle d&#x27;opération</a></li>
+<li><a href="07-module-6-ordonnancement.html#61-ce-qui-peut-interrompre-un-thread">6.1 Ce qui peut interrompre un thread</a></li>
+<li><a href="07-module-6-ordonnancement.html#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
+<li><a href="07-module-6-ordonnancement.html#63-isolation--isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
+<li><a href="07-module-6-ordonnancement.html#64-interruptions-réseau-et-routage-des-irq">6.4 Interruptions réseau et routage des IRQ</a></li>
+<li><a href="07-module-6-ordonnancement.html#65-mesurer-les-perturbations">6.5 Mesurer les perturbations</a></li>
+<li><a href="07-module-6-ordonnancement.html#66-tp-5--isoler-un-cœur-et-mesurer-le-bruit">6.6 TP 5 — Isoler un cœur et mesurer le bruit</a></li>
+<li><a href="07-module-6-ordonnancement.html#67-les-pièges-du-module-6">6.7 Les pièges du module 6</a></li>
+<li><a href="07-module-6-ordonnancement.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-ordonnancement.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-frequence-bios.html">Module 7 — Fréquence, énergie, BIOS et politiques CPU</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-frequence-bios.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-frequence-bios.html#-lanalogie-du-prof--la-voiture-de-course-et-son-régulateur">🏎️ L&#x27;analogie du prof : la voiture de course et son régulateur</a></li>
+<li><a href="08-module-7-frequence-bios.html#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
+<li><a href="08-module-7-frequence-bios.html#72-governors-et-réglages">7.2 Governors et réglages</a></li>
+<li><a href="08-module-7-frequence-bios.html#73-biosuefi--les-réglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
+<li><a href="08-module-7-frequence-bios.html#74-mitigations-cpu-et-sécurité">7.4 Mitigations CPU et sécurité</a></li>
+<li><a href="08-module-7-frequence-bios.html#75-mesurer-fréquence-énergie-et-stabilité">7.5 Mesurer fréquence, énergie et stabilité</a></li>
+<li><a href="08-module-7-frequence-bios.html#76-les-pièges-du-module-7">7.6 Les pièges du module 7</a></li>
+<li><a href="08-module-7-frequence-bios.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="08-module-7-frequence-bios.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-coherence.html">Module 8 — Cohérence, concurrence et communication inter-cœurs</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-coherence.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-coherence.html#-lanalogie-du-prof--les-deux-bureaux-et-le-carnet-partagé">📮 L&#x27;analogie du prof : les deux bureaux et le carnet partagé</a></li>
+<li><a href="09-module-8-coherence.html#81-le-modèle-mémoire-du-matériel-au-langage">8.1 Le modèle mémoire, du matériel au langage</a></li>
+<li><a href="09-module-8-coherence.html#82-verrous-atomiques-et-files">8.2 Verrous, atomiques et files</a></li>
+<li><a href="09-module-8-coherence.html#83-anneau-spsc-en-pratique">8.3 Anneau SPSC en pratique</a></li>
+<li><a href="09-module-8-coherence.html#84-latence-et-débit-de-communication-entre-cœurs">8.4 Latence et débit de communication entre cœurs</a></li>
+<li><a href="09-module-8-coherence.html#85-tp--mesurer-un-anneau-spsc">8.5 TP — Mesurer un anneau SPSC</a></li>
+<li><a href="09-module-8-coherence.html#86-les-pièges-du-module-8">8.6 Les pièges du module 8</a></li>
+<li><a href="09-module-8-coherence.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-coherence.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-module-9-mesure.html">Module 9 — Mesure, profilage et chasse aux latences</a>
+<ul class="toc-sub">
+<li><a href="10-module-9-mesure.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="10-module-9-mesure.html#-lanalogie-du-prof--le-photographe-au-bord-de-la-piste">📷 L&#x27;analogie du prof : le photographe au bord de la piste</a></li>
+<li><a href="10-module-9-mesure.html#91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu&#x27;on mesure et comment le mesurer</a></li>
+<li><a href="10-module-9-mesure.html#92-boîte-à-outils">9.2 Boîte à outils</a></li>
+<li><a href="10-module-9-mesure.html#93-méthode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
+<li><a href="10-module-9-mesure.html#94-investigation-guidée--un-système-qui--a-des-pics-">9.4 Investigation guidée : un système qui « a des pics »</a></li>
+<li><a href="10-module-9-mesure.html#95-atelier-pratique--préparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="10-module-9-mesure.html#96-les-pièges-du-module-9">9.6 Les pièges du module 9</a></li>
+<li><a href="10-module-9-mesure.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="10-module-9-mesure.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="11-module-10-architecture.html">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
+<ul class="toc-sub">
+<li><a href="11-module-10-architecture.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="11-module-10-architecture.html#-lanalogie-du-prof--le-relais-4100-mètres">🏁 L&#x27;analogie du prof : le relais 4×100 mètres</a></li>
+<li><a href="11-module-10-architecture.html#101-du-besoin-métier-au-budget-tick-to-trade">10.1 Du besoin métier au budget tick-to-trade</a></li>
+<li><a href="11-module-10-architecture.html#102-architecture-de-référence">10.2 Architecture de référence</a></li>
+<li><a href="11-module-10-architecture.html#103-tp-6--audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</a></li>
+<li><a href="11-module-10-architecture.html#104-exploitation-validation-et-sécurité">10.4 Exploitation, validation et sécurité</a></li>
+<li><a href="11-module-10-architecture.html#105-les-pièges-du-module-10">10.5 Les pièges du module 10</a></li>
+<li><a href="11-module-10-architecture.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="11-module-10-architecture.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="12-examen-final.html">Examen final — CPU &amp; HFT en pratique</a>
+<ul class="toc-sub">
+<li><a href="12-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="12-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="12-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="12-examen-final.html#grille-dévaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="12-examen-final.html#-auto-contrôle-avant-de-rendre">✅ Auto-contrôle avant de rendre</a></li>
+<li><a href="12-examen-final.html#-pour-réviser">📚 Pour réviser</a></li>
+</ul>
+</li>
+<li><a href="13-annexes.html">Annexes — Glossaire, checklists, formulaire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="13-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="13-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="13-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="13-annexes.html#annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</a></li>
+<li><a href="13-annexes.html#annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</a></li>
+<li><a href="13-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 4 — TLB, pagination et huge pages</span></p>
+<h1 id="module-4--tlb-pagination-et-huge-pages">Module 4 — TLB, pagination et huge pages</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--lannuaire-à-quatre-niveaux">📇 L&#x27;analogie du prof : l&#x27;annuaire à quatre niveaux</a></li>
+<li><a href="#41-pourquoi-la-pagination-coûte">4.1 Pourquoi la pagination coûte</a></li>
+<li><a href="#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
+<li><a href="#43-tlb-tlb-miss-et-portée">4.3 TLB, TLB miss et portée</a></li>
+<li><a href="#44-tlb-shootdowns-pcid-et-changements-de-mapping">4.4 TLB shootdowns, PCID et changements de mapping</a></li>
+<li><a href="#45-pages-géantes--thp-hugetlbfs-et-1-go">4.5 Pages géantes : THP, hugetlbfs et 1 Go</a></li>
+<li><a href="#46-diagnostic-et-mesure">4.6 Diagnostic et mesure</a></li>
+<li><a href="#47-tp-3--tlb--4-kio-2-mio-et-1-go">4.7 TP 3 — TLB : 4 Kio, 2 Mio et 1 Go</a></li>
+<li><a href="#48-les-pièges-du-module-4">4.8 Les pièges du module 4</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li></ul></details>
+<blockquote>
+<p><a href="04-module-3-caches.html">← Module 3</a> · <a href="index.html">Index</a> · <a href="06-module-5-numa.html">Module 5 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu vas apprendre ce qui se passe <strong>avant</strong> l'accès au cache : la traduction d'une adresse virtuelle en adresse physique. Sur x86-64, cette traduction traverse quatre niveaux de tables (cinq avec LA57), et le <strong>TLB</strong> en garde les résultats récents. Quand il manque, le <strong>page walker</strong> refait le chemin en série, puis il faut encore chercher la donnée. À la fin de cette leçon, tu sauras calculer la portée du TLB, expliquer un <code>TLB shootdown</code>, choisir entre pages de 4 Kio, 2 Mio (THP ou hugetlbfs) et 1 Go, et mesurer leur effet avec <code>perf</code> et <code>smaps_rollup</code>.</p>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 3 · <strong>TP associé</strong> : TP 3.</p>
+<blockquote>
+<p>⚠️ <strong>Avertissement</strong> : les tailles de TLB, les portées et les latences sont des <strong>ordres de grandeur</strong> qui varient fortement selon Intel, AMD, la génération et le noyau. Toute commande qui modifie le pool de pages géantes ou les modes THP est à réserver à une <strong>machine de test</strong>, avec le rollback indiqué.</p>
+</blockquote>
+<hr>
+<h2 id="-lanalogie-du-prof--lannuaire-à-quatre-niveaux">📇 L'analogie du prof : l'annuaire à quatre niveaux</h2>
+<p>Pour trouver le numéro d'un habitant, tu ne feuillettes pas l'annuaire entier. Tu descends quatre niveaux : <strong>la ville</strong> (PML4) → <strong>la rue</strong> (PUD) → <strong>l'immeuble</strong> (PMD) → <strong>l'appartement</strong> (PTE). Chaque niveau est une table de 512 entrées de 8 octets, qui tient pile dans une page de 4 Kio. Tu lis quatre entrées en série avant de connaître l'adresse exacte, puis tu décroches le téléphone.</p>
+<p>Le <strong>TLB</strong> est le carnet de notes que tu gardes sur ton bureau : les derniers numéros appelés y sont inscrits. S'il y est, tu appelles en quelques cycles. Sinon, tu redescends les quatre niveaux : c'est le <strong>page walk</strong>.</p>
+<p>Les <strong>pages géantes</strong> ? Au lieu de lister chaque appartement, l'annuaire liste <strong>l'immeuble entier</strong> (2 Mio) ou <strong>le quartier entier</strong> (1 Gio) sous un seul numéro. Une seule ligne de carnet couvre alors des milliers d'appartements. Mais un immeuble, ça se construit d'un bloc : il faut réserver le terrain à l'avance (le <strong>pool HugeTLB</strong>), et si l'annuaire liste le quartier dans la mauvaise ville (mauvais nœud NUMA), tu traverses toute la carte à chaque appel.</p>
+<p>Enfin, quand la mairie modifie une rue (un <code>munmap</code>, un <code>mprotect</code>), elle doit prévenir <strong>toutes les agences</strong> qui ont encore l'ancien plan affiché : ce sont les <strong>TLB shootdowns</strong>, des interruptions envoyées aux autres cœurs.</p>
+<hr>
+<h2 id="41-pourquoi-la-pagination-coûte">4.1 Pourquoi la pagination coûte</h2>
+<p>Avant de lire un octet, le cœur doit obtenir son adresse physique. La traduction se fait grâce aux <strong>tables de pages</strong>, maintenues par le noyau, et accélérée par le <strong>TLB</strong> (<em>Translation Lookaside Buffer</em>).</p>
+<h3 id="mécanisme-pas-à-pas--de-ladresse-virtuelle-à-la-donnée">Mécanisme pas à pas : de l'adresse virtuelle à la donnée</h3>
+<p>Prenons <code>mov rax, [rbx]</code> avec <code>rbx = 0x00007f2a3c4d5e6f</code> :</p>
+<ol>
+<li><strong>Calcul de l'adresse virtuelle</strong> : l'unité d'adresse additionne base et déplacement.</li>
+<li><strong>Consultation du TLB</strong> : la MMU découpe l'adresse en indices (PML4, PUD, PMD, PTE, offset). Si une entrée valide correspond et que les droits autorisent l'accès, c'est un <strong>TLB hit</strong> : quelques cycles, souvent recouverts par la latence de l'accès L1.</li>
+<li><strong>TLB miss et page walk</strong> : le page walker part du registre <code>CR3</code> (adresse physique de la racine PML4 du processus), lit l'entrée PML4, en extrait l'adresse de la table PUD, puis le PMD, puis le PTE. Le matériel consulte d'abord les <strong>paging-structure caches</strong>, qui gardent les entrées intermédiaires récentes. Si un niveau n'est pas présent, le CPU lève un <strong>page fault</strong>.</li>
+<li><strong>Résolution éventuelle du page fault</strong> : le noyau examine la VMA et la cause (page anonyme jamais touchée, page de fichier absente, écriture COW), met à jour le PTE, puis l'instruction est rejouée.</li>
+<li><strong>Remplissage du TLB</strong> : la traduction est installée dans le L1 dTLB et/ou le STLB (avec le PCID courant).</li>
+<li><strong>Accès à la donnée</strong> : l'adresse physique interroge L1, L2, LLC, DRAM. <strong>Un TLB miss et un cache miss s'additionnent en série</strong> : d'abord connaître l'adresse, ensuite chercher la donnée.</li>
+</ol>
+<p><strong>Exemple chiffré.</strong> Un page walk à 4 niveaux dont les tables sont <strong>toutes en DRAM</strong> : chaque lecture est dépendante de la précédente. À 100 ns par lecture, <code>4 × 100 = 400 ns</code>, plus la lecture de la donnée elle-même, disons 100 ns : <strong>500 ns au total</strong>, soit ≈ <strong>1 500 cycles à 3 GHz</strong>, pour un seul accès. Si les tables sont chaudes dans les caches, le même walk tombe à <strong>quelques dizaines de cycles</strong>. En pratique le TLB et les paging-structure caches amortissent la majorité ; le coût réapparaît sur les <strong>accès aléatoires</strong> qui dépassent la portée du TLB.</p>
+<p><strong>Combien de pages dans un buffer ?</strong> Une page standard fait <strong>4 Kio</strong>, soit 64 lignes de cache de 64 octets. Un buffer de <strong>1 Gio</strong> contient <code>1 Gio / 4 Kio = 262 144</code> pages : aucun TLB ne peut le couvrir en pages de 4 Kio. Un buffer de 512 Mo en contient 131 072.</p>
+<blockquote>
+<p>💡 <strong>Idée clé</strong> : le TLB n'est pas un détail de noyau, c'est un <strong>étage de latence en plus</strong> sur chaque accès mémoire. Sur le chemin critique, un TLB miss peut coûter plus cher qu'un cache miss.</p>
+</blockquote>
+<hr>
+<h2 id="42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</h2>
+<p>Sur x86-64 à <strong>4 niveaux</strong> (48 bits d'adresses virtuelles utiles), une adresse virtuelle se découpe ainsi :</p>
+<pre><code class="language-text">[ bits 47..39 | bits 38..30 | bits 29..21 | bits 20..12 | bits 11..0 ]
+     PGD/PML4      PUD          PMD          PTE          offset
+       9 bits       9 bits       9 bits       9 bits       12 bits
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Niveau</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PGD / PML4</strong></td>
+<td>racine des tables de pages, pointée par le registre <code>CR3</code> du processus</td>
+</tr>
+<tr>
+<td><strong>PUD</strong></td>
+<td>niveau intermédiaire supérieur ; une entrée PUD avec le bit <code>PS</code> décrit directement une page de <strong>1 Go</strong></td>
+</tr>
+<tr>
+<td><strong>PMD</strong></td>
+<td>niveau intermédiaire moyen ; une entrée PMD avec le bit <code>PS</code> décrit directement une page de <strong>2 Mo</strong></td>
+</tr>
+<tr>
+<td><strong>PTE</strong></td>
+<td>décrit une page de <strong>4 Kio</strong> avec ses droits et son adresse physique</td>
+</tr>
+<tr>
+<td><strong>Offset</strong></td>
+<td>12 bits pour une page de 4 Kio (21 bits pour 2 Mo, 30 bits pour 1 Go)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chaque table contient <strong>512 entrées de 8 octets = 4 Kio</strong>, exactement une page. Conséquences à connaître :</p>
+<ul>
+<li>une entrée PML4 couvre <code>512 × 512 × 512 × 4 Kio = 512 Go</code> d'espace virtuel en pages de 4 Kio ;</li>
+<li>une table PML4 complète (512 entrées) couvre <code>512 × 512 Go = 256 To</code> ;</li>
+<li>si le bit <code>PS</code> est actif sur une entrée PMD, le PTE n'est <strong>pas lu</strong> : le walk s'arrête un niveau plus tôt et une entrée TLB couvre 2 Mo ;</li>
+<li>si le bit <code>PS</code> est actif sur une entrée PUD, le walk s'arrête au PUD et une entrée TLB couvre 1 Go.</li>
+</ul>
+<h3 id="décodage-chiffré-de-0x00007f2a3c4d5e6f">Décodage chiffré de <code>0x00007f2a3c4d5e6f</code></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Extraction</th>
+<th style="text-align: right;">Hex</th>
+<th style="text-align: right;">Déc.</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PML4</td>
+<td><code>(addr &gt;&gt; 39) &amp; 0x1ff</code></td>
+<td style="text-align: right;"><code>0xfe</code></td>
+<td style="text-align: right;">254</td>
+<td>entrée dans la table racine pointée par <code>CR3</code></td>
+</tr>
+<tr>
+<td>PUD</td>
+<td><code>(addr &gt;&gt; 30) &amp; 0x1ff</code></td>
+<td style="text-align: right;"><code>0xa8</code></td>
+<td style="text-align: right;">168</td>
+<td>entrée dans la table PUD désignée par le PML4</td>
+</tr>
+<tr>
+<td>PMD</td>
+<td><code>(addr &gt;&gt; 21) &amp; 0x1ff</code></td>
+<td style="text-align: right;"><code>0x1e2</code></td>
+<td style="text-align: right;">482</td>
+<td>entrée dans la table PMD (feuille si page de 2 Mo)</td>
+</tr>
+<tr>
+<td>PTE</td>
+<td><code>(addr &gt;&gt; 12) &amp; 0x1ff</code></td>
+<td style="text-align: right;"><code>0xd5</code></td>
+<td style="text-align: right;">213</td>
+<td>entrée de la table PT qui porte la page de 4 Kio</td>
+</tr>
+<tr>
+<td>Offset</td>
+<td><code>addr &amp; 0xfff</code></td>
+<td style="text-align: right;"><code>0xe6f</code></td>
+<td style="text-align: right;">3 695</td>
+<td>décalage dans la page de 4 096 octets</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le parcours se lit : entrée 254 de PML4 → table contenant l'entrée 168 (PUD) → table dont l'entrée 482 est un PMD → table PT dont l'entrée 213 donne le cadre physique → ajout de l'offset <code>0xe6f</code>. Pour une page de 2 Mo, le PMD 482 porterait directement le bit <code>PS</code> et l'offset serait les 21 bits bas (<code>0x4d5e6f</code>) : le PTE ne serait pas lu.</p>
+<h3 id="le-5ᵉ-niveau-la57">Le 5ᵉ niveau (LA57)</h3>
+<p>Avec <strong>5 niveaux</strong> (LA57, bits 56..0), un niveau <strong>PML5</strong> s'ajoute au-dessus de PML4 pour dépasser 128 To d'espace virtuel. Cela ajoute un niveau de parcours en cas de TLB miss. Vérifie le support avec <code>lscpu | grep la57</code> et <code>/proc/cpuinfo</code>. Pour le HFT, l'espace virtuel est rarement le facteur limitant, mais c'est un argument de plus pour <strong>éviter les TLB misses</strong>.</p>
+<pre class="mermaid">flowchart LR
+    A[&quot;Adresse virtuelle&lt;br/&gt;0x00007f2a3c4d5e6f&quot;] --&gt; B{&quot;TLB hit ?&quot;}
+    B --&gt;|&quot;oui, quelques cycles&quot;| C[&quot;Adresse physique&quot;]
+    B --&gt;|&quot;non : page walk&quot;| D[&quot;Page walker&lt;br/&gt;départ au registre CR3&quot;]
+    D --&gt; E[&quot;PML4 : 9 bits&lt;br/&gt;entrée 254&quot;]
+    E --&gt; F[&quot;PUD : 9 bits&lt;br/&gt;entrée 168&quot;]
+    F --&gt; G[&quot;PMD : 9 bits&lt;br/&gt;entrée 482&quot;]
+    G --&gt; H[&quot;PTE : 9 bits&lt;br/&gt;entrée 213&quot;]
+    H --&gt; I[&quot;Adresse physique&lt;br/&gt;plus offset 0xe6f&quot;]
+    I --&gt; C
+    C --&gt; J[&quot;Accès à la donnée&lt;br/&gt;L1, L2, LLC, DRAM&quot;]
+    style A fill:#e8f1fb,stroke:#1d4ed8
+    style B fill:#fff7e8,stroke:#9a5b06
+    style D fill:#fdecec,stroke:#b91c1c
+    style I fill:#e8f7f1,stroke:#047857
+    style J fill:#e8f7f1,stroke:#047857</pre>
+<p>📐 <strong><a href="diagrams/tlb-pagination.svg">Schéma : TLB, page walk et pages géantes</a></strong></p>
+<p><strong>Une page de 1 Go exige 1 Go de mémoire physique contiguë</strong>, difficile à obtenir après un démarrage prolongé sans réservation préalable. C'est tout le compromis des pages géantes : moins de traductions, mais une granularité grossière.</p>
+<hr>
+<h2 id="43-tlb-tlb-miss-et-portée">4.3 TLB, TLB miss et portée</h2>
+<p>Le TLB est lui aussi organisé en niveaux et en ensembles :</p>
+<ul>
+<li>un <strong>L1 dTLB</strong> de quelques dizaines d'entrées (souvent 64), très rapide ;</li>
+<li>un <strong>STLB</strong> (TLB de second niveau) de l'ordre de <strong>1 500 à 2 000 entrées</strong>, partagé entre chargements et stockages ;</li>
+<li>des <strong>paging-structure caches</strong> pour les tables intermédiaires (PML4, PDPTE, PDE).</li>
+</ul>
+<p>La métrique qui explique tout est le <strong>TLB reach</strong> : <code>nombre d'entrées × taille de page</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Taille de page</th>
+<th>Niveau de feuille</th>
+<th>Portée par entrée</th>
+<th>Portée du STLB (ordre de grandeur)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 Kio</td>
+<td>PTE</td>
+<td>4 Kio</td>
+<td>≈ <strong>8 Mo</strong> avec ~2 000 entrées</td>
+</tr>
+<tr>
+<td>2 Mio</td>
+<td>PMD</td>
+<td>2 Mio</td>
+<td>≈ <strong>4 Go</strong> avec ~2 000 entrées</td>
+</tr>
+<tr>
+<td>1 Go</td>
+<td>PUD</td>
+<td>1 Go</td>
+<td>plusieurs <strong>To</strong> (seulement ~16 à 64 entrées, mais chacune couvre 1 Go)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Coût d'un <strong>TLB miss</strong> selon la localité des tables :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Localité des tables de pages</th>
+<th>Coût du page walk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chaudes dans L1/L2</td>
+<td>quelques dizaines de cycles</td>
+</tr>
+<tr>
+<td>En L3</td>
+<td>plusieurs dizaines à ~100 cycles</td>
+</tr>
+<tr>
+<td>En DRAM</td>
+<td>plusieurs centaines de cycles</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : un <strong>accès séquentiel</strong> bénéficie du préfetcheur de TLB qui détecte les pages adjacentes et les charge à l'avance : un benchmark linéaire peut sembler insensible au TLB. Un <strong>accès aléatoire</strong> sur le même volume souffre fortement. Mesure toujours avec un motif représentatif.</p>
+</blockquote>
+<hr>
+<h2 id="44-tlb-shootdowns-pcid-et-changements-de-mapping">4.4 TLB shootdowns, PCID et changements de mapping</h2>
+<p>Modifier une table de pages utilisée par un autre cœur (<code>munmap</code>, <code>mprotect</code>, <code>mremap</code>, <code>madvise</code> qui change le placement, changement de protection) impose d'invalider les entrées TLB correspondantes <strong>sur tous les cœurs qui partagent le <code>mm</code></strong>. Le noyau envoie des <strong>IPI</strong> (<em>Inter-Processor Interrupts</em>) : chaque cœur cible interrompt son flux, invalide, acquitte, puis reprend.</p>
+<p><strong>Ce que cela coûte</strong> : l'invalidation elle-même, mais surtout l'aller-retour. Le cœur cible voit sa latence augmenter de <strong>quelques centaines de nanosecondes à quelques microsecondes</strong> selon la plateforme et la charge. L'isolation des cœurs n'empêche pas les IPI de cohérence.</p>
+<p><strong>Comment un HFT en provoque involontairement</strong> :</p>
+<ul>
+<li>des <code>munmap</code>, <code>mprotect</code>, <code>mremap</code> sur des régions utilisées par des cœurs isolés en cours de fonctionnement ;</li>
+<li>des allocations de tas qui franchissent le seuil de <code>mmap</code>/<code>munmap</code> (grandes tailles, seuil dynamique) : un allocateur qui rend des pages au système déclenche des shootdowns ;</li>
+<li><code>madvise(MADV_DONTNEED)</code> sur un buffer critique ;</li>
+<li>un <code>fork()</code> ou un composant qui modifie ses mappings en rafale.</li>
+</ul>
+<p><strong>Les bons réflexes</strong> :</p>
+<ul>
+<li>pré-mapper et pré-toucher les régions ; garder des <strong>pools persistants</strong> plutôt que d'allouer et libérer en continu ;</li>
+<li>séparer les processus si un composant doit modifier ses mappings souvent ;</li>
+<li>vérifier avec les tracepoints noyau (<code>tlb_flush</code>, <code>ipi_entry</code>, <code>ipi_exit</code> selon le noyau) et les compteurs <code>perf</code> : une hausse soudaine des IPI sur un cœur isolé trahit souvent une allocation ou un <code>fork</code> dans un autre thread du même processus.</li>
+</ul>
+<p><strong>PCID et INVPCID</strong> : le <em>Process-Context Identifier</em> permet de conserver les entrées TLB d'un processus lors d'un changement de contexte au lieu de tout vider ; <code>INVPCID</code> permet des invalidations ciblées. C'est une des raisons pour lesquelles KPTI coûte moins cher sur les CPU modernes. Vérifie avec <code>grep -o pcid /proc/cpuinfo | head</code> et l'état des mitigations.</p>
+<blockquote>
+<p>💡 <strong>Idée clé</strong> : sur un serveur multi-thread, le hot path doit être <strong>sans changement de mapping</strong> : pas de <code>mmap</code>/<code>munmap</code>, pas de <code>mprotect</code>, pas de <code>madvise</code>, pas de <code>fork</code>. On prépare tout au démarrage, puis on se tait.</p>
+</blockquote>
+<hr>
+<h2 id="45-pages-géantes--thp-hugetlbfs-et-1-go">4.5 Pages géantes : THP, hugetlbfs et 1 Go</h2>
+<p>Linux propose deux familles, avec des philosophies opposées.</p>
+<h3 id="transparent-huge-pages-thp">Transparent Huge Pages (THP)</h3>
+<p>Le noyau tente <strong>automatiquement</strong> de regrouper des pages de 4 Kio en pages de <strong>2 Mio</strong>. Modes globaux dans <code>/sys/kernel/mm/transparent_hugepage/enabled</code> :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Comportement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>always</code></td>
+<td>allocation transparente pour tout ; <code>khugepaged</code> replie les régions existantes ; compaction possible</td>
+</tr>
+<tr>
+<td><code>madvise</code></td>
+<td>seules les régions marquées <code>MADV_HUGEPAGE</code> sont éligibles</td>
+</tr>
+<tr>
+<td><code>never</code></td>
+<td>désactivé</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le fichier <code>defrag</code> (<code>always</code>, <code>madvise</code>, <code>defer</code>, <code>defer+madvise</code>, <code>never</code>) décide quand le noyau tente une <strong>compaction synchrone</strong> pour fabriquer un bloc de 2 Mio contigu. <code>khugepaged</code> est un thread de fond qui scanne et replie les pages plus tard ; il peut créer des pauses et de la compaction mémoire.</p>
+<p><strong>Pièges de latence THP</strong> : un <code>MADV_HUGEPAGE</code> au démarrage ne garantit pas une page de 2 Mio si la mémoire est fragmentée ou sous pression ; le noyau peut compacter (coût, blocage), et <code>khugepaged</code> peut promouvoir des pages en arrière-plan pendant la charge. En HFT, on préfère souvent :</p>
+<ul>
+<li>démarrer avec une <strong>faible fragmentation</strong> et dimensionner les pools ;</li>
+<li>réserver les pages géantes <strong>au boot</strong> (<code>nr_hugepages</code>), les pré-toucher et les <code>mlock</code>er ;</li>
+<li>éviter les cycles d'allocation/libération dans le hot path ;</li>
+<li>mesurer <code>compact_stall</code>, <code>thp_fault_alloc</code>, <code>thp_collapse_alloc</code> dans <code>/proc/vmstat</code>.</li>
+</ul>
+<h3 id="hugetlb--hugetlbfs">HugeTLB / hugetlbfs</h3>
+<p>Les pages géantes sont <strong>réservées explicitement</strong> dans un pool noyau : <code>vm.nr_hugepages</code>, <code>vm.nr_overcommit_hugepages</code>, visibles dans <code>HugePages_Total</code> / <code>HugePages_Free</code>. On les mappe avec <code>mmap(..., MAP_HUGETLB | MAP_HUGE_2MB, ...)</code> ou via hugetlbfs.</p>
+<ul>
+<li><strong>Avantages</strong> : pas de compaction à la demande, pages préexistantes, placement NUMA contrôlable, échec immédiat si le pool est vide.</li>
+<li><strong>Inconvénients</strong> : dimensionnement statique, épuisement du pool, fragmentation, gestion plus manuelle.</li>
+</ul>
+<h3 id="pages-de-1-go">Pages de 1 Go</h3>
+<p><code>MAP_HUGE_1GB</code> exige le support CPU (<code>pdpe1gb</code> dans <code>/proc/cpuinfo</code>), un noyau configuré (<code>CONFIG_HUGETLB_PAGE</code>) et <strong>1 Go de mémoire physique contiguë</strong>. Elles éliminent quasi entièrement les TLB misses pour un très gros buffer, au prix d'une allocation grossière (1 Go minimum) et d'un pool à dimensionner. Utiles pour des buffers de market data mis en cache, pas pour de petits objets.</p>
+<pre class="mermaid">flowchart TD
+    subgraph GTHP[&quot;THP : transparent mais variable&quot;]
+        T1[&quot;Défaut de page sur région MADV_HUGEPAGE&quot;] --&gt; T2{&quot;Bloc contigu de 2 Mo libre ?&quot;}
+        T2 --&gt;|&quot;oui&quot;| T3[&quot;Page de 2 Mo allouée&quot;]
+        T2 --&gt;|&quot;non&quot;| T4[&quot;Compaction synchrone&lt;br/&gt;pause possible&quot;]
+        T4 --&gt; T3
+        T5[&quot;khugepaged replie plus tard&quot;] --&gt; T3
+    end
+    subgraph GHUG[&quot;HugeTLB : pool réservé mais statique&quot;]
+        H1[&quot;Écrire N dans nr_hugepages&quot;] --&gt; H2[&quot;Pool de pages de 2 Mo&lt;br/&gt;ou 1 Go selon le répertoire&quot;]
+        H2 --&gt; H3{&quot;mmap MAP_HUGETLB&quot;}
+        H3 --&gt;|&quot;pool suffisant&quot;| H4[&quot;Adresse immédiate&lt;br/&gt;aucune compaction&quot;]
+        H3 --&gt;|&quot;pool vide&quot;| H5[&quot;Échec ENOMEM&quot;]
+    end
+    style T3 fill:#e8f7f1,stroke:#047857
+    style T4 fill:#fdecec,stroke:#b91c1c
+    style H4 fill:#e8f7f1,stroke:#047857
+    style H5 fill:#fdecec,stroke:#b91c1c
+    style GTHP fill:#fff7e8,stroke:#9a5b06
+    style GHUG fill:#e8f1fb,stroke:#1d4ed8</pre>
+<p><strong>Encore trois pièges à connaître</strong> :</p>
+<ul>
+<li><strong>NUMA</strong> : le pool global peut être réparti par nœud (<code>/sys/devices/system/node/node*/hugepages/</code>). Une page géante sur le <strong>mauvais nœud</strong> coûte plus cher qu'une petite page locale. Vérifie avec <code>numastat -m</code>.</li>
+<li><strong>Fork, COW, mlock</strong> : un <code>fork</code> après démarrage transforme des pages en copies COW, crée des défauts de page et duplique les mappings ; on l'évite en HFT. <code>mlock</code>/<code>mlockall</code> empêchent swap et reclaim mais doivent être dimensionnés (<code>RLIMIT_MEMLOCK</code>, systemd <code>LimitMEMLOCK=infinity</code>). Des pages THP peuvent se <strong>scinder</strong> en 4 Kio lors d'un <code>mprotect</code> ou d'un <code>munmap</code> partiel, avec shootdowns à la clé.</li>
+<li><strong><code>MADV_COLLAPSE</code></strong> (Linux 6.1+) : demande le repliement explicite d'une région en huge page, de façon <strong>synchrone</strong>, au lieu d'attendre <code>khugepaged</code>. Utile pour chauffer les pages au démarrage, jamais sur le hot path.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : « je mets <code>MADV_HUGEPAGE</code> donc j'ai des pages de 2 Mio » est faux. L'appel peut réussir sans qu'aucune page ne soit promue. La preuve est dans <code>smaps_rollup</code> (<code>AnonHugePages</code>, <code>HugetlbPages</code>), pas dans le code de retour.</p>
+</blockquote>
+<hr>
+<h2 id="46-diagnostic-et-mesure">4.6 Diagnostic et mesure</h2>
+<blockquote>
+<p>🛠️ <strong>Commande</strong> : état global, pool, THP, activité de repli et compteurs noyau.
+</p>
+</blockquote>
+<pre><code class="language-bash">grep -E &#x27;Huge|AnonHuge&#x27; /proc/meminfo
+cat /sys/kernel/mm/transparent_hugepage/enabled
+cat /sys/kernel/mm/transparent_hugepage/defrag
+cat /proc/sys/vm/nr_hugepages
+ls /sys/kernel/mm/hugepages/
+grep -i huge /sys/devices/system/node/node*/meminfo
+cat /proc/vmstat | grep -E &#x27;thp_|compact|pgfault|pgmajfault&#x27;
+cat /sys/kernel/mm/transparent_hugepage/khugepaged/pages_collapsed 2&gt;/dev/null
+cat /sys/kernel/debug/khugepaged/stats 2&gt;/dev/null</code></pre>
+<h3 id="lecture-pas-à-pas-des-fichiers">Lecture pas à pas des fichiers</h3>
+<ul>
+<li><code>HugePages_Total</code> / <code>HugePages_Free</code> décrivent le <strong>pool HugeTLB</strong> (pas le THP). Si <code>HugePages_Free</code> reste presque égal à <code>Total</code> pendant que ton application tourne, elle n'utilise pas le pool. <code>AnonHugePages</code> compte les pages anonymes actuelles repliées en THP. <code>Hugepagesize</code> donne la taille du pool par défaut (souvent 2 048 Ko) ; les pages de 1 Go ont leur propre répertoire.</li>
+<li><code>enabled</code> : la valeur active est entre crochets, par exemple <code>always [madvise] never</code>. En mode <code>madvise</code>, une région <code>mmap</code> sans <code>MADV_HUGEPAGE</code> ne recevra pas de THP.</li>
+<li><code>nr_hugepages</code> et <code>ls /sys/kernel/mm/hugepages/</code> : taille du pool et tailles supportées (<code>hugepages-2048kB</code>, éventuellement <code>hugepages-1048576kB</code>). Pour répartir par nœud, écris sous <code>/sys/devices/system/node/nodeN/hugepages/</code>.</li>
+<li><code>grep -i huge /sys/devices/system/node/node*/meminfo</code> : pages du pool et pages libres <strong>par nœud</strong>. À vérifier en priorité quand un <code>mmap</code> HugeTLB échoue alors que <code>HugePages_Free</code> global est non nul : le nœud cible peut être vide.</li>
+<li><code>/proc/vmstat</code> : <code>thp_fault_alloc</code> (THP créées sur défaut), <code>thp_collapse_alloc</code> (repliées par <code>khugepaged</code>), <code>compact_stall</code> (blocages de compaction), <code>pgfault</code> et <code>pgmajfault</code> (tous les défauts). Un <code>compact_stall</code> qui grimpe pendant la charge est le signal d'une latence de compaction à investiguer.</li>
+</ul>
+<h3 id="lire-la-pagination-dun-processus">Lire la pagination d'un processus</h3>
+<pre><code class="language-bash">grep -E 'Vm|Hugetlb|Rss|AnonHuge' /proc/&lt;pid&gt;/smaps_rollup
+grep -i -A2 'AnonHugePages' /proc/&lt;pid&gt;/smaps_rollup
+</code></pre>
+<p><code>VmRSS</code> est la mémoire résidente, <code>HugetlbPages</code> la part mappée dans le pool HugeTLB, <code>AnonHugePages</code> la part THP. Compare <strong>en Kio</strong> : 512 Mo de THP représentent environ <strong>524 288 Ko</strong> d'<code>AnonHugePages</code>, pas 512. Lis <code>smaps_rollup</code> <strong>pendant</strong> que le processus tient le mapping (ajoute un <code>sleep</code> dans une copie de test) : après le <code>munmap</code>, il n'y a plus rien à voir.</p>
+<h3 id="compteurs-perf-de-tlb">Compteurs <code>perf</code> de TLB</h3>
+<pre><code class="language-bash">perf stat -e dTLB-loads,dTLB-load-misses,DTLB_LOAD_MISSES.WALK_PENDING,\
+dtlb_load_misses.walk_completed,dtlb_load_misses.miss_causes_a_walk \
+taskset -c 4 ./bench
+perf list | grep -i -E 'tlb|walk|page' | head -40
+</code></pre>
+<ul>
+<li><code>dTLB-loads</code> / <code>dTLB-load-misses</code> : chargements ayant interrogé le TLB / manqué le TLB. Selon le CPU, le compteur couvre le L1 dTLB ou tout le chemin : vérifie <code>perf list</code>.</li>
+<li><code>DTLB_LOAD_MISSES.WALK_PENDING</code> : cycles passés en page walk ; <code>dtlb_load_misses.walk_completed</code> : nombre de walks terminés. Ce sont les compteurs qui relient directement le miss au <strong>coût en cycles</strong>. Les noms et la casse varient selon Intel, AMD et la génération ; certains renvoient <code>&lt;not supported&gt;</code> en VM.</li>
+<li><code>dtlb_load_misses.miss_causes_a_walk</code> : misses ayant déclenché un vrai walk, par opposition à un hit dans un paging-structure cache.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Pièges de mesure</strong> : un <code>perf stat</code> avec trop d'événements <strong>multiplexe</strong> les compteurs (colonne <code>%</code> dans la sortie) : seuls les compteurs actifs pendant tout le run sont exacts. Fais tourner le programme assez longtemps, fixe le buffer et le motif, épingle le thread, alterne les runs. Et surtout : mesure <strong>le même parcours aléatoire</strong> avec et sans <code>MADV_HUGEPAGE</code> ou HugeTLB, jamais un balayage séquentiel.</p>
+</blockquote>
+<hr>
+<h2 id="47-tp-3--tlb--4-kio-2-mio-et-1-go">4.7 TP 3 — TLB : 4 Kio, 2 Mio et 1 Go</h2>
+<p><strong>Objectif</strong> : mesurer l'effet des pages géantes sur un parcours aléatoire, puis vérifier la répartition NUMA. Étape 1 : ligne de base en 4 Kio. Étape 2 : THP, même binaire, même parcours, en vérifiant la promotion dans <code>smaps_rollup</code>. Étape 3 : pool HugeTLB explicite pour séparer le gain de traduction du coût de gestion. Étape 4 : localité NUMA — une grande page distante reste distante.</p>
+<p>Vérifie d'abord le support matériel et logiciel :</p>
+<pre><code class="language-bash">lscpu | grep -i -E 'la57|pdpe1gb'
+grep -o -E 'pdpe1gb|pse|pcid' /proc/cpuinfo | sort -u
+cat /proc/meminfo | grep -i huge
+</code></pre>
+<h3 id="programme-complet--cycle-de-permutation-sur-64-mo-à-512-mo">Programme complet : cycle de permutation sur 64 Mo à 512 Mo</h3>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;x86intrin.h&gt;
+typedef struct { size_t next; uint64_t pad[7]; } Entry;   /* 8 + 7*8 = 64 octets */
+static uint64_t next_rand(uint64_t *s) {
+    *s = *s * 6364136223846793005ULL + 1;   /* générateur congruentiel */
+    return *s &gt;&gt; 33;
+}
+int main(int argc, char **argv) {
+    size_t mb = argc &gt; 1 ? strtoul(argv[1], NULL, 10) : 64;
+    int thp = argc &gt; 2 &amp;&amp; argv[2][0] == 't';
+    size_t bytes = mb &lt;&lt; 20, n = bytes / sizeof(Entry);
+    Entry *mem = mmap(NULL, n * sizeof(Entry), PROT_READ | PROT_WRITE,
+                      MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (mem == MAP_FAILED) { perror(&quot;mmap&quot;); return 1; }
+    if (thp &amp;&amp; madvise(mem, n * sizeof(Entry), MADV_HUGEPAGE) != 0)
+        perror(&quot;madvise&quot;);
+    size_t *order = malloc(n * sizeof(*order));
+    for (size_t i = 0; i &lt; n; i++) order[i] = i;
+    uint64_t seed = 42;
+    for (size_t i = n - 1; i &gt; 0; i--) {                 /* Fisher-Yates reproductible */
+        size_t j = next_rand(&amp;seed) % (i + 1);
+        size_t tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    }
+    for (size_t i = 0; i &lt; n; i++)                        /* un seul cycle, accès dépendants */
+        mem[order[i]].next = order[(i + 1) % n];
+    for (size_t i = 0; i &lt; n; i += 64) (void)mem[order[i]].next;  /* pré-touch : 1 entrée par page */
+    size_t idx = order[0];
+    uint64_t acc = 0;
+    const uint64_t steps = 20000000ULL;
+    unsigned aux;
+    uint64_t t0 = __rdtscp(&amp;aux);
+    for (uint64_t i = 0; i &lt; steps; i++) { idx = mem[idx].next; acc += idx; }
+    uint64_t t1 = __rdtscp(&amp;aux);
+    printf(&quot;taille=%zu Mo mode=%s cycles/acces=%.2f checksum=%llu\n&quot;,
+           mb, thp ? &quot;thp&quot; : &quot;4k&quot;, (double)(t1 - t0) / (double)steps,
+           (unsigned long long)acc);
+    munmap(mem, n * sizeof(Entry));
+    free(order);
+    return 0;
+}
+</code></pre>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/tlb_bench /tmp/tlb_bench.c
+for mb in 8 64 512; do
+  /tmp/tlb_bench &quot;$mb&quot;
+  /tmp/tlb_bench &quot;$mb&quot; thp
+done
+perf stat -e cycles,instructions,dTLB-loads,dTLB-load-misses,LLC-load-misses \
+  taskset -c 2 /tmp/tlb_bench 512
+</code></pre>
+<h3 id="lecture-pas-à-pas-du-programme">Lecture pas à pas du programme</h3>
+<ul>
+<li><code>struct Entry { size_t next; uint64_t pad[7]; }</code> : chaque entrée fait <strong>64 octets</strong>, soit exactement une ligne de cache. Chaque saut du cycle touche donc une ligne et potentiellement une page distincte. Sans ce padding, plusieurs <code>next</code> tiendraient dans la même ligne et on mesurerait surtout le cache, pas la pagination.</li>
+<li><code>n = bytes / sizeof(Entry)</code> : pour 512 Mo, <code>n ≈ 8,4 millions</code> d'entrées, soit <strong>131 072 pages</strong> de 4 Kio.</li>
+<li><code>mmap(... MAP_PRIVATE | MAP_ANONYMOUS ...)</code> : réserve l'espace virtuel sans choisir les pages physiques ; elles seront matérialisées au premier toucher.</li>
+<li><code>madvise(mem, ..., MADV_HUGEPAGE)</code> : demande THP pour cette région si le mode global le permet. L'appel peut réussir <strong>sans</strong> qu'aucune page de 2 Mio ne soit allouée : la vérification se fait dans <code>smaps_rollup</code>, pas via le code de retour.</li>
+<li><code>order</code> et la boucle de Fisher-Yates (graine fixe <code>42</code>) : construisent une permutation reproductible, indispensable pour comparer <code>4k</code> et <code>thp</code> sur <strong>le même parcours</strong>.</li>
+<li><code>mem[order[i]].next = order[(i + 1) % n]</code> : transforme la permutation en un <strong>cycle unique</strong> ; chaque entrée est visitée une fois par tour, sans pointeur nul.</li>
+<li><code>for (i = 0; i &lt; n; i += 64) ...</code> : pré-touche une entrée tous les 64 éléments, soit une par page de 4 Kio. Les pages deviennent résidentes ; sans cela, la boucle chronométrée mesurerait des défauts de page.</li>
+<li><code>idx = mem[idx].next; acc += idx;</code> : <strong>dépendance de chargement</strong>. Le CPU ne peut pas demander le saut suivant avant d'avoir reçu <code>idx</code>, donc les latences s'additionnent au lieu d'être recouvertes. <code>acc</code> empêche le compilateur de supprimer la chaîne.</li>
+<li><code>__rdtscp(&amp;aux)</code> : lit le compteur de cycles et sérialise les accès. Si la fréquence varie, convertis avec la fréquence réelle (module 7) ou compare des <strong>rapports de cycles</strong> entre modes.</li>
+<li><code>printf(... cycles/acces=%.2f ...)</code> : le chiffre utile est <code>(t1 - t0) / steps</code>. Un écart de <strong>2 à 3× sur 512 Mo</strong> est typique entre 4 Kio et THP, selon CPU, TLB et mode THP. Si le résultat est identique à 8 et 512 Mo, suspecte un buffer qui tient en cache, un THP non appliqué ou une boucle optimisée.</li>
+</ul>
+<h3 id="lecture-pas-à-pas-des-commandes-et-des-étapes">Lecture pas à pas des commandes et des étapes</h3>
+<ul>
+<li>La boucle <code>for mb in 8 64 512</code> exécute le même binaire en <code>4k</code> puis <code>thp</code> pour chaque taille : 8 Mo tient en partie dans les caches et le TLB, 64 Mo dépasse la LLC et le TLB, 512 Mo est franchement en DRAM. Ces trois points montrent la <strong>transition de régime</strong>.</li>
+<li><code>perf stat ... taskset -c 2</code> épingle le programme pour éviter les migrations. <code>dTLB-load-misses</code> doit <strong>baisser</strong> en mode THP sur un grand buffer ; <code>LLC-load-misses</code> dépend surtout du motif et de la taille, pas de la taille de page : c'est ce qui permet de séparer l'effet TLB de l'effet cache. Si <code>perf</code> affiche <code>&lt;not supported&gt;</code>, change d'événement ou utilise un compteur de repli.</li>
+</ul>
+<p><strong>Étape 3 — Pool HugeTLB explicite (machine de test uniquement)</strong> :</p>
+<blockquote>
+<p>⚠️ <strong>Commande système sensible</strong> : réserver un pool retire de la RAM au reste du système. Vérifie <code>MemAvailable</code> avant, ne dépasse pas ce que tu peux perdre, et libère le pool après l'expérience.
+</p>
+</blockquote>
+<pre><code class="language-bash">echo 512 | sudo tee /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages
+grep -i huge /proc/meminfo
+# ... expérience avec mmap(..., MAP_HUGETLB | MAP_HUGE_2MB, -1, 0) ...
+echo 0 | sudo tee /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages   # rollback</code></pre>
+<ul>
+<li><code>echo 512</code> demande <strong>512 pages de 2 Mio, soit 1 Gio de RAM</strong> en blocs physiques contigus. Le pool peut être <strong>partiellement satisfait</strong> si la mémoire est fragmentée : relis <code>HugePages_Total</code>, il peut être inférieur à 512. <code>HugePages_Free</code> indique ce qui reste pour tes <code>mmap</code>.</li>
+<li>Avec plusieurs nœuds, écris plutôt dans <code>/sys/devices/system/node/nodeN/hugepages/hugepages-2048kB/nr_hugepages</code> pour cibler un nœud, puis vérifie avec <code>grep -i huge /sys/devices/system/node/node*/meminfo</code>.</li>
+<li>Un pool plein peut faire échouer les allocations ordinaires du reste du système : garde-le dimensionné et <strong>remets-le à 0</strong> après le TP (rollback). Vérifie ensuite <code>HugePages_Total</code> dans <code>/proc/meminfo</code>.</li>
+<li>Adapte le programme avec <code>MAP_HUGETLB | MAP_HUGE_2MB</code>, puis <code>MAP_POPULATE</code> ou un toucher explicite avant la mesure. Contrôle <code>HugetlbPages</code> dans <code>smaps_rollup</code>.</li>
+</ul>
+<p><strong>Étape 4 — NUMA</strong> : lance le programme avec <code>numactl --membind=0 --cpunodebind=0</code>, puis <code>--membind=1 --cpunodebind=0</code> (accès distant), et compare latence, <code>numastat -m</code> et <code>grep -H hugepages /sys/devices/system/node/node*/meminfo</code>. Pour des pages de 1 Go, vérifie <code>pdpe1gb</code> et le répertoire <code>hugepages-1048576kB</code>.</p>
+<blockquote>
+<p>✅ <strong>À retenir</strong> : en 4 Kio, la latence par accès augmente fortement avec la taille (TLB et cache) et les <code>dTLB-load-misses</code> explosent ; en 2 Mio, la latence est plus basse et plus stable sur les grandes régions ; en 1 Go, pour de très gros buffers, la pagination disparaît pratiquement. En accès distant, ajoute la pénalité inter-socket.</p>
+</blockquote>
+<h3 id="dépannage-du-tp">Dépannage du TP</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aucune huge page allouée</td>
+<td><code>nr_hugepages</code> à 0, fragmentation, pool épuisé</td>
+<td>réserver au boot, augmenter le pool, vérifier <code>HugePages_Free</code> et <code>nr_overcommit_hugepages</code></td>
+</tr>
+<tr>
+<td>THP non utilisé</td>
+<td>mode <code>never</code>, région non alignée, <code>MADV_HUGEPAGE</code> absent</td>
+<td>vérifier <code>enabled</code>, aligner, <code>madvise</code>, ou passer à HugeTLB</td>
+</tr>
+<tr>
+<td><code>mmap</code> hugetlb échoue (<code>ENOMEM</code>)</td>
+<td>pool vide, taille non multiple de 2 Mio, nœud sans pages</td>
+<td>vérifier le pool/overcommit, la taille, les pages par nœud</td>
+</tr>
+<tr>
+<td>Pics de latence pendant la mesure</td>
+<td>compaction, <code>khugepaged</code>, IRQ, migration</td>
+<td>pré-toucher, <code>MADV_COLLAPSE</code> ou pool explicite, isoler (module 6)</td>
+</tr>
+<tr>
+<td>TLB non concluant</td>
+<td>buffer trop petit ou trop grand, accès séquentiel</td>
+<td>utiliser un parcours aléatoire couvrant beaucoup plus de pages que le TLB</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="48-les-pièges-du-module-4">4.8 Les pièges du module 4</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piège</th>
+<th>Réalité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« Une page géante accélère tout »</td>
+<td>elle réduit surtout les TLB misses et les page walks ; elle ne remplace ni pré-touch, ni <code>mlock</code>, ni placement NUMA</td>
+</tr>
+<tr>
+<td>« <code>MADV_HUGEPAGE</code> = pages de 2 Mio garanties »</td>
+<td>la promotion peut échouer ou être différée ; la preuve est dans <code>smaps_rollup</code></td>
+</tr>
+<tr>
+<td>« THP et HugeTLB, c'est pareil »</td>
+<td>THP est automatique mais variable (compaction, <code>khugepaged</code>) ; HugeTLB est prévisible mais statique et à dimensionner</td>
+</tr>
+<tr>
+<td>« Une page de 1 Go se demande à la légère »</td>
+<td>il faut <code>pdpe1gb</code>, <code>CONFIG_HUGETLB_PAGE</code>, 1 Go contigu et un pool dédié</td>
+</tr>
+<tr>
+<td>« Un benchmark séquentiel valide le TLB »</td>
+<td>le préfetcheur de TLB flatte le séquentiel ; il faut un parcours aléatoire</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</h2>
+<p><strong>1.</strong> Pourquoi un TLB miss sur un gros parcours aléatoire coûte-t-il plus qu'un simple accès cache manqué ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce qu'avant de charger la donnée, le CPU doit d'abord obtenir sa traduction en parcourant les niveaux de tables de pages. Si ces tables ne sont pas en cache, chaque niveau est une lecture mémoire <strong>dépendante</strong> de la précédente (400 ns pour 4 niveaux à 100 ns), et cette série s'ajoute <strong>en série</strong> à la lecture de la donnée elle-même (500 ns, ≈ 1 500 cycles à 3 GHz). S'ajoute aussi le fait qu'un accès aléatoire ne bénéficie ni du préfetcheur de TLB ni du préfetcheur de cache.</p>
+</details>
+<p><strong>2.</strong> Qu'est-ce qu'un TLB shootdown, et comment un système HFT peut-il en provoquer involontairement ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>C'est l'invalidation d'une traduction sur <strong>tous les cœurs</strong> qui partagent le même espace mémoire, via des IPI, lorsqu'une table de pages est modifiée. Un HFT en provoque sans le vouloir par des <code>munmap</code>, <code>mprotect</code>, <code>mremap</code>, <code>madvise(MADV_DONTNEED)</code>, un <code>fork</code>, ou des cycles d'allocation/libération qui franchissent le seuil <code>mmap</code>/<code>munmap</code> de l'allocateur. Remède : pré-mapper, pools persistants, aucun changement de mapping sur le hot path.</p>
+</details>
+<p><strong>3.</strong> Quelle est la différence pratique entre THP et HugeTLB en termes de latence et de prévisibilité ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>THP est automatique et transparent, mais dépend de la fragmentation, de la compaction synchrone et de <code>khugepaged</code> : il peut créer des pauses et de la variabilité. HugeTLB utilise un pool pré-réservé : un <code>mmap</code> réussit ou échoue immédiatement, sans compaction, et le placement NUMA est contrôlable ; en revanche, le pool est statique, à dimensionner et à surveiller (épuisement, pages par nœud, overcommit).</p>
+</details>
+<p><strong>4.</strong> Pourquoi une page géante allouée sur le mauvais nœud NUMA peut-elle être contre-productive ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Parce que la taille de page ne change pas la distance NUMA : un accès distant sur une page de 2 Mio reste distant (et coûte plus cher qu'une petite page locale). En plus, la page géante est une granularité grossière : on risque de monopoliser de la mémoire distante et de payer la pénalité sur un volume encore plus grand. Il faut répartir le pool par nœud et allouer/toucher localement.</p>
+</details>
+<p><strong>5.</strong> Que fait <code>MADV_COLLAPSE</code>, et pourquoi ne faut-il pas l'appeler sur le chemin critique ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>Il demande au noyau de replier <strong>immédiatement</strong> une région en huge page, de façon synchrone, au lieu d'attendre <code>khugepaged</code>. Cela peut coûter cher (copie des pages, compaction) et bloquer l'appelant : à réserver au démarrage ou à une phase de maintenance, pour « chauffer » les pages géantes avant la charge.</p>
+</details>
+<p><strong>6.</strong> Comment vérifier qu'une région utilise réellement des pages géantes, et quel piège de lecture faut-il éviter ?</p>
+<details class="answer"><summary>Voir la réponse</summary>
+<p>On lit <code>smaps_rollup</code> du processus <strong>pendant</strong> que le mapping existe : <code>AnonHugePages</code> pour les THP, <code>HugetlbPages</code> pour le pool HugeTLB ; on recoupe avec <code>/proc/meminfo</code>, <code>/proc/vmstat</code> (<code>thp_fault_alloc</code>, <code>thp_collapse_alloc</code>) et les compteurs <code>perf</code> de TLB. Piège : les valeurs sont en <strong>Kio</strong> (512 Mo de THP ≈ 524 288 Ko, pas 512), et <code>smaps_rollup</code> après <code>munmap</code> ne montre plus rien ; le code de retour de <code>madvise</code> ne prouve pas non plus la promotion.</p>
+</details>
+<hr>
+<h2 id="-synthèse">✅ Synthèse</h2>
+<ul>
+<li>La traduction virtuel → physique traverse <strong>4 niveaux</strong> sur x86-64 (PML4, PUD, PMD, PTE), <strong>5</strong> avec LA57 ; chaque niveau est une table de 512 entrées de 8 octets = 4 Kio, et un walk coûte 4 lectures <strong>dépendantes</strong>.</li>
+<li>Le <strong>TLB</strong> est le cache des traductions : L1 dTLB (quelques dizaines d'entrées) et STLB (~1 500 à 2 000 entrées). Sa <strong>portée</strong> vaut <code>entrées × taille de page</code> : ≈ 8 Mo en 4 Kio, ≈ 4 Go en 2 Mio, plusieurs To en 1 Go.</li>
+<li>Un <strong>TLB miss</strong> ajoute un page walk en série (quelques dizaines de cycles si les tables sont chaudes, plusieurs centaines en DRAM) : c'est un étage de latence qui se cumule avec le cache miss.</li>
+<li>Un <strong>TLB shootdown</strong> envoie des IPI aux cœurs qui partagent le <code>mm</code> (<code>munmap</code>, <code>mprotect</code>, <code>mremap</code>, <code>madvise</code>, <code>fork</code>) : quelques centaines de ns à quelques µs de latence. <strong>PCID/INVPCID</strong> limitent les vidages lors des changements de contexte.</li>
+<li><strong>THP</strong> (2 Mio, modes <code>always</code>/<code>madvise</code>/<code>never</code>) est automatique mais variable (compaction, <code>khugepaged</code>) ; <strong>HugeTLB</strong> (2 Mio ou 1 Go, pool <code>nr_hugepages</code>, <code>MAP_HUGETLB</code>) est prévisible mais statique, à répartir <strong>par nœud NUMA</strong>.</li>
+<li><strong><code>MADV_COLLAPSE</code></strong> replie immédiatement mais de façon synchrone : au démarrage, pas sur le hot path. Les pages de <strong>1 Go</strong> exigent <code>pdpe1gb</code> et 1 Go contigu.</li>
+<li><strong>Pré-réserve, pré-touche, <code>mlock</code>e</strong>, évite les changements de mapping et les cycles allocation/libération sur le hot path ; un <code>fork</code> après démarrage est un piège.</li>
+<li><strong>Mesure</strong> avec <code>perf</code> (<code>dTLB-loads</code>, <code>dTLB-load-misses</code>, <code>DTLB_LOAD_MISSES.WALK_PENDING</code>, <code>walk_completed</code>), <code>smaps_rollup</code> (<code>AnonHugePages</code>, <code>HugetlbPages</code>), <code>/proc/meminfo</code>, <code>/proc/vmstat</code> et un <strong>parcours aléatoire</strong> de 8, 64 et 512 Mo. Les noms de compteurs et les tailles de TLB varient selon le CPU : vérifie sur ta machine.</li>
+</ul>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="04-module-3-caches.html"><small>Chapitre précédent</small>← Module 3 — Caches et localité</a><a class="next" href="06-module-5-numa.html"><small>Chapitre suivant</small>Module 5 — NUMA, allocation et politiques mémoire →</a></nav>
+  </main>
+  <p class="print-hint"><strong>CPU &amp; HFT — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script src="../../assets/mermaid.min.js?v=581ed7d74b"></script>
+</body>
+</html>

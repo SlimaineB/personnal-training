@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Module 3 — Allocateurs, fragmentation, THP et hugetlbfs — Formation pédagogique Mémoire Linux &amp; cgroups</title>
+<meta name="description" content="Module 3 — Allocateurs, fragmentation, THP et hugetlbfs (Mémoire Linux &amp; cgroups) : Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/04-module-3-allocateurs-fragmentation.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Module 3 — Allocateurs, fragmentation, THP et hugetlbfs — Formation pédagogique Mémoire Linux &amp; cgroups">
+<meta property="og:description" content="Module 3 — Allocateurs, fragmentation, THP et hugetlbfs (Mémoire Linux &amp; cgroups) : Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/04-module-3-allocateurs-fragmentation.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Module 3 — Allocateurs, fragmentation, THP et hugetlbfs — Formation pédagogique Mémoire Linux &amp; cgroups">
+<meta name="twitter:description" content="Module 3 — Allocateurs, fragmentation, THP et hugetlbfs (Mémoire Linux &amp; cgroups) : Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 — Allocateurs, fragmentation, THP et hugetlbfs — Formation pédagogique Mémoire Linux & cgroups", "description": "Module 3 — Allocateurs, fragmentation, THP et hugetlbfs (Mémoire Linux & cgroups) : Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap…", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/04-module-3-allocateurs-fragmentation.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/04-module-3-allocateurs-fragmentation.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Mémoire Linux & cgroups", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}, {"@type": "ListItem", "position": 3, "name": "Formation pédagogique", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/"}, {"@type": "ListItem", "position": 4, "name": "Module 3 — Allocateurs, fragmentation, THP et hugetlbfs", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/04-module-3-allocateurs-fragmentation.html"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Mémoire Linux &amp; cgroups <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-sécurité">⚠️ Avertissement sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Les bases indispensables de la mémoire Linux</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lhôtel-et-les-chambres">🏠 L&#x27;analogie du prof : l&#x27;hôtel et les chambres</a></li>
+<li><a href="01-preliminaires.html#p1-ce-que-lon-compte--bits-octets-kio-mio-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio, Gio</a></li>
+<li><a href="01-preliminaires.html#p2-adresse-virtuelle-adresse-physique-et-bus-mémoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
+<li><a href="01-preliminaires.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
+<li><a href="01-preliminaires.html#p4-tables-de-pages-et-hiérarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
+<li><a href="01-preliminaires.html#p5-page-fault--mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
+<li><a href="01-preliminaires.html#p6-types-de-pages--anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
+<li><a href="01-preliminaires.html#p7-processus-threads-espace-dadressage-et-frontière-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
+<li><a href="01-preliminaires.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
+<li><a href="01-preliminaires.html#p9-comptabilité--rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
+<li><a href="01-preliminaires.html#p10-cgroup-v2-et-les-quatre-sources-de-vérité">P.10 cgroup v2 et les quatre sources de vérité</a></li>
+<li><a href="01-preliminaires.html#-auto-évaluation-du-chapitre-0">🧠 Auto-évaluation du chapitre 0</a></li>
+<li><a href="01-preliminaires.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-modele-memoire.html">Module 1 — Modèle mémoire Linux et comptabilité</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-modele-memoire.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-modele-memoire.html#-lanalogie-du-prof--la-chambre-dhôtel-partagée">🏨 L&#x27;analogie du prof : la chambre d&#x27;hôtel partagée</a></li>
+<li><a href="02-module-1-modele-memoire.html#11-de-ladresse-virtuelle-à-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
+<li><a href="02-module-1-modele-memoire.html#12-lire-la-mémoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
+<li><a href="02-module-1-modele-memoire.html#13-vue-système--procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
+<li><a href="02-module-1-modele-memoire.html#14-tp-1--mesurer-et-attribuer-la-mémoire-dun-processus">1.4 TP 1 — Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
+<li><a href="02-module-1-modele-memoire.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="02-module-1-modele-memoire.html#-les-pièges-du-module-1">⚠️ Les pièges du module 1</a></li>
+<li><a href="02-module-1-modele-memoire.html#-ce-que-tu-sais-faire-à-la-fin-du-module-1">✅ Ce que tu sais faire à la fin du module 1</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-page-cache-mmap.html">Module 2 — Page cache, mmap, writeback et swap</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-page-cache-mmap.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-lanalogie-du-prof--le-bureau-et-la-bibliothèque">📚 L&#x27;analogie du prof : le bureau et la bibliothèque</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#24-tp-2--mmap-page-cache-madvise-et-pression">2.4 TP 2 — mmap, page cache, madvise et pression</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-ce-que-tu-sais-faire-à-la-fin-du-module-2">✅ Ce que tu sais faire à la fin du module 2</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 3 — Allocateurs, fragmentation, THP et hugetlbfs</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-placard-et-les-valises">🧺 L&#x27;analogie du prof : le placard et les valises</a></li>
+<li><a href="#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
+<li><a href="#32-fragmentation--trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
+<li><a href="#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
+<li><a href="#34-tp-3--fragmentation-thp-et-hugetlbfs">3.4 TP 3 — Fragmentation, THP et hugetlbfs</a></li>
+<li><a href="#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="#-les-pièges-du-module-3">⚠️ Les pièges du module 3</a></li>
+<li><a href="#-ce-que-tu-sais-faire-à-la-fin-du-module-3">✅ Ce que tu sais faire à la fin du module 3</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-cgroups-v2.html">Module 4 — cgroups v2 : architecture, délégation et contrôleurs</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-cgroups-v2.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-lanalogie-du-prof--lentreprise-et-ses-budgets">🏢 L&#x27;analogie du prof : l&#x27;entreprise et ses budgets</a></li>
+<li><a href="05-module-4-cgroups-v2.html#41-hiérarchie-et-contrôleurs">4.1 Hiérarchie et contrôleurs</a></li>
+<li><a href="05-module-4-cgroups-v2.html#42-le-contrôleur-mémoire--fichiers-et-sémantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
+<li><a href="05-module-4-cgroups-v2.html#43-délégation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
+<li><a href="05-module-4-cgroups-v2.html#44-tp-4--créer-déléguer-et-limiter-un-cgroup-v2">4.4 TP 4 — Créer, déléguer et limiter un cgroup v2</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-les-pièges-du-module-4">⚠️ Les pièges du module 4</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-ce-que-tu-sais-faire-à-la-fin-du-module-4">✅ Ce que tu sais faire à la fin du module 4</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-limites-reclaim-oom.html">Module 5 — Limites mémoire, reclaim, pression et OOM</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-limites-reclaim-oom.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-lanalogie-du-prof--le-réservoir-les-vannes-et-le-trop-plein">🚰 L&#x27;analogie du prof : le réservoir, les vannes et le trop-plein</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#51-ce-que-fait-le-noyau-quand-la-mémoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#52-limites-de-cgroup--sémantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#53-pression--psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#54-oom--qui-est-tué-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#55-tp-5--pression-et-oom-dans-un-cgroup">5.5 TP 5 — Pression et OOM dans un cgroup</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-les-pièges-du-module-5">⚠️ Les pièges du module 5</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-ce-que-tu-sais-faire-à-la-fin-du-module-5">✅ Ce que tu sais faire à la fin du module 5</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-partage-secrets.html">Module 6 — Mémoire partagée, tmpfs, shmem et secrets</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-partage-secrets.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-partage-secrets.html#-lanalogie-du-prof--le-tableau-blanc-partagé">🤝 L&#x27;analogie du prof : le tableau blanc partagé</a></li>
+<li><a href="07-module-6-partage-secrets.html#61-mémoire-partagée--les-mécanismes">6.1 Mémoire partagée : les mécanismes</a></li>
+<li><a href="07-module-6-partage-secrets.html#63-secrets-en-mémoire--menaces-et-défenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
+<li><a href="07-module-6-partage-secrets.html#64-ksm-pages-zéro-et-déduplication">6.4 KSM, pages zéro et déduplication</a></li>
+<li><a href="07-module-6-partage-secrets.html#65-atelier-pratique--segment-partagé-et-inspection">6.5 Atelier pratique — segment partagé et inspection</a></li>
+<li><a href="07-module-6-partage-secrets.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="07-module-6-partage-secrets.html#-les-pièges-du-module-6">⚠️ Les pièges du module 6</a></li>
+<li><a href="07-module-6-partage-secrets.html#-ce-que-tu-sais-faire-à-la-fin-du-module-6">✅ Ce que tu sais faire à la fin du module 6</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-conteneurs-kubernetes.html">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-conteneurs-kubernetes.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-lanalogie-du-prof--limmeuble-et-le-bureau-de-logement">☸️ L&#x27;analogie du prof : l&#x27;immeuble et le bureau de logement</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#71-de-la-requête-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#73-isolation-multi-tenant-et-pièges">7.3 Isolation multi-tenant et pièges</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#74-exercice-de-dimensionnement-et-de-saturation">7.4 Exercice de dimensionnement et de saturation</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-les-pièges-du-module-7">⚠️ Les pièges du module 7</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-ce-que-tu-sais-faire-à-la-fin-du-module-7">✅ Ce que tu sais faire à la fin du module 7</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-dimensionner-auditer.html">Module 8 — Dimensionner, exploiter, sécuriser et auditer</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-dimensionner-auditer.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-lanalogie-du-prof--larchitecte-et-le-gardien-de-limmeuble">🏗️ L&#x27;analogie du prof : l&#x27;architecte et le gardien de l&#x27;immeuble</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#81-construire-un-budget-mémoire">8.1 Construire un budget mémoire</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#82-alertes-supervision-et-capacity-planning">8.2 Alertes, supervision et capacity planning</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#83-exploitation-incidents-et-sécurité-mémoire">8.3 Exploitation, incidents et sécurité mémoire</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#84-tp-6--audit-mémoire-et-dimensionnement-multi-tenant">8.4 TP 6 — Audit mémoire et dimensionnement multi-tenant</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-les-pièges-du-module-8">⚠️ Les pièges du module 8</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-ce-que-tu-sais-faire-à-la-fin-du-module-8">✅ Ce que tu sais faire à la fin du module 8</a></li>
+</ul>
+</li>
+<li><a href="10-examen-final.html">Examen final — Mémoire Linux, cgroups et Kubernetes</a>
+<ul class="toc-sub">
+<li><a href="10-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="10-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="10-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="10-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="10-examen-final.html#grille-dévaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="10-examen-final.html#-auto-contrôle-avant-de-rendre">✅ Auto-contrôle avant de rendre</a></li>
+<li><a href="10-examen-final.html#-pour-réviser">📚 Pour réviser</a></li>
+</ul>
+</li>
+<li><a href="11-annexes.html">Annexes — Glossaire, checklists, formulaire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="11-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="11-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="11-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="11-annexes.html#annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</a></li>
+<li><a href="11-annexes.html#annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</a></li>
+<li><a href="11-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 3 — Allocateurs, fragmentation, THP et hugetlbfs</span></p>
+<h1 id="module-3--allocateurs-fragmentation-thp-et-hugetlbfs">Module 3 — Allocateurs, fragmentation, THP et hugetlbfs</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--le-placard-et-les-valises">🧺 L&#x27;analogie du prof : le placard et les valises</a></li>
+<li><a href="#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
+<li><a href="#32-fragmentation--trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
+<li><a href="#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
+<li><a href="#34-tp-3--fragmentation-thp-et-hugetlbfs">3.4 TP 3 — Fragmentation, THP et hugetlbfs</a></li>
+<li><a href="#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="#-les-pièges-du-module-3">⚠️ Les pièges du module 3</a></li>
+<li><a href="#-ce-que-tu-sais-faire-à-la-fin-du-module-3">✅ Ce que tu sais faire à la fin du module 3</a></li></ul></details>
+<blockquote>
+<p><a href="03-module-2-page-cache-mmap.html">← Module 2</a> · <a href="index.html">Index</a> · <a href="05-module-4-cgroups-v2.html">Module 4 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu vas apprendre pourquoi un programme qui a <strong>libéré</strong> de la mémoire affiche encore un RSS élevé, pourquoi <code>malloc</code> n'est pas un appel système, et pourquoi le noyau peut refuser une page de 2 Mio alors que <code>MemAvailable</code> affiche plusieurs gibioctets. Au menu : arènes glibc, rétention, trois formes de fragmentation, <code>buddyinfo</code>, THP, hugetlbfs et compaction.</p>
+<p><strong>Durée</strong> : 4 h · <strong>TP associé</strong> : TP 3 (fragmentation, THP, hugetlbfs).</p>
+<hr>
+<h2 id="-lanalogie-du-prof--le-placard-et-les-valises">🧺 L'analogie du prof : le placard et les valises</h2>
+<p>Tu ranges des affaires dans un <strong>placard</strong> (la RAM) :</p>
+<ul>
+<li>L'<strong>allocation interne</strong> : chaque boîte a une taille standard (32, 64, 128 litres…). Une chaussette dans une boîte de 32 litres laisse 31,9 litres vides. C'est la <strong>fragmentation interne</strong>.</li>
+<li>L'<strong>allocation externe</strong> : il reste 100 litres dans le placard, mais répartis en 25 trous de 4 litres. Tu ne peux pas y mettre une valise de 20 litres. C'est la <strong>fragmentation externe</strong> (dans l'allocateur utilisateur ou dans les arènes).</li>
+<li>La <strong>fragmentation physique</strong> : le noyau, lui, a besoin de <strong>plages contiguës</strong> de 2 Mio pour une THP ou une hugetlb. Même s'il reste 3 Gio libres dans le buddy, s'ils sont éparpillés en pages de 4 Kio, il n'y a pas de bloc de 2 Mio contigu. Le noyau tente alors de <strong>déménager</strong> des pages mobiles pour fabriquer un bloc : c'est la <strong>compaction</strong>.</li>
+</ul>
+<p>Le demenageur (l'allocateur) peut aussi <strong>garder des cartons vides</strong> dans l'entrée parce qu'il pense qu'il en aura besoin bientôt : c'est la mémoire <strong>retenue</strong> par l'allocateur (RSS haut alors que l'application a libéré).</p>
+<hr>
+<h2 id="31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d'une allocation en espace utilisateur</h2>
+<p><code>malloc(size)</code> dans glibc <strong>ne fait pas toujours un appel système</strong>. Il sert la demande depuis un cache ou une arène, et n'agrandit le tas ou ne mappe la mémoire que quand c'est nécessaire.</p>
+<h3 id="trois-malloc-très-différents">Trois <code>malloc</code> très différents</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Demande</th>
+<th>Chemin typique</th>
+<th>Ce qui est réellement consommé</th>
+<th>Après <code>free()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>malloc(24)</code></td>
+<td>chunk dans le tas (<code>brk</code>) ou le <code>tcache</code> du thread</td>
+<td>chunk minimal d'environ 32 octets (en-tête + alignement) ; plusieurs tiennent dans une page de 4 Kio</td>
+<td>le bloc reste dans le <code>tcache</code>/les bins ; la page reste mappée et souvent résidente</td>
+</tr>
+<tr>
+<td><code>malloc(4096)</code></td>
+<td>chunk dans le tas ou une arène secondaire ; seuil <code>M_MMAP_THRESHOLD</code> (souvent 128 Kio) non atteint</td>
+<td>≈ 4 Kio + en-tête, arrondis ; résidente au premier <code>memset</code></td>
+<td>recyclé pour une demande future ; le RSS ne baisse pas forcément</td>
+</tr>
+<tr>
+<td><code>malloc(4 Mio)</code></td>
+<td>au-delà du seuil, glibc appelle <code>mmap()</code> anonyme privé</td>
+<td>une VMA dédiée ; pages non résidentes avant le toucher</td>
+<td><code>munmap()</code> : les pages retournent au noyau, le RSS baisse</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="dans-les-entrailles-de-glibc-ptmalloc2">Dans les entrailles de glibc (<code>ptmalloc2</code>)</h3>
+<ul>
+<li>Un bloc <code>malloc(n)</code> est un <strong>chunk</strong> : en-tête de 8 ou 16 octets (taille du chunk précédent + taille courante + drapeaux), taille arrondie à un multiple de 16 octets sur x86-64. Un <code>malloc(24)</code> occupe un chunk de 32 octets, soit 24 octets utiles : c'est déjà de la fragmentation interne.</li>
+<li>Les libérations récentes vont dans le <strong>tcache</strong> par thread (sans verrou, nombre borné par classe). Au-delà, elles passent par les <strong>fastbins</strong> (petites tailles), les <strong>smallbins</strong> triées, l'<strong>unsorted bin</strong> en attente de classement, ou les <strong>largebins</strong>.</li>
+<li>Un chunk libre adjacent est fusionné avec ses voisins (<em>coalescing</em>) quand il sort du tcache : cela limite la fragmentation externe, sans l'éliminer.</li>
+<li>Le <strong>tas principal</strong> grandit par <code>brk()</code>/<code>sbrk()</code> et ne rend au noyau que si le bloc libre en haut du tas dépasse <code>M_TRIM_THRESHOLD</code> (128 Kio par défaut). Les trous restent mappés et comptés dans le RSS s'ils ont été touchés.</li>
+<li>Les <strong>arènes secondaires</strong> sont créées pour réduire la contention entre threads : chacune réserve un grand segment par <code>mmap()</code> (heaps de 64 Mio sur 64 bits, jusqu'à 8 × nombre de CPU par défaut, plafonné par <code>MALLOC_ARENA_MAX</code>). Un programme multi-thread qui libère une grosse rafale peut donc garder un RSS élevé alors que ses structures vivantes sont petites : les pages libres sont dispersées dans plusieurs arènes et dans les tcache.</li>
+</ul>
+<p><strong>Variables utiles</strong> : <code>MALLOC_ARENA_MAX</code>, <code>MALLOC_MMAP_THRESHOLD_</code>, <code>MALLOC_TRIM_THRESHOLD_</code>, et les fonctions <code>malloc_stats()</code>, <code>malloc_info()</code>, <code>malloc_trim(0)</code>.</p>
+<h3 id="allocateurs-alternatifs">Allocateurs alternatifs</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Allocateur</th>
+<th>Idée</th>
+<th>Points d'attention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>jemalloc</strong></td>
+<td>arènes, classes de taille, extents, caches par thread, décroissance (<code>dirty_decay_ms</code>, <code>muzzy_decay_ms</code>)</td>
+<td>statistiques riches (<code>stats.arenas</code>, <code>stats.resident</code>) ; mémoire retenue configurable ; <code>fork()</code></td>
+</tr>
+<tr>
+<td><strong>tcmalloc</strong></td>
+<td>caches par thread, table centrale, tas de pages, retour périodique</td>
+<td>bonne scalabilité ; mémoire retenue</td>
+</tr>
+<tr>
+<td><strong>mimalloc</strong></td>
+<td>segments, listes libres locales</td>
+<td>léger, rapide ; comportement à valider</td>
+</tr>
+<tr>
+<td><strong>pools pré-alloués</strong></td>
+<td>l'application gère elle-même ses blocs</td>
+<td>déterministe, zéro fragmentation dynamique dans le hot path ; dimensionnement fixe</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : un RSS qui reste haut après un pic n'est pas forcément une fuite. Test utile : <code>malloc_trim(0)</code>, ou plafonner <code>MALLOC_ARENA_MAX=1</code>, ou regarder les statistiques de l'allocateur. Si le RSS baisse, c'était de la <strong>rétention</strong>. S'il continue de croître linéairement avec le nombre d'objets vivants, c'est une fuite.</p>
+</blockquote>
+<p><strong>Slab noyau</strong> : le noyau alloue ses objets (descripteurs de fichiers, dentry, inode, sockets, <code>struct file</code>…) via des <strong>slab caches</strong>, visibles dans <code>/proc/slabinfo</code> et <code>/proc/meminfo</code> (<code>Slab</code>, <code>SReclaimable</code>, <code>SUnreclaim</code>). Une partie est récupérable (dentries, inodes), une autre ne l'est pas. Une croissance de <code>SUnreclaim</code> (par exemple <code>kmalloc-*</code>, <code>task_struct</code>, <code>files_cache</code>, objets réseau) peut expliquer une mémoire noyau non attribuée aux processus. En cgroup v2, les allocations slab qui portent le drapeau <code>SLAB_ACCOUNT</code> sont facturées au cgroup et apparaissent dans <code>memory.stat</code> sous <code>slab</code>, <code>slab_reclaimable</code>, <code>slab_unreclaimable</code>, et les sockets sous <code>sock</code>.</p>
+<hr>
+<h2 id="32-fragmentation--trois-niveaux">3.2 Fragmentation : trois niveaux</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Où elle se produit</th>
+<th>Comment l'observer</th>
+<th>Ce qu'elle cause</th>
+<th>Remède possible</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Interne</strong></td>
+<td>dans un bloc alloué (arrondi, en-tête, classes de taille, slab)</td>
+<td>comparer taille demandée et taille réellement consommée (<code>malloc_usable_size</code>, <code>malloc_info</code>, surcoût des slabs)</td>
+<td>surconsommation proportionnelle, jamais nulle</td>
+<td>classes plus fines, moins d'en-têtes, pools adaptés</td>
+</tr>
+<tr>
+<td><strong>Externe (allocateur)</strong></td>
+<td>dans le tas/les arènes : blocs libres morcelés</td>
+<td><code>malloc_info</code>, <code>mallinfo2</code>, profils jemalloc/tcmalloc ; RSS élevé avec peu d'objets vivants</td>
+<td>une demande plus grande ne trouve pas de bloc libre alors que le total libre suffit</td>
+<td>meilleur allocateur, compaction applicative, blocs homogènes</td>
+</tr>
+<tr>
+<td><strong>Physique (noyau)</strong></td>
+<td>dans les zones NUMA : pas de plages contiguës de l'ordre demandé</td>
+<td><code>/proc/buddyinfo</code>, <code>/proc/pagetypeinfo</code>, <code>compact_stall</code>/<code>compact_fail</code></td>
+<td>échec ou lenteur des allocations de grandes pages (THP, hugetlb, gros buffers)</td>
+<td>réserver tôt, compacter, limiter la dispersion des pages non déplaçables</td>
+</tr>
+</tbody>
+</table></div>
+<p>📐 <strong><a href="diagrams/allocateurs-fragmentation.svg">Schéma : arènes, rétention, fragmentation et ordres du buddy</a></strong></p>
+<h3 id="lire-procbuddyinfo-et-procpagetypeinfo">Lire <code>/proc/buddyinfo</code> et <code>/proc/pagetypeinfo</code></h3>
+<pre><code class="language-text">Node 0, zone   Normal   12   10   14   21   19    9    5    3    2    1    0
+</code></pre>
+<p>Chaque colonne est un <strong>ordre</strong> du buddy allocator : ordre 0 = 1 page (4 Kio), ordre 1 = 2 pages (8 Kio), …, ordre 9 = 512 pages = <strong>2 Mio</strong>, ordre 10 = 4 Mio, etc. Le nombre indique combien de blocs libres de cet ordre existent dans la zone.</p>
+<p><strong>Exemple chiffré</strong> : beaucoup de blocs d'ordre 0 et presque aucun d'ordre 9 signifie que la mémoire libre est <strong>morcelée</strong> : il peut rester 3 Gio libres, mais aucune plage de 2 Mio contiguë. Une allocation de THP déclenche alors la <strong>compaction</strong> : le noyau déplace des pages <strong>mobiles</strong> (anon, page cache) pour fabriquer un bloc d'ordre 9. Les pages <strong>non déplaçables</strong> (slab noyau, hugetlb, tables de pages, certains buffers) ne peuvent pas être déplacées et limitent la compaction.</p>
+<p><strong>Coût de la compaction</strong> : elle consomme du CPU, peut bloquer l'allocateur (<code>compact_stall</code>), échouer (<code>compact_fail</code>) et créer des pics de latence. Un système qui compacte en permanence a un problème de fragmentation ou d'ordre d'allocation.</p>
+<hr>
+<h2 id="33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</h2>
+<p>Deux mécanismes de « grandes pages », à ne surtout pas confondre :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th><strong>THP</strong> (transparent huge pages)</th>
+<th><strong>HugeTLB / hugetlbfs</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qui déclenche l'allocation ?</td>
+<td>le noyau, automatiquement au page fault ou par <code>khugepaged</code>, selon <code>enabled</code>/<code>defrag</code></td>
+<td>l'application ou l'administrateur, explicitement (<code>MAP_HUGETLB</code> ou fichier hugetlbfs)</td>
+</tr>
+<tr>
+<td>Réservation préalable</td>
+<td>aucune ; le noyau tente d'allouer ou de compacter à la demande</td>
+<td>pool pré-réservé (<code>nr_hugepages</code>), souvent au boot ; pas de compaction à la demande</td>
+</tr>
+<tr>
+<td>Comportement si fragmenté</td>
+<td>compaction possible, puis <strong>repli silencieux</strong> sur des pages de 4 Kio (<code>thp_fault_fallback</code>)</td>
+<td><strong>échec immédiat</strong> (<code>ENOMEM</code>) si le pool est vide, ou recours à <code>nr_overcommit_hugepages</code></td>
+</tr>
+<tr>
+<td>Granularité et gaspillage</td>
+<td>2 Mio par défaut (ou tailles mTHP) ; une VMA peu utilisée peut gaspiller</td>
+<td>2 Mio ou 1 Gio ; pool à budget fixe, gaspillage visible</td>
+</tr>
+<tr>
+<td>Latence</td>
+<td>variable : succès rapide ou compaction coûteuse</td>
+<td>déterministe à l'accès, mais réservation contraignante</td>
+</tr>
+<tr>
+<td>Comptabilité</td>
+<td><code>AnonHugePages</code>, <code>ShmemHugePages</code>, <code>thp_fault_alloc</code>, <code>thp_fault_fallback</code> ; dans <code>anon</code>/<code>shmem</code></td>
+<td><code>HugePages_Total/Free/Rsvd/Surp</code>, <code>HugetlbPages</code> dans <code>smaps_rollup</code>, compteur <code>hugetlb</code> du cgroup</td>
+</tr>
+<tr>
+<td>Bon usage</td>
+<td>grands tableaux anonymes ou shmem, bénéfice TLB, tolérance au best-effort</td>
+<td>bases de données, market data, charges exigeant des pages garanties et contiguës, dimensionnement statique</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="modes-thp">Modes THP</h3>
+<pre><code class="language-bash">cat /sys/kernel/mm/transparent_hugepage/enabled
+# [always] madvise never
+cat /sys/kernel/mm/transparent_hugepage/defrag
+# [always] defer defer+madvise madvise never
+cat /sys/kernel/mm/transparent_hugepage/khugepaged/pages_collapsed
+</code></pre>
+<ul>
+<li><code>enabled=always</code> : le noyau tente des THP pour tous les mappings anonymes éligibles ; repli possible en 4 Kio.</li>
+<li><code>enabled=madvise</code> : seules les VMA marquées <code>MADV_HUGEPAGE</code> y ont droit. C'est le mode recommandé sur beaucoup de serveurs (prévisible).</li>
+<li><code>enabled=never</code> : aucune THP anonyme (mais SHMEM THP a son propre réglage <code>shmem_enabled</code>).</li>
+<li><code>defrag</code> : <code>always</code> peut bloquer dans la compaction ; <code>defer</code> évite de bloquer (mais peut échouer) ; <code>madvise</code> ne compacte que pour les VMA marquées.</li>
+</ul>
+<p><strong>Bénéfice attendu</strong> : diviser le nombre de défauts de page et d'entrées TLB par jusqu'à 512 pour les zones concernées. <strong>Risque</strong> : gaspillage (une THP de 2 Mio même si 4 Kio sont utilisés), pics de compaction, et fragmentation accrue pour les autres allocations.</p>
+<h3 id="hugetlb-en-pratique">HugeTLB en pratique</h3>
+<pre><code class="language-bash">cat /proc/sys/vm/nr_hugepages
+grep -i huge /proc/meminfo
+grep -i huge /sys/devices/system/node/node*/meminfo
+</code></pre>
+<ul>
+<li>Réserver un pool <strong>tôt</strong> (au boot, via <code>hugepages=</code> ou <code>sysctl vm.nr_hugepages=…</code>) : à chaud, la réservation peut échouer si la mémoire est fragmentée.</li>
+<li>Le pool est <strong>par nœud NUMA</strong> ; une page hugetlb allouée sur le nœud distant reste distante (latence).</li>
+<li>Un cgroup a un contrôleur <code>hugetlb.&lt;taille&gt;.max</code>/<code>.rsvd</code> pour limiter son usage du pool.</li>
+<li><code>mmap(MAP_HUGETLB)</code> sur un pool vide → <code>ENOMEM</code>. <code>HugePages_Surp</code> indique un dépassement via <code>nr_overcommit_hugepages</code>.</li>
+</ul>
+<p><strong>Rollback d'une modification de THP</strong> (laboratoire) :</p>
+<pre><code class="language-bash"># noter l'état initial
+cat /sys/kernel/mm/transparent_hugepage/enabled
+# test : passer en madvise
+echo madvise | sudo tee /sys/kernel/mm/transparent_hugepage/enabled
+# retour : réécrire le mode initial (ex. always)
+echo always | sudo tee /sys/kernel/mm/transparent_hugepage/enabled
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : ne demande jamais <code>echo never</code> en production sans mesure ; les performances peuvent chuter (défauts de page × 512, pression TLB). Et ne réserve pas un pool hugetlb « au cas où » : ces pages sont <strong>soustraites</strong> au reste du système et ne sont pas récupérables.</p>
+</blockquote>
+<hr>
+<h2 id="34-tp-3--fragmentation-thp-et-hugetlbfs">3.4 TP 3 — Fragmentation, THP et hugetlbfs</h2>
+<p><strong>Objectif</strong> : observer les trois fragmentations, comparer THP et hugetlb, lire <code>buddyinfo</code> et les compteurs de compaction.</p>
+<h3 id="étapes-guidées">Étapes guidées</h3>
+<ol>
+<li><strong>Fragmenter le buddy</strong> : allouer un grand nombre de blocs de 4 Kio (ou de petites pages), en libérer un sur deux, puis lire <code>/proc/buddyinfo</code> et <code>/proc/pagetypeinfo</code>. Observer la raréfaction des ordres élevés alors que la mémoire libre totale reste importante.</li>
+<li><strong>Tenter une allocation contiguë</strong> : <code>mmap</code> anonyme de 256 Mio avec <code>MADV_HUGEPAGE</code>, ou <code>mmap(MAP_HUGETLB)</code>. Comparer <code>AnonHugePages</code>, <code>HugetlbPages</code>, <code>thp_fault_alloc</code>, <code>thp_fault_fallback</code>, <code>compact_stall</code>, <code>compact_fail</code>.</li>
+<li><strong>Hugetlbfs</strong> : si <code>nr_hugepages=0</code>, <code>mmap(MAP_HUGETLB)</code> échoue (<code>ENOMEM</code>). Réserver <code>echo 128 | sudo tee /proc/sys/vm/nr_hugepages</code>, relancer, vérifier <code>HugePages_Free</code>, <code>HugetlbPages</code> dans <code>smaps_rollup</code>. <strong>Rollback</strong> : <code>echo 0 | sudo tee /proc/sys/vm/nr_hugepages</code> (une fois les mappings libérés).</li>
+<li><strong>Défauts de page</strong> : comparer <code>minflt</code> entre un parcours sans THP et avec THP (via <code>/usr/bin/time -v</code> ou <code>perf stat</code>).</li>
+</ol>
+<h3 id="tableau-dobservations-attendu">Tableau d'observations attendu</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mesure</th>
+<th>Mode normal (4 Kio)</th>
+<th>Mode <code>huge</code> (<code>MADV_HUGEPAGE</code>)</th>
+<th>Attendu / interprétation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pic RSS (<code>time -v</code>)</td>
+<td>≈ 768 Mio si toutes les phases réussissent</td>
+<td>≈ 768 Mio</td>
+<td>une THP ne réduit pas le RSS ; elle change la granularité</td>
+</tr>
+<tr>
+<td>Défauts mineurs</td>
+<td>plusieurs centaines de milliers</td>
+<td>divisés par jusqu'à 512 pour la partie THP</td>
+<td>un repli (<code>thp_fault_fallback</code>) annule le gain</td>
+</tr>
+<tr>
+<td><code>AnonHugePages</code></td>
+<td>proche de 0 en <code>madvise</code> non annoté</td>
+<td>&gt; 0, idéalement proche de 256 Mio</td>
+<td>si 0 malgré <code>MADV_HUGEPAGE</code>, vérifier <code>enabled</code>, alignement, fragmentation</td>
+</tr>
+<tr>
+<td><code>HugetlbPages</code></td>
+<td>0</td>
+<td>0 (sauf mapping <code>MAP_HUGETLB</code>)</td>
+<td>ne pas confondre avec <code>AnonHugePages</code></td>
+</tr>
+<tr>
+<td><code>thp_fault_alloc</code> / <code>thp_fault_fallback</code></td>
+<td>0 en <code>madvise</code></td>
+<td><code>alloc</code> élevé ; <code>fallback</code> idéalement faible</td>
+<td><code>fallback</code> élevé = compaction ou fragmentation</td>
+</tr>
+<tr>
+<td><code>compact_stall</code> / <code>compact_fail</code></td>
+<td>0</td>
+<td>peuvent augmenter si la mémoire est fragmentée</td>
+<td>un pic de latence pendant les défauts s'explique ici</td>
+</tr>
+<tr>
+<td><code>HugePages_Total/Free</code></td>
+<td>0 / 0</td>
+<td>0 / 0 sans pool hugetlb</td>
+<td>après <code>nr_hugepages=128</code>, <code>Total=128</code>, <code>Free</code> baisse à l'usage</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="dépannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HugePages_Total</code> ne monte pas</td>
+<td>mémoire fragmentée, pool demandé trop grand</td>
+<td>réserver tôt au boot, réduire, redémarrer</td>
+</tr>
+<tr>
+<td>THP jamais utilisé</td>
+<td>mode <code>never</code>, région non éligible, alignement</td>
+<td><code>madvise</code> + <code>MADV_HUGEPAGE</code>, aligner, vérifier <code>smaps_rollup</code></td>
+</tr>
+<tr>
+<td><code>mmap(MAP_HUGETLB)</code> échoue</td>
+<td>pool vide, taille non multiple, nœud sans pages</td>
+<td>vérifier <code>numactl</code>, réservation par nœud, taille</td>
+</tr>
+<tr>
+<td><code>mlockall</code> échoue</td>
+<td><code>RLIMIT_MEMLOCK</code>/capability</td>
+<td>ajuster la limite/capability, réduire la mémoire verrouillée</td>
+</tr>
+<tr>
+<td><code>SUnreclaim</code> croît</td>
+<td>fuite noyau, caches réseau, objets non libérés</td>
+<td><code>slabtop</code>, <code>kmemleak</code> (test), analyser sockets/conntrack</td>
+</tr>
+<tr>
+<td>RSS élevé après libération</td>
+<td>arènes/allocateur qui retiennent</td>
+<td><code>malloc_trim</code>, réglages de l'allocateur, pools, redémarrage planifié</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi <code>free(p)</code> ne fait-il pas toujours baisser le RSS ?</li>
+<li>Que signifient les colonnes de <code>/proc/buddyinfo</code> ? Pourquoi <code>MemAvailable</code> peut-il être élevé alors qu'une allocation de 2 Mio échoue ?</li>
+<li>Quelle est la différence de comportement entre une THP et une hugetlb quand la mémoire est fragmentée ?</li>
+<li>Pourquoi réserver un pool hugetlb « au cas où » est-il dangereux ?</li>
+<li>Citez trois mesures pour diagnostiquer une fuite plutôt qu'une rétention d'allocateur.</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que l'allocateur garde les blocs libérés dans ses bins/tcache/arènes pour les réutiliser (<code>free</code> n'est pas <code>munmap</code> pour les petites tailles). Seuls les gros blocs passés par <code>mmap</code> reviennent au noyau via <code>munmap</code> ; <code>malloc_trim(0)</code> peut forcer le retour du tas principal.</li>
+<li>Les colonnes sont les ordres du buddy : ordre 0 = 1 page de 4 Kio, ordre 1 = 2 pages, …, ordre 9 = 512 pages = 2 Mio. Beaucoup de blocs d'ordre 0 mais peu d'ordre 9 = mémoire libre morcelée ; une allocation contiguë de 2 Mio échoue ou déclenche une compaction coûteuse.</li>
+<li>La THP est <strong>best-effort</strong> : le noyau tente la compaction et, en cas d'échec, se replie silencieusement sur des pages de 4 Kio (<code>thp_fault_fallback</code>). La hugetlb exige un pool pré-réservé : sans bloc libre dans le pool, <code>mmap</code> échoue immédiatement (<code>ENOMEM</code>), sauf overcommit hugetlb.</li>
+<li>Parce que ces pages sont <strong>soustraites</strong> à la mémoire générale, non swappables et non récupérables : un pool surdimensionné peut affamer le reste du système et provoquer des OOM.</li>
+<li>Croissance monotone du nombre d'objets vivants (profils heap : <code>pprof</code>, <code>valgrind massif</code>, <code>heaptrack</code>, stats jemalloc), comparaison de <code>smaps_rollup</code>/<code>malloc_info</code> avant/après un cycle de charge, et test de <code>malloc_trim(0)</code>/<code>MALLOC_ARENA_MAX=1</code> pour distinguer rétention et fuite.</li>
+</ol>
+</details>
+<hr>
+<h2 id="-les-pièges-du-module-3">⚠️ Les pièges du module 3</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piège</th>
+<th>Réalité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« <code>free()</code> rend la mémoire au système »</td>
+<td>seulement pour les gros blocs <code>mmap</code>; sinon l'allocateur retient</td>
+</tr>
+<tr>
+<td>« RSS haut après un pic = fuite »</td>
+<td>souvent de la rétention d'arène ; vérifier la tendance et les profils</td>
+</tr>
+<tr>
+<td>« <code>MemAvailable</code> élevé = pas de problème »</td>
+<td>la fragmentation physique peut bloquer une allocation de 2 Mio</td>
+</tr>
+<tr>
+<td>« THP = hugetlb »</td>
+<td>THP est best-effort et automatique ; hugetlb est pré-réservé et strict</td>
+</tr>
+<tr>
+<td>« THP réduit le RSS »</td>
+<td>non, elle réduit les défauts de page et la pression TLB</td>
+</tr>
+<tr>
+<td>« <code>compact_stall</code> est bénin »</td>
+<td>coût CPU et latence pendant les pics ; peut échouer (<code>compact_fail</code>)</td>
+</tr>
+<tr>
+<td>« Réserver beaucoup de huge pages est sans risque »</td>
+<td>le pool est non récupérable et soustrait de la RAM disponible</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-ce-que-tu-sais-faire-à-la-fin-du-module-3">✅ Ce que tu sais faire à la fin du module 3</h2>
+<ul>
+<li>[x] Expliquer le chemin d'un <code>malloc</code> (tcache, bins, tas, mmap) et la rétention.</li>
+<li>[x] Calculer/observer la fragmentation interne, externe et physique.</li>
+<li>[x] Lire <code>/proc/buddyinfo</code> et <code>/proc/pagetypeinfo</code> en termes d'ordres.</li>
+<li>[x] Choisir entre THP et hugetlb, connaître les modes et les pièges.</li>
+<li>[x] Lire <code>compact_stall</code>, <code>compact_fail</code>, <code>thp_fault_alloc/fallback</code>.</li>
+<li>[x] Réaliser le TP 3 et nettoyer le pool hugetlb.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir</strong> : « de la mémoire libre » n'est pas « de la mémoire <strong>utilisable</strong> pour une allocation contiguë ». Un RSS élevé peut être une fuite, une rétention d'allocateur, du cache ou de la fragmentation : seule la mesure permet de trancher.</p>
+</blockquote>
+<hr>
+<blockquote>
+<p><a href="03-module-2-page-cache-mmap.html">← Module 2</a> · <a href="index.html">Index</a> · <a href="05-module-4-cgroups-v2.html">Module 4 →</a></p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="03-module-2-page-cache-mmap.html"><small>Chapitre précédent</small>← Module 2 — Page cache, mmap, writeback et swap</a><a class="next" href="05-module-4-cgroups-v2.html"><small>Chapitre suivant</small>Module 4 — cgroups v2 : architecture, délégation et contrôleurs →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Mémoire Linux &amp; cgroups — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+
+</body>
+</html>

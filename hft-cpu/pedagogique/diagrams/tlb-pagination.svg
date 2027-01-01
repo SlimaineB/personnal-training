@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="760" viewBox="0 0 960 760" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="760" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">TLB, pagination et pages géantes — traduire sans payer 4 lectures</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">Le TLB est le cache des traductions. Sans lui, chaque accès mémoire déclencherait un page walk de 4 niveaux.</text>
+
+  <!-- Panneau 1 : traduction -->
+  <rect x="30" y="82" width="900" height="232" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="104" font-size="11.5" font-weight="700" fill="#0a5b62">1. DE L'ADRESSE VIRTUELLE (48 BITS) À LA PAGE PHYSIQUE</text>
+
+  <!-- découpage adresse -->
+  <text x="50" y="126" font-size="9.2" fill="#596579">adresse virtuelle 0x00007f2a3c4d5e6f</text>
+  <rect x="50" y="134" width="78" height="32" rx="4" fill="#f3e8ff" stroke="#6b21a8"/>
+  <text x="89" y="149" text-anchor="middle" font-size="8.8" font-weight="700" fill="#6b21a8">PML4</text>
+  <text x="89" y="161" text-anchor="middle" font-size="8.4" fill="#172033">9 bits · 254</text>
+  <rect x="132" y="134" width="78" height="32" rx="4" fill="#e8f1fb" stroke="#1d4ed8"/>
+  <text x="171" y="149" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1d4ed8">PDPT</text>
+  <text x="171" y="161" text-anchor="middle" font-size="8.4" fill="#172033">9 bits · 168</text>
+  <rect x="214" y="134" width="78" height="32" rx="4" fill="#e8f7f1" stroke="#047857"/>
+  <text x="253" y="149" text-anchor="middle" font-size="8.8" font-weight="700" fill="#047857">PD</text>
+  <text x="253" y="161" text-anchor="middle" font-size="8.4" fill="#172033">9 bits · 482</text>
+  <rect x="296" y="134" width="78" height="32" rx="4" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="335" y="149" text-anchor="middle" font-size="8.8" font-weight="700" fill="#9a5b06">PT</text>
+  <text x="335" y="161" text-anchor="middle" font-size="8.4" fill="#172033">9 bits</text>
+  <rect x="378" y="134" width="110" height="32" rx="4" fill="#f1f5f9" stroke="#475569"/>
+  <text x="433" y="149" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0b1f3a">offset</text>
+  <text x="433" y="161" text-anchor="middle" font-size="8.4" fill="#172033">12 bits = 4 Ko</text>
+
+  <text x="510" y="149" font-size="9.4" fill="#172033">Chaque table tient dans 4 Kio</text>
+  <text x="510" y="164" font-size="9.4" fill="#172033">= 512 entrées de 8 octets.</text>
+
+  <!-- chaîne de pointeurs -->
+  <text x="50" y="192" font-size="9.2" font-weight="700" fill="#475569">Page walk (4 niveaux, lectures dépendantes)</text>
+
+  <rect x="50" y="202" width="78" height="44" rx="6" fill="#f1f5f9" stroke="#475569"/>
+  <text x="89" y="220" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0b1f3a">CR3</text>
+  <text x="89" y="235" text-anchor="middle" font-size="8.4" fill="#475569">racine du mm</text>
+
+  <line x1="128" y1="224" x2="152" y2="224" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="156" y="202" width="112" height="44" rx="6" fill="#f3e8ff" stroke="#6b21a8"/>
+  <text x="212" y="219" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0b1f3a">Table PML4</text>
+  <text x="212" y="234" text-anchor="middle" font-size="8.4" fill="#6b21a8">lire l'entrée 254</text>
+
+  <line x1="268" y1="224" x2="292" y2="224" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="296" y="202" width="112" height="44" rx="6" fill="#e8f1fb" stroke="#1d4ed8"/>
+  <text x="352" y="219" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0b1f3a">Table PDPT</text>
+  <text x="352" y="234" text-anchor="middle" font-size="8.4" fill="#1d4ed8">lire l'entrée 168</text>
+
+  <line x1="408" y1="224" x2="432" y2="224" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="436" y="202" width="112" height="44" rx="6" fill="#e8f7f1" stroke="#047857"/>
+  <text x="492" y="219" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0b1f3a">Table PD</text>
+  <text x="492" y="234" text-anchor="middle" font-size="8.4" fill="#047857">lire l'entrée 482</text>
+
+  <line x1="548" y1="224" x2="572" y2="224" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="576" y="202" width="112" height="44" rx="6" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="632" y="219" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0b1f3a">Table PT</text>
+  <text x="632" y="234" text-anchor="middle" font-size="8.4" fill="#9a5b06">entrée = page</text>
+
+  <line x1="688" y1="224" x2="712" y2="224" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="716" y="202" width="130" height="44" rx="6" fill="#fdecec" stroke="#b91c1c"/>
+  <text x="781" y="219" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0b1f3a">Page physique</text>
+  <text x="781" y="234" text-anchor="middle" font-size="8.4" fill="#b91c1c">+ offset → donnée</text>
+
+  <text x="50" y="270" font-size="9.6" fill="#172033">Accès rapide : si la traduction est dans le TLB, coût ≈ quelques cycles, en parallèle de l'accès cache.</text>
+  <text x="50" y="286" font-size="9.6" fill="#b91c1c">TLB miss : 4 lectures en série (tables en DRAM) → plusieurs centaines de cycles, avant même l'accès à la donnée.</text>
+  <text x="50" y="302" font-size="9.2" font-style="italic" fill="#596579">Raccourci : si le bit PS (Page Size) est actif dans l'entrée PD → page de 2 Mo (3 niveaux) ; dans PDPT → page de 1 Go (2 niveaux).</text>
+
+  <!-- Panneau 2 : TLB reach -->
+  <rect x="30" y="326" width="286" height="182" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="348" font-size="11.5" font-weight="700" fill="#0a5b62">2. PORTÉE DU TLB (TLB REACH)</text>
+  <text x="46" y="370" font-size="9.6" fill="#172033">Portée = entrées × taille de page</text>
+
+  <text x="46" y="394" font-size="9.4" font-weight="700" fill="#1d4ed8">L1 dTLB : 64 entrées</text>
+  <rect x="46" y="400" width="254" height="12" rx="3" fill="#e8f1fb" stroke="#1d4ed8"/>
+  <text x="46" y="426" font-size="9.2" fill="#172033">64 × 4 Ko = 256 Ko</text>
+
+  <text x="46" y="448" font-size="9.4" font-weight="700" fill="#9a5b06">STLB : ~2 000 entrées</text>
+  <rect x="46" y="454" width="254" height="12" rx="3" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="46" y="480" font-size="9.2" fill="#172033">× 4 Ko ≈ 8 Mo · × 2 Mo ≈ 4 Go · × 1 Go ≈ 2 To</text>
+  <text x="46" y="497" font-size="8.8" font-style="italic" fill="#596579">Chiffres indicatifs : le nombre exact dépend du cœur.</text>
+
+  <!-- Panneau 3 : 4K vs 2M vs 1G -->
+  <rect x="332" y="326" width="300" height="182" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="348" y="348" font-size="11.5" font-weight="700" fill="#0a5b62">3. 4 KO vs 2 MO vs 1 GO</text>
+
+  <text x="348" y="370" font-size="8.8" font-weight="700" fill="#475569">TAILLE</text>
+  <text x="404" y="370" font-size="8.8" font-weight="700" fill="#475569">PAGES POUR 1 GO</text>
+  <text x="540" y="370" font-size="8.8" font-weight="700" fill="#475569">NIVEAU FEUILLE</text>
+  <line x1="348" y1="376" x2="616" y2="376" stroke="#cbd5e1"/>
+
+  <text x="348" y="396" font-size="9.6" font-weight="700" fill="#b91c1c">4 Ko</text>
+  <text x="404" y="396" font-size="9.6" fill="#172033">262 144</text>
+  <text x="540" y="396" font-size="9.6" fill="#172033">PT (4 niveaux)</text>
+
+  <text x="348" y="420" font-size="9.6" font-weight="700" fill="#9a5b06">2 Mo</text>
+  <text x="404" y="420" font-size="9.6" fill="#172033">512</text>
+  <text x="540" y="420" font-size="9.6" fill="#172033">PD (3 niveaux)</text>
+
+  <text x="348" y="444" font-size="9.6" font-weight="700" fill="#047857">1 Go</text>
+  <text x="404" y="444" font-size="9.6" fill="#172033">1</text>
+  <text x="540" y="444" font-size="9.6" fill="#172033">PDPT (2 niveaux)</text>
+
+  <text x="348" y="468" font-size="9" fill="#172033">THP : 2 Mo automatiques (always / madvise / never),</text>
+  <text x="348" y="482" font-size="9" fill="#172033">avec compaction et khugepaged → peuvent coûter un pic.</text>
+  <text x="348" y="498" font-size="9" fill="#172033">hugetlbfs : pool réservé à l'avance (2 Mo ou 1 Go).</text>
+
+  <!-- Panneau 4 : coût miss et shootdown -->
+  <rect x="644" y="326" width="286" height="182" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="660" y="348" font-size="11.5" font-weight="700" fill="#0a5b62">4. CE QUI COÛTE VRAIMENT</text>
+  <text x="660" y="372" font-size="9.4" fill="#172033">• Tables de pages chaudes en cache :</text>
+  <text x="672" y="386" font-size="9.2" fill="#047857">quelques dizaines de cycles.</text>
+  <text x="660" y="406" font-size="9.4" fill="#172033">• Tables en DRAM : 4 accès en série,</text>
+  <text x="672" y="420" font-size="9.2" fill="#b91c1c">plusieurs centaines de cycles.</text>
+  <text x="660" y="440" font-size="9.4" fill="#172033">• Accès aléatoire > portée TLB :</text>
+  <text x="672" y="454" font-size="9.2" fill="#b91c1c">un page walk par saut de page.</text>
+  <text x="660" y="474" font-size="9.4" fill="#172033">• Shootdown : un IPI vers chaque cœur</text>
+  <text x="672" y="488" font-size="9.2" fill="#b91c1c">qui partage le mm → pics en µs.</text>
+
+  <!-- Panneau 5 : shootdown -->
+  <rect x="30" y="522" width="900" height="102" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="46" y="544" font-size="11.5" font-weight="700" fill="#0a5b62">5. SHOOTDOWN TLB — QUAND MODIFIER UN MAPPING RÉVEILLE LES AUTRES CŒURS</text>
+
+  <rect x="50" y="556" width="150" height="48" rx="7" fill="#e8f1fb" stroke="#1d4ed8"/>
+  <text x="125" y="576" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0b1f3a">Cœur 0</text>
+  <text x="125" y="592" text-anchor="middle" font-size="9" fill="#172033">munmap / mprotect</text>
+
+  <line x1="200" y1="580" x2="236" y2="580" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="240" y="556" width="150" height="48" rx="7" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="315" y="576" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0b1f3a">IPI (interruptions)</text>
+  <text x="315" y="592" text-anchor="middle" font-size="9" fill="#172033">vers tous les cœurs du mm</text>
+
+  <line x1="390" y1="580" x2="426" y2="580" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="430" y="556" width="170" height="48" rx="7" fill="#fdecec" stroke="#b91c1c"/>
+  <text x="515" y="576" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b91c1c">Invalidation TLB ciblée</text>
+  <text x="515" y="592" text-anchor="middle" font-size="9" fill="#172033">PCID / INVPCID</text>
+
+  <line x1="600" y1="580" x2="636" y2="580" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="640" y="556" width="270" height="48" rx="7" fill="#e8f7f1" stroke="#047857"/>
+  <text x="775" y="576" text-anchor="middle" font-size="9.4" font-weight="700" fill="#047857">Le thread métier repart</text>
+  <text x="775" y="592" text-anchor="middle" font-size="9" fill="#172033">avec un pic de latence mesurable</text>
+
+  <!-- Bandeau final -->
+  <rect x="30" y="638" width="900" height="54" rx="10" fill="#0b1f3a"/>
+  <text x="48" y="661" font-size="11.5" font-weight="700" fill="#ffffff">À RETENIR</text>
+  <text x="146" y="661" font-size="11" fill="#e2e8f0">Gros buffers chauds et accès aléatoires → pages de 2 Mo (ou 1 Go) ; petits objets et mémoire rare → 4 Ko.</text>
+  <text x="146" y="679" font-size="10.6" fill="#cbd5e1">Ne jamais activer le THP « always » à l'aveugle sur un serveur de latence : compiler la compaction et khugepaged.</text>
+
+  <text x="480" y="718" text-anchor="middle" font-size="10.2" font-style="italic" fill="#596579">Mesurer avant/après : /proc/&lt;pid&gt;/smaps, perf stat -e dTLB-load-misses, /proc/meminfo (HugePages_*), /sys/kernel/mm/transparent_hugepage/enabled.</text>
+  <text x="480" y="740" text-anchor="middle" font-size="10" fill="#64748b">Ordres de grandeur : le nombre d'entrées TLB, la portée et le coût exact dépendent du modèle de CPU et des tables en cache.</text>
+</svg>

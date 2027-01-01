@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="700" viewBox="0 0 960 700" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0b5b66"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="700" fill="#f7f9fc"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0b1f3a">Carte de diagnostic mémoire — du symptôme à la cause</text>
+  <text x="480" y="62" text-anchor="middle" font-size="13" fill="#475569">Cinq étapes, toujours dans le même ordre : périmètre → type de page → comptabilité → pression → cause applicative.</text>
+
+  <!-- Étape 1 -->
+  <rect x="30" y="84" width="900" height="84" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <circle cx="64" cy="126" r="18" fill="#1d4ed8"/>
+  <text x="64" y="131" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">1</text>
+  <text x="96" y="110" font-size="13.5" font-weight="700" fill="#0b1f3a">Périmètre — qui souffre, et qui paie ?</text>
+  <text x="96" y="130" font-size="11" font-family="'DejaVu Sans Mono', monospace" fill="#172033">ps / status · memory.current · kubectl top pod · kubectl describe node</text>
+  <text x="96" y="148" font-size="10.5" fill="#475569">Processus, cgroup, pod, nœud : nommer le niveau avant d'interpréter le moindre chiffre.</text>
+  <rect x="772" y="98" width="144" height="24" rx="12" fill="#e8f1fb" stroke="#1d4ed8"/>
+  <text x="844" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">preuve : cgroup exact</text>
+  <text x="772" y="140" font-size="9.8" fill="#475569">/proc/&lt;pid&gt;/cgroup,</text>
+  <text x="772" y="153" font-size="9.8" fill="#475569">cgroup.controllers, cgroupns</text>
+
+  <!-- Étape 2 -->
+  <rect x="30" y="178" width="900" height="84" rx="10" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+  <circle cx="64" cy="220" r="18" fill="#047857"/>
+  <text x="64" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">2</text>
+  <text x="96" y="204" font-size="13.5" font-weight="700" fill="#0b1f3a">Type de page — anon, file, shmem ou noyau ?</text>
+  <text x="96" y="224" font-size="11" font-family="'DejaVu Sans Mono', monospace" fill="#172033">memory.stat (anon, file, shmem, slab, unevictable) · smaps_rollup</text>
+  <text x="96" y="242" font-size="10.5" fill="#475569">La même pression n'a pas le même remède selon que la mémoire est récupérable, swappable ou verrouillée.</text>
+  <rect x="772" y="192" width="144" height="24" rx="12" fill="#e8f7f1" stroke="#047857"/>
+  <text x="844" y="208" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">preuve : composition</text>
+  <text x="772" y="234" font-size="9.8" fill="#475569">file_dirty, file_writeback,</text>
+  <text x="772" y="247" font-size="9.8" fill="#475569">unevictable, pagetables</text>
+
+  <!-- Étape 3 -->
+  <rect x="30" y="272" width="900" height="84" rx="10" fill="#ffffff" stroke="#9a5b06" stroke-width="1.5"/>
+  <circle cx="64" cy="314" r="18" fill="#9a5b06"/>
+  <text x="64" y="319" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">3</text>
+  <text x="96" y="298" font-size="13.5" font-weight="700" fill="#0b1f3a">Comptabilité et pression — quelle est la marge réelle ?</text>
+  <text x="96" y="318" font-size="11" font-family="'DejaVu Sans Mono', monospace" fill="#172033">memory.current / peak · memory.pressure · memory.events (delta) · MemAvailable</text>
+  <text x="96" y="336" font-size="10.5" fill="#475569">Un cache propre qui colle max est sain ; un full PSI qui monte ne l'est pas. Lire events en delta, pas en absolu.</text>
+  <rect x="772" y="286" width="144" height="24" rx="12" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="844" y="302" text-anchor="middle" font-size="10" font-weight="700" fill="#9a5b06">preuve : qui attend ?</text>
+  <text x="772" y="328" font-size="9.8" fill="#475569">some / full · total (µs)</text>
+  <text x="772" y="341" font-size="9.8" fill="#475569">working set / limites</text>
+
+  <!-- Étape 4 -->
+  <rect x="30" y="366" width="900" height="84" rx="10" fill="#ffffff" stroke="#6b21a8" stroke-width="1.5"/>
+  <circle cx="64" cy="408" r="18" fill="#6b21a8"/>
+  <text x="64" y="413" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">4</text>
+  <text x="96" y="392" font-size="13.5" font-weight="700" fill="#0b1f3a">Mécanismes — que fait le noyau sous cette pression ?</text>
+  <text x="96" y="412" font-size="11" font-family="'DejaVu Sans Mono', monospace" fill="#172033">/proc/vmstat · /proc/pressure/memory · Dirty/Writeback · dmesg -T</text>
+  <text x="96" y="430" font-size="10.5" fill="#475569">Reclaim (pgscan/pgsteal, allocstall), compaction, swap (pgmajfault), writeback, OOM (CONSTRAINT_MEMCG/NODE).</text>
+  <rect x="772" y="380" width="144" height="24" rx="12" fill="#f3e8ff" stroke="#6b21a8"/>
+  <text x="844" y="396" text-anchor="middle" font-size="10" font-weight="700" fill="#6b21a8">preuve : mécanisme</text>
+  <text x="772" y="422" font-size="9.8" fill="#475569">allocstall, compact_stall,</text>
+  <text x="772" y="435" font-size="9.8" fill="#475569">pgscan/pgsteal, refault</text>
+
+  <!-- Étape 5 -->
+  <rect x="30" y="460" width="900" height="84" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5"/>
+  <circle cx="64" cy="502" r="18" fill="#b91c1c"/>
+  <text x="64" y="507" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">5</text>
+  <text x="96" y="486" font-size="13.5" font-weight="700" fill="#0b1f3a">Cause applicative et correction mesurable</text>
+  <text x="96" y="506" font-size="11" font-family="'DejaVu Sans Mono', monospace" fill="#172033">courbes 24 h · déploiements · charge · volumes · sidecars · workers</text>
+  <text x="96" y="524" font-size="10.5" fill="#475569">Relier le pic à un événement, corriger (cache borné, streaming, taille/limite), puis vérifier avant/après avec rollback.</text>
+  <rect x="772" y="474" width="144" height="24" rx="12" fill="#fdecec" stroke="#b91c1c"/>
+  <text x="844" y="490" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">preuve : avant/après</text>
+  <text x="772" y="516" font-size="9.8" fill="#475569">pic corrélé, hypothèse</text>
+  <text x="772" y="529" font-size="9.8" fill="#475569">écartée, test de charge</text>
+
+  <!-- Méthode -->
+  <rect x="30" y="558" width="900" height="56" rx="10" fill="#0b1f3a"/>
+  <text x="50" y="581" font-size="12" font-weight="700" fill="#ffffff">LA MÉTHODE</text>
+  <text x="152" y="581" font-size="12" fill="#e2e8f0">Symptôme  →  périmètre  →  type de page  →  compteurs + PSI  →  preuve  →  action chiffrée  →  vérification</text>
+  <text x="152" y="600" font-size="10.5" fill="#cbd5e1">Une hypothèse à la fois. Conserver memory.stat, memory.events, memory.peak et dmesg AVANT de redémarrer : le cgroup disparaît avec le pod.</text>
+
+  <!-- Deux rappels -->
+  <rect x="30" y="626" width="440" height="40" rx="8" fill="#e8f7f1" stroke="#047857"/>
+  <text x="44" y="642" font-size="10.5" font-weight="700" fill="#047857">Ce qui ne prouve rien</text>
+  <text x="44" y="657" font-size="10" fill="#172033">free bas seul · RSS du parent · « ça a l'air plein » · un OOM sans niveau</text>
+
+  <rect x="490" y="626" width="440" height="40" rx="8" fill="#fff7e8" stroke="#9a5b06"/>
+  <text x="504" y="642" font-size="10.5" font-weight="700" fill="#9a5b06">Ce qui prouve</text>
+  <text x="504" y="657" font-size="10" fill="#172033">Niveau + type + delta d'events + PSI + pic corrélé + reproduction en test</text>
+
+  <text x="480" y="686" text-anchor="middle" font-size="10.5" font-style="italic" fill="#596579">Une page a toujours un type, un propriétaire et une politique de reclaim : nomme les trois avant de proposer une limite.</text>
+</svg>

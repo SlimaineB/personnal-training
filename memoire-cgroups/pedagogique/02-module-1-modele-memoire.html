@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Module 1 — Modèle mémoire Linux et comptabilité — Formation pédagogique Mémoire Linux &amp; cgroups</title>
+<meta name="description" content="Module 1 — Modèle mémoire Linux et comptabilité (Mémoire Linux &amp; cgroups) : Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/02-module-1-modele-memoire.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Module 1 — Modèle mémoire Linux et comptabilité — Formation pédagogique Mémoire Linux &amp; cgroups">
+<meta property="og:description" content="Module 1 — Modèle mémoire Linux et comptabilité (Mémoire Linux &amp; cgroups) : Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/02-module-1-modele-memoire.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Module 1 — Modèle mémoire Linux et comptabilité — Formation pédagogique Mémoire Linux &amp; cgroups">
+<meta name="twitter:description" content="Module 1 — Modèle mémoire Linux et comptabilité (Mémoire Linux &amp; cgroups) : Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
+<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 — Modèle mémoire Linux et comptabilité — Formation pédagogique Mémoire Linux & cgroups", "description": "Module 1 — Modèle mémoire Linux et comptabilité (Mémoire Linux & cgroups) : Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap…", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/02-module-1-modele-memoire.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/02-module-1-modele-memoire.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Mémoire Linux & cgroups", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}, {"@type": "ListItem", "position": 3, "name": "Formation pédagogique", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/"}, {"@type": "ListItem", "position": 4, "name": "Module 1 — Modèle mémoire Linux et comptabilité", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/02-module-1-modele-memoire.html"}]}</script>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Mémoire Linux &amp; cgroups <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-sécurité">⚠️ Avertissement sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Les bases indispensables de la mémoire Linux</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lhôtel-et-les-chambres">🏠 L&#x27;analogie du prof : l&#x27;hôtel et les chambres</a></li>
+<li><a href="01-preliminaires.html#p1-ce-que-lon-compte--bits-octets-kio-mio-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio, Gio</a></li>
+<li><a href="01-preliminaires.html#p2-adresse-virtuelle-adresse-physique-et-bus-mémoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
+<li><a href="01-preliminaires.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
+<li><a href="01-preliminaires.html#p4-tables-de-pages-et-hiérarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
+<li><a href="01-preliminaires.html#p5-page-fault--mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
+<li><a href="01-preliminaires.html#p6-types-de-pages--anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
+<li><a href="01-preliminaires.html#p7-processus-threads-espace-dadressage-et-frontière-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
+<li><a href="01-preliminaires.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
+<li><a href="01-preliminaires.html#p9-comptabilité--rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
+<li><a href="01-preliminaires.html#p10-cgroup-v2-et-les-quatre-sources-de-vérité">P.10 cgroup v2 et les quatre sources de vérité</a></li>
+<li><a href="01-preliminaires.html#-auto-évaluation-du-chapitre-0">🧠 Auto-évaluation du chapitre 0</a></li>
+<li><a href="01-preliminaires.html#-ce-que-tu-sais-faire-maintenant">✅ Ce que tu sais faire maintenant</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 1 — Modèle mémoire Linux et comptabilité</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--la-chambre-dhôtel-partagée">🏨 L&#x27;analogie du prof : la chambre d&#x27;hôtel partagée</a></li>
+<li><a href="#11-de-ladresse-virtuelle-à-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
+<li><a href="#12-lire-la-mémoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
+<li><a href="#13-vue-système--procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
+<li><a href="#14-tp-1--mesurer-et-attribuer-la-mémoire-dun-processus">1.4 TP 1 — Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
+<li><a href="#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="#-les-pièges-du-module-1">⚠️ Les pièges du module 1</a></li>
+<li><a href="#-ce-que-tu-sais-faire-à-la-fin-du-module-1">✅ Ce que tu sais faire à la fin du module 1</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-page-cache-mmap.html">Module 2 — Page cache, mmap, writeback et swap</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-page-cache-mmap.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-lanalogie-du-prof--le-bureau-et-la-bibliothèque">📚 L&#x27;analogie du prof : le bureau et la bibliothèque</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#24-tp-2--mmap-page-cache-madvise-et-pression">2.4 TP 2 — mmap, page cache, madvise et pression</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="03-module-2-page-cache-mmap.html#-ce-que-tu-sais-faire-à-la-fin-du-module-2">✅ Ce que tu sais faire à la fin du module 2</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-allocateurs-fragmentation.html">Module 3 — Allocateurs, fragmentation, THP et hugetlbfs</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-allocateurs-fragmentation.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-lanalogie-du-prof--le-placard-et-les-valises">🧺 L&#x27;analogie du prof : le placard et les valises</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#32-fragmentation--trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#34-tp-3--fragmentation-thp-et-hugetlbfs">3.4 TP 3 — Fragmentation, THP et hugetlbfs</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-les-pièges-du-module-3">⚠️ Les pièges du module 3</a></li>
+<li><a href="04-module-3-allocateurs-fragmentation.html#-ce-que-tu-sais-faire-à-la-fin-du-module-3">✅ Ce que tu sais faire à la fin du module 3</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-cgroups-v2.html">Module 4 — cgroups v2 : architecture, délégation et contrôleurs</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-cgroups-v2.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-lanalogie-du-prof--lentreprise-et-ses-budgets">🏢 L&#x27;analogie du prof : l&#x27;entreprise et ses budgets</a></li>
+<li><a href="05-module-4-cgroups-v2.html#41-hiérarchie-et-contrôleurs">4.1 Hiérarchie et contrôleurs</a></li>
+<li><a href="05-module-4-cgroups-v2.html#42-le-contrôleur-mémoire--fichiers-et-sémantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
+<li><a href="05-module-4-cgroups-v2.html#43-délégation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
+<li><a href="05-module-4-cgroups-v2.html#44-tp-4--créer-déléguer-et-limiter-un-cgroup-v2">4.4 TP 4 — Créer, déléguer et limiter un cgroup v2</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-les-pièges-du-module-4">⚠️ Les pièges du module 4</a></li>
+<li><a href="05-module-4-cgroups-v2.html#-ce-que-tu-sais-faire-à-la-fin-du-module-4">✅ Ce que tu sais faire à la fin du module 4</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-limites-reclaim-oom.html">Module 5 — Limites mémoire, reclaim, pression et OOM</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-limites-reclaim-oom.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-lanalogie-du-prof--le-réservoir-les-vannes-et-le-trop-plein">🚰 L&#x27;analogie du prof : le réservoir, les vannes et le trop-plein</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#51-ce-que-fait-le-noyau-quand-la-mémoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#52-limites-de-cgroup--sémantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#53-pression--psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#54-oom--qui-est-tué-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#55-tp-5--pression-et-oom-dans-un-cgroup">5.5 TP 5 — Pression et OOM dans un cgroup</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-les-pièges-du-module-5">⚠️ Les pièges du module 5</a></li>
+<li><a href="06-module-5-limites-reclaim-oom.html#-ce-que-tu-sais-faire-à-la-fin-du-module-5">✅ Ce que tu sais faire à la fin du module 5</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-partage-secrets.html">Module 6 — Mémoire partagée, tmpfs, shmem et secrets</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-partage-secrets.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-partage-secrets.html#-lanalogie-du-prof--le-tableau-blanc-partagé">🤝 L&#x27;analogie du prof : le tableau blanc partagé</a></li>
+<li><a href="07-module-6-partage-secrets.html#61-mémoire-partagée--les-mécanismes">6.1 Mémoire partagée : les mécanismes</a></li>
+<li><a href="07-module-6-partage-secrets.html#63-secrets-en-mémoire--menaces-et-défenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
+<li><a href="07-module-6-partage-secrets.html#64-ksm-pages-zéro-et-déduplication">6.4 KSM, pages zéro et déduplication</a></li>
+<li><a href="07-module-6-partage-secrets.html#65-atelier-pratique--segment-partagé-et-inspection">6.5 Atelier pratique — segment partagé et inspection</a></li>
+<li><a href="07-module-6-partage-secrets.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="07-module-6-partage-secrets.html#-les-pièges-du-module-6">⚠️ Les pièges du module 6</a></li>
+<li><a href="07-module-6-partage-secrets.html#-ce-que-tu-sais-faire-à-la-fin-du-module-6">✅ Ce que tu sais faire à la fin du module 6</a></li>
+</ul>
+</li>
+<li><a href="08-module-7-conteneurs-kubernetes.html">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
+<ul class="toc-sub">
+<li><a href="08-module-7-conteneurs-kubernetes.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-lanalogie-du-prof--limmeuble-et-le-bureau-de-logement">☸️ L&#x27;analogie du prof : l&#x27;immeuble et le bureau de logement</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#71-de-la-requête-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#73-isolation-multi-tenant-et-pièges">7.3 Isolation multi-tenant et pièges</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#74-exercice-de-dimensionnement-et-de-saturation">7.4 Exercice de dimensionnement et de saturation</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-les-pièges-du-module-7">⚠️ Les pièges du module 7</a></li>
+<li><a href="08-module-7-conteneurs-kubernetes.html#-ce-que-tu-sais-faire-à-la-fin-du-module-7">✅ Ce que tu sais faire à la fin du module 7</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-dimensionner-auditer.html">Module 8 — Dimensionner, exploiter, sécuriser et auditer</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-dimensionner-auditer.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-lanalogie-du-prof--larchitecte-et-le-gardien-de-limmeuble">🏗️ L&#x27;analogie du prof : l&#x27;architecte et le gardien de l&#x27;immeuble</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#81-construire-un-budget-mémoire">8.1 Construire un budget mémoire</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#82-alertes-supervision-et-capacity-planning">8.2 Alertes, supervision et capacity planning</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#83-exploitation-incidents-et-sécurité-mémoire">8.3 Exploitation, incidents et sécurité mémoire</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#84-tp-6--audit-mémoire-et-dimensionnement-multi-tenant">8.4 TP 6 — Audit mémoire et dimensionnement multi-tenant</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-les-pièges-du-module-8">⚠️ Les pièges du module 8</a></li>
+<li><a href="09-module-8-dimensionner-auditer.html#-ce-que-tu-sais-faire-à-la-fin-du-module-8">✅ Ce que tu sais faire à la fin du module 8</a></li>
+</ul>
+</li>
+<li><a href="10-examen-final.html">Examen final — Mémoire Linux, cgroups et Kubernetes</a>
+<ul class="toc-sub">
+<li><a href="10-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="10-examen-final.html#partie-1--questions-de-compréhension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="10-examen-final.html#partie-2--analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="10-examen-final.html#partie-3--études-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="10-examen-final.html#grille-dévaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="10-examen-final.html#-auto-contrôle-avant-de-rendre">✅ Auto-contrôle avant de rendre</a></li>
+<li><a href="10-examen-final.html#-pour-réviser">📚 Pour réviser</a></li>
+</ul>
+</li>
+<li><a href="11-annexes.html">Annexes — Glossaire, checklists, formulaire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="11-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="11-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="11-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="11-annexes.html#annexe-c--bibliographie-et-sources-primaires">Annexe C — Bibliographie et sources primaires</a></li>
+<li><a href="11-annexes.html#annexe-d--formulaire-et-aide-mémoire">Annexe D — Formulaire et aide-mémoire</a></li>
+<li><a href="11-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 1 — Modèle mémoire Linux et comptabilité</span></p>
+<h1 id="module-1--modèle-mémoire-linux-et-comptabilité">Module 1 — Modèle mémoire Linux et comptabilité</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--la-chambre-dhôtel-partagée">🏨 L&#x27;analogie du prof : la chambre d&#x27;hôtel partagée</a></li>
+<li><a href="#11-de-ladresse-virtuelle-à-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
+<li><a href="#12-lire-la-mémoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
+<li><a href="#13-vue-système--procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
+<li><a href="#14-tp-1--mesurer-et-attribuer-la-mémoire-dun-processus">1.4 TP 1 — Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
+<li><a href="#-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</a></li>
+<li><a href="#-les-pièges-du-module-1">⚠️ Les pièges du module 1</a></li>
+<li><a href="#-ce-que-tu-sais-faire-à-la-fin-du-module-1">✅ Ce que tu sais faire à la fin du module 1</a></li></ul></details>
+<blockquote>
+<p><a href="01-preliminaires.html">← Chapitre 0</a> · <a href="index.html">Index</a> · <a href="03-module-2-page-cache-mmap.html">Module 2 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>Tu vas apprendre à <strong>attribuer</strong> la mémoire : d'où vient une page, qui la paie, qui la voit, et que signifie vraiment un chiffre affiché par <code>ps</code>, <code>free</code> ou <code>smaps</code>. À la fin, tu sauras répondre sans hésiter à : « ce processus consomme-t-il 1 Gio, ou seulement 200 Mio ? »</p>
+<p><strong>Durée</strong> : 4 h · <strong>TP associé</strong> : TP 1 (attribuer la mémoire d'un processus et suivre ses défauts de page).</p>
+<hr>
+<h2 id="-lanalogie-du-prof--la-chambre-dhôtel-partagée">🏨 L'analogie du prof : la chambre d'hôtel partagée</h2>
+<p>Trois amis (trois processus) descendent dans le même hôtel. Ils utilisent tous la <strong>même salle de sport</strong> (une bibliothèque partagée <code>libc.so</code>, 100 Mio de pages résidentes) et chacun a sa <strong>chambre privée</strong> (50 Mio de tas anonyme pour l'ami A, 0 pour B et C).</p>
+<ul>
+<li>Si tu demandes à chaque ami « combien de mètres carrés occupes-tu ? », A répond « 150 » (il compte la salle de sport), B et C répondent « 100 » chacun. Total : <strong>350 m²</strong>… alors que l'hôtel n'a que <strong>150 m²</strong> concernés. C'est le <strong>RSS</strong>.</li>
+<li>Si tu répartis la salle de sport équitablement (100/3 chacun), tu obtiens 83 + 33 + 33 = <strong>150 m²</strong>. C'est le <strong>PSS</strong>.</li>
+<li>Si tu demandes « que puis-je libérer si cet ami part ? », A libère 50, B et C libèrent 0. C'est l'<strong>USS</strong>.</li>
+</ul>
+<p>Et la <strong>facture de l'hôtel</strong> (le <code>memory.current</code> du cgroup) ne compte la salle de sport <strong>qu'une fois</strong>, et la facture au groupe qui l'a fait construire. C'est toute la subtilité du cours.</p>
+<hr>
+<h2 id="11-de-ladresse-virtuelle-à-la-page-physique">1.1 De l'adresse virtuelle à la page physique</h2>
+<p>Chaque processus possède un espace virtuel découpé en <strong>VMA</strong>. <code>cat /proc/&lt;pid&gt;/maps</code> les montre ; <code>smaps</code> et <code>smaps_rollup</code> ajoutent les statistiques par VMA. Une adresse virtuelle n'a pas de page physique tant qu'elle n'est pas touchée : c'est <strong>l'allocation paresseuse</strong> (<em>lazy allocation</em>).</p>
+<h3 id="les-six-raisons-dun-page-fault">Les six raisons d'un page fault</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Ce que fait le noyau</th>
+<th>Type de défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page anonyme jamais écrite, lue</td>
+<td>mappe la <strong>page zéro partagée</strong> en lecture seule</td>
+<td>mineur (pas d'allocation privée)</td>
+</tr>
+<tr>
+<td>Page anonyme écrite pour la première fois</td>
+<td>alloue une page de 4 Kio, la met à zéro, installe la PTE</td>
+<td>mineur</td>
+</tr>
+<tr>
+<td>Page de fichier absente du cache</td>
+<td>lit depuis le stockage, remplit le page cache, installe la PTE</td>
+<td><strong>majeur</strong></td>
+</tr>
+<tr>
+<td>Page de fichier déjà en cache</td>
+<td>installe la PTE</td>
+<td>mineur</td>
+</tr>
+<tr>
+<td>Écriture sur page COW partagée</td>
+<td>alloue une nouvelle page, copie 4 Kio, met à jour la PTE</td>
+<td>mineur (COW)</td>
+</tr>
+<tr>
+<td>Page en swap</td>
+<td>la relit depuis le swap, réinstalle la PTE</td>
+<td><strong>majeur</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sous le capot</strong> : le processeur lève <code>#PF</code> ; <code>do_page_fault()</code> prend <code>mmap_lock</code> en lecture, cherche la VMA (<code>find_vma()</code>), vérifie la protection, puis appelle <code>handle_mm_fault()</code>. Selon le cas : <code>do_anonymous_page()</code>, <code>filemap_fault()</code> (avec readahead), <code>do_wp_page()</code> (COW). Un défaut <strong>mineur</strong> s'arrête là : la page est déjà en RAM, seule la traduction manquait. Un défaut <strong>majeur</strong> doit d'abord soumettre une I/O : d'où un coût de l'ordre de la milliseconde sur disque contre quelques microsecondes pour un défaut mineur.</p>
+<p><strong>Le TLB</strong> cache les traductions récentes. Toute modification de PTE (COW, swap, <code>munmap</code>) impose un <strong>TLB shootdown</strong> sur les cœurs qui partagent le <code>mm</code>. C'est pourquoi libérer des milliers de petits mappings peut coûter cher en CPU, même si la RAM est rendue.</p>
+<p>📐 <strong><a href="diagrams/memoire-virtuelle.svg">Schéma : de l'adresse virtuelle à la page physique</a></strong></p>
+<h3 id="cow-le-partage-qui-devient-privé">COW, le partage qui devient privé</h3>
+<p><code>fork()</code> copie les tables de pages en pointant les deux processus vers les mêmes pages, retire le bit d'écriture et incrémente le compteur de références. Au premier accès en écriture, <code>do_wp_page()</code> :</p>
+<ol>
+<li>vérifie <code>page_count &gt; 1</code> ;</li>
+<li>alloue une nouvelle page ;</li>
+<li>copie 4 Kio ;</li>
+<li>met à jour la PTE du fautif et décrémente l'ancienne page.</li>
+</ol>
+<p><strong>Exemple chiffré</strong> : un serveur Python de 500 Mio de tas fait un <code>fork()</code> pour lancer un worker. Juste après, la RAM totale reste 500 Mio (partagés en COW). Si le worker écrit 100 Mio (tas, compteurs, buffers), le coût monte à 600 Mio : 500 partagés + 100 privés. S'il écrit partout, il peut atteindre 1 000 Mio. Dans un cgroup à 700 Mio, c'est l'OOM assuré — même si le processus père n'a « que » 500 Mio.</p>
+<h3 id="ordres-de-grandeur-à-connaître">Ordres de grandeur à connaître</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Objet</th>
+<th style="text-align: right;">Taille</th>
+<th>Remarque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page de base</td>
+<td style="text-align: right;">4 Kio</td>
+<td>64 lignes de cache de 64 octets</td>
+</tr>
+<tr>
+<td>Entrée de table de pages</td>
+<td style="text-align: right;">8 octets</td>
+<td>512 entrées par table de 4 Kio</td>
+</tr>
+<tr>
+<td><code>struct page</code> / métadonnées</td>
+<td style="text-align: right;">≈ 60 octets par page</td>
+<td>≈ 1,6 % de la RAM (≈ 1 Gio sur 64 Gio)</td>
+</tr>
+<tr>
+<td>Tables PTE d'un mapping linéaire</td>
+<td style="text-align: right;">≈ 2 Mio par Gio</td>
+<td>≈ 0,2 % ; davantage si mappings dispersés</td>
+</tr>
+<tr>
+<td>Pile noyau par thread</td>
+<td style="text-align: right;">≈ 16 Kio</td>
+<td>comptée dans <code>KernelStack</code></td>
+</tr>
+<tr>
+<td>THP</td>
+<td style="text-align: right;">2 Mio</td>
+<td>512 pages ; hugetlb 2 Mio ou 1 Gio</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="12-lire-la-mémoire-dun-processus">1.2 Lire la mémoire d'un processus</h2>
+<h3 id="rss-pss-private-shared--le-mode-demploi"><code>Rss</code>, <code>Pss</code>, <code>Private</code>, <code>Shared</code> : le mode d'emploi</h3>
+<pre><code class="language-bash">grep -E 'VmRSS|RssAnon|RssFile|RssShmem|VmSize|VmSwap|Threads' /proc/&lt;pid&gt;/status
+cat /proc/&lt;pid&gt;/smaps_rollup
+</code></pre>
+<p>Extrait typique de <code>smaps_rollup</code> :</p>
+<pre><code class="language-text">Rss:               524288 kB
+Pss:               262144 kB
+Shared_Clean:      131072 kB
+Shared_Dirty:      131072 kB
+Private_Clean:      65536 kB
+Private_Dirty:     196608 kB
+Anonymous:         262144 kB
+Shmem:              32768 kB
+Swap:               16384 kB
+Locked:             16384 kB
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Ce qu'il compte</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rss</code></td>
+<td>pages résidentes mappées, <strong>partage inclus</strong></td>
+<td>additionner les RSS surestime la RAM</td>
+</tr>
+<tr>
+<td><code>Pss</code></td>
+<td>partage divisé par le nombre de mappeurs</td>
+<td><code>Pss</code> peut varier quand un autre processus meurt</td>
+</tr>
+<tr>
+<td><code>Private_Clean</code> / <code>Private_Dirty</code></td>
+<td>pages privées propres / sales</td>
+<td><code>Private_Dirty</code> n'est pas une fuite en soi</td>
+</tr>
+<tr>
+<td><code>Shared_Clean</code> / <code>Shared_Dirty</code></td>
+<td>pages partagées (fichier ou anon)</td>
+<td>comptées dans le RSS de chaque mappeur</td>
+</tr>
+<tr>
+<td><code>Anonymous</code></td>
+<td>anon (privé + partagé hors shmem selon version)</td>
+<td>ne pas confondre avec <code>RssAnon</code></td>
+</tr>
+<tr>
+<td><code>Shmem</code></td>
+<td>pages shmem de ce processus</td>
+<td>peut aussi être dans <code>Rss</code>/<code>Shared</code></td>
+</tr>
+<tr>
+<td><code>Swap</code></td>
+<td>pages du processus actuellement dans le swap</td>
+<td><code>memory.current</code> ne l'inclut pas</td>
+</tr>
+<tr>
+<td><code>Locked</code></td>
+<td>pages <code>mlock</code>ées</td>
+<td>non récupérables, augmente le risque d'OOM</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>💡 <strong>Formules à mémoriser</strong> :
+- <code>USS = Private_Clean + Private_Dirty</code> (les pages qui disparaîtraient à la mort du processus) ;
+- <code>PSS ≈ USS + Σ(pages partagées / nombre de mappeurs)</code> ;
+- <strong>somme des PSS d'un ensemble de processus ≈ RAM physique engagée par ces processus</strong> (hors page cache non mappé, noyau, shmem non mappé).</p>
+</blockquote>
+<p><strong><code>USS</code> n'apparaît pas toujours</strong> comme ligne dans <code>smaps_rollup</code> : calcule-le à partir de <code>Private_Clean + Private_Dirty</code>. Pour un processus mono-thread qui ne partage rien, <code>USS ≈ PSS ≈ RSS</code>.</p>
+<h3 id="les-mappings--maps-smaps-numa_maps">Les mappings : <code>maps</code>, <code>smaps</code>, <code>numa_maps</code></h3>
+<ul>
+<li><code>maps</code> : une ligne par VMA (adresse de début/fin, permissions, offset, nom du fichier). Sert à voir <strong>où</strong> se trouve une page (tas <code>[heap]</code>, pile <code>[stack]</code>, <code>/dev/shm/foo (deleted)</code>, <code>memfd:...</code>, bibliothèques).</li>
+<li><code>smaps</code> : les statistiques (<code>Rss</code>, <code>Pss</code>, …) <strong>par VMA</strong>. Indispensable pour savoir quelle bibliothèque ou quel segment partagé pèse.</li>
+<li><code>numa_maps</code> : répartition par nœud NUMA ; à regarder quand les performances se dégradent sur une machine multi-socket.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Piège classique</strong> : un RSS élevé avec un PSS bas = beaucoup de pages partagées (bibliothèques, shmem, <code>fork</code>). Ce n'est pas une fuite. À l'inverse, un PSS qui grimpe linéairement est suspect.</p>
+</blockquote>
+<p>📐 <strong><a href="diagrams/compteurs-rss-pss-uss.svg">Schéma : RSS, PSS et USS sur une page partagée</a></strong></p>
+<hr>
+<h2 id="13-vue-système--procmeminfo-free-et-overcommit">1.3 Vue système : <code>/proc/meminfo</code>, <code>free</code> et overcommit</h2>
+<h3 id="free--h-nest-pas-la-vérité"><code>free -h</code> n'est pas la vérité</h3>
+<pre><code class="language-text">               total        used        free      shared  buff/cache   available
+Mem:            62Gi        18Gi       1.2Gi       2.0Gi        43Gi        42Gi
+Swap:          8.0Gi       512Mi       7.5Gi
+</code></pre>
+<ul>
+<li><code>used</code> = <code>total - free - buff/cache</code> : il <strong>exclut</strong> le cache récupérable, mais peut inclure du shmem.</li>
+<li><code>buff/cache</code> = <code>Buffers</code> + <code>Cached</code> + <code>SReclaimable</code>, dont une partie est du <strong>shmem</strong> (<code>Cached</code> inclut <code>Shmem</code>) et du cache sale.</li>
+<li><code>available</code> (<code>MemAvailable</code>) = estimation de la mémoire mobilisable <strong>sans swapper</strong> (cache évincable + réserves). C'est <strong>le</strong> chiffre à regarder pour savoir s'il reste de l'air.</li>
+<li><code>shared</code> = shmem/tmpfs, pas une « perte ».</li>
+</ul>
+<p><strong>Exemple de lecture</strong> : <code>free</code> à 1,2 Gio et <code>available</code> à 42 Gio → la machine se porte très bien : 43 Gio de cache sont prêts à être évincés. À l'inverse, <code>free</code> à 20 Gio mais <code>MemAvailable</code> à 1 Gio signale que l'essentiel est non récupérable (anon, shmem non swappable, <code>mlock</code>, noyau) : danger.</p>
+<h3 id="les-champs-de-procmeminfo-qui-comptent">Les champs de <code>/proc/meminfo</code> qui comptent</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MemTotal</code> / <code>MemFree</code></td>
+<td>RAM totale / totalement libre</td>
+</tr>
+<tr>
+<td><code>MemAvailable</code></td>
+<td>estimation de la mémoire mobilisable sans swap</td>
+</tr>
+<tr>
+<td><code>Buffers</code></td>
+<td>métadonnées de blocs (souvent faible)</td>
+</tr>
+<tr>
+<td><code>Cached</code></td>
+<td>page cache fichier <strong>incluant <code>Shmem</code></strong></td>
+</tr>
+<tr>
+<td><code>Shmem</code></td>
+<td>tmpfs, <code>/dev/shm</code>, POSIX shm, <code>memfd</code></td>
+</tr>
+<tr>
+<td><code>SReclaimable</code> / <code>SUnreclaim</code></td>
+<td>slab récupérable / non récupérable</td>
+</tr>
+<tr>
+<td><code>PageTables</code></td>
+<td>tables de pages de tous les processus</td>
+</tr>
+<tr>
+<td><code>KernelStack</code></td>
+<td>piles noyau des threads</td>
+</tr>
+<tr>
+<td><code>Dirty</code> / <code>Writeback</code></td>
+<td>pages modifiées à écrire / en cours d'écriture</td>
+</tr>
+<tr>
+<td><code>SwapTotal</code> / <code>SwapFree</code> / <code>SwapCached</code></td>
+<td>swap total, libre, pages encore référencées en RAM</td>
+</tr>
+<tr>
+<td><code>Committed_AS</code> / <code>CommitLimit</code></td>
+<td>mémoire « promise » par les réservations / plafond comptable</td>
+</tr>
+<tr>
+<td><code>AnonHugePages</code> / <code>ShmemHugePages</code></td>
+<td>THP anonymes / shmem</td>
+</tr>
+<tr>
+<td><code>HugePages_Total</code> / <code>Free</code></td>
+<td>pool hugetlb pré-réservé</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="overcommit--la-promesse-contre-la-réalité">Overcommit : la promesse contre la réalité</h3>
+<p>Un <code>malloc</code> réserve de l'espace <strong>virtuel</strong> ; le noyau peut accepter sans réserver la RAM. Trois politiques (<code>vm.overcommit_memory</code>) :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Valeur</th>
+<th>Comportement à l'appel</th>
+<th>Moment de l'échec</th>
+<th>Usage typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code> heuristique</td>
+<td>accepte si la demande reste plausible</td>
+<td>parfois à l'appel, sinon au page fault</td>
+<td>défaut de la plupart des serveurs</td>
+</tr>
+<tr>
+<td><code>1</code> toujours</td>
+<td>accepte presque tout</td>
+<td>au page fault (OOM ou <code>ENOMEM</code>)</td>
+<td>JVM, bases de données, gros allocateurs</td>
+</tr>
+<tr>
+<td><code>2</code> strict</td>
+<td>refuse si <code>Committed_AS + demande &gt; CommitLimit</code></td>
+<td>immédiatement (<code>ENOMEM</code>), même si la RAM est libre</td>
+<td>charges maîtrisées voulant un échec prévisible</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>⚠️ <strong>Piège du mode strict</strong> : <code>CommitLimit</code> = RAM × <code>overcommit_ratio</code> + swap (ou <code>overcommit_kbytes</code>), par défaut <code>50 %</code>. Sur un serveur de 64 Gio sans swap, <code>CommitLimit</code> tourne autour de 32 Gio : une JVM qui réserve 40 Gio de tas virtuel échoue au démarrage alors que 60 Gio sont libres. Le mode strict n'empêche pas l'OOM (les pages déjà touchées peuvent dépasser le comptable si les mappings partagés/COW ne sont pas comptés), il déplace juste l'échec plus tôt.</p>
+</blockquote>
+<p><strong>Vérifier</strong> :</p>
+<pre><code class="language-bash">sysctl vm.overcommit_memory vm.overcommit_ratio
+grep -E 'CommitLimit|Committed_AS' /proc/meminfo
+</code></pre>
+<p><strong>Rollback d'un changement de mode</strong> (laboratoire uniquement) :</p>
+<pre><code class="language-bash">sudo sysctl -w vm.overcommit_memory=1        # test
+sudo sysctl -w vm.overcommit_memory=0        # retour au défaut heuristique
+</code></pre>
+<h3 id="oom-score--qui-sera-fusillé-">OOM score : qui sera fusillé ?</h3>
+<p>Chaque processus a un <code>oom_score</code> (0 → 1000) calculé par <code>oom_badness()</code> à partir de sa mémoire résidente, du swap et des tables de pages. <code>oom_score_adj</code> (de <code>-1000</code> à <code>+1000</code>) module ce score :</p>
+<pre><code class="language-bash">cat /proc/&lt;pid&gt;/oom_score
+cat /proc/&lt;pid&gt;/oom_score_adj
+choom -p &lt;pid&gt; -n -500      # rend le processus moins probable (sans root : uniquement augmenter le score)
+</code></pre>
+<ul>
+<li><code>-1000</code> : éligible ni à l'OOM global ni à l'OOM de cgroup (mais reste tuable par <code>SIGKILL</code>, <code>cgroup.kill</code>, ou si c'est le seul processus du cgroup).</li>
+<li><code>+1000</code> : première victime.</li>
+<li>Un processus qui a consommé beaucoup et depuis longtemps est favorisé comme victime.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Piège</strong> : <code>oom_score_adj=-1000</code> ne protège <strong>pas</strong> un processus de l'OOM de son propre cgroup quand il est le seul à dépasser <code>memory.max</code>. La vraie protection, c'est un bon dimensionnement et <code>memory.min/low</code> (module 5).</p>
+</blockquote>
+<hr>
+<h2 id="14-tp-1--mesurer-et-attribuer-la-mémoire-dun-processus">1.4 TP 1 — Mesurer et attribuer la mémoire d'un processus</h2>
+<p><strong>Objectif</strong> : construire un tableau d'attribution pour quatre types d'allocations, vérifier <code>RSS/PSS/USS</code>, observer les défauts de page et le COW.</p>
+<h3 id="programme-dobservation-extrait">Programme d'observation (extrait)</h3>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;unistd.h&gt;
+
+int main(void) {
+    size_t n = 128UL &lt;&lt; 20;                    /* 128 Mio */
+    char *anon = malloc(n);
+    memset(anon, 1, n);                        /* toucher : allocation réelle */
+
+    int fd = open(&quot;/tmp/m1.bin&quot;, O_RDWR | O_CREAT | O_TRUNC, 0600);
+    ftruncate(fd, n);
+    char *f = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    memset(f, 2, n);                           /* fichiers mappés, sales */
+
+    char *anon2 = malloc(n);
+    memset(anon2, 3, n);
+    pid_t pid = fork();                        /* COW : pages partagées */
+    if (pid == 0) { sleep(30); _exit(0); }
+    printf(&quot;parent %d enfant %d prêt\n&quot;, getpid(), pid);
+    sleep(30);
+    return 0;
+}
+</code></pre>
+<p>Compile : <code>gcc -O2 -Wall -o /tmp/m1 /tmp/m1.c</code> (ajoute <code>#include &lt;fcntl.h&gt;</code>). Pendant l'exécution, lis <code>status</code>, <code>smaps_rollup</code>, <code>smaps</code> pour le parent <strong>et</strong> l'enfant, puis relève <code>minflt</code>/<code>majflt</code> avec <code>/usr/bin/time -v</code> ou <code>perf stat -e page-faults,minor-faults,major-faults</code>.</p>
+<h3 id="tableau-dattribution-attendu">Tableau d'attribution attendu</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Allocation</th>
+<th>Type de page</th>
+<th><code>RssAnon</code></th>
+<th><code>RssFile</code></th>
+<th><code>RssShmem</code></th>
+<th>Compté dans quel cgroup ?</th>
+<th>Récupérable sous pression ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>128 Mio <code>MAP_ANONYMOUS\|MAP_PRIVATE</code> touchés</td>
+<td>anonyme privée</td>
+<td>≈ 128 Mio</td>
+<td>0</td>
+<td>0</td>
+<td>créateur/écrivain</td>
+<td>oui si swap, sinon non</td>
+</tr>
+<tr>
+<td>64 Mio fichier <code>MAP_SHARED</code> écrits</td>
+<td>fichier</td>
+<td>0</td>
+<td>≈ 64 Mio</td>
+<td>0</td>
+<td>cgroup qui a chargé la page</td>
+<td>oui après writeback</td>
+</tr>
+<tr>
+<td>32 Mio <code>shm_open</code> touchés</td>
+<td>shmem</td>
+<td>0</td>
+<td>0</td>
+<td>≈ 32 Mio</td>
+<td>cgroup créateur</td>
+<td>oui via swap si autorisé</td>
+</tr>
+<tr>
+<td>128 Mio anonymes hérités après <code>fork</code> sans écriture</td>
+<td>anonyme partagée en COW</td>
+<td>≈ 128 Mio (hérité)</td>
+<td>0</td>
+<td>0</td>
+<td>cgroup du père/créateur</td>
+<td>oui si swap</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Lecture du COW</strong> : tant que l'enfant n'écrit pas, les pages du tableau héritées sont <strong>partagées</strong> ; <code>RSS</code> du père et de l'enfant les comptent chacun, <code>PSS</code> les divise par deux, <code>USS</code> de chacun diminue. Dès que l'enfant écrit une page, une copie privée apparaît dans son <code>Private_Dirty</code>, et le <code>PSS</code> du père remonte pour cette page.</p>
+<h3 id="défauts-de-page--ce-que-tu-dois-voir">Défauts de page : ce que tu dois voir</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scénario</th>
+<th><code>minflt</code></th>
+<th><code>majflt</code></th>
+<th>Explication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>malloc</code> puis <code>memset</code></td>
+<td>↑ (une par page ou moins si THP)</td>
+<td>≈ 0</td>
+<td>allocation zéro + PTE</td>
+</tr>
+<tr>
+<td><code>mmap</code> fichier froid puis lecture</td>
+<td>↑</td>
+<td>↑</td>
+<td>I/O de page puis PTE</td>
+</tr>
+<tr>
+<td><code>mmap</code> fichier chaud (2ᵉ passe)</td>
+<td>↑</td>
+<td>0</td>
+<td>la page est dans le page cache</td>
+</tr>
+<tr>
+<td><code>fork</code> sans écriture</td>
+<td>FAIBLE</td>
+<td>0</td>
+<td>pages partagées en COW</td>
+</tr>
+<tr>
+<td><code>fork</code> avec écriture de l'enfant</td>
+<td>↑</td>
+<td>0</td>
+<td>copies COW</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>⚠️ <strong>Pièges du TP</strong> :
+- Lire <code>VmRSS</code> <strong>avant</strong> de toucher les pages : le RSS est bas, ce qui est normal.
+- Le compilateur peut supprimer un <code>memset</code> dont le résultat n'est jamais lu : utilisez le buffer ou compilez avec précaution.
+- <code>smaps_rollup</code> n'existe pas sur les noyaux anciens : replier sur <code>smaps</code>.
+- <code>RSS</code> lu <strong>avant</strong> l'écriture de l'enfant ne montre pas encore le COW ; mesurez après.
+- Une page <code>shmem</code> compte dans le RSS de chaque mappeur mais une seule fois dans le cgroup.</p>
+</blockquote>
+<h3 id="diagnostic--symptôme--cause--correction">Diagnostic : symptôme → cause → correction</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSS élevé mais PSS bas</td>
+<td>pages partagées avec beaucoup de processus</td>
+<td>lire PSS/USS, comprendre le partage</td>
+</tr>
+<tr>
+<td>RSS augmente sans <code>malloc</code></td>
+<td>page cache compté, ou fuite</td>
+<td>regarder <code>RssFile</code>/<code>RssShmem</code>, <code>smaps</code></td>
+</tr>
+<tr>
+<td><code>VmSize</code> énorme, RSS minuscule</td>
+<td>réservation virtuelle non touchée</td>
+<td>ne pas conclure à une fuite</td>
+</tr>
+<tr>
+<td><code>Smaps_rollup</code> absent</td>
+<td>noyau ancien ou restriction</td>
+<td>lire <code>smaps</code>, mettre à jour si possible</td>
+</tr>
+<tr>
+<td>COW fait exploser la RAM</td>
+<td>enfant qui écrit massivement après <code>fork</code></td>
+<td>threads, <code>posix_spawn</code>, <code>vfork</code>/<code>exec</code>, pools</td>
+</tr>
+<tr>
+<td><code>malloc</code> échoue alors que la RAM est libre</td>
+<td><code>overcommit_memory=2</code> ou <code>RLIMIT_AS</code></td>
+<td>vérifier <code>CommitLimit</code>, <code>ulimit -v</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-vérifiez-votre-compréhension">🧠 Vérifiez votre compréhension</h2>
+<ol>
+<li>Un processus a <code>Rss = 1 Gio</code>, <code>Pss = 300 Mio</code>, <code>Private_Dirty = 200 Mio</code>, <code>Private_Clean = 50 Mio</code>. Que vaut approximativement son <code>USS</code> ? Que représentent les 700 Mio restants ?</li>
+<li>Pourquoi un <code>fork()</code> suivi d'un <code>exec()</code> ne coûte-t-il presque rien en RAM, alors qu'un <code>fork()</code> suivi d'un travail dans l'enfant peut doubler l'usage ?</li>
+<li><code>free</code> affiche <code>used = 40 Gio</code> sur 48 Gio, mais <code>MemAvailable = 20 Gio</code>. Faut-il s'inquiéter ?</li>
+<li>Un serveur passe de <code>overcommit_memory=1</code> à <code>2</code> : quels risques concrets pour les applications ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li><code>USS = Private_Clean + Private_Dirty = 250 Mio</code>. Les 700 Mio restants sont des pages partagées (bibliothèques, shmem, COW, mappings de fichiers) comptées dans le RSS mais réparties entre plusieurs mappeurs.</li>
+<li><code>exec()</code> remplace l'image du processus : les pages de l'ancien espace sont libérées (sauf celles partagées avec d'autres). Un <code>fork()</code> sans <code>exec()</code> garde les pages en COW ; si l'enfant écrit, il crée des copies privées, page par page.</li>
+<li>Non en soi : <code>used</code> inclut une partie du cache/des pages récupérables ; <code>MemAvailable</code> indique qu'il reste environ 20 Gio mobilisables. Mais il faut surveiller <code>MemAvailable</code> en tendance, le PSI et les pages non récupérables (<code>SUnreclaim</code>, <code>mlock</code>, shmem sans swap).</li>
+<li>Des échecs immédiats de <code>malloc</code>/<code>mmap</code> (<code>ENOMEM</code>) alors que la RAM est libre, si <code>CommitLimit</code> est bas ou si les applications réservent de grands espaces virtuels (JVM, bases de données, allocateurs). Inversement, cela peut rendre les échecs prévisibles et éviter un OOM différé, à condition d'avoir dimensionné <code>overcommit_ratio</code>/<code>overcommit_kbytes</code> et le swap.</li>
+</ol>
+</details>
+<hr>
+<h2 id="-les-pièges-du-module-1">⚠️ Les pièges du module 1</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piège</th>
+<th>Réalité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« La somme des RSS = RAM utilisée »</td>
+<td>faux : les pages partagées sont comptées plusieurs fois ; utiliser PSS/USS/<code>memory.current</code></td>
+</tr>
+<tr>
+<td>« <code>VmSize</code> élevé = fuite »</td>
+<td>c'est une réservation virtuelle ; seule la partie résidente coûte</td>
+</tr>
+<tr>
+<td>« <code>MemFree</code> bas = plus de RAM »</td>
+<td>le cache récupérable n'est pas compté dans <code>MemFree</code> ; regarder <code>MemAvailable</code></td>
+</tr>
+<tr>
+<td>« <code>free</code> = danger »</td>
+<td><code>free</code> peut être élevé avec <code>MemAvailable</code> bas (anon/noyau non récupérables)</td>
+</tr>
+<tr>
+<td>« <code>memory.current</code> = somme des RSS »</td>
+<td>il inclut le cache et le noyau attribué, et facture le shmem une seule fois</td>
+</tr>
+<tr>
+<td>« <code>oom_score_adj = -1000</code> protège de tout »</td>
+<td>seulement de l'OOM global ; pas de l'OOM de cgroup ni de <code>SIGKILL</code></td>
+</tr>
+<tr>
+<td>« <code>mlock</code> protège de l'OOM »</td>
+<td>au contraire, cela rend les pages non récupérables et rapproche l'OOM</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="-ce-que-tu-sais-faire-à-la-fin-du-module-1">✅ Ce que tu sais faire à la fin du module 1</h2>
+<ul>
+<li>[x] Décrire le trajet d'une adresse virtuelle jusqu'à la donnée, y compris TLB et page faults.</li>
+<li>[x] Expliquer les défauts mineurs, majeurs, anonymes, COW, shmem et fichier.</li>
+<li>[x] Lire <code>status</code>, <code>smaps_rollup</code>, <code>smaps</code> et calculer RSS, PSS, USS.</li>
+<li>[x] Interpréter <code>free</code>, <code>MemAvailable</code>, <code>Committed_AS</code> et les politiques d'overcommit.</li>
+<li>[x] Expliquer le <code>oom_score</code> et le rôle de <code>oom_score_adj</code>.</li>
+<li>[x] Réaliser le TP 1 et remplir le tableau d'attribution.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir</strong> : avant de lire un chiffre mémoire, demande-toi <strong>« quel type de page, dans quel périmètre, quelle politique de reclaim ? »</strong>. Tout le reste du cours ne fera que préciser ces réponses.</p>
+</blockquote>
+<hr>
+<blockquote>
+<p><a href="01-preliminaires.html">← Chapitre 0</a> · <a href="index.html">Index</a> · <a href="03-module-2-page-cache-mmap.html">Module 2 →</a></p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="01-preliminaires.html"><small>Chapitre précédent</small>← Chapitre 0 — Les bases indispensables de la mémoire Linux</a><a class="next" href="03-module-2-page-cache-mmap.html"><small>Chapitre suivant</small>Module 2 — Page cache, mmap, writeback et swap →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Mémoire Linux &amp; cgroups — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+
+</body>
+</html>

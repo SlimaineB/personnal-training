@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrP" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#596579"/>
+    </marker>
+    <marker id="arrT" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrD" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#e2e8f0"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="720" fill="#f7f9fc"/>
+
+  <text x="600" y="38" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Où part le coût d'eBPF — de la fréquence des événements au SIEM</text>
+  <text x="600" y="62" text-anchor="middle" font-size="14.5" fill="#596579">Chaque étage multiplie le précédent : le levier le plus rentable se situe le plus tôt possible, dans le noyau.</text>
+
+  <!-- Chain -->
+  <rect x="35" y="96" width="210" height="140" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.6"/>
+  <text x="48" y="120" font-size="15" font-weight="700" fill="#0b1f3a">1 · Hooks eBPF</text>
+  <text x="48" y="138" font-size="11.5" fill="#9a5b06">fréquence des événements</text>
+  <text x="48" y="160" font-size="12.2" fill="#172033">syscalls, exec, open, connect</text>
+  <text x="48" y="178" font-size="12.2" fill="#172033">kprobes, tracepoints, TC</text>
+  <text x="48" y="196" font-size="12.2" fill="#172033">× nombre de nœuds et de pods</text>
+  <text x="140" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#9a5b06">coût ∝ fréquence</text>
+
+  <line x1="245" y1="166" x2="262" y2="166" stroke="#596579" stroke-width="2" marker-end="url(#arrP)"/>
+
+  <rect x="265" y="96" width="210" height="140" rx="10" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="278" y="120" font-size="15" font-weight="700" fill="#0b1f3a">2 · Exécution programme</text>
+  <text x="278" y="138" font-size="11.5" fill="#0b5b66">travail par événement</text>
+  <text x="278" y="160" font-size="12.2" fill="#172033">instructions bornées (verifier)</text>
+  <text x="278" y="178" font-size="12.2" fill="#172033">maps : lookups, mises à jour</text>
+  <text x="278" y="196" font-size="12.2" fill="#172033">JIT : code natif compilé</text>
+  <text x="370" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#0b5b66">coût ∝ travail par événement</text>
+
+  <line x1="475" y1="166" x2="492" y2="166" stroke="#596579" stroke-width="2" marker-end="url(#arrP)"/>
+
+  <rect x="495" y="96" width="210" height="140" rx="10" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="508" y="120" font-size="15" font-weight="700" fill="#0b1f3a">3 · Ring / perf buffer</text>
+  <text x="508" y="138" font-size="11.5" fill="#0b5b66">passage noyau → user</text>
+  <text x="508" y="160" font-size="12.2" fill="#172033">une copie par événement</text>
+  <text x="508" y="178" font-size="12.2" fill="#172033">taille de l'enregistrement</text>
+  <text x="508" y="196" font-size="12.2" fill="#172033">pertes si buffer saturé</text>
+  <text x="600" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#0b5b66">copie + pertes</text>
+
+  <line x1="705" y1="166" x2="722" y2="166" stroke="#596579" stroke-width="2" marker-end="url(#arrP)"/>
+
+  <rect x="725" y="96" width="210" height="140" rx="10" fill="#e8f1fb" stroke="#3b6ea5" stroke-width="1.6"/>
+  <text x="738" y="120" font-size="15" font-weight="700" fill="#0b1f3a">4 · Agent collecteur</text>
+  <text x="738" y="138" font-size="11.5" fill="#1d4ed8">parsing et enrichissement</text>
+  <text x="738" y="160" font-size="12.2" fill="#172033">décodage, filtrage, batch</text>
+  <text x="738" y="178" font-size="12.2" fill="#172033">enrichissement pod / labels</text>
+  <text x="738" y="196" font-size="12.2" fill="#172033">CPU et mémoire de l'agent</text>
+  <text x="830" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">CPU agent, mémoire</text>
+
+  <line x1="935" y1="166" x2="952" y2="166" stroke="#596579" stroke-width="2" marker-end="url(#arrP)"/>
+
+  <rect x="955" y="96" width="210" height="140" rx="10" fill="#f1f5f9" stroke="#596579" stroke-width="1.6"/>
+  <text x="968" y="120" font-size="15" font-weight="700" fill="#0b1f3a">5 · SIEM / stockage</text>
+  <text x="968" y="138" font-size="11.5" fill="#596579">volume et rétention</text>
+  <text x="968" y="160" font-size="12.2" fill="#172033">ingestion, indexation</text>
+  <text x="968" y="178" font-size="12.2" fill="#172033">rétention chaude puis froide</text>
+  <text x="968" y="196" font-size="12.2" fill="#172033">requêtes et analytique</text>
+  <text x="1060" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#596579">volume × rétention</text>
+
+  <!-- Funnel panel -->
+  <rect x="34" y="252" width="606" height="352" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="48" y="277" font-size="13.5" font-weight="700" fill="#0b5b66">ENTONNOIR — RÉDUIRE LE VOLUME AU PLUS TÔT</text>
+
+  <rect x="61" y="292" width="552" height="48" rx="8" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="75" y="312" font-size="13.5" font-weight="700" fill="#b91c1c">Tout voir — hooks larges, aucun filtre</text>
+  <text x="75" y="330" font-size="12" fill="#172033">chaque appel système ou paquet remonte vers l'agent, puis vers le stockage</text>
+
+  <line x1="337" y1="340" x2="337" y2="352" stroke="#596579" stroke-width="2" marker-end="url(#arrP)"/>
+
+  <rect x="111" y="354" width="452" height="48" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="125" y="374" font-size="13.5" font-weight="700" fill="#9a5b06">Filtrer — cgroup, PID, namespace, préfiltre BPF</text>
+  <text x="125" y="392" font-size="12" fill="#172033">le noyau écarte ce qui est hors périmètre avant toute copie</text>
+
+  <line x1="337" y1="402" x2="337" y2="414" stroke="#596579" stroke-width="2" marker-end="url(#arrP)"/>
+
+  <rect x="163" y="416" width="348" height="48" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.5"/>
+  <text x="177" y="436" font-size="13.5" font-weight="700" fill="#0b5b66">Agréger — compteurs, histogrammes, top-k</text>
+  <text x="177" y="454" font-size="12" fill="#172033">moins d'événements, plus de sens : des métriques</text>
+
+  <line x1="337" y1="464" x2="337" y2="476" stroke="#596579" stroke-width="2" marker-end="url(#arrP)"/>
+
+  <rect x="217" y="478" width="240" height="48" rx="8" fill="#e8f1fb" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="231" y="498" font-size="13.5" font-weight="700" fill="#1d4ed8">Échantillonner — 1 sur N, canary</text>
+  <text x="231" y="516" font-size="12" fill="#172033">tracing ciblé, sur un périmètre réduit</text>
+
+  <line x1="337" y1="526" x2="337" y2="538" stroke="#596579" stroke-width="2" marker-end="url(#arrP)"/>
+
+  <rect x="157" y="540" width="360" height="46" rx="9" fill="#0b1f3a"/>
+  <text x="337" y="568" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">Ce qui reste : alertes, preuves, tendances</text>
+
+  <!-- Levers panel -->
+  <rect x="656" y="252" width="510" height="352" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="670" y="277" font-size="13.5" font-weight="700" fill="#0b5b66">LEVIERS — AGIR À CHAQUE ÉTAGE</text>
+
+  <rect x="668" y="288" width="238" height="96" rx="9" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="680" y="311" font-size="13.5" font-weight="700" fill="#0b5b66">Filtre noyau</text>
+  <text x="680" y="332" font-size="11.8" fill="#172033">cgroup, PID, namespace ciblés</text>
+  <text x="680" y="348" font-size="11.8" fill="#172033">préfiltre BPF avant la copie</text>
+  <text x="680" y="366" font-size="11.8" font-weight="600" fill="#0b5b66">→ moins d'événements copiés</text>
+
+  <rect x="920" y="288" width="238" height="96" rx="9" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="932" y="311" font-size="13.5" font-weight="700" fill="#0b5b66">Per-CPU et ringbuf</text>
+  <text x="932" y="332" font-size="11.8" fill="#172033">ringbuf : file partagée moderne</text>
+  <text x="932" y="348" font-size="11.8" fill="#172033">per-CPU : moins de contention</text>
+  <text x="932" y="366" font-size="11.8" font-weight="600" fill="#0b5b66">→ dimensionner, mesurer les pertes</text>
+
+  <rect x="668" y="392" width="238" height="96" rx="9" fill="#e8f1fb" stroke="#3b6ea5" stroke-width="1.4"/>
+  <text x="680" y="415" font-size="13.5" font-weight="700" fill="#1d4ed8">Pinning CPU</text>
+  <text x="680" y="436" font-size="11.8" fill="#172033">cœurs dédiés aux agents</text>
+  <text x="680" y="452" font-size="11.8" fill="#172033">isoler le bruit du datapath</text>
+  <text x="680" y="470" font-size="11.8" font-weight="600" fill="#1d4ed8">→ protéger la latence applicative</text>
+
+  <rect x="920" y="392" width="238" height="96" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.4"/>
+  <text x="932" y="415" font-size="13.5" font-weight="700" fill="#9a5b06">Canary</text>
+  <text x="932" y="436" font-size="11.8" fill="#172033">nouvelle règle sur un nœud</text>
+  <text x="932" y="452" font-size="11.8" fill="#172033">comparer coût et volume</text>
+  <text x="932" y="470" font-size="11.8" font-weight="600" fill="#9a5b06">→ avant tout déploiement global</text>
+
+  <rect x="668" y="496" width="238" height="96" rx="9" fill="#fdecec" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="680" y="519" font-size="13.5" font-weight="700" fill="#b91c1c">SLO de perte</text>
+  <text x="680" y="540" font-size="11.8" fill="#172033">zéro perte sur les signaux critiques</text>
+  <text x="680" y="556" font-size="11.8" fill="#172033">alerte dès que le buffer sature</text>
+  <text x="680" y="574" font-size="11.8" font-weight="600" fill="#b91c1c">→ perte silencieuse = angle mort</text>
+
+  <rect x="920" y="496" width="238" height="96" rx="9" fill="#e8f1fb" stroke="#3b6ea5" stroke-width="1.4"/>
+  <text x="932" y="519" font-size="13.5" font-weight="700" fill="#1d4ed8">Échantillonnage</text>
+  <text x="932" y="540" font-size="11.8" fill="#172033">1 événement sur N en volume</text>
+  <text x="932" y="556" font-size="11.8" fill="#172033">toujours garder erreurs et refus</text>
+  <text x="932" y="574" font-size="11.8" font-weight="600" fill="#1d4ed8">→ le détail à la demande</text>
+
+  <!-- Bottom band -->
+  <rect x="34" y="616" width="1132" height="72" rx="11" fill="#0b1f3a"/>
+  <text x="52" y="642" font-size="13.5" font-weight="700" fill="#f2b24c">À RETENIR</text>
+  <text x="52" y="663" font-size="12.5" fill="#e2e8f0">Coût ≈ fréquence des hooks × travail par événement × copies × volume conservé. Réduire le volume dans le noyau coûte moins cher que</text>
+  <text x="52" y="681" font-size="12.5" fill="#e2e8f0">de l'écarter dans le SIEM : filtre, agrège et échantillonne avant la copie, puis surveille les pertes comme un SLO.</text>
+
+  <text x="600" y="710" text-anchor="middle" font-size="11.5" font-style="italic" fill="#596579">Ordres de grandeur : commence par mesurer le débit d'événements et le taux de perte par sonde ; les chiffres varient fortement selon le noyau, la charge et la carte eBPF.</text>
+</svg>
