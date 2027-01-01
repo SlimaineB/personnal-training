@@ -1,4 +1,4 @@
-# Module 6 — Monitoring, logging et sécurité runtime
+# Module 6 : Monitoring, logging et sécurité runtime
 
 **Durée** : 4 h · **Objectif** : journaliser les actions API, détecter les comportements anormaux, investiguer un Pod compromis et préserver les preuves.
 **Prérequis** : modules 1 à 5, Linux (processus, `/proc`, `strace`), notions de réponse à incident.
@@ -241,7 +241,7 @@ L'immuabilité se décline par couches. Au niveau du conteneur, `readOnlyRootFil
 
 Vérifiez aussi les composants de surveillance eux-mêmes : un Falco désactivé, un DaemonSet de logs supprimé ou un webhook modifié peuvent aveugler la détection. Surveillez les modifications des ressources système (`kubectl get events`, audit, comparaison à l'état désiré).
 
-## 6.5 TP 6 — Détecter et répondre
+## 6.5 TP 6 : Détecter et répondre
 
 **Objectif** : activer l'audit, déclencher une détection runtime et mener une enquête.
 **Durée** : 2 h 30. **Lab** : cluster kind avec accès `docker` aux nœuds, manifeste statique de l'apiserver accessible, `jq`, `curl`, `base64`, `helm`, Falco installable. Réutilisez le cluster des TP précédents ou créez-en un.
@@ -266,7 +266,7 @@ Ce TP exige un CNI qui **applique** les NetworkPolicy (la quarantaine de l'étap
 
 Le cluster kind expose l'apiserver dans le conteneur du nœud de contrôle (`$NODE_CP`) avec le manifeste statique `/etc/kubernetes/manifests/kube-apiserver.yaml`. Sur un cluster kubeadm, remplacez `docker exec "$NODE_CP"` par `sudo` sur le nœud du plan de contrôle. Sur un cluster managé, l'audit est généralement configuré par le fournisseur cloud : sautez l'édition de l'apiserver et utilisez les journaux d'audit du fournisseur.
 
-### Étape 1 — Activer le journal d'audit
+### Étape 1 : Activer le journal d'audit
 
 Écrivez une politique qui journalise les écritures RBAC/Pods en `Request` (avec le corps de requête) et les Secrets en `Metadata` uniquement (jamais leur contenu) :
 
@@ -394,7 +394,7 @@ grep -c 'lab-only-password' /tmp/audit.log || true
 
 Le résultat doit être `0` (aucune fuite du Secret dans l'audit). Si la politique a journalisé le contenu, corrigez le niveau (`Metadata` pour les Secrets) avant de continuer.
 
-### Étape 2 — Simuler un `exec` et identifier l'identité
+### Étape 2 : Simuler un `exec` et identifier l'identité
 
 Créez un Pod `agent` et exécutez une commande d'inspection compromise (lecture de `/etc/shadow`, tentative réseau) :
 
@@ -463,7 +463,7 @@ jq -c 'select(.objectRef.subresource=="exec") |
 
 Vous devez voir `system:serviceaccount:audit-lab:agent-sa` pour le second `exec`, et le corps de requête contenant la commande (`["id"]`) grâce au niveau `Request`. Un `exec` journalisé en `Metadata` n'aurait pas la commande : c'est le compromis entre visibilité et volume/exposition de données.
 
-### Étape 3 — Installer Falco et détecter un shell et une écriture dans `/etc`
+### Étape 3 : Installer Falco et détecter un shell et une écriture dans `/etc`
 
 Installez Falco avec Helm et une règle personnalisée. Créez un fichier de valeurs pour que l'installation soit reproductible :
 
@@ -554,7 +554,7 @@ kubectl -n falco logs "$FALCO_POD" --since=2m | grep -iE 'audit-lab|Ecriture dan
 
 Attendu : l'écriture dans `legit` ne déclenche pas la règle personnalisée, l'écriture dans `audit-lab` la déclenche. Les exceptions réelles doivent être étroites (namespace + label + nom de binaire) et revues ; ne désactivez jamais la règle globalement. Les champs `k8s.ns.name`, `k8s.pod.name` et la syntaxe des exceptions varient selon la version de Falco : adaptez selon les règles par défaut (`/etc/falco/falco_rules.yaml`) et `kubectl -n falco logs`.
 
-### Étape 4 — Collecter les preuves et mettre en quarantaine
+### Étape 4 : Collecter les preuves et mettre en quarantaine
 
 Traitez `agent` comme un Pod suspect. Créez un répertoire d'enquête sur votre poste et collectez les preuves **sans supprimer** le Pod :
 
@@ -604,7 +604,7 @@ jq -c 'select(.objectRef.resource=="networkpolicies") |
   /tmp/audit.log | tail -5 || true
 ```
 
-### Étape 5 — Immuabilité du système de fichiers
+### Étape 5 : Immuabilité du système de fichiers
 
 Créez un Pod avec `readOnlyRootFilesystem: true`, puis testez les écritures :
 
@@ -649,7 +649,7 @@ docker exec "$NODE" sh -c \
 
 Si `chattr` échoue avec `Operation not supported` ou une erreur de permission, indiquez que le système de fichiers du lab ne le permet pas et décrivez la vérification attendue sur un ext4/xfs réel (`chattr +i`, `lsattr`, échec de `rm` même avec root). Les attributs immuables sur l'hôte protègent les binaires et configurations critiques ; ils ne remplacent pas un rootfs de conteneur en lecture seule, ni l'audit, ni les journaux centralisés.
 
-### Étape 6 — Chronologie, persistance et rapport d'incident
+### Étape 6 : Chronologie, persistance et rapport d'incident
 
 Recherchez les objets récents et les mécanismes de persistance que l'attaquant aurait pu créer :
 

@@ -1,4 +1,4 @@
-# Module 4 — Tetragon : traçage, politiques et enforcement
+# Module 4 : Tetragon : traçage, politiques et enforcement
 
 ## 4.0 Comprendre les concepts
 
@@ -114,7 +114,7 @@ spec:
 
 ## 4.3 Actions : observer, tuer, signaler, remplacer
 
-| Action | Effet | Champ / paramètre | Ce qu'elle garantit — et ce qu'elle ne garantit pas |
+| Action | Effet | Champ / paramètre | Ce qu'elle garantit, et ce qu'elle ne garantit pas |
 |---|---|---|---|
 | `Post` | Émet l'événement au collecteur | — | Observation seule ; l'opération continue ; coût de transport des événements |
 | `NoPost` | N'émet pas d'événement | — | Utile pour un filtre d'exclusion ou une action combinée ; ne bloque rien |
@@ -185,13 +185,13 @@ spec:
 > **À savoir expliquer**
 > Comment une `TracingPolicy` est chargée et appliquée dans le noyau, pourquoi `Post` n'arrête rien tandis que `Sigkill` et `Override` modifient le déroulement, et pourquoi `Sigkill` n'annule pas une opération commencée. Savoir expliquer la portée d'une politique cluster-scoped par rapport à `TracingPolicyNamespaced` et `podSelector`, et le plan de validation avant enforcement.
 
-## 4.5 TP 4 — Politiques exec, fichier, réseau et enforcement sur un processus de test
+## 4.5 TP 4 : Politiques exec, fichier, réseau et enforcement sur un processus de test
 
 **Objectif** : installer Tetragon sur kind, observer des événements `exec`, fichier et réseau via des `TracingPolicy`, appliquer un enforcement `Sigkill` sur un processus de test, prouver les cas positifs/négatifs et nettoyer.
 
 **Prérequis** : `kind`, `kubectl`, `helm`, Docker/Podman, hôte Linux avec BTF et noyau ≥ 5.3 (idéalement ≥ 5.15), 4 Go de RAM. Le pod de test utilise `debian:12-slim` (bash, `cat`, `sleep`). Si `bash` manque dans votre image, remplacez l'étape réseau par `wget`/`curl` ou testez depuis l'hôte en le notant.
 
-### Étape 1 — Cluster et installation de Tetragon
+### Étape 1 : Cluster et installation de Tetragon
 
 ```bash
 kind create cluster --name lab-tetragon
@@ -222,7 +222,7 @@ kubectl exec -n kube-system ds/tetragon -c tetragon -- \
 - `tetra getevents -o compact --pods lab-tetragon` affiche les événements du pod de test ; `-o json` donne le JSON complet pour une preuve exploitable par `jq`.
 - Si `tetra` n'est pas disponible dans le conteneur (selon la version), installez la CLI sur l'hôte depuis les releases Tetragon et pointez-la vers le flux JSON de `export-stdout` : `kubectl logs -n kube-system -l app.kubernetes.io/name=tetragon -c export-stdout -f | tetra getevents -o compact --pods lab-tetragon`.
 
-### Étape 2 — Observer les exécutions de processus
+### Étape 2 : Observer les exécutions de processus
 
 ```bash
 cat > /tmp/lab-exec-observe.yaml <<'YAML'
@@ -259,7 +259,7 @@ kubectl exec lab-tetragon -- sh -c \
 - Le second script `/tmp/lab-ok` ne doit **pas** produire d'événement de cette politique : c'est le test négatif du sélecteur.
 - Si la politique ne se charge pas, vérifiez `kubectl describe tracingpolicy lab-exec-observe`, `kubectl get tracingpolicy`, et les journaux de l'agent. Certains noyaux/architectures exigent le symbole explicite `__x64_sys_execve` (x86_64) ou `__arm64_sys_execve` (arm64) avec `syscall: false` ; adaptez et documentez.
 
-### Étape 3 — Observer les accès fichier
+### Étape 3 : Observer les accès fichier
 
 ```bash
 cat > /tmp/lab-file-observe.yaml <<'YAML'
@@ -303,7 +303,7 @@ kubectl exec lab-tetragon -- cat /etc/hostname >/dev/null
 - Attendu : un événement fichier pour `cat` et `/etc/shadow`, et `shadow_exit=0` (la lecture réussit). `cat /etc/hostname` ne doit pas produire d'événement pour cette politique.
 - Piège : si `/etc/shadow` n'existe pas dans votre image ou si le chemin résolu diffère (overlay, montage), la politique ne matchera rien ; vérifiez avec `kubectl exec lab-tetragon -- ls -l /etc/shadow` et adaptez le chemin. Le masque `MAY_READ` peut aussi être déclenché plusieurs fois pour une même lecture (lectures partielles) : observez le volume.
 
-### Étape 4 — Observer les connexions réseau
+### Étape 4 : Observer les connexions réseau
 
 ```bash
 cat > /tmp/lab-net-observe.yaml <<'YAML'
@@ -333,7 +333,7 @@ kubectl exec lab-tetragon -- bash -c \
 - Attendu : un événement réseau avec le pod `lab-tetragon`, le processus `bash` et la destination `1.1.1.1:80`. Test négatif : `kubectl exec lab-tetragon -- sleep 1` ne produit pas d'événement réseau.
 - Piège : cette politique est globale et capte les connexions de tous les processus de l'hôte ; c'est acceptable sur kind le temps du TP, mais en production utilisez `podSelector`/`TracingPolicyNamespaced`, un filtre de binary ou une politique réseau Cilium. Si `/dev/tcp` n'est pas disponible dans votre bash, remplacez par `wget -T 2 -O /dev/null http://1.1.1.1/` (ou installez `curl`), ou exécutez `curl` depuis l'hôte en notant que l'événement ne sera alors pas rattaché au pod.
 
-### Étape 5 — Enforcement sur le processus de test
+### Étape 5 : Enforcement sur le processus de test
 
 ```bash
 cat > /tmp/lab-exec-enforce.yaml <<'YAML'
@@ -371,7 +371,7 @@ kubectl exec lab-tetragon -- true; echo "alive_exit=$?"
 - Variante `Signal` : remplacez `action: Sigkill` par `action: Signal` et `argSig: 15` (SIGTERM) ou `argSig: 9` (équivalent à SIGKILL), appliquez et rejouez. Notez la différence de code de sortie (`143` pour SIGTERM) et le fait qu'un processus peut ignorer SIGTERM.
 - `Override` n'est pas inclus dans le TP principal car il dépend de `CONFIG_BPF_KPROBE_OVERRIDE` et des fonctions injectables ; si vous le testez, partez de l'exemple officiel `override-security.yaml` (kprobe `security_inode_mkdir` + `argError: -1`) sur un pod jetable, vérifiez la configuration noyau, et attendez un refus d'exécution sans `Sigkill`. Ne l'appliquez jamais à l'échelle du cluster sans revue.
 
-### Étape 6 — Nettoyage et critères de réussite
+### Étape 6 : Nettoyage et critères de réussite
 
 ```bash
 kubectl delete tracingpolicy lab-exec-observe lab-file-observe lab-net-observe lab-exec-enforce --ignore-not-found

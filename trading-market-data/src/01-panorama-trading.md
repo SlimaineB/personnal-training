@@ -1,4 +1,4 @@
-# Module 1 — Panorama du trading et de l'infrastructure
+# Module 1 : Panorama du trading et de l'infrastructure
 
 > **Objectifs**
 >
@@ -45,11 +45,11 @@ order entry -> contrôles pré-trade/risk -> session venue -> ordre
         mise à jour position/état -> réconciliation -> stockage/audit/TCA
 ```
 
-> **En production / hedge fund** — Un desk distingue toujours le chemin **market data** (souvent multicast, un émetteur pour plusieurs abonnés) du chemin **order entry** (sessions point à point, authentifiées et séquencées). Les deux ont des budgets de latence et des modes de panne séparés. La colocation n'a de sens que si le budget complet (venue, réseau, décision, risque, sortie) est mesuré ; un maillon lent annule le gain des autres.
+> **En production / hedge fund** : Un desk distingue toujours le chemin **market data** (souvent multicast, un émetteur pour plusieurs abonnés) du chemin **order entry** (sessions point à point, authentifiées et séquencées). Les deux ont des budgets de latence et des modes de panne séparés. La colocation n'a de sens que si le budget complet (venue, réseau, décision, risque, sortie) est mesuré ; un maillon lent annule le gain des autres.
 >
-> **Erreur de débutant** — Confondre latence et débit, comparer un tick-to-trade avec un round-trip, ou croire qu'un carnet peut être utilisé alors qu'il vient de recevoir un gap de séquence. Un prix « valide » mais vieux de plusieurs centaines de millisecondes peut être plus dangereux qu'une absence de prix.
+> **Erreur de débutant** : Confondre latence et débit, comparer un tick-to-trade avec un round-trip, ou croire qu'un carnet peut être utilisé alors qu'il vient de recevoir un gap de séquence. Un prix « valide » mais vieux de plusieurs centaines de millisecondes peut être plus dangereux qu'une absence de prix.
 >
-> **À savoir expliquer** — Le cycle de vie d'un ordre de bout en bout, la différence entre snapshot et incrément, pourquoi on représente les prix en entiers de ticks, et comment la microstructure (spread, liquidité, slippage) influence la conception technique. Expliquez aussi pourquoi market data et ordres ne suivent pas le même modèle de transport.
+> **À savoir expliquer** : Le cycle de vie d'un ordre de bout en bout, la différence entre snapshot et incrément, pourquoi on représente les prix en entiers de ticks, et comment la microstructure (spread, liquidité, slippage) influence la conception technique. Expliquez aussi pourquoi market data et ordres ne suivent pas le même modèle de transport.
 
 Un système de trading relie des **venues** (bourses, dark pools, brokers), des **participants** (market makers, hedge funds, prop trading), des **fournisseurs de market data**, des **passerelles d'ordres** et des **systèmes de risque et de conformité**. Les flux sont asymétriques : le market data est souvent diffusé en multicast à de nombreux abonnés, tandis que les ordres sont des sessions point à point, authentifiées et séquencées. Chaque venue a ses horaires, ses règles, ses types d'ordres, ses frais et ses messages.
 
@@ -195,7 +195,7 @@ Un budget de latence est un **contrat entre composants**. On le construit en par
 
 Les pièges classiques sont : horloges non synchronisées, temps d'attente en file non déclaré, télémétrie trop coûteuse, mesure à vide ou comparaison d'étages différents. Versionnez le budget avec sa configuration et testez-le en charge réaliste.
 
-### Exercice complémentaire — capacité avec réplicas, compression et file
+### Exercice complémentaire : capacité avec réplicas, compression et file
 
 ```python
 from __future__ import annotations
@@ -231,7 +231,7 @@ print(f"attente_file_moyenne_ms={queue_delay_ms:.3f}")
 
 **Lecture** : avec un facteur de pic de 4, le débit de pointe atteint `540 000` messages/s. Le stockage quotidien avec pic est de `943,49 Go/jour` bruts, puis `628,99 Go/jour` après deux réplicas et compression de 3 (`943,49 × 2 / 3`), soit un facteur net de `2/3` et non une division par 6. Le temps d'attente moyen en file M/M/1 vaut `ρ / (μ - λ)` et explose quand la marge de service `μ - λ` se réduit : dimensionnez les consommateurs et le replay, pas une promesse de latence.
 
-## 1.2 TP 1 — Modèle de flux et budget
+## 1.2 TP 1 : Modèle de flux et budget
 
 **Objectif** : calculer le débit, la bande passante, le stockage quotidien et vérifier un budget de latence.
 

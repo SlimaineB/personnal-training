@@ -1,4 +1,4 @@
-# Les bases de Python — premiers pas
+# Les bases de Python : premiers pas
 
 > **Objectifs**
 >
@@ -555,25 +555,25 @@ Retenez la distinction : une classe ou une dataclass décrit un objet interne d�
 
 Les exercices utilisent uniquement la bibliothèque standard. Tapez-les, exécutez-les, puis modifiez-les pour tester les cas limites.
 
-### Exercice 1 — Total par client
+### Exercice 1 : Total par client
 
 Écrivez une fonction `total_par_client(commandes)` qui reçoit une liste de dictionnaires `{"client": ..., "montant_cents": ...}` et renvoie un dictionnaire `client -> total_cents`. Les montants négatifs ou les clients absents doivent être ignorés, sans faire échouer tout le traitement.
 
-### Exercice 2 — Compter les mots
+### Exercice 2 : Compter les mots
 
 Écrivez une fonction `compter_mots(texte)` qui renvoie un dictionnaire des mots normalisés en minuscules et débarrassés de la ponctuation simple, trié par fréquence décroissante puis par ordre alphabétique. Testez avec `"Bonjour, le monde ! Le monde est grand."`.
 
-### Exercice 3 — Lire des lignes JSON avec erreurs
+### Exercice 3 : Lire des lignes JSON avec erreurs
 
 Écrivez une fonction `lire_commandes(lignes)` qui reçoit une liste de chaînes JSON. Chaque ligne valide doit devenir un dictionnaire ; une ligne invalide doit être ignorée et son numéro ajouté à une liste d'erreurs. La fonction renvoie `(commandes_valides, numeros_en_erreur)`.
 
-### Exercice 4 — Modèle de domaine
+### Exercice 4 : Modèle de domaine
 
 Définissez une dataclass gelée `Commande` avec `identifiant`, `client`, `montant_cents`. Ajoutez une méthode `montant_eur()` et vérifiez qu'une commande ne peut pas être modifiée après création. Ajoutez une fonction `valider(commandes)` qui lève `ValueError` si un identifiant est vide ou si un montant est négatif.
 
 ## P.13 Corrigés des exercices
 
-### Corrigé 1 — Total par client
+### Corrigé 1 : Total par client
 
 ```python
 def total_par_client(commandes):
@@ -601,7 +601,7 @@ print("exercice 1 ok")
 - `isinstance(montant, int)` refuse aussi les booléens ? En Python, `bool` est une sous-classe de `int` ; si vous voulez refuser `True`, ajoutez `type(montant) is int`. Le choix dépend du contrat ; l'important est de l'écrire et de le tester.
 - `totaux.get(client, 0)` évite un `KeyError` au premier passage.
 
-### Corrigé 2 — Compter les mots
+### Corrigé 2 : Compter les mots
 
 ```python
 import re
@@ -623,7 +623,7 @@ print("exercice 2 ok")
 - `Counter` est un dictionnaire spécialisé pour compter.
 - Le tri `(-frequence, mot)` donne fréquence décroissante puis ordre alphabétique. Un tri par fréquence seule ne serait pas stable pour les ex æquo si l'ordre d'insertion changeait.
 
-### Corrigé 3 — Lignes JSON
+### Corrigé 3 : Lignes JSON
 
 ```python
 import json
@@ -660,7 +660,7 @@ print("exercice 3 ok")
 - La validation de forme (`dict` avec `id`) est séparée de la lecture JSON. Dans un vrai projet, Pydantic ou une dataclass validée irait plus loin (types, champs obligatoires, bornes).
 - Conserver le numéro de ligne permet de rapporter l'erreur à l'utilisateur sans tout arrêter.
 
-### Corrigé 4 — Modèle de domaine
+### Corrigé 4 : Modèle de domaine
 
 ```python
 from dataclasses import dataclass

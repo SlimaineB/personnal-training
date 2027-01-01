@@ -1,4 +1,4 @@
-# Module 7 — Sécurité, supply chain et chaîne d'outils
+# Module 7 : Sécurité, supply chain et chaîne d'outils
 
 > **Objectifs**
 >
@@ -319,7 +319,7 @@ Si un correctif n'est pas disponible, un `[patch]` ou la désactivation temporai
 
 > **En production / DevOps** : séparez les identités qui compilent, qui signent et qui déploient. Un runner de PR ne doit avoir aucun secret de publication ; un job de release doit être déclenché depuis une branche protégée et signer l'artefact avec une clé inaccessible aux builds de PR. Activez `overflow-checks = true`, des timeouts réseau, des limites de concurrence et des profils `panic = "abort"` ou supervisés selon que vous préférez un crash propre ou une reprise contenue. En incident supply chain, révoquez d'abord les jetons exposés puis remplacez la dépendance : mettre à jour le lockfile ne suffit pas si la CI a déjà été compromise.
 
-## 7.5 TP associé — Audit complet (TP 6, Module 8)
+## 7.5 TP associé : Audit complet (TP 6, Module 8)
 
 Le TP 6 propose l'audit d'un projet Rust réel (le vôtre ou un projet open source) : inventaire des dépendances, `cargo audit`/`deny`, revue des `unsafe`/FFI, analyse des entrées, secrets, build, CI, tests (fuzzing/Miri/sanitizers), performance. Le corrigé (annexe E) donne la grille et les points de contrôle.
 

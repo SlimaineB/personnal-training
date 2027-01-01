@@ -1,4 +1,4 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse aux ingénieurs qui construisent ou exploitent une infrastructure de trading : market data, passerelles d'ordres, stockage de ticks, supervision et sécurité. Il relie les **protocoles** (FIX, SBE, ITCH, OUCH), les **flux** (multicast, order books), les **contrôles** (risk, conformité), le **stockage** (Parquet, Kafka) et l'**exploitation** (latence, incidents, runbook). L'objectif n'est pas de réimplémenter un matching engine, mais de comprendre les contrats, les points de rupture et les décisions d'architecture qui rendent une plateforme fiable et défendable.
 
@@ -13,16 +13,16 @@ Le fil rouge est une plateforme de trading multi-venues : ingestion de market da
 
 | Module | Contenu | TP / atelier |
 |---|---|---|
-| **1 — Panorama du trading et de l'infrastructure** | Venues, acteurs, cycle de vie d'un ordre, market data, colocation, latence, réglementation | TP 1 : modèle de flux et budget |
-| **2 — FIX, FIXT, SBE, ITCH, OUCH** | Sessions FIX, tags, heartbeats, séquences, encodage binaire, messages de marché | TP 2 : parseur FIX et contrôle |
-| **3 — Market data, multicast et carnets** | Snapshots, incréments, séquences, gaps, reconstruction, best bid/ask, profondeur | TP 3 : reconstruction de carnet |
-| **4 — Order entry, gateways et risk** | Nouvel ordre, amendement, annulation, idempotence, limites, pré-trade, kill switch | TP 4 : contrôles pré-trade |
-| **5 — Stockage et traitement des ticks** | Schémas, Parquet, partitions, Kafka, rejeu, qualité, VWAP, agrégats | TP 5 : ticks Parquet et VWAP |
-| **6 — Temps et latence de bout en bout** | Horodatage, ingestion, décision, sortie, percentiles, mesure, biais | TP 6 : latence tick-to-trade |
-| **7 — Déploiement et exploitation** | Environnements, configuration, secrets, déploiement, supervision, capacité | Atelier : plan de déploiement |
-| **8 — Résilience, incident et conformité** | Panne, reconnexion, gaps, réconciliation, audit, rétention, réglementation | Atelier : incident et preuves |
-| **9 — Sécurité des systèmes de trading** | Identités, sessions, secrets, segmentation, menaces, kill switch, revue | Atelier : audit sécurité |
-| **10 — Projet réel** | Plateforme market data et passerelle d'ordres, acceptance, runbook, rollback | Atelier final |
+| **1 : Panorama du trading et de l'infrastructure** | Venues, acteurs, cycle de vie d'un ordre, market data, colocation, latence, réglementation | TP 1 : modèle de flux et budget |
+| **2 : FIX, FIXT, SBE, ITCH, OUCH** | Sessions FIX, tags, heartbeats, séquences, encodage binaire, messages de marché | TP 2 : parseur FIX et contrôle |
+| **3 : Market data, multicast et carnets** | Snapshots, incréments, séquences, gaps, reconstruction, best bid/ask, profondeur | TP 3 : reconstruction de carnet |
+| **4 : Order entry, gateways et risk** | Nouvel ordre, amendement, annulation, idempotence, limites, pré-trade, kill switch | TP 4 : contrôles pré-trade |
+| **5 : Stockage et traitement des ticks** | Schémas, Parquet, partitions, Kafka, rejeu, qualité, VWAP, agrégats | TP 5 : ticks Parquet et VWAP |
+| **6 : Temps et latence de bout en bout** | Horodatage, ingestion, décision, sortie, percentiles, mesure, biais | TP 6 : latence tick-to-trade |
+| **7 : Déploiement et exploitation** | Environnements, configuration, secrets, déploiement, supervision, capacité | Atelier : plan de déploiement |
+| **8 : Résilience, incident et conformité** | Panne, reconnexion, gaps, réconciliation, audit, rétention, réglementation | Atelier : incident et preuves |
+| **9 : Sécurité des systèmes de trading** | Identités, sessions, secrets, segmentation, menaces, kill switch, revue | Atelier : audit sécurité |
+| **10 : Projet réel** | Plateforme market data et passerelle d'ordres, acceptance, runbook, rollback | Atelier final |
 
 Les corrigés des TP, ateliers et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie (C) et un aide-mémoire des messages et commandes (D).
 

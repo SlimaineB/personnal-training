@@ -1,4 +1,4 @@
-# Module 6 — MLOps et LLMOps : livrer, déployer, revenir en arrière
+# Module 6 : MLOps et LLMOps : livrer, déployer, revenir en arrière
 
 > **Objectifs**
 >
@@ -96,7 +96,7 @@ Modification (modèle, prompt, index, politique)
 [Promotion]              [Rollback automatique] + gel + postmortem
 ```
 
-> **En production — hedge fund** : sur une chaîne de recherche ou de risque, une régression de qualité peut coûter plus qu'une panne HTTP. Reliez chaque release à un manifeste, testez le rollback sur une préproduction avec le même index, et considérez un canary comme un essai statistique : sans volume minimal ni comparaison contemporaine, un taux d'erreur apparemment nul ne prouve rien.
+> **En production : hedge fund** : sur une chaîne de recherche ou de risque, une régression de qualité peut coûter plus qu'une panne HTTP. Reliez chaque release à un manifeste, testez le rollback sur une préproduction avec le même index, et considérez un canary comme un essai statistique : sans volume minimal ni comparaison contemporaine, un taux d'erreur apparemment nul ne prouve rien.
 
 ## 6.3 Servir le modèle : GPU, batching, quantification et capacité
 
@@ -188,7 +188,7 @@ Définissez des **déclencheurs** de réentraînement ou de mise à jour : baiss
 
 > **Erreur de débutant** : surveiller uniquement le taux d'erreur HTTP et le CPU. Un service peut être à 100 % de disponibilité technique, avec un TTFT correct, tout en produisant des sorties invalides ou en dérivant. Ajoutez toujours un indicateur de qualité échantillonné, un coût par requête et une alerte sur la file ou le cache KV.
 
-## 6.5 Atelier 6 — Décision de canary et rollback
+## 6.5 Atelier 6 : Décision de canary et rollback
 
 **Objectif** : automatiser une décision de promotion sur des garde-fous, avec volume minimal et rollback.
 

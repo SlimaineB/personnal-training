@@ -1,4 +1,4 @@
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 Modèles pratiques à adapter à votre organisation. Ils ne remplacent pas les procédures internes ni les obligations réglementaires applicables ; ils servent de point de départ pour les revues et les exercices du cours.
 

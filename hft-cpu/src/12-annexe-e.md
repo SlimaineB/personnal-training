@@ -1,15 +1,15 @@
-# Annexe E — Corrigés des TP et de l'examen
+# Annexe E : Corrigés des TP et de l'examen
 
 > **Avertissement sur les corrigés de TP** : les valeurs numériques exactes dépendent du CPU, du microcode, du noyau, de la charge et de la configuration. Les corrigés donnent la **démarche**, les **ordres de grandeur attendus** et les **pièges** ; un TP est réussi si la mesure est reproductible et l'explication cohérente, pas si le chiffre correspond à un exemple.
 
-## E.1 TP 1 — Banc de mesure de latence et histogramme
+## E.1 TP 1 : Banc de mesure de latence et histogramme
 
 **Attendu** : un programme qui mesure une opération (par exemple un accès mémoire ou un traitement de message) sur un grand nombre d'itérations, avec :
 
 - horodatage par `rdtscp` ou `clock_gettime(CLOCK_MONOTONIC_RAW)`, jamais `gettimeofday` pour les durées ;
 - stockage des échantillons dans un tableau pré-alloué (pas de `vector::push_back` non réservé pendant la mesure), ou histogramme à buckets logarithmiques pour limiter la mémoire ;
 - suppression des optimisations par `asm volatile` sur le résultat ou impression d'une somme de contrôle ;
-- calcul des percentiles exacts sur les échantillons ou à partir de l'histogramme, avec la définition précise (plus petite valeur telle que p % des observations soient ≤, ou interpolation — précisez) ;
+- calcul des percentiles exacts sur les échantillons ou à partir de l'histogramme, avec la définition précise (plus petite valeur telle que p % des observations soient ≤, ou interpolation, précisez) ;
 - échauffement, affinité fixe, nombre d'itérations suffisant (par exemple 10⁶ à 10⁷), plusieurs runs.
 
 **Résultats attendus**
@@ -36,7 +36,7 @@
 - Cache chaud faussant une mesure « à froid ».
 
 
-## E.2 TP 2 — Cache, alignement et false sharing
+## E.2 TP 2 : Cache, alignement et false sharing
 
 **False sharing**
 
@@ -80,7 +80,7 @@
 - Compilateur qui vectorise ou supprime.
 
 
-## E.3 TP 3 — TLB : 4 Ko, 2 Mo et 1 Go
+## E.3 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go
 
 **Attendu**
 
@@ -117,7 +117,7 @@
 - Confondre réduction des TLB misses et réduction des cache misses (les deux se cumulent).
 
 
-## E.4 TP 4 — NUMA, first-touch et politiques
+## E.4 TP 4 : NUMA, first-touch et politiques
 
 **First-touch naïf**
 
@@ -161,7 +161,7 @@
 - Mémoire du nœud cible insuffisante.
 
 
-## E.5 TP 5 — Isolation, bruit et IRQ
+## E.5 TP 5 : Isolation, bruit et IRQ
 
 **Sans isolation**
 
@@ -200,7 +200,7 @@
 - Attentes irréalistes (Linux n'est pas un RTOS dur sans préparation spécifique).
 
 
-## E.6 TP 6 — Audit et budget tick-to-trade
+## E.6 TP 6 : Audit et budget tick-to-trade
 
 **Attendu** : un rapport structuré, reproductible, comprenant :
 
@@ -222,7 +222,7 @@
 
 ---
 
-## E.7 Corrigé de l'examen — Partie 1
+## E.7 Corrigé de l'examen : Partie 1
 
 1. **Moyenne vs queue** : la moyenne est dominée par le cas courant :
     - P99.9 à 5 ms signifie qu'un événement sur mille subit un retard de 5 ms, ce qui peut faire manquer une opportunité, déclencher un rejet ou un risque.
@@ -249,7 +249,7 @@
     - Le producteur écrit les données puis fait `head.store(n, release)`, le consommateur fait `head.load(acquire)` avant de lire les données.
     - Les indices `tail`/`head` internes peuvent être lus en `relaxed` quand leur rôle ne publie pas de données : par exemple, le producteur lit `tail` en `acquire` pour vérifier l'espace (ou `relaxed` si la seule conséquence est un faux « plein » temporaire, sans danger), et le consommateur met à jour `tail` avec `release` pour que le producteur ne réutilise pas un emplacement avant que la lecture soit terminée.
     - Les données elles-mêmes ne doivent jamais être publiées par un simple `relaxed`.
-    - En résumé : `release` sur la publication de `head` et sur la libération de `tail`
+    - À retenir : `release` sur la publication de `head` et sur la libération de `tail`
     - `acquire` en face
     - `relaxed` pour les lectures d'indices dont la course est bénigne (faux plein) et les opérations internes.
 
@@ -298,7 +298,7 @@
     - Refuser la désactivation globale en production multi-clients.
 
 
-## E.8 Corrigé de l'examen — Partie 2
+## E.8 Corrigé de l'examen : Partie 2
 
 ### Exercice 2.1
 
@@ -313,7 +313,7 @@
     - Regarder aussi si le p99.9 augmente avec le taux d'émission (test en paliers) et si agrandir le TX ring ou changer la politique de backpressure réduit la queue (au prix de la mémoire et du risque de rafale).
 
 
-3. Actions prioritaires possibles : (a) traiter l'émission (ring plus grand, backpressure explicite, éviter l'attente synchrone, vérifier le débit et les drops) — c'est le p99.9 le plus élevé (20 µs)
+3. Actions prioritaires possibles : (a) traiter l'émission (ring plus grand, backpressure explicite, éviter l'attente synchrone, vérifier le débit et les drops), c'est le p99.9 le plus élevé (20 µs)
     - (b) traiter le décodage (12 µs p99.9 pour 3 % de messages optionnels) en prévoyant un chemin rapide pour les messages courants et un chemin lent hors critique, ou en pré-traitant ces attributs
     - (c) vérifier la décision (15 µs p99.9) pour des branches imprévisibles, des calculs ou des allocations cachées.
     - Estimation : réduire l'émission de 20 à 10 µs et le décodage de 12 à 4 µs pourrait ramener le p99.9 total autour de 90-100 µs, mais c'est à mesurer
@@ -365,9 +365,9 @@
     - Comparer avant/après correction et vérifier que `numa_balancing` n'a pas remigré les pages.
 
 
-## E.9 Corrigé de l'examen — Partie 3
+## E.9 Corrigé de l'examen : Partie 3
 
-### Cas 1 — Le carnet qui « rame le vendredi soir »
+### Cas 1 : Le carnet qui « rame le vendredi soir »
 
 1. Facteurs plausibles, par ordre décroissant (discutable, une justification cohérente est acceptée) :
 
@@ -401,7 +401,7 @@
     - Prioriser les actions à fort impact et faible risque (IRQ, affinité, pré-allocation) avant les refontes.
 
 
-### Cas 2 — Le passage à 2 Mo qui ne tient pas ses promesses
+### Cas 2 : Le passage à 2 Mo qui ne tient pas ses promesses
 
 1. Les pages géantes réduisent le nombre d'entrées TLB et donc les TLB misses en moyenne, d'où l'amélioration moyenne.
     - Mais THP peut nécessiter une **compaction** ou un repliement par `khugepaged` au moment où la mémoire est fragmentée ou sous pression

@@ -1,4 +1,4 @@
-# Module 2 — FIX, FIXT, SBE, ITCH et OUCH
+# Module 2 : FIX, FIXT, SBE, ITCH et OUCH
 
 > **Objectifs**
 >
@@ -43,11 +43,11 @@ session FIX (TCP)                         message SBE / ITCH (binaire)
   Logout 35=5 <---------------->            (toute ambiguity = rejet/alerte)
 ```
 
-> **En production / hedge fund** — Les passerelles FIX conservent les numéros de séquence et l'état des ordres dans un stockage durable avant d'envoyer un accusé. Les messages rejoués sont acceptés uniquement selon la politique de session, et les rejets sont tracés avec le tag fautif. Pour SBE/ITCH/OUCH, le schéma est épinglé par version et le décodeur est testé avec des messages tronqués, invalides et de mauvaise endianness avant chaque mise à jour.
+> **En production / hedge fund** : Les passerelles FIX conservent les numéros de séquence et l'état des ordres dans un stockage durable avant d'envoyer un accusé. Les messages rejoués sont acceptés uniquement selon la politique de session, et les rejets sont tracés avec le tag fautif. Pour SBE/ITCH/OUCH, le schéma est épinglé par version et le décodeur est testé avec des messages tronqués, invalides et de mauvaise endianness avant chaque mise à jour.
 >
-> **Erreur de débutant** — Parser FIX avec `split('|')` sans vérifier `BodyLength`/checksum, ignorer un gap de séquence, ou réutiliser un schéma SBE plus récent que le flux. En binaire, un décalage d'un octet ne plante pas toujours : il fabrique un prix ou une quantité plausible mais faux.
+> **Erreur de débutant** : Parser FIX avec `split('|')` sans vérifier `BodyLength`/checksum, ignorer un gap de séquence, ou réutiliser un schéma SBE plus récent que le flux. En binaire, un décalage d'un octet ne plante pas toujours : il fabrique un prix ou une quantité plausible mais faux.
 >
-> **À savoir expliquer** — La différence entre FIX (texte, sessions) et SBE/ITCH/OUCH (binaire, schéma), le rôle de `ClOrdID`/`OrderID`, pourquoi un `ResendRequest` et `PossDupFlag` existent, et pourquoi le contrôle de séquence est une protection contre la perte et le rejeu. Expliquez aussi pourquoi ITCH sert le market data et OUCH l'order entry.
+> **À savoir expliquer** : La différence entre FIX (texte, sessions) et SBE/ITCH/OUCH (binaire, schéma), le rôle de `ClOrdID`/`OrderID`, pourquoi un `ResendRequest` et `PossDupFlag` existent, et pourquoi le contrôle de séquence est une protection contre la perte et le rejeu. Expliquez aussi pourquoi ITCH sert le market data et OUCH l'order entry.
 
 **FIX** est un protocole texte standardisé pour les sessions d'ordres et d'exécution. Chaque message est une suite de champs `tag=valeur` séparés par SOH (ou `|` dans les exemples), avec un en-tête (`8` BeginString, `9` BodyLength, `35` MsgType), un corps et une queue (`10` CheckSum). Les tags portent la sémantique : `11` ClOrdID, `55` Symbol, `54` Side, `38` OrderQty, `40` OrdType, `44` Price, `150` ExecType, `39` OrdStatus. Un message mal formé, un checksum faux ou une séquence inattendue doit être rejeté et tracé.
 
@@ -187,7 +187,7 @@ Les menaces sur une passerelle de messages sont à la fois **externes** et **int
 
 Les contre-mesures sont surtout **structurelles** : segmentation réseau, authentification mutuelle, validation bornée avant allocation, quotas par session, séparation des rôles, rotation des secrets, journal immuable et revue des schémas. Un contrôle de sanity sur les prix, quantités et horodatages complète la validation syntaxique : un message syntaxiquement valide mais économiquement absurde (prix à 0, quantité à 10^9, timestamp dans le futur) doit être rejeté ou quarantiné, avec un motif exploitable par le support. Ne stockez pas de données sensibles inutilement : tronquez ou hash ez les identifiants de compte dans les logs lorsque ce n'est pas nécessaire à l'audit, et chiffrez les journaux contenant des données client.
 
-## 2.2 TP 2 — Construire et parser un message FIX
+## 2.2 TP 2 : Construire et parser un message FIX
 
 **Objectif** : générer un `NewOrderSingle` synthétique, calculer le checksum, le parser et vérifier les champs critiques.
 
@@ -244,7 +244,7 @@ print(f"statut={'OK' if not missing and valid_checksum else 'REJET'}")
 
 **Résultat attendu** : `type=D id=ORD-0001 symbole=AAPL`, `side=1 qty=100 prix=150.25`, `checksum` valide, `manquants=[]`, `statut=OK`. La valeur exacte du checksum dépend de l'encodage et du séparateur ; vérifiez toujours avec le message complet.
 
-### Complément — séquenceur de session et gestion des gaps
+### Complément : séquenceur de session et gestion des gaps
 
 ```python
 from __future__ import annotations

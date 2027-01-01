@@ -1,4 +1,4 @@
-# Préliminaires — Les bases CPU indispensables
+# Préliminaires : Les bases CPU indispensables
 
 Ce chapitre est une **passerelle pour débutants** vers le reste du cours. Le public visé connaît Linux et un peu de C/C++, mais les termes « cœur logique », « LLC », « TLB », « branche mal prédite », « nœud NUMA », « C-state » ou « IPC » ne sont pas supposés connus. Chaque terme est introduit avant d'être utilisé, avec une analogie, un schéma et un ordre de grandeur.
 
@@ -89,7 +89,7 @@ Socket 0 (puce physique)
 
 Le système d'exploitation voit ces threads matériels comme des **CPU logiques** numérotés 0, 1, 2, … Dans `lscpu`, `CPU(s)` compte les CPU logiques, pas les cœurs physiques. Un **thread logiciel** (par exemple un `std::thread` C++ ou une tâche POSIX) est un flux d'exécution créé par le programme ; l'ordonnanceur le place sur un CPU logique. Ne confondez pas « thread matériel » (ce que le CPU expose) et « thread logiciel » (ce que le programme crée).
 
-### SMT en pratique
+### SMT : mise en œuvre
 
 Deux threads SMT d'un même cœur partagent les unités d'exécution, les caches L1 et L2, le TLB et le prédicteur de branches, mais ont des **registres architecturaux distincts** (chacun a ses propres `rax`, `rsp`, `rip`, etc.). Le matériel alterne entre les deux flux pour combler les temps morts : quand le thread A attend une donnée, le thread B peut utiliser les unités.
 
@@ -584,4 +584,4 @@ Répondez oralement ou par écrit avant de passer au Module 1 :
 
 **Réponses synthétiques** : (1) 64 = 0x40, 4 096 = 0x1000, car un chiffre hexadécimal = 4 bits. (2) 900 / 3 GHz = 300 ns ; 900 / 2,4 GHz = 375 ns. (3) Ils partagent L1/L2, TLB et ports : contention et latence imprévisible ; placer sur des cœurs physiques distincts. (4) La latence est le temps d'une opération ; le débit est le nombre d'opérations par cycle. Une division a une latence et un coût de port élevés ; une addition est rapide. (5) Elles cassent la chaîne de dépendances et remplissent les ports d'exécution en parallèle. (6) Une branche imprévisible vide le pipeline (15-25 cycles) alors que le `cmov` fait un calcul constant ; si la condition est rarement vraie et bien prédite, la branche est moins coûteuse. (7) Deux variables différentes sur la même ligne de 64 octets écrites par deux cœurs ; aligner/espacer les variables chaudes sur des lignes distinctes. (8) Le TLB stocke des traductions de pages, pas des octets ; une page géante réduit le nombre d'entrées nécessaires. (9) Le first-touch alloue la page physique sur le nœud du CPU qui écrit le premier. (10) SMT actif ; support des pages de 1 Gio ; accès mémoire ayant manqué le nœud local ; proportion de branches mal prédites.
 
-Vous êtes prêt pour le **Module 1 — Latence, débit et déterminisme**, puis le Module 2 qui réutilise directement le pipeline, les branches, la topologie et les caches de ce préliminaire. Gardez ce chapitre ouvert comme glossaire de poche ; les annexes A (glossaire) et D (formulaire) complètent les définitions et les ordres de grandeur.
+Vous êtes prêt pour le **Module 1 : Latence, débit et déterminisme**, puis le Module 2 qui réutilise directement le pipeline, les branches, la topologie et les caches de ce préliminaire. Gardez ce chapitre ouvert comme glossaire de poche ; les annexes A (glossaire) et D (formulaire) complètent les définitions et les ordres de grandeur.

@@ -1,8 +1,8 @@
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
 Les corrigés donnent les résultats attendus et les points clés d'analyse. Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
 
-## E.1 TP 1 — SLI, SLO et politique d'erreur
+## E.1 TP 1 : SLI, SLO et politique d'erreur
 
 **Résultats du script** :
 
@@ -33,7 +33,7 @@ decision=OK
     - Un taux d'erreur applicatif de 0,08 % ne dit pas si les échecs sont des 500, des timeouts ou des réponses métier invalides.
 
 
-## E.2 TP 2 — PromQL et histogramme
+## E.2 TP 2 : PromQL et histogramme
 
 **Résultats** : `p50=0.417s p95=1.625s`, `error_ratio=0.0320 burn=32.00 budget_1h=4.44%`.
 
@@ -67,7 +67,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - L'histogramme permet `sum by (le)` avant `histogram_quantile`, au prix d'une série par bucket.
 
 
-## E.3 TP 3 — Dimensionnement et collecteur
+## E.3 TP 3 : Dimensionnement et collecteur
 
 **Résultats** : `series_actives=48200`, `echantillons_par_jour=277632000`, `disque_30j=17.7 GB`, `memoire_estimee=168.7 MB`, `scrape_samples_par_seconde=3213`, `alerte=ok`.
 
@@ -78,7 +78,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - Le collecteur doit s'auto-surveiller : mémoire heap, taille de file, échecs d'envoi, refus du `memory_limiter`, latence d'export.
 - Rétention proposée : métriques fines 15 jours dans Prometheus, agrégats 180 jours dans un stockage long terme ; logs 30 jours (audit selon obligation) ; traces 14 jours avec échantillonnage. Les paliers doivent être documentés et testés.
 
-## E.4 TP 4 — Matrice de choix et TCO
+## E.4 TP 4 : Matrice de choix et TCO
 
 **Résultats** : `self_hosted_mensuel=4110 USD`, `saas_mensuel=1570 USD`, `self_hosted_36m=147960 USD`, `saas_36m=56520 USD`, `ecart_36m=-91440 USD`, `decision=saaS`.
 
@@ -90,7 +90,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - Les prix sont illustratifs : ne les utilisez pas comme devis.
 
 
-## E.5 TP 5 — Trace et corrélation de logs
+## E.5 TP 5 : Trace et corrélation de logs
 
 **Résultats**
 
@@ -119,7 +119,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
     - Vérification du taux de traces conservées.
 
 
-## E.6 TP 6 — Alertes et astreinte
+## E.6 TP 6 : Alertes et astreinte
 
 **Résultats**
 
@@ -148,7 +148,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
     - Trop haut, il laisse le budget se consumer.
 
 
-## E.7 Atelier 7 — SLO de parcours « ajout au panier »
+## E.7 Atelier 7 : SLO de parcours « ajout au panier »
 
 **Exemple de fiche**
 
@@ -169,7 +169,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - Les messages utilisateur et le SLO doivent refléter ce mode.
 
 
-## E.8 Atelier 8 — Audit de cardinalité
+## E.8 Atelier 8 : Audit de cardinalité
 
 **Résultats**
 
@@ -188,7 +188,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - Le tuning des ressources (CPU, RAM) ne doit venir qu'après ces réductions.
 
 
-## E.9 Atelier 9 — Sécurité, gouvernance et coût
+## E.9 Atelier 9 : Sécurité, gouvernance et coût
 
 **Réponse attendue**
 
@@ -200,7 +200,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - Chaque action doit avoir un gain estimé, un risque et une vérification.
 
 
-## E.10 Atelier 10 — Incident et maturité
+## E.10 Atelier 10 : Incident et maturité
 
 **Corrigé indicatif** :
 
@@ -219,12 +219,12 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
     - Actions du postmortem précédent non suivies
     - Absence d'annotation de déploiement sur les dashboards.
 
-3. **Six actions** : (a) canary + rollback automatique sur burn rate — équipe plateforme — 30 jours — 100 % des déploiements critiques :
-    - (b) tests de calcul de taxe et sonde synthétique checkout — équipe checkout — 14 jours — sonde couvre 5 scénarios
-    - (c) alerte SLO multi-fenêtres et groupement Alertmanager — SRE — 14 jours — MTTD < 3 min, < 10 notifications par incident
-    - (d) mise à jour et test du runbook de rollback — équipe checkout — 7 jours — game day réussi
-    - (e) politique de changement le vendredi et budget d'erreur — management + SRE — 30 jours — aucune modification non urgente sans canary
-    - (f) suivi des actions de postmortem — SRE — immédiat — 100 % des actions avec propriétaire et échéance.
+3. **Six actions** : (a) canary + rollback automatique sur burn rate (équipe plateforme) 30 jours : 100 % des déploiements critiques :
+    - (b) tests de calcul de taxe et sonde synthétique checkout (équipe checkout) 14 jours, sonde couvre 5 scénarios
+    - (c) alerte SLO multi-fenêtres et groupement Alertmanager (SRE) 14 jours : MTTD < 3 min, < 10 notifications par incident
+    - (d) mise à jour et test du runbook de rollback (équipe checkout) 7 jours, game day réussi
+    - (e) politique de changement le vendredi et budget d'erreur (management + SRE) 30 jours, aucune modification non urgente sans canary
+    - (f) suivi des actions de postmortem (SRE) immédiat : 100 % des actions avec propriétaire et échéance.
 
 4. **Budget d'erreur** : si le budget est sain, le déploiement peut être autorisé avec canary et rollback :
     - S'il est épuisé ou si le burn rate est critique, les changements non urgents sont gelés.
@@ -234,50 +234,50 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
     - Game day : simuler une régression de taxe en préproduction, déclencher le runbook, mesurer MTTD/MTTR, vérifier la communication et le rollback, puis débriefer et mettre à jour les actions.
 
 
-## E.11 Corrigé de l'examen — Partie 1 (QCM)
+## E.11 Corrigé de l'examen : Partie 1 (QCM)
 
-1. B — 99,9 % de 30 jours = 0,1 % × 43 200 min = 43,2 min.
+1. B : 99,9 % de 30 jours = 0,1 % × 43 200 min = 43,2 min.
 
-2. B — vitesse de consommation du budget d'erreur.
+2. B, vitesse de consommation du budget d'erreur.
 
-3. C — counter.
+3. C, counter.
 
-4. A — `rate` renvoie un débit par seconde et gère les resets.
+4. A, `rate` renvoie un débit par seconde et gère les resets.
 
-5. C — `user_id`.
+5. C, `user_id`.
 
-6. B — éviter de compter deux fois les mêmes séries.
+6. B, éviter de compter deux fois les mêmes séries.
 
-7. B — jobs batch de courte durée.
+7. B, jobs batch de courte durée.
 
-8. B — chaîne de spans qui détermine la durée totale.
+8. B, chaîne de spans qui détermine la durée totale.
 
-9. B — un flux par trace explose l'index et le coût.
+9. B, un flux par trace explose l'index et le coût.
 
-10. B — conservation des traces en erreur/lentes après observation complète.
+10. B, conservation des traces en erreur/lentes après observation complète.
 
-11. A — regroupement des alertes similaires.
+11. A, regroupement des alertes similaires.
 
-12. B — masquage des alertes cibles par une source plus grave.
+12. B, masquage des alertes cibles par une source plus grave.
 
-13. B — taux d'échec ou latence du parcours dépassant le SLO.
+13. B, taux d'échec ou latence du parcours dépassant le SLO.
 
-14. A — LCP, INP, CLS.
+14. A : LCP, INP, CLS.
 
-15. B — détection externe indépendante du trafic réel.
+15. B, détection externe indépendante du trafic réel.
 
-16. B — au début du pipeline, avant les processeurs coûteux.
+16. B, au début du pipeline, avant les processeurs coûteux.
 
-17. B — retarde la détection des pertes, consomme de la mémoire et masque une panne durable.
+17. B, retarde la détection des pertes, consomme de la mémoire et masque une panne durable.
 
-18. B — OIDC/SSO avec RBAC par équipe et environnement.
+18. B : OIDC/SSO avec RBAC par équipe et environnement.
 
-19. A — travail manuel répétitif sans valeur durable.
+19. A, travail manuel répétitif sans valeur durable.
 
-20. B — actions avec propriétaire, échéance et critère de vérification.
+20. B, actions avec propriétaire, échéance et critère de vérification.
 
 
-## E.12 Corrigé de l'examen — Partie 2
+## E.12 Corrigé de l'examen : Partie 2
 
 ### Exercice 1
 

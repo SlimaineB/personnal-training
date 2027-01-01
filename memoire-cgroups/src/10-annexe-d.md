@@ -1,4 +1,4 @@
-# Annexe D — Formulaire et aide-mémoire
+# Annexe D : Formulaire et aide-mémoire
 
 ## D.1 Formules et ordres de grandeur
 

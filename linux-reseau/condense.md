@@ -1,4 +1,4 @@
-# Version condensée — Linux & réseau en pratique
+# Version condensée : Linux & réseau
 
 Ce parcours essentiel se lit en 2 à 4 heures : chaque chapitre condense un module du cours, va à l'essentiel et renvoie vers les sections détaillées pour les démonstrations, les travaux pratiques et les quiz. L'objectif est de construire un modèle mental solide du système et du réseau Linux, puis de savoir le vérifier par des commandes et des mesures plutôt que par des suppositions.
 
@@ -74,7 +74,7 @@ Un processus manipule plusieurs ensembles : **permitted** (ce qu'il peut activer
 
 Les **LSM** (Linux Security Modules), comme SELinux ou AppArmor, ajoutent une politique obligatoire au-dessus des permissions POSIX : un fichier en `rwx` correct peut être refusé si le profil ou le contexte l'interdit. **seccomp** filtre les appels système avant leur exécution : il peut renvoyer `EPERM`, `ENOSYS` ou tuer le processus. Un échec sans message applicatif clair vient parfois d'un filtre seccomp ou d'un LSM ; `dmesg`, les journaux d'audit et `strace` permettent de le confirmer. Vérifiez l'état des LSM (`/sys/kernel/security/lsm`, `getenforce`, `aa-status`) avant d'accuser les permissions.
 
-[Approfondir : root n'est plus un booléen — UID, capabilities et LSM →](cours-complet.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm)
+[Approfondir : root n'est plus un booléen : UID, capabilities et LSM →](cours-complet.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm)
 
 ### 2.2 sudo et délégation : donner juste ce qu'il faut
 
@@ -84,7 +84,7 @@ Les pièges de correspondance sont nombreux. sudo retient la première règle qu
 
 La délégation doit aussi couvrir les comptes de service, les clés SSH et les fichiers de configuration. `authorized_keys` avec `command=` et `from=` restreint l'usage d'une clé ; les comptes sans mot de passe mais avec des clés doivent être inventoriés ; les droits d'écriture sur un fichier lu par un service privilégié sont équivalents à un privilège. Cartographier les privilèges consiste à lister les règles sudo, les binaires setuid, les capabilities, les unités systemd privilégiées, les tâches cron et les timers, puis à demander pour chacun : est-ce nécessaire, et qui peut modifier la cible ?
 
-[Approfondir : sudo et délégation — donner juste ce qu'il faut →](cours-complet.html#22-sudo-et-delegation-donner-juste-ce-quil-faut)
+[Approfondir : sudo et délégation, donner juste ce qu'il faut →](cours-complet.html#22-sudo-et-delegation-donner-juste-ce-quil-faut)
 
 ### 2.3 Namespaces : une vue privée du système
 
@@ -94,7 +94,7 @@ Le **namespace utilisateur** est particulièrement utile : il permet à un utili
 
 Les namespaces isolent **ce que le processus voit**, pas ce qu'il consomme. Deux pièges fréquents : croire qu'un namespace réseau isole aussi les fichiers ou les droits, et oublier que les montages peuvent se propager entre namespaces en mode `shared`. `nsenter -t <pid> -n -m -u -i -p` est l'outil de diagnostic idéal pour entrer dans la vue d'un conteneur ou d'un service et comparer avec l'hôte. `readlink /proc/<pid>/ns/net` et les inodes associés permettent d'identifier deux processus qui partagent le même namespace réseau.
 
-[Approfondir : namespaces — une vue privée du système →](cours-complet.html#23-namespaces-une-vue-privee-du-systeme)
+[Approfondir : namespaces, une vue privée du système →](cours-complet.html#23-namespaces-une-vue-privee-du-systeme)
 
 ### 2.4 Cgroups v2 : compter et limiter les ressources
 
@@ -104,7 +104,7 @@ Un cgroup ne peut pas contenir de processus internes tout en servant de parent a
 
 Les pièges sont de confondre isolation et limitation, de fixer `MemoryMax` trop bas et de provoquer des `OOMKill` avant l'épuisement de l'hôte, ou de croire qu'un processus qui double-forke sort du cgroup. `KillMode=`, les scopes transitoires (`systemd-run --scope`) et la surveillance de `memory.events` permettent de garder le contrôle. Pour dimensionner une limite mémoire, mesurez le RSS sous charge représentative, ajoutez le cache et les tampons, puis laissez une marge ; `MemoryHigh` déclenche la réclamation avant que `MemoryMax` ne tue brutalement.
 
-[Approfondir : cgroups v2 — compter et limiter les ressources →](cours-complet.html#24-cgroups-v2-compter-et-limiter-les-ressources)
+[Approfondir : cgroups v2, compter et limiter les ressources →](cours-complet.html#24-cgroups-v2-compter-et-limiter-les-ressources)
 
 ### 2.5 Cartographier puis réduire les privilèges
 
@@ -154,7 +154,7 @@ L'analogie est celle de la lettre déposée dans un bac de sortie : `write()` la
 
 Les calculs aident à voir l'ordre de grandeur : sur une machine à 8 Gio de RAM, `dirty_background_ratio=10` déclenche le writeback de fond vers 800 Mio de pages sales, et `dirty_ratio=20` freine les écrivains vers 1,6 Gio. Une panne dans cette fenêtre peut perdre jusqu'à ces volumes. En diagnostic, lisez `Dirty` et `Writeback` dans `/proc/meminfo` et ne videz jamais `drop_caches` en production : cela dégrade les performances sans simuler correctement une panne.
 
-[Approfondir : le chemin d'une écriture — page cache, writeback, sync →](cours-complet.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync)
+[Approfondir : le chemin d'une écriture, page cache, writeback, sync →](cours-complet.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync)
 
 ### 3.4 Monter proprement et mesurer les I/O
 
@@ -239,7 +239,7 @@ Un exemple chiffré aide à raisonner : un `veth` avec une MTU 1500 dans un tunn
 | Ping sortant OK, réponses KO | `rp_filter`, routes retour | Asymétrie multi-homed |
 | Handshake OK, gros flux bloqué | `ping -M do -s 1472` | MTU tunnel ou PMTU |
 
-[Approfondir : TP 3 — construire un réseau virtuel avec namespaces, veth et bridge →](cours-complet.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge)
+[Approfondir : TP 3, construire un réseau virtuel avec namespaces, veth et bridge →](cours-complet.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge)
 
 ### 4.5 Pièges et modèle mental du réseau Linux
 
@@ -263,7 +263,7 @@ Le chemin sortant traverse la socket, TCP (numéros de séquence, fenêtres, ret
 
 L'analogie du comptoir postal aide : `send()` remplit un sac dans le bureau de poste local, TCP découpe le courrier en colis numérotés et attend les accusés de réception, la route choisit le camion, et le `qdisc` est la file d'attente au quai. Un sac plein ne prouve pas que le destinataire a lu, et un accusé de réception ne prouve pas que l'application a traité le message. `ss -tin` montre l'état du bureau de poste, pas celui du destinataire final.
 
-[Approfondir : du socket() au paquet — le chemin complet →](cours-complet.html#51-du-socket-au-paquet-le-chemin-complet)
+[Approfondir : du socket() au paquet, le chemin complet →](cours-complet.html#51-du-socket-au-paquet-le-chemin-complet)
 
 ### 5.2 Établissement, états et fermeture
 
@@ -307,7 +307,7 @@ Un exemple concret : un serveur HTTP ralentit sous charge, `ss -lnt` montre `Rec
 
 La capture `tcpdump` sert à confirmer, pas à remplacer `ss`. Un `SYN` sans réponse peut être un pare-feu `drop`, une route absente ou un serveur saturé ; un `RST` peut venir d'un port fermé, d'un rejet ou d'une application qui coupe ; des `dup ACK` et des retransmissions indiquent une perte ou un réordonnancement. Les horodatages doivent être comparés avec la même base de temps, et une capture prise dans le mauvais namespace ou sur la mauvaise interface peut montrer un flux différent de celui vu par l'application.
 
-[Approfondir : TP 4 — serveur TCP, saturation contrôlée et capture →](cours-complet.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture)
+[Approfondir : TP 4, serveur TCP, saturation contrôlée et capture →](cours-complet.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture)
 
 ### 5.5 Pièges et bonnes pratiques TCP
 
@@ -343,9 +343,9 @@ L'analogie est celle d'une carte d'identité vérifiée à l'entrée : la signat
 
 Le **mTLS** (mutual TLS) ajoute un certificat client : le serveur vérifie aussi l'identité du client, ce qui est courant entre services ou pour des accès sensibles. Il exige une gestion rigoureuse de la distribution, de la rotation et de la révocation. Les listes de révocation (CRL) et le protocole OCSP sont souvent en échec ouvert ; des certificats courts avec renouvellement automatisé réduisent le risque. Ne désactivez jamais la vérification TLS en production (`curl -k`) pour « faire passer » une requête : cela masque une attaque de l'homme du milieu et empêche de détecter une expiration.
 
-[Approfondir : TLS — identité, chiffrement et vérification →](cours-complet.html#62-tls-identite-chiffrement-et-verification)
+[Approfondir : TLS, identité, chiffrement et vérification →](cours-complet.html#62-tls-identite-chiffrement-et-verification)
 
-### 6.3 HTTP en pratique : versions, proxy et timeouts
+### 6.3 HTTP : versions, proxy et timeouts
 
 HTTP est un protocole requête-réponse avec méthodes (`GET`, `POST`, etc.), en-têtes, codes de statut et corps. HTTP/1.1 réutilise une connexion **keep-alive** mais traite une requête à la fois ; HTTP/2 multiplexe plusieurs flux sur une connexion TCP, compresse les en-têtes avec HPACK et applique un contrôle de flux par flux, mais peut souffrir du blocage en tête de file lorsque TCP perd un segment ; HTTP/3 déplace le multiplexage sur QUIC/UDP avec des flux indépendants et des handshakes plus courts. `curl --http2` et le champ `%{http_version}` de `curl -w` montrent la version réellement négociée.
 
@@ -355,7 +355,7 @@ Un **proxy** ou un équilibreur de charge ajoute un saut, des timeouts et parfoi
 
 Les timeouts doivent être bornés explicitement : `--connect-timeout` limite l'établissement, `--max-time` la requête complète. Un client sans timeout peut attendre indéfiniment sur un flux bloqué. `--resolve example.com:443:203.0.113.10` force une adresse IP sans modifier le DNS, ce qui permet d'isoler un cache ou une répartition. `-L` suit les redirections, `-D -` affiche les en-têtes, et `-o /dev/null` ne conserve pas le corps. Pour un diagnostic, activez `-v` ou `--trace-time` et comparez plusieurs résolutions ou plusieurs backends.
 
-[Approfondir : HTTP en pratique — versions, proxy et timeouts →](cours-complet.html#63-http-en-pratique-versions-proxy-et-timeouts)
+[Approfondir : HTTP en pratique, versions, proxy et timeouts →](cours-complet.html#63-http-versions-proxy-et-timeouts)
 
 ### 6.4 Diagnostiquer DNS, TLS et HTTP dans l'ordre
 
@@ -373,7 +373,7 @@ Les erreurs typiques se classent par couche. DNS : `NXDOMAIN`, `SERVFAIL`, timeo
 | Requête HTTP | `curl -sS -D - -o /dev/null` | Code, redirection, proxy |
 | Temps par phase | `curl -w`, `--trace-time` | Phase dominante |
 
-[Approfondir : atelier — diagnostiquer DNS, TLS et HTTP dans l'ordre →](cours-complet.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre)
+[Approfondir : atelier, diagnostiquer DNS, TLS et HTTP dans l'ordre →](cours-complet.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre)
 
 ### 6.5 Pièges et bonnes pratiques applicatives
 
@@ -399,7 +399,7 @@ Les priorités numériques ordonnent les chaînes d'un même hook : `raw` (-300)
 
 L'**atomicité** est un atout majeur : `nft -f fichier.nft` charge tout le fichier comme une transaction unique. Si une ligne échoue, l'ancien ruleset reste actif, ce qui évite un état intermédiaire dangereux. En revanche, un `flush ruleset` placé dans le fichier peut tout effacer si la suite est incomplète. En production, préférez une table dédiée que vous remplacez entièrement, ou une transaction qui construit la nouvelle table avant de supprimer l'ancienne. Les **sets** (ensembles d'adresses ou de ports) sont indexés efficacement et se mettent à jour sans réécrire tout le ruleset ; les **maps** associent une clé à une valeur ou à un verdict, utiles pour les listes noires ou les décisions par source. Les compteurs et les journaux avec `limit rate` évitent de saturer les logs, et `meta nftrace set 1` avec `nft monitor trace` permet de suivre un paquet dans les règles.
 
-[Approfondir : Netfilter et nftables — le modèle →](cours-complet.html#71-netfilter-et-nftables-le-modele)
+[Approfondir : Netfilter et nftables, le modèle →](cours-complet.html#71-netfilter-et-nftables-le-modele)
 
 ### 7.2 Conntrack : états, timeouts et dimensionnement
 
@@ -409,7 +409,7 @@ Les timeouts par défaut sont généreux et parfois surprenants : `nf_conntrack_
 
 Quand la table est pleine, le noyau **drop** les nouveaux paquets avant même d'évaluer les règles nftables et journalise `table full, dropping packet`. Les compteurs `conntrack -S` (`insert_failed`, `early_drop`, `drop`) qui augmentent sont une alerte plus fiable que le débit. L'asymétrie est l'autre piège : si la réponse ne repasse pas par la machine qui a vu la connexion, conntrack ne peut pas appliquer la traduction inverse et le retour peut être rejeté. En multi-homing, utilisez des marques, des règles de routage cohérentes ou évitez le NAT asymétrique. Pour les flux sans état qui n'ont pas besoin de suivi (DNS récursif interne, load balancer transparent), `notrack` ou la famille `raw` réduisent le coût ; pour tout flux NAT, conntrack reste indispensable.
 
-L'analogie du standard téléphonique est utile : conntrack tient un registre des conversations en cours, avec les numéros d'origine et de sortie. Si un appel arrive par une autre ligne que celle enregistrée au retour, le standard ne reconnaît pas la conversation. `conntrack -L` affiche les entrées, `conntrack -S` les statistiques, et `conntrack -D` supprime des entrées — une opération qui casse les flux concernés et doit rester ciblée et planifiée.
+L'analogie du standard téléphonique est utile : conntrack tient un registre des conversations en cours, avec les numéros d'origine et de sortie. Si un appel arrive par une autre ligne que celle enregistrée au retour, le standard ne reconnaît pas la conversation. `conntrack -L` affiche les entrées, `conntrack -S` les statistiques, et `conntrack -D` supprime des entrées, une opération qui casse les flux concernés et doit rester ciblée et planifiée.
 
 [Approfondir : conntrack et états →](cours-complet.html#72-conntrack-et-etats)
 
@@ -457,7 +457,7 @@ Pour diagnostiquer un flux bloqué, suivez le paquet : `ss -lntp` confirme l'éc
 | Connexions qui échouent en masse | `conntrack -S`, `dmesg` | Table conntrack pleine |
 | Nouveau service inaccessible | `nft list ruleset`, politique | Règle `new` manquante |
 
-[Approfondir : TP 5 — filtrer et NATer un réseau de namespaces →](cours-complet.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces)
+[Approfondir : TP 5, filtrer et NATer un réseau de namespaces →](cours-complet.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces)
 
 ### 7.5 Pièges et méthode du pare-feu
 
@@ -493,7 +493,7 @@ Une fenêtre annoncée à zéro (`win=0`, **zero window**) signifie que l'applic
 
 Pour DNS et TLS, la capture montre les requêtes et réponses sans nécessairement le contenu chiffré. DNS apparaît en UDP ou TCP sur le port 53 : on peut lire le nom demandé, le type, le code de réponse (`NXDOMAIN`, `SERVFAIL`, `NOERROR`) et le TTL. Pour TLS, on voit le `ClientHello` avec le **SNI** et l'**ALPN**, puis le `ServerHello` et le certificat si le handshake n'est pas chiffré dans la version considérée ; le reste du trafic est chiffré. `tshark` lit les fichiers pcap avec des filtres d'affichage (`-Y`) différents des filtres de capture (`-f`) : `tcp.analysis.retransmission`, `tcp.flags.syn == 1 and tcp.flags.ack == 0`, `dns.flags.rcode`, `tls.handshake.extensions_server_name`. Le déchiffrement TLS n'est possible qu'avec les clés de session (`SSLKEYLOGFILE`), à manipuler avec un contrôle d'accès strict.
 
-[Approfondir : lire une capture — TCP, ICMP, DNS, TLS →](cours-complet.html#82-lire-une-capture-tcp-icmp-dns-tls)
+[Approfondir : lire une capture : TCP, ICMP, DNS, TLS →](cours-complet.html#82-lire-une-capture-tcp-icmp-dns-tls)
 
 ### 8.3 Outils complémentaires : chemins, sockets, syscalls et noyau
 
@@ -505,7 +505,7 @@ La capture ne dit pas tout : elle montre ce qui passe sur une interface, pas ce 
 
 L'analogie du diagnostic médical aide : la capture est une radio, `ss` est l'examen des organes internes, `strace` est une biopsie des appels, et les compteurs sont les analyses de sang. Aucun examen unique ne suffit ; c'est le croisement de plusieurs observations dans la même fenêtre temporelle qui produit une preuve solide.
 
-[Approfondir : outils complémentaires — chemins, sockets, syscalls, noyau →](cours-complet.html#83-outils-complementaires-chemins-sockets-syscalls-noyau)
+[Approfondir : outils complémentaires, chemins, sockets, syscalls, noyau →](cours-complet.html#83-outils-complementaires-chemins-sockets-syscalls-noyau)
 
 ### 8.4 Réduire une panne réseau à une preuve
 
@@ -523,7 +523,7 @@ Pour transformer une observation en preuve, horodatez, notez l'interface, le nam
 | Gros paquets bloqués, petits OK | PMTU | `ping -M do`, `tracepath` |
 | Retransmissions et `dup ACK` | Perte ou congestion | `ss -ti`, compteurs NIC |
 
-[Approfondir : atelier — réduire une panne réseau à une preuve →](cours-complet.html#84-atelier-reduire-une-panne-reseau-a-une-preuve)
+[Approfondir : atelier, réduire une panne réseau à une preuve →](cours-complet.html#84-atelier-reduire-une-panne-reseau-a-une-preuve)
 
 ### 8.5 Pièges, confidentialité et bonnes pratiques
 
@@ -661,7 +661,7 @@ Les pièges sont nombreux : redémarrer avant de collecter, se fier à un journa
 | Rétablir | Le service est-il sain et surveillé ? | Vérification post-retour |
 | Apprendre | Quelle action évite la récidive ? | Postmortem, actions datées |
 
-[Approfondir : TP 6 — audit Linux/réseau et incident simulé →](cours-complet.html#104-tp-6-audit-linuxreseau-et-incident-simule)
+[Approfondir : TP 6, audit Linux/réseau et incident simulé →](cours-complet.html#104-tp-6-audit-linuxreseau-et-incident-simule)
 
 > **À retenir** : collectez d'abord ce qui disparaît au redémarrage, avec une horloge synchronisée et une chaîne de conservation. `auditd` doit être ciblé et exporté hors de la machine ; les SLO et alertes doivent être liés à un symptôme et à une action. Confinement, éradication et rétablissement sont des étapes distinctes : ne nettoyez jamais avant d'avoir préservé la preuve.
 

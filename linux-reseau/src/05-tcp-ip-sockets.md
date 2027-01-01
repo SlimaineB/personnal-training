@@ -1,4 +1,4 @@
-# Module 5 — TCP/IP, sockets et diagnostic de flux
+# Module 5 : TCP/IP, sockets et diagnostic de flux
 
 > **Objectifs**
 >
@@ -129,7 +129,7 @@ La quantité de données « en vol » maximale est le **produit bande passante �
 
 CUBIC adapte `cwnd` au temps écoulé depuis la dernière perte ; BBR estime débit et RTT minimal du goulot pour éviter de remplir les files. BBR aide sur les liens à forte perte ou grand BDP mais peut être plus agressif ; changez-le après mesure. Dans `ss -ti`, un `retrans` qui monte avec un `cwnd` qui s'effondre indique des pertes ; un `cwnd` élevé avec un débit faible oriente vers un `rwnd`/application lent ou une file saturée. Si `ICMP Fragmentation Needed` est filtré, le PMTUD échoue et les gros segments disparaissent (trou noir PMTU), d'où `tcp_mtu_probing`.
 
-## 5.4 TP 4 — Serveur TCP, saturation contrôlée et capture
+## 5.4 TP 4 : Serveur TCP, saturation contrôlée et capture
 
 **Objectif** : observer les états TCP, les files et les retransmissions sur une boucle locale ou deux namespaces.
 

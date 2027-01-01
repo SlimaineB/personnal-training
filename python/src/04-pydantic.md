@@ -1,4 +1,4 @@
-# Module 4 — Pydantic v2 aux frontières
+# Module 4 : Pydantic v2 aux frontières
 
 > **Objectifs**
 >
@@ -354,7 +354,7 @@ Le dernier `print` montre que `input` contient la valeur refusée : c'est accept
 
 > **À savoir expliquer** : la différence entre un validateur `before` et `after`, pourquoi une union discriminée produit de meilleures erreurs qu'une union simple, pourquoi `model_dump(mode="json")` diffère de `model_dump()`, et pourquoi `SecretStr` ne suffit pas à protéger une clé compromise.
 
-## 4.4 TP 4 — Valider des événements JSON
+## 4.4 TP 4 : Valider des événements JSON
 
 **Objectif** : définir un contrat de commande, normaliser une devise, refuser les champs inconnus, produire des erreurs exploitables et valider une union discriminée.
 
@@ -458,11 +458,11 @@ print(f"json_schema_champs={len(OrderCreated.model_json_schema()['properties'])}
 
 **Lecture pas à pas du TP et ce qu'il faut observer** :
 
-- **Étape 1 — normalisation** : le payload contient `"currency": " eur "`. Le `field_validator("currency", mode="before")` s'exécute avant la contrainte `Literal` : il fait `strip().upper()` et rend `"EUR"`, qui satisfait alors le `Literal`. Si le validateur était en `mode="after"`, le `Literal` aurait déjà échoué sur `" eur "` et le `after` ne serait jamais appelé. Le résultat attendu `devise=EUR` montre que la normalisation est bien dans la phase `before`.
-- **Étape 2 — erreurs multiples** : le second payload cumule `currency="GBP"` (violation du `Literal`), `quantity=0` (violation de `Field(gt=0)`) et `extra=true` dans l'élément (violation de `extra="forbid"`). Pydantic collecte les erreurs par champ au lieu de s'arrêter à la première ; `err["loc"]` permet de reconstruire `items.0.quantity`, etc. Le nombre exact d'erreurs et l'ordre peuvent dépendre de la version, mais chaque emplacement doit pointer le bon champ et ne jamais masquer une erreur derrière un message générique.
-- **Étape 3 — union discriminée** : `adapter.validate_python(...)` choisit `PaymentEvent` ou `RefundEvent` à partir de `kind`. Sans discriminant, Pydantic essaierait les deux modèles et pourrait produire une erreur confuse ou accepter la mauvaise variante. Pour un `kind` inconnu, l'erreur doit mentionner le champ `kind` et les valeurs autorisées, pas un échec obscur dans `amount_cents`.
-- **Étape 4 — schéma** : `OrderCreated.model_json_schema()["properties"]` doit contenir les champs déclarés (et non les propriétés calculées comme `total_cents` sauf ajout de `@computed_field`). Comparez ce schéma au contrat attendu avant de l'exposer à un client ; un schéma qui contient `password` ou un champ interne est une fuite de conception.
-- **Étape 5 — parseur par lot** : `parse_orders` doit isoler chaque ligne : `model_validate_json` dans un `try/except ValidationError`, conserver le modèle valide et le stocker avec un rapport `{"line": ..., "errors": [...]}` sans recopier `input` s'il peut contenir un secret. Une ligne invalide ne doit pas annuler les autres. Testez une ligne valide, une ligne avec un champ en trop et une ligne avec un JSON mal formé (l'erreur peut alors être une `ValidationError` ou une erreur de parsing selon l'appel) : le comportement de lot doit être décidé et documenté.
+- **Étape 1 : normalisation** : le payload contient `"currency": " eur "`. Le `field_validator("currency", mode="before")` s'exécute avant la contrainte `Literal` : il fait `strip().upper()` et rend `"EUR"`, qui satisfait alors le `Literal`. Si le validateur était en `mode="after"`, le `Literal` aurait déjà échoué sur `" eur "` et le `after` ne serait jamais appelé. Le résultat attendu `devise=EUR` montre que la normalisation est bien dans la phase `before`.
+- **Étape 2 : erreurs multiples** : le second payload cumule `currency="GBP"` (violation du `Literal`), `quantity=0` (violation de `Field(gt=0)`) et `extra=true` dans l'élément (violation de `extra="forbid"`). Pydantic collecte les erreurs par champ au lieu de s'arrêter à la première ; `err["loc"]` permet de reconstruire `items.0.quantity`, etc. Le nombre exact d'erreurs et l'ordre peuvent dépendre de la version, mais chaque emplacement doit pointer le bon champ et ne jamais masquer une erreur derrière un message générique.
+- **Étape 3 : union discriminée** : `adapter.validate_python(...)` choisit `PaymentEvent` ou `RefundEvent` à partir de `kind`. Sans discriminant, Pydantic essaierait les deux modèles et pourrait produire une erreur confuse ou accepter la mauvaise variante. Pour un `kind` inconnu, l'erreur doit mentionner le champ `kind` et les valeurs autorisées, pas un échec obscur dans `amount_cents`.
+- **Étape 4 : schéma** : `OrderCreated.model_json_schema()["properties"]` doit contenir les champs déclarés (et non les propriétés calculées comme `total_cents` sauf ajout de `@computed_field`). Comparez ce schéma au contrat attendu avant de l'exposer à un client ; un schéma qui contient `password` ou un champ interne est une fuite de conception.
+- **Étape 5 : parseur par lot** : `parse_orders` doit isoler chaque ligne : `model_validate_json` dans un `try/except ValidationError`, conserver le modèle valide et le stocker avec un rapport `{"line": ..., "errors": [...]}` sans recopier `input` s'il peut contenir un secret. Une ligne invalide ne doit pas annuler les autres. Testez une ligne valide, une ligne avec un champ en trop et une ligne avec un JSON mal formé (l'erreur peut alors être une `ValidationError` ou une erreur de parsing selon l'appel) : le comportement de lot doit être décidé et documenté.
 
 **Travail demandé** :
 

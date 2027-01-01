@@ -1,4 +1,4 @@
-# Module 5 — Limites mémoire, reclaim, pression et OOM
+# Module 5 : Limites mémoire, reclaim, pression et OOM
 
 > **Objectifs**
 >
@@ -179,7 +179,7 @@ Enfin, le noyau possède un **`oom_reaper`** : après avoir envoyé `SIGKILL`, u
 
 **Prévention** : dimensionner avec des profils de charge, `memory.high` avec marge, `memory.max` au-dessus du pic réel + marge, `memory.oom.group=1` pour les pods, `memory.min/low` pour les charges garanties, surveiller PSI et `memory.events`, limiter le page cache sale et les shmem, préférer un stockage non mémoire pour les gros fichiers, tester les scénarios de saturation, et prévoir un redémarrage/éviction contrôlés plutôt qu'un OOM au hasard.
 
-## 5.5 TP 5 — Pression et OOM dans un cgroup
+## 5.5 TP 5 : Pression et OOM dans un cgroup
 
 **Objectif** : provoquer une pression contrôlée et un OOM dans un cgroup de test, lire les compteurs et expliquer la chronologie.
 

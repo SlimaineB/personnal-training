@@ -1,4 +1,4 @@
-# Module 8 — Sécurité, isolation et durcissement
+# Module 8 : Sécurité, isolation et durcissement
 
 > **Objectifs**
 >
@@ -11,7 +11,7 @@
 
 ## 8.0 Comprendre les concepts
 
-### En clair, avant les détails
+### Vue d'ensemble
 
 La sécurité d'un système de trading se pense comme un **château fort** : des zones (le réseau public, la DMZ, la zone d'exécution, le management), des portes contrôlées, et surtout une règle : **personne ne doit pouvoir faire plus que ce que son rôle exige**. Le kernel bypass renforce ce besoin, parce qu'une application qui pilote une carte réseau en espace utilisateur contourne précisément les garde-fous du noyau.
 
@@ -28,6 +28,8 @@ La sécurité d'un système de trading se pense comme un **château fort** : des
         │  accès restreint et journalisé
   zone de management (bastion, coffre, journaux)
 ```
+
+![Zones, frontières et contrôles : extérieur, DMZ, zone d'exécution et plan de management séparé](assets/11-securite.svg)
 
 Quatre questions structurent le module :
 
@@ -73,11 +75,11 @@ zone management (accès restreint, bastion, coffre de secrets)
    |  aucun accès direct depuis la zone exécution ; flux contrôlés et journalisés
 ```
 
-> **En production / hedge fund** — La sécurité d'une salle de marché se prouve par le contrôle des accès physiques, la séparation des réseaux, des identités par session et des secrets tournants dans un coffre. Les journaux d'audit sont horodatés, intégrés en clair dans une source de temps commune et protégés contre la modification. Le kill switch et la procédure d'arrêt doivent fonctionner même si l'application principale ou le plan de management est indisponible.
+> **En production / hedge fund** : La sécurité d'une salle de marché se prouve par le contrôle des accès physiques, la séparation des réseaux, des identités par session et des secrets tournants dans un coffre. Les journaux d'audit sont horodatés, intégrés en clair dans une source de temps commune et protégés contre la modification. Le kill switch et la procédure d'arrêt doivent fonctionner même si l'application principale ou le plan de management est indisponible.
 >
-> **Erreur de débutant** — Lancer l'application en root avec accès à la NIC « parce que DPDK l'exige », stocker les mots de passe FIX en variable d'environnement, ou désactiver le pare-feu et l'IOMMU pour gagner quelques microsecondes sans compensation. Un bypass qui contourne les contrôles est une régression de sécurité, pas une optimisation.
+> **Erreur de débutant** : Lancer l'application en root avec accès à la NIC « parce que DPDK l'exige », stocker les mots de passe FIX en variable d'environnement, ou désactiver le pare-feu et l'IOMMU pour gagner quelques microsecondes sans compensation. Un bypass qui contourne les contrôles est une régression de sécurité, pas une optimisation.
 >
-> **À savoir expliquer** — Comment construire un modèle de menace pour un flux tick-to-trade, pourquoi le moindre privilège et l'IOMMU restent nécessaires avec le bypass, comment mTLS et la rotation protègent les sessions, et pourquoi le kill switch doit être indépendant. Expliquez aussi quelles traces conserver pour enquêter après un incident sans exposer les secrets.
+> **À savoir expliquer** : Comment construire un modèle de menace pour un flux tick-to-trade, pourquoi le moindre privilège et l'IOMMU restent nécessaires avec le bypass, comment mTLS et la rotation protègent les sessions, et pourquoi le kill switch doit être indépendant. Expliquez aussi quelles traces conserver pour enquêter après un incident sans exposer les secrets.
 
 La sécurité d'un système de trading ne se résume pas à un firewall. Le modèle de menace inclut l'accès physique à la baie, le vol de credentials, l'altération du code, l'injection d'ordres, la fuite de market data, le déni de service, l'erreur de configuration et l'insider. Chaque actif a une valeur et chaque chemin a un coût. L'objectif est de réduire le risque **sans créer un chemin critique plus lent ou plus fragile**.
 
@@ -198,7 +200,7 @@ Le premier piège est de **durcir sans mesurer** : un profil seccomp qui bloque 
 
 Le quatrième est de **confondre isolation et performance** : épingler l'application et les IRQ sur le même cœur peut améliorer un test court et créer une famine en charge réelle ; l'isolation CPU doit laisser des cœurs pour les IRQ, les timers et la supervision. Le cinquième est de **journaliser trop** : un log par message sur le chemin critique ajoute des copies, des verrous et du disque ; préférez des compteurs agrégés et un échantillonnage. Le sixième est de **faire confiance à la configuration** : vérifiez l'état effectif (`/proc`, `ss`, `ethtool`, `getpcaps`, `sysctl`) et non le fichier de déploiement. Enfin, un contrôle de sécurité doit avoir un **propriétaire** et une revue périodique : sans cela, une exception temporaire devient permanente.
 
-## 8.2 Atelier — Auditer une configuration
+## 8.2 Atelier : Auditer une configuration
 
 **Objectif** : détecter les écarts majeurs et proposer une remédiation priorisée.
 

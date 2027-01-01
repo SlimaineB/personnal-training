@@ -8,22 +8,22 @@ Seize cours approfondis en français, chacun disponible en version condensée (p
 
 | Cours | Version condensée | Par chapitre | Version complète | Contenu |
 |---|---|---|---|---|
-| **CPU & HFT en pratique** | https://slimaineb.github.io/personnal-training/hft-cpu/condense.html | https://slimaineb.github.io/personnal-training/hft-cpu/index.html | https://slimaineb.github.io/personnal-training/hft-cpu/cours-complet.html | Avant-propos + bases + 10 modules, 6 TP, examen |
-| **Low-Latency Networking & Kernel Bypass en pratique** | https://slimaineb.github.io/personnal-training/low-latency-network/condense.html | https://slimaineb.github.io/personnal-training/low-latency-network/index.html | https://slimaineb.github.io/personnal-training/low-latency-network/cours-complet.html | Avant-propos + bases + 10 modules, 6 TP, examen 2 h |
-| **Trading & Market Data Infrastructure en pratique** | https://slimaineb.github.io/personnal-training/trading-market-data/condense.html | https://slimaineb.github.io/personnal-training/trading-market-data/index.html | https://slimaineb.github.io/personnal-training/trading-market-data/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
-| **Mémoire Linux & cgroups en pratique** | https://slimaineb.github.io/personnal-training/memoire-cgroups/condense.html | https://slimaineb.github.io/personnal-training/memoire-cgroups/index.html | https://slimaineb.github.io/personnal-training/memoire-cgroups/cours-complet.html | Avant-propos + bases + 8 modules, 6 TP, examen |
-| **Linux & réseau en pratique** | https://slimaineb.github.io/personnal-training/linux-reseau/condense.html | https://slimaineb.github.io/personnal-training/linux-reseau/index.html | https://slimaineb.github.io/personnal-training/linux-reseau/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen |
-| **IA & AIOps en pratique** | https://slimaineb.github.io/personnal-training/ia-aiops/condense.html | https://slimaineb.github.io/personnal-training/ia-aiops/index.html | https://slimaineb.github.io/personnal-training/ia-aiops/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
-| **Monitoring & SRE en pratique** | https://slimaineb.github.io/personnal-training/monitoring-sre/condense.html | https://slimaineb.github.io/personnal-training/monitoring-sre/index.html | https://slimaineb.github.io/personnal-training/monitoring-sre/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
-| **Python moderne en pratique** | https://slimaineb.github.io/personnal-training/python/condense.html | https://slimaineb.github.io/personnal-training/python/index.html | https://slimaineb.github.io/personnal-training/python/cours-complet.html | Avant-propos + bases + 10 modules, 6 TP, examen 2 h |
-| **Rust en pratique pour ingénieurs systèmes** | https://slimaineb.github.io/personnal-training/rust/condense.html | https://slimaineb.github.io/personnal-training/rust/index.html | https://slimaineb.github.io/personnal-training/rust/cours-complet.html | Avant-propos + bases + 8 modules, 6 TP, examen |
-| **C/C++ pour le HFT en pratique** | https://slimaineb.github.io/personnal-training/cpp-hft/condense.html | https://slimaineb.github.io/personnal-training/cpp-hft/index.html | https://slimaineb.github.io/personnal-training/cpp-hft/cours-complet.html | Avant-propos + bases C et C++ + lecture du code + 10 modules, 6 TP, examen 2 h |
-| **DevSecOps en pratique** | https://slimaineb.github.io/personnal-training/formation-devsecops-condense.html | https://slimaineb.github.io/personnal-training/modules/index.html | https://slimaineb.github.io/personnal-training/formation-devsecops.html | Avant-propos + 11 modules, 10 TP, examen |
-| **Kubernetes Networking — préparation CKNE** | https://slimaineb.github.io/personnal-training/ckne/condense.html | https://slimaineb.github.io/personnal-training/ckne/index.html | https://slimaineb.github.io/personnal-training/ckne/cours-complet.html | Avant-propos + 5 modules, 5 TP, examen blanc 2 h |
+| **CPU & HFT** | https://slimaineb.github.io/personnal-training/hft-cpu/condense.html | https://slimaineb.github.io/personnal-training/hft-cpu/index.html | https://slimaineb.github.io/personnal-training/hft-cpu/cours-complet.html | Avant-propos + bases + 10 modules, 6 TP, examen |
+| **Low-Latency Networking & Kernel Bypass** | https://slimaineb.github.io/personnal-training/low-latency-network/condense.html | https://slimaineb.github.io/personnal-training/low-latency-network/index.html | https://slimaineb.github.io/personnal-training/low-latency-network/cours-complet.html | Avant-propos + bases + 10 modules, 6 TP, examen 2 h |
+| **Trading & Market Data Infrastructure** | https://slimaineb.github.io/personnal-training/trading-market-data/condense.html | https://slimaineb.github.io/personnal-training/trading-market-data/index.html | https://slimaineb.github.io/personnal-training/trading-market-data/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
+| **Mémoire Linux & cgroups** | https://slimaineb.github.io/personnal-training/memoire-cgroups/condense.html | https://slimaineb.github.io/personnal-training/memoire-cgroups/index.html | https://slimaineb.github.io/personnal-training/memoire-cgroups/cours-complet.html | Avant-propos + bases + 8 modules, 6 TP, examen |
+| **Linux & réseau** | https://slimaineb.github.io/personnal-training/linux-reseau/condense.html | https://slimaineb.github.io/personnal-training/linux-reseau/index.html | https://slimaineb.github.io/personnal-training/linux-reseau/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen |
+| **IA & AIOps** | https://slimaineb.github.io/personnal-training/ia-aiops/condense.html | https://slimaineb.github.io/personnal-training/ia-aiops/index.html | https://slimaineb.github.io/personnal-training/ia-aiops/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
+| **Monitoring & SRE** | https://slimaineb.github.io/personnal-training/monitoring-sre/condense.html | https://slimaineb.github.io/personnal-training/monitoring-sre/index.html | https://slimaineb.github.io/personnal-training/monitoring-sre/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
+| **Python moderne** | https://slimaineb.github.io/personnal-training/python/condense.html | https://slimaineb.github.io/personnal-training/python/index.html | https://slimaineb.github.io/personnal-training/python/cours-complet.html | Avant-propos + bases + 10 modules, 6 TP, examen 2 h |
+| **Rust pour ingénieurs systèmes** | https://slimaineb.github.io/personnal-training/rust/condense.html | https://slimaineb.github.io/personnal-training/rust/index.html | https://slimaineb.github.io/personnal-training/rust/cours-complet.html | Avant-propos + bases + 8 modules, 6 TP, examen |
+| **C/C++ pour le HFT** | https://slimaineb.github.io/personnal-training/cpp-hft/condense.html | https://slimaineb.github.io/personnal-training/cpp-hft/index.html | https://slimaineb.github.io/personnal-training/cpp-hft/cours-complet.html | Avant-propos + bases C et C++ + lecture du code + 10 modules, 6 TP, examen 2 h |
+| **DevSecOps** | https://slimaineb.github.io/personnal-training/formation-devsecops-condense.html | https://slimaineb.github.io/personnal-training/modules/index.html | https://slimaineb.github.io/personnal-training/formation-devsecops.html | Avant-propos + 11 modules, 10 TP, examen |
+| **Kubernetes Networking : préparation CKNE** | https://slimaineb.github.io/personnal-training/ckne/condense.html | https://slimaineb.github.io/personnal-training/ckne/index.html | https://slimaineb.github.io/personnal-training/ckne/cours-complet.html | Avant-propos + 5 modules, 5 TP, examen blanc 2 h |
 | **CKS — Kubernetes Security Specialist** | https://slimaineb.github.io/personnal-training/cks/condense.html | https://slimaineb.github.io/personnal-training/cks/index.html | https://slimaineb.github.io/personnal-training/cks/cours-complet.html | Avant-propos + 6 modules, 6 TP, examen blanc 2 h |
-| **Identités, secrets & PKI en pratique** | https://slimaineb.github.io/personnal-training/identites-pki/condense.html | https://slimaineb.github.io/personnal-training/identites-pki/index.html | https://slimaineb.github.io/personnal-training/identites-pki/cours-complet.html | Avant-propos + 8 modules, 6 TP, examen 2 h |
-| **Sécurité runtime & observabilité eBPF en pratique** | https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/condense.html | https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/index.html | https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/cours-complet.html | Avant-propos + 8 modules, 6 TP, examen 2 h |
-| **IaC & Policy as Code en pratique** | https://slimaineb.github.io/personnal-training/iac-policy/condense.html | https://slimaineb.github.io/personnal-training/iac-policy/index.html | https://slimaineb.github.io/personnal-training/iac-policy/cours-complet.html | Avant-propos + 8 modules, 6 TP, examen 2 h |
+| **Identités, secrets & PKI** | https://slimaineb.github.io/personnal-training/identites-pki/condense.html | https://slimaineb.github.io/personnal-training/identites-pki/index.html | https://slimaineb.github.io/personnal-training/identites-pki/cours-complet.html | Avant-propos + 8 modules, 6 TP, examen 2 h |
+| **Sécurité runtime & observabilité eBPF** | https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/condense.html | https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/index.html | https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/cours-complet.html | Avant-propos + 8 modules, 6 TP, examen 2 h |
+| **IaC & Policy as Code** | https://slimaineb.github.io/personnal-training/iac-policy/condense.html | https://slimaineb.github.io/personnal-training/iac-policy/index.html | https://slimaineb.github.io/personnal-training/iac-policy/cours-complet.html | Avant-propos + 8 modules, 6 TP, examen 2 h |
 
 Portail : https://slimaineb.github.io/personnal-training/
 
@@ -38,59 +38,43 @@ Le portail propose une recherche plein texte, des filtres par catégorie et un m
 - `catalog.py` : source de vérité du catalogue (cours, catégories, métadonnées du portail, configs de build, recherche et export JSON). Ajouter un contenu ici le publie dans les cartes, filtres et menus.
 - `index.html` : portail de la plateforme (généré).
 - `catalog.json` : export JSON du catalogue (généré).
-- `build.py` : génère le cours DevSecOps (`formation-devsecops.html`, `formation-devsecops-condense.html`, `formation-devsecops.md`, `modules/`), le portail `index.html` et `catalog.json`.
-- `build_course.py` : génère les cours multi-chapitres déclarés dans `catalog.py` (`hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups`, `linux-reseau`, `ia-aiops`, `monitoring-sre`, `python`, `rust`, `cpp-hft`, `ckne`, `cks`, `identites-pki`, `securite-runtime-ebpf`, `iac-policy`) : page d'accueil, version condensée, pages par chapitre et version complète.
+- `build.py` : point d'entrée unique ; assemble DevSecOps, appelle `build_course` pour tous les cours de `catalog.py`, génère le portail, `catalog.json`, les fichiers de crawl puis lance la validation.
+- `build_course.py` : génère les cours multi-chapitres déclarés dans `catalog.py` : page d'accueil, version condensée, pages par chapitre, version complète et métadonnées SEO/JSON-LD.
+- `seo.py` : helpers SEO partagés (canonical, Open Graph/Twitter, JSON-LD, descriptions, sitemap, robots, page 404).
+- `validate.py` : validation post-build (H1 unique, `main` unique, métadonnées uniques, ancres et liens internes, ids uniques, sitemap, absence d'assets inline).
+- `assets/` : feuille de style, script et favicon partagés, référencés avec un cache-busting `?v=<hash>`.
+- `tools/clean_markers.py` : nettoyage ciblé des marqueurs d'écriture répétitifs dans les sources Markdown, avec remise à jour des ancres et rapport `review-marqueurs.txt`.
 - `<cours>/src/*.md` : sources Markdown, un H1 par fichier (avant-propos, module, examen ou annexe).
 - `<cours>/condense.md` : source Markdown de la version condensée ; les liens pointent vers les ancres de `cours-complet.html`.
-- `<cours>/condense.html` : version condensée générée.
-- `<cours>/modules/*.html` : pages générées par chapitre.
-- `<cours>/cours-complet.html` et `.md` : version complète générée.
-- `src/` : sources DevSecOps (assemblage historique, plusieurs H1 par fichier).
+- `<cours>/index.html`, `<cours>/condense.html`, `<cours>/modules/*.html`, `<cours>/cours-complet.html` et `.md` : pages et exports générés.
+- `src/` : sources DevSecOps (assemblage historique).
 - `condense.md` et `formation-devsecops-condense.html` : source et version condensée DevSecOps.
+- `sitemap.xml`, `robots.txt`, `404.html` : fichiers de crawl générés.
 - `README.md` : ce fichier.
 
 ## Construire localement
 
-Prérequis : Python 3, module `markdown` (`pip install markdown`), Node.js pour vérifier le JavaScript généré.
+Prérequis : Python 3 et le module `markdown`. Un venv local est utilisé dans ce dépôt :
 
 ```bash
-python3 build_course.py                 # reconstruit tous les cours déclarés dans catalog.py
-python3 build_course.py cks             # reconstruit un seul cours
-python3 build.py                        # reconstruit DevSecOps, le portail et catalog.json
+python3 -m venv .venv
+.venv/bin/pip install markdown
+
+.venv/bin/python build.py              # reconstruit tout le site + SEO + validation
+.venv/bin/python validate.py           # validation seule du site généré
+.venv/bin/python build_course.py cks   # reconstruit un seul cours (sans crawl/validation)
 ```
 
-Sorties attendues (édition décembre 2026) :
-
-```text
-hft-cpu: 18 chapitres + index, 82825 mots, 664 Ko (complet)
-low-latency-network: 18 chapitres + index, 60964 mots, 511 Ko (complet)
-trading-market-data: 17 chapitres + index, 51718 mots, 449 Ko (complet)
-memoire-cgroups: 16 chapitres + index, 74800 mots, 623 Ko (complet)
-linux-reseau: 17 chapitres + index, 45468 mots, 403 Ko (complet)
-ia-aiops: 17 chapitres + index, 57223 mots, 464 Ko (complet)
-monitoring-sre: 17 chapitres + index, 45802 mots, 394 Ko (complet)
-python: 18 chapitres + index, 68572 mots, 595 Ko (complet)
-rust: 16 chapitres + index, 57100 mots, 489 Ko (complet)
-cpp-hft: 20 chapitres + index, 57663 mots, 503 Ko (complet)
-ckne: 12 chapitres + index, 41129 mots, 351 Ko (complet)
-cks: 13 chapitres + index, 49019 mots, 428 Ko (complet)
-identites-pki: 15 chapitres + index, 59245 mots, 517 Ko (complet)
-securite-runtime-ebpf: 15 chapitres + index, 70016 mots, 615 Ko (complet)
-iac-policy: 15 chapitres + index, 46901 mots, 424 Ko (complet)
-PAGES: modules/ (19 chapitres + index)
-PLATEFORME: index.html
-HTML : formation-devsecops.html (751 Ko)
-MD   : formation-devsecops.md (623 Ko)
-```
+Le build complet se termine par `Validation : 313 pages HTML, 0 erreur(s), 0 avertissement(s)` et produit `sitemap.xml`, `robots.txt` et `404.html`.
 
 ## Vérifications
 
-- `python3 -m py_compile build.py build_course.py catalog.py`
-- Vérifier que chaque page HTML n'a pas d'ID dupliqué, de lien local cassé, d'ancre manquante, de balise non équilibrée ni de fence Markdown brute.
-- Extraire chaque bloc `<script>` inline et le valider avec `node --check`.
-- Vérifier les sources : un seul H1 par fichier pour les cours `hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups`, `linux-reseau`, `ia-aiops`, `monitoring-sre`, `python`, `rust`, `cpp-hft`, `ckne`, `cks`, `identites-pki`, `securite-runtime-ebpf`, `iac-policy`, fences équilibrées, pas de caractères CJK parasites.
+- `.venv/bin/python build.py` (inclut `validate.py`) doit finir sans erreur.
+- `.venv/bin/python tools/clean_markers.py --report` liste les marqueurs restants à relire dans `review-marqueurs.txt` ; `.venv/bin/python tools/clean_markers.py` applique les remplacements ciblés et met à jour les ancres des versions condensées.
+- Vérifier les sources : un seul H1 par fichier pour les cours multi-chapitres, fences équilibrées, pas de caractères CJK parasites.
 - Vérifier `catalog.json` et le portail : compteurs, cartes, filtres, recherche et absence de placeholders `__...__`.
 - Vérifier que chaque version condensée (`<cours>/condense.html` et `formation-devsecops-condense.html`) existe et que ses liens pointent vers des ancres valides du cours complet.
+- Les pages HTML ne contiennent plus de `<style>` ni de script inline hors JSON-LD ; les assets sont dans `assets/`.
 
 ## Publication
 

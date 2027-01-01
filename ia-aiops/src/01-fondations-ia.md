@@ -1,4 +1,4 @@
-# Module 1 — Fondations IA pour l'ingénieur
+# Module 1 : Fondations IA pour l'ingénieur
 
 > **Objectifs**
 >
@@ -188,7 +188,7 @@ print(round(worst_cost, 6), round(typical_cost, 6))
 
 Le prompt occupe ici 3 010 tokens, la réservation 400 et il reste 4 782 tokens de marge ; le pire cas coûte 0,002305 EUR contre 0,001865 EUR pour 180 tokens de sortie. Une `max_tokens` trop grande allonge latence et coût, une limite trop petite tronque les JSON : réglez-la au niveau de la tâche, validez le schéma, et traitez une sortie à la limite comme incomplète.
 
-## 1.4 Atelier — Cadrer un cas d'usage et définir une baseline
+## 1.4 Atelier : Cadrer un cas d'usage et définir une baseline
 
 **Objectif** : transformer une demande vague en expérience mesurable.
 

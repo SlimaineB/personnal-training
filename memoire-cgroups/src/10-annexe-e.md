@@ -1,8 +1,8 @@
-# Annexe E — Corrigés des TP et de l'examen
+# Annexe E : Corrigés des TP et de l'examen
 
 > Les valeurs dépendent du noyau, de la distribution et de la machine. Les corrigés donnent la démarche et les raisonnements attendus.
 
-## E.1 TP 1 — Attribuer la mémoire d'un processus
+## E.1 TP 1 : Attribuer la mémoire d'un processus
 
 - Le tableau anonyme privé (256 Mo) doit apparaître en `RssAnon`/`Anonymous` (RSS, PSS ≈ RSS si non partagé, USS ≈ RSS) et dans `smaps_rollup` ; avant le toucher, `VmRSS` reste bas (allocation virtuelle).
 - Le fichier mappé (`MAP_SHARED`) apparaît dans `RssFile`/`Shared_Clean` (ou `Shared_Dirty` si modifié) et dans le page cache ; il n'est pas dans USS. Le RSS le compte dans le processus, mais PSS le divise si d'autres le mappent.
@@ -18,7 +18,7 @@
 - Le compilateur qui supprime les écritures.
 
 
-## E.2 TP 2 — `mmap`, page cache et reclaim
+## E.2 TP 2 : `mmap`, page cache et reclaim
 
 **Lecture**
 
@@ -58,7 +58,7 @@
 - Oublier que tmpfs/shmem est swappable.
 
 
-## E.3 TP 3 — Fragmentation, THP, hugetlbfs
+## E.3 TP 3 : Fragmentation, THP, hugetlbfs
 
 **Fragmentation**
 
@@ -96,7 +96,7 @@
 - `mlockall` peut échouer sur `RLIMIT_MEMLOCK`.
 
 
-## E.4 TP 4 — cgroups v2
+## E.4 TP 4 : cgroups v2
 
 **Création**
 
@@ -125,7 +125,7 @@
 - Ne pas oublier `memory.swap.max`.
 
 
-## E.5 TP 5 — Pression et OOM
+## E.5 TP 5 : Pression et OOM
 
 **Chronologie attendue**
 
@@ -161,7 +161,7 @@ Avec du page cache, `memory.stat` `file` monte et le reclaim peut l'évincer san
 - Surveiller `file_dirty`/`file_writeback` et PSI.
 
 
-## E.6 TP 6 — Audit et dimensionnement
+## E.6 TP 6 : Audit et dimensionnement
 
 Un bon rapport contient :
 - L'inventaire : noyau, cgroup v2, swap, overcommit, THP, KSM, huge pages, dirty ratios, réservations Kubernetes.
@@ -180,7 +180,7 @@ Erreurs fréquentes à corriger :
 
 ---
 
-## E.7 Corrigé de l'examen — Partie 1
+## E.7 Corrigé de l'examen : Partie 1
 
 1. **Somme des RSS > mémoire physique** : les pages partagées (page cache mappé, shmem, bibliothèques) sont comptées dans le RSS de chaque processus
     - Le RSS inclut aussi des pages récupérables.
@@ -225,7 +225,7 @@ Erreurs fréquentes à corriger :
     - Une huge page exige un bloc physiquement contigu (ordre 9 pour 2 Mo), que la fragmentation peut empêcher, déclenchant compaction ou échec malgré une mémoire libre abondante.
 
 
-## E.8 Corrigé de l'examen — Partie 2
+## E.8 Corrigé de l'examen : Partie 2
 
 ### Exercice 2.1
 
@@ -286,9 +286,9 @@ Erreurs fréquentes à corriger :
     - Une alerte `usage > 80 %` serait trop bruyante avec le page cache et ne dirait pas si le service souffre (PSI), tout en pouvant manquer une pression réelle à 70 % avec beaucoup de non-récupérable.
 
 
-## E.9 Corrigé de l'examen — Partie 3
+## E.9 Corrigé de l'examen : Partie 3
 
-### Cas 1 — Conteneur tué chaque nuit
+### Cas 1 : Conteneur tué chaque nuit
 
 1. Causes : (a) **limite conteneur trop basse** : working set jusqu'à 1,8 Go > limite 1,5 Go les jours de forte volumétrie (cause principale) :
     - (b) **volume `emptyDir` mémoire 256 Mo** compté dans le pod/conteneur et consommant le budget
@@ -312,7 +312,7 @@ Erreurs fréquentes à corriger :
     - Test de non-régression : test de charge avec volumétrie max, seuil d'alerte sur working set/limite, revue de code sur les allocations, test de reprise après crash, monitoring du sidecar et du volume.
 
 
-### Cas 2 — « La mémoire n'est pas utilisée mais le service s'arrête »
+### Cas 2 : « La mémoire n'est pas utilisée mais le service s'arrête »
 
 1. Le service peut être tué parce que : (a) la limite conteneur de 1 Go est atteinte en comptant le page cache (250 Mo) et la mémoire noyau, même si le RSS du processus principal est 700 Mo
     - (b) le **pod** a une limite agrégée (workers, sidecar)

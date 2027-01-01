@@ -4,312 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Version condensée de Rust en pratique pour ingénieurs systèmes, édition décembre 2026.">
-<title>Version condensée — Rust en pratique pour ingénieurs systèmes</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>Rust pour ingénieurs systèmes : version condensée (2 à 4 h)</title>
+<meta name="description" content="Version condensée de Rust pour ingénieurs systèmes : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/condense.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Rust pour ingénieurs systèmes : version condensée (2 à 4 h)">
+<meta property="og:description" content="Version condensée de Rust pour ingénieurs systèmes : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/condense.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Rust pour ingénieurs systèmes : version condensée (2 à 4 h)">
+<meta name="twitter:description" content="Version condensée de Rust pour ingénieurs systèmes : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=50585b1eb0">
+<script src="../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Rust pour ingénieurs systèmes : version condensée", "description": "Version condensée de Rust pour ingénieurs systèmes : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.", "url": "https://slimaineb.github.io/personnal-training/rust/condense.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/condense.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Version condensée", "item": "https://slimaineb.github.io/personnal-training/rust/condense.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
-  <a class="topbar-brand" href="../index.html">Rust en pratique <small>édition 2026</small></a>
+  <a class="topbar-brand" href="../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <a class="btn" href="../index.html">Tous les cours</a>
     <a class="btn" href="index.html">Par chapitre</a>
@@ -319,9 +35,9 @@ body.drawer-open{overflow:hidden}
 </nav>
 <div class="page">
   <main class="content chapter-page">
-<h1 id="version-condensee-rust-en-pratique-pour-ingenieurs-systemes">Version condensée — Rust en pratique pour ingénieurs systèmes</h1>
+<h1 id="version-condensee-rust-pour-ingenieurs-systemes">Version condensée : Rust pour ingénieurs systèmes</h1>
 <p>Ce parcours essentiel se lit en 2 à 4 heures et suit les neuf modules du cours. Chaque chapitre condense l'essentiel d'un module, avec ses définitions, ses pièges et des liens vers les sections détaillées du cours complet.</p>
-<h2 id="1-les-bases-de-rust-premiers-pas">1. Les bases de Rust — premiers pas</h2>
+<h2 id="1-les-bases-de-rust-premiers-pas">1. Les bases de Rust : premiers pas</h2>
 <p>Rust est un langage compilé en code natif, sans ramasse-miettes, dont la promesse centrale est de garantir la sûreté mémoire et l'absence de data races à la compilation. Pour un débutant, la difficulté n'est pas la syntaxe : elle vient du <strong>modèle de propriété</strong> et du <strong>borrow checker</strong>. Ce premier chapitre installe les réflexes nécessaires pour lire les erreurs du compilateur et écrire des programmes simples avant d'attaquer les modules spécialisés.</p>
 <h3 id="de-linstallation-au-premier-binaire">De l'installation au premier binaire</h3>
 <p><strong>Définitions.</strong> <code>rustc</code> est le compilateur ; <strong>Cargo</strong> est l'orchestrateur qui crée le projet, résout les dépendances, lance les tests et produit la documentation. Un <strong>crate</strong> est une unité de compilation et de distribution : un binaire (<code>src/main.rs</code>) et/ou une bibliothèque (<code>src/lib.rs</code>), décrite par <code>Cargo.toml</code>. Une <strong>édition</strong> (2015, 2018, 2021, 2024) est le dialecte syntaxique du crate, déclaré dans le manifeste ; elle ne change pas la version du compilateur installé. Le <strong>mode debug</strong> active les vérifications de débordement, le <strong>mode release</strong> optimise et les désactive par défaut.</p>
@@ -393,7 +109,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Définitions.</strong> Le <strong>type unité</strong> <code>()</code> est l'absence de valeur utile. <strong>Exhaustivité</strong> signifie que tous les cas d'un <code>enum</code> sont traités. Le <strong>lint</strong> est un avertissement automatisé sur un motif suspect, fourni par <code>clippy</code>.</p>
 <p><strong>Outils quotidiens.</strong> <code>cargo fmt</code> normalise le style ; <code>cargo clippy -- -D warnings</code> traite les avertissements comme des erreurs ; <code>cargo test</code> exécute les tests unitaires, d'intégration et de documentation ; <code>cargo doc --open</code> construit la documentation ; <code>cargo check --message-format=short</code> compacte les erreurs. Prenez l'habitude de lancer <code>fmt</code>, <code>clippy</code> et <code>test</code> avant de partager du code.</p>
 <p><strong>Pièges fréquents.</strong> Modifier une variable sans <code>mut</code> ; oublier que <code>String</code> et <code>&amp;str</code> sont deux types distincts ; croire qu'une affectation copie systématiquement (<code>String</code> est déplacé) ; indexer une <code>str</code> ; utiliser <code>unwrap()</code> sur une entrée réseau ; ignorer les avertissements de <code>clippy</code> ; confondre <code>==</code> et <code>PartialEq</code> sur les flottants (<code>NaN != NaN</code>, ne comparez pas des flottants avec <code>==</code>) ; enfin, abuser de <code>clone()</code> pour faire taire le borrow checker au lieu de repenser la propriété.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Rust compile en natif et vérifie types, propriété et emprunts avant l'exécution.
 - <code>cargo check</code>, <code>fmt</code>, <code>clippy</code> et <code>test</code> forment la boucle quotidienne.
@@ -429,7 +145,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Définitions.</strong> <code>Rc&lt;T&gt;</code> partage la propriété sur un seul thread ; <code>Arc&lt;T&gt;</code> est sa version atomique pour plusieurs threads. <code>RefCell&lt;T&gt;</code> déplace les vérifications d'emprunt à l'exécution et peut paniquer en cas de conflit ; <code>Cell&lt;T&gt;</code> copie des valeurs simples sans référence. <code>Cow&lt;'a, T&gt;</code> emprunte ou possède selon la modification.</p>
 <p><strong>TP et mesure.</strong> Un parseur de tokens <strong>zéro-copie</strong> stocke typiquement <code>enum Token&lt;'a&gt; { Mot(&amp;'a str), Nombre(u64), Ponct(char) }</code> et parcourt le buffer avec un index. On évite ainsi une allocation par token ; sur 1 million de tokens, cela économise potentiellement des dizaines de mégaoctets et des millions d'appels à l'allocateur. Le prix est une lifetime liée au buffer, ce qui est acceptable tant que le parseur et la consommation restent dans la même portée.</p>
 <p><strong>Pièges.</strong> <code>Rc&lt;RefCell&lt;T&gt;&gt;</code> pour tout est un anti-pattern : il déplace les erreurs à l'exécution, crée des cycles de références (<code>Rc</code> fuit si le graphe est cyclique, d'où <code>Weak</code>), et masque une architecture floue. De même, <code>clone()</code> pour « satisfaire le compilateur » masque souvent un partage ou une propriété mal définis ; mesurez avant de céder.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Chaque valeur a un propriétaire unique ; move et drop en découlent.
 - Soit plusieurs <code>&amp;T</code>, soit un seul <code>&amp;mut T</code>, jamais les deux simultanément.
@@ -463,7 +179,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Exemple.</strong> Un tunnel de paiement peut passer par <code>Brouillon</code>, <code>Valide</code> et <code>Paye</code>. La validation renvoie <code>Paiement&lt;Valide&gt;</code> seulement après contrôle des champs ; impossible d'appeler la fonction de remboursement sur un <code>Brouillon</code>. Le compilateur garantit le séquencement sans base de données ni booléen fuyant. Attention : les transitions qui échouent renvoient un <code>Result</code>, ce qui préserve l'invariant.</p>
 <p><strong>CLI.</strong> <code>clap</code> (ou un parseur manuel) sépare l'analyse des arguments de la logique. Définissez une structure de <strong>configuration</strong> validée, puis une fonction <code>run(config) -&gt; Result&lt;()&gt;</code> testable sans ligne de commande. Les erreurs d'usage sortent avec un code non nul et un message sur stderr ; les erreurs internes sont journalisées avec contexte. Un binaire bien structuré sépare <code>main</code> (plomberie, code de sortie) du reste (bibliothèque testable).</p>
 <p><strong>Pièges.</strong> Le typestate ne remplace pas la validation d'entrées externes : un message réseau ne porte pas de type Rust. Il excite aussi les types si on multiplie les phases : gardez les états réellement porteurs d'invariants. Pour un CLI, ne mettez pas de <code>println!</code> dans le cœur métier : cela complique les tests et mélange stdout (données) et stderr (diagnostic).</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Un trait est un contrat ; la cohérence vous empêche d'implémenter pour les autres.
 - Génériques = spécialisation et performance ; <code>dyn Trait</code> = flexibilité ; <code>enum</code> = exhaustivité.
@@ -501,7 +217,7 @@ body.drawer-open{overflow:hidden}
 <p>Les bugs de concurrence sont souvent <strong>non déterministes</strong> : un test qui passe dix fois peut échouer une fois sur mille. Testez les charges, les arrêts, les paniques et les timeouts, pas seulement le chemin nominal. Pour les structures verrouillées, exposez des tests de stress avec plusieurs threads et vérifiez des invariants (somme conservée, nombre de messages traités). Des outils comme Loom explorent les entrelacements sur de petits modèles ; Miri détecte certaines violations de règles mémoire.</p>
 <p><strong>Définitions.</strong> Le <strong>profilage de contention</strong> mesure le temps d'attente sur les verrous (par exemple avec des compteurs ou des traces). Un <strong>budget</strong> de concurrence borne le nombre de tâches ou de requêtes simultanées. La <strong>linéarisabilité</strong> est la propriété qu'un objet concurrent se comporte comme si les opérations s'exécutaient une par une dans un certain ordre.</p>
 <p><strong>Choix par défaut.</strong> Possédez les données dans un seul thread et échangez par messages ; utilisez des données immuables partagées via <code>Arc</code> ; réservez <code>Mutex</code>/<code>RwLock</code> aux états réellement partagés ; réservez les atomiques aux drapeaux et compteurs. Si un partage semble complexe, c'est souvent que la frontière des responsabilités doit être redessinée. Un pool de workers avec file bornée et arrêt propre est un excellent exercice de synthèse : il combine propriété, canaux, gestion des erreurs et dimensionnement.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - <code>Send</code> et <code>Sync</code> encodent la sûreté au type ; les data races sont interdites en code sûr.
 - Les races logiques restent votre responsabilité : ordre, invariants et timeouts.
@@ -517,14 +233,14 @@ body.drawer-open{overflow:hidden}
 <p><strong>Taille et récursion.</strong> La taille d'un futur est la somme de ses états et des valeurs vivantes à travers les <code>.await</code>. Une fonction <code>async</code> récursive doit passer par <code>Box::pin</code> pour donner une taille connue, sinon le compilateur signale un futur de taille infinie. Un futur énorme dans une boucle ou un <code>Vec</code> peut aussi coûter cher : découpez les grosses fonctions async en sous-fonctions.</p>
 <p><strong>Pièges.</strong> Créer un futur sans jamais <code>.await</code> ni le passer à <code>spawn</code> ne fait rien : c'est la paresse. Un <code>async fn</code> n'est pas un thread ; il ne consomme du temps CPU que lorsqu'il est pollé. Enfin, un futur ne doit pas être pollé après avoir renvoyé <code>Ready</code> (contrat de l'API), ce que les runtimes respectent.</p>
 <p><a href="cours-complet.html#41-ce-quest-un-future">Approfondir : ce qu'est un Future →</a></p>
-<h3 id="tokio-en-pratique">Tokio en pratique</h3>
+<h3 id="tokio-utilisation">Tokio : utilisation</h3>
 <p><code>#[tokio::main]</code> transforme une fonction <code>main</code> async en construction de runtime et exécution de la tâche principale. Les runtimes offrent plusieurs saveurs : mono-thread (<code>current_thread</code>) pour les tests ou les charges simples, multi-thread pour le parallélisme. Une <strong>tâche</strong> (<code>tokio::spawn</code>) est une unité indépendante confiée au runtime ; elle exige <code>Send + 'static</code> et retourne un <code>JoinHandle</code>, qu'il faut awaited (ou surveillé) pour récupérer le résultat et les paniques.</p>
 <p><strong>Définitions.</strong> <code>join!</code> attend plusieurs futurs sur la même tâche et renvoie tous leurs résultats ; <code>try_join!</code> s'arrête à la première erreur. <code>JoinSet</code> supervise un ensemble borné de tâches et récupère leurs résultats ou paniques au fur et à mesure ; c'est le bon outil quand le nombre de tâches grandit dynamiquement. <code>spawn_blocking</code> déporte une opération bloquante vers un pool de threads dédié. Les timers (<code>tokio::time::sleep</code>, <code>timeout</code>) sont des futurs et ne bloquent pas le worker.</p>
 <p><strong>Analogie.</strong> Le runtime est un <strong>standard téléphonique</strong> : les appels prêts sont traités par un opérateur ; un appel en attente est mis en attente avec un rappel (waker). <code>spawn_blocking</code> envoie les appels qui nécessitent un déplacement physique à une équipe dédiée, pour que les opérateurs du standard ne quittent pas leur poste.</p>
 <p><strong>Règles d'or.</strong> Ne bloquez jamais un worker async : pas de <code>std::fs</code> lourd, pas de <code>.wait()</code>, pas de boucle CPU de plusieurs centaines de millisecondes, pas de mutex <code>std</code> tenu à travers un <code>.await</code>. Utilisez les équivalents Tokio (<code>tokio::fs</code>, <code>tokio::net</code>), <code>spawn_blocking</code> pour le CPU ou les bibliothèques bloquantes, et un <code>tokio::sync::Mutex</code> si un verrou doit réellement être tenu pendant une suspension (garder un <code>std::sync::Mutex</code> à travers un <code>.await</code> est refusé par le compilateur car le garde n'est pas <code>Send</code>). Les limites de concurrence s'obtiennent avec un <code>Semaphore</code>.</p>
 <p><strong>Exemple chiffré.</strong> Un serveur à 1 000 requêtes/s où chaque requête fait un <code>sleep</code> de 50 ms ne nécessite qu'environ 50 requêtes simultanées en vol (<code>L = λ × W</code> = 1 000 × 0,05). Un seul worker peut suffire si le travail est surtout de l'attente ; en revanche, 50 ms de calcul CPU par requête imposeraient 50 cœurs ou une réduction du débit. Le dimensionnement se fait avec Little, pas au hasard.</p>
 <p><strong>Pièges.</strong> <code>tokio::spawn</code> sur une tâche qui panique ne fait pas tomber le runtime, mais l'erreur n'apparaît que si le <code>JoinHandle</code> est inspecté ; les tâches détachées peuvent donc échouer en silence. <code>select!</code> sans <code>biased</code> choisit de façon aléatoire parmi les branches prêtes, ce qui est souvent souhaitable pour l'équité, mais pas pour la reproductibilité. Évitez d'abriter un <code>RefCell</code> ou un <code>Rc</code> dans une tâche multidimensionnelle : préférez <code>Arc</code> et les types <code>Send</code>.</p>
-<p><a href="cours-complet.html#42-tokio-en-pratique">Approfondir : Tokio en pratique →</a></p>
+<p><a href="cours-complet.html#42-tokio-utilisation">Approfondir : Tokio en pratique →</a></p>
 <h3 id="annulation-timeouts-et-budgets">Annulation, timeouts et budgets</h3>
 <p>En Rust, annuler un futur revient à le <strong>drop</strong> : <code>tokio::time::timeout</code>, <code>select!</code> ou l'abandon d'un <code>JoinHandle</code> détruisent le futur et libèrent ses ressources par <code>Drop</code>. C'est une <strong>annulation coopérative</strong> : le code n'est pas interrompu à n'importe quelle instruction, il est simplement abandonné à un point de suspension, ce qui laisse les opérations partielles possibles. Toute action non atomique (écriture réseau, commit, incrément) doit donc être <strong>idempotente</strong> ou nettoyée.</p>
 <p><strong>Analogie.</strong> Annuler, c'est retirer une commande du comptoir : si le cuisinier a déjà commencé à couper les légumes, il faut soit jeter proprement, soit pouvoir reprendre la recette. Un timeout n'est pas une garantie que l'opération distante s'est arrêtée ; le serveur d'en face peut avoir traité la requête. Les API de paiement le savent bien : une requête annulée côté client peut avoir réussi côté serveur, d'où les clés d'idempotence.</p>
@@ -542,7 +258,7 @@ body.drawer-open{overflow:hidden}
 <p>Le TP type est un serveur TCP <strong>line-based</strong> avec limites : accepter une connexion, lire des lignes bornées, traiter (écho, calcul ou routage), écrire une réponse, gérer les erreurs et l'arrêt. Il combine le framing, les tokens, l'<code>async</code>, les canaux et les limites. Mesurez le nombre de requêtes en vol, la taille maximale d'un message et le comportement quand un client est lent (slowloris) ; un client qui n'envoie jamais la fin de ligne doit être coupé par un timeout.</p>
 <p><strong>Définitions.</strong> Le <strong>slowloris</strong> est une attaque qui ouvre des connexions et envoie très lentement pour épuiser les connexions ou la mémoire. Un <strong>drain</strong> est la phase d'arrêt pendant laquelle on refuse les nouvelles requêtes et on laisse finir les requêtes en cours dans un délai borné. Une <strong>métrique</strong> est une mesure agrégée dans le temps (compteur, jauge, histogramme) ; une <strong>trace</strong> suit une requête précise à travers les couches.</p>
 <p><strong>Test.</strong> Écrivez des tests d'intégration qui lancent le serveur sur un port éphémère, envoient une ligne géante, une ligne valide, un flux coupé en deux, une connexion oisive ; vérifiez les réponses et l'absence de panique. Utilisez un timeout dans les tests pour éviter qu'un test bloqué ne gèle la CI. Vérifiez que le serveur s'arrête proprement et libère le port.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Un <code>Future</code> est une machine à états paresseuse : sans runtime et sans <code>poll</code>, rien ne se passe.
 - Ne bloquez jamais un worker async : <code>spawn_blocking</code>, timers et opérations non bloquantes.
@@ -554,7 +270,7 @@ body.drawer-open{overflow:hidden}
 <h3 id="layout-pile-tas-et-cout-des-types">Layout, pile, tas et coût des types</h3>
 <p><strong>Définitions.</strong> Le <strong>layout</strong> d'un type est sa taille, son alignement et la disposition de ses champs. <code>repr(Rust)</code> laisse le compilateur réordonner les champs pour réduire le remplissage ; <code>repr(C)</code> impose l'ordre du C, nécessaire pour la FFI. La <strong>pile</strong> stocke les valeurs de taille connue à la compilation (dont le triplet d'un <code>Vec</code>) ; le <strong>tas</strong> contient les buffers alloués dynamiquement. Un <strong>slice</strong> <code>&amp;[T]</code> est un pointeur épais (adresse + longueur) ; <code>Box&lt;T&gt;</code> est un pointeur propriétaire vers une valeur sur le tas.</p>
 <p><strong>Analogie.</strong> Un <code>Vec</code> est une <strong>étagère extensible</strong> : la longueur dit combien de livres sont rangés, la capacité combien de places sont construites. Quand les livres dépassent la capacité, on déménage toute l'étagère vers une plus grande et on recopie chaque livre. Réserver la bonne capacité évite les déménagements ; réserver 1 000 places pour dix livres immobilise de la place pour rien. Une slice est une <strong>fiche de lecture</strong> (adresse du premier livre + nombre de livres) qui ne possède pas les livres.</p>
-<p><strong>Ordres de grandeur.</strong> <code>u8</code> = 1 octet, <code>u32</code> = 4, <code>u64</code> = 8, <code>usize</code> = 8 sur 64 bits. <code>String</code> et <code>Vec&lt;T&gt;</code> = 24 octets sur la pile (pointeur, longueur, capacité), plus le buffer sur le tas. <code>Box&lt;T&gt;</code> = 8 octets sur la pile, plus l'allocation. <code>Option&lt;u64&gt;</code> = 16 octets (pas de niche dans les entiers) tandis que <code>Option&lt;Box&lt;T&gt;&gt;</code> ou <code>Option&lt;NonZeroU64&gt;</code> = 8 octets grâce à la <strong>valeur de niche</strong> (un motif de bits interdit par le type). L'alignement d'un <code>u64</code> est 8 ; un <code>struct { a: u8, b: u64 }</code> occupe souvent 16 octets à cause du remplissage, tandis qu'un réordonnancement <code>b</code> puis <code>a</code> peut réduire à 12 ou 16 selon l'alignement global — mesurez avec <code>std::mem::size_of</code>.</p>
+<p><strong>Ordres de grandeur.</strong> <code>u8</code> = 1 octet, <code>u32</code> = 4, <code>u64</code> = 8, <code>usize</code> = 8 sur 64 bits. <code>String</code> et <code>Vec&lt;T&gt;</code> = 24 octets sur la pile (pointeur, longueur, capacité), plus le buffer sur le tas. <code>Box&lt;T&gt;</code> = 8 octets sur la pile, plus l'allocation. <code>Option&lt;u64&gt;</code> = 16 octets (pas de niche dans les entiers) tandis que <code>Option&lt;Box&lt;T&gt;&gt;</code> ou <code>Option&lt;NonZeroU64&gt;</code> = 8 octets grâce à la <strong>valeur de niche</strong> (un motif de bits interdit par le type). L'alignement d'un <code>u64</code> est 8 ; un <code>struct { a: u8, b: u64 }</code> occupe souvent 16 octets à cause du remplissage, tandis qu'un réordonnancement <code>b</code> puis <code>a</code> peut réduire à 12 ou 16 selon l'alignement global, mesurez avec <code>std::mem::size_of</code>.</p>
 <p><strong>Coût de la croissance.</strong> Un <code>Vec</code> double généralement sa capacité : pour 1 million d'éléments, on effectue environ 20 réallocations, chacune copiant les éléments existants ; le coût total reste amorti linéaire, mais le pic mémoire peut atteindre le double ou le triple. <code>Vec::with_capacity(n)</code> puis <code>extend</code> élimine ces copies quand <code>n</code> est connu. <code>shrink_to_fit</code> libère l'excédent, au prix d'une réallocation.</p>
 <p><strong>Pièges.</strong> Un <code>Box</code> par élément dans une collection ajoute une allocation et une indirection par élément ; préférez stocker les valeurs directement. Attention aux <code>enum</code> avec une grosse variante : la taille de l'enum est celle de la plus grosse variante plus le discriminant, donc boxer la variante rare (<code>Box&lt;GrosseVariante&gt;</code>) réduit la taille de tous les éléments. <code>mem::size_of</code> sur un type générique ne doit pas être deviné : imprimez-le.</p>
 <p><a href="cours-complet.html#51-layout-et-cout-des-types">Approfondir : layout et coût des types →</a></p>
@@ -579,7 +295,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Unsafe contrôlé.</strong> <code>unsafe</code> autorise des opérations que le compilateur ne peut pas vérifier (déréférencement de pointeur brut, appel de fonction unsafe, accès à un union, <code>transmute</code>, FFI) sans désactiver le borrow checker ni le vérificateur de types. Chaque bloc doit porter un commentaire <code>// SAFETY:</code> qui énonce les invariants respectés ; l'API exposée doit rester sûre pour ses appelants. Préférez <code>MaybeUninit</code>, <code>ManuallyDrop</code>, <code>bytemuck</code> et les conversions explicites à <code>transmute</code>. Les tests complémentaires (Miri, ASan/UBSan, fuzzing) détectent une partie des erreurs, sans prouver l'absence de bug.</p>
 <p><strong>Exemple.</strong> Un parseur qui lit des entiers dans un buffer réseau peut utiliser <code>from_ne_bytes</code> sur des tranches de 4 octets avec vérification de bornes, plutôt qu'un cast de pointeur. Le cast serait plus court mais dépendrait de l'alignement et de l'endianness ; la conversion explicite est sûre et souvent compilée en une seule instruction.</p>
 <p><strong>Pièges.</strong> Convertir un <code>&amp;[u8]</code> en <code>&amp;str</code> sans vérifier l'UTF-8 est un UB via <code>from_utf8_unchecked</code> si les octets sont invalides ; <code>std::str::from_utf8</code> est le choix par défaut. Un <code>Vec</code> créé depuis un pointeur C avec une capacité erronée provoque une libération invalide. Enfin, en <code>no_std</code>, une panique peut être fatale : définissez un comportement de panique cohérent et testez-le.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Comprenez le layout et les allocations avant de micro-optimiser ; mesurez d'abord.
 - Zéro-copie, buffers réutilisés et <code>with_capacity</code> donnent souvent les plus gros gains.
@@ -615,7 +331,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Méthode de revue.</strong> Pour chaque <code>unsafe</code> : quel invariant ? qui le garantit ? que se passe-t-il si l'appelant viole le contrat (documenté comme UB ou panique contrôlée) ? la durée de vie est-elle prouvée par le type ou seulement par un commentaire ? existe-t-il un test qui exerce le cas limite ? Peut-on réduire la surface en encapsulant l'opération dans une fonction sûre plus petite ? Un <code>unsafe</code> de 3 lignes relisible est préférable à un bloc de 50 lignes.</p>
 <p><strong>Frontière de panique.</strong> Documentez et testez le comportement en cas d'erreur C : codes de retour, <code>errno</code>, pointeurs nuls. Côté Rust, <code>catch_unwind</code> exige <code>UnwindSafe</code> ; ne l'utilisez pas comme contrôle de flux. En compilation <code>panic = "abort"</code>, une panique tue le processus : c'est acceptable pour un binaire qui préfère redémarrer, pas pour une bibliothèque insérée dans un processus hôte.</p>
 <p><strong>Pièges.</strong> Croire que Miri valide les performances ; il est très lent. Croire que le fuzzing prouve la sûreté : il trouve ce qu'il trouve dans le temps imparti. Oublier de tester la version release, où les débordements enveloppent et où l'optimiseur exploite les UB. Et surtout, ajouter <code>unsafe</code> pour « gagner 5 % » sans mesure ni revue : le coût de maintenance dépasse largement le gain.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - <code>unsafe</code> est un contrat d'invariants accompagné d'un commentaire <code>SAFETY</code> et d'une API sûre.
 - Préférez les conversions explicites (<code>MaybeUninit</code>, <code>ManuallyDrop</code>, <code>bytemuck</code>) à <code>transmute</code>.
@@ -694,7 +410,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Réponse à un avis de sécurité.</strong> Identifiez la version et la fonctionnalité concernées, la portée réelle dans votre graphe (<code>cargo tree -i crate</code>), les conditions d'exploitation et les atténuations possibles. Décidez : mise à jour, rétrogradation, désactivation de feature, correctif local documenté avec échéance. Testez le changement, déployez avec un retour arrière prévu, puis mettez à jour le lockfile et la documentation. N'improvisez pas un correctif cryptographique sous pression : isolez l'incident, limitez l'exposition et communiquez.</p>
 <p><strong>TP d'audit.</strong> Prenez un projet réel ou fourni, produisez un rapport structuré : inventaire des dépendances et versions multiples, résultats d'<code>audit</code>/<code>deny</code>, revue des <code>build.rs</code> et proc-macros, features actives, entrées non validées, secrets potentiels, état de la CI, reproductibilité, plan de remédiation priorisé. La checklist détaillée se trouve dans les annexes du cours.</p>
 <p><strong>Pièges.</strong> Un pipeline vert ne garantit pas l'absence de faille ; il garantit que les contrôles prévus ont passé. Un artefact signé peut avoir été construit depuis un code compromis : la signature prouve l'origine, pas l'innocuité. Un cache partagé entre branches ouvre la porte à l'empoisonnement. Enfin, ne stockez pas les journaux de build contenant des secrets : nettoyez les variables et les sorties.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - La sûreté mémoire ne couvre ni les dépendances, ni la logique, ni les secrets, ni la chaîne de build.
 - Verrouillez (<code>--locked</code>), auditez (<code>audit</code>, <code>deny</code>, revue des <code>build.rs</code>) et réduisez le graphe.
@@ -809,7 +525,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Sécurité en production.</strong> Moindre privilège pour le processus et le conteneur, système de fichiers en lecture seule si possible, limites de ressources (mémoire, CPU, fichiers ouverts), TLS vérifié côté client avec des certificats renouvelables, en-têtes de sécurité aux frontières HTTP, et rotation des secrets. Ne désactivez pas la vérification TLS pour « faire marcher » un appel interne : corrigez la chaîne de confiance. Limitez les ports d'écoute et les sorties réseau au strict nécessaire.</p>
 <p><strong>Pièges transversaux.</strong> Un service qui ne démarre pas si une dépendance externe est absente au lieu de servir en mode dégradé ou d'échouer proprement ; une configuration par défaut dangereuse en production (mode debug, auth désactivée) ; un retour arrière impossible faute de compatibilité de schéma ; des logs non structurés impossibles à agréger ; des métriques qui ne mesurent pas la bonne unité (secondes vs millisecondes) ; des tests de charge qui ne correspondent pas au profil réel. Enfin, la dette de dépendances non mises à jour se transforme en incident le jour où une faille critique tombe.</p>
 <p><strong>Synthèse du parcours.</strong> Vous savez maintenant concevoir des types qui portent les invariants, gérer la propriété et les erreurs, choisir entre threads et async, borner les ressources, mesurer avant d'optimiser, isoler l'<code>unsafe</code> et sécuriser la chaîne de livraison. La pratique consiste à appliquer ces réflexes sur un petit projet complet : un service line-based ou un outil d'analyse de fichiers, avec domaine séparé, adaptateurs testés, limites explicites, métriques et audit automatisé.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Domaine au centre, adaptateurs autour, dépendances qui pointent vers l'intérieur.
 - Framing, limites, backpressure, timeouts et arrêt propre sont non négociables pour un service réseau.
@@ -887,7 +603,7 @@ body.drawer-open{overflow:hidden}
 <li><strong>La sûreté mémoire ne suffit pas</strong> : auditez et verrouillez les dépendances (<code>--locked</code>, <code>audit</code>, <code>deny</code>, revue des <code>build.rs</code>), validez toute entrée, protégez les secrets, livrez des builds reproductibles, observables et réversibles.</li>
 </ol>
   </main>
-  <p class="print-hint"><strong>Rust en pratique pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
+  <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

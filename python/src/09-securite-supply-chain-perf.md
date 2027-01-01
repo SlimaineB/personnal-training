@@ -1,4 +1,4 @@
-# Module 9 — Sécurité, supply chain et performance
+# Module 9 : Sécurité, supply chain et performance
 
 > **Objectifs**
 >
@@ -71,7 +71,7 @@ La **sécurité applicative** commence par une carte des frontières de confianc
 
 La **chaîne d'approvisionnement** (supply chain) inclut les dépendances directes et transitives, les outils de build, les actions CI et les images de conteneur. Les risques sont multiples : paquet malveillant ou typosquatting, dépendance compromise, version non verrouillée, script post-installation arbitraire, action GitHub non épinglée, secret exposé dans un log de build. Les contre-mesures sont connues : lockfile avec hashes, index de paquets de confiance, revue des nouvelles dépendances, audit régulier (`pip-audit`), SBOM, permissions minimales en CI, épinglage des actions par SHA, séparation des environnements et rotation des secrets.
 
-La **performance** est une exigence comme une autre : elle se mesure, se définit par des objectifs (latence, débit, mémoire) et se vérifie. Optimiser sans mesurer conduit à complexifier le code sans gain. Profilez d'abord pour trouver le goulot : CPU (algorithme, boucles, parsing), mémoire (structures, copies, fuites), I/O (réseau, disque, base — souvent le vrai coût), ou contention (verrous, pool, GIL). Les leviers les plus rentables sont généralement algorithmiques et architecturaux avant les micro-optimisations : index, cache, lot, format colonnaire, requête SQL correcte, réduction des appels réseau, streaming.
+La **performance** est une exigence comme une autre : elle se mesure, se définit par des objectifs (latence, débit, mémoire) et se vérifie. Optimiser sans mesurer conduit à complexifier le code sans gain. Profilez d'abord pour trouver le goulot : CPU (algorithme, boucles, parsing), mémoire (structures, copies, fuites), I/O (réseau, disque, base, souvent le vrai coût), ou contention (verrous, pool, GIL). Les leviers les plus rentables sont généralement algorithmiques et architecturaux avant les micro-optimisations : index, cache, lot, format colonnaire, requête SQL correcte, réduction des appels réseau, streaming.
 
 ## 9.1 Sécurité du code Python
 
@@ -258,7 +258,7 @@ Cette estimation se fait avant d'écrire le code, mais elle ne remplace pas la m
 
 > **À savoir expliquer** : pourquoi filtrer quelques chaînes interdites ne suffit pas face à une injection, pourquoi un lockfile et une signature ne garantissent pas que le code est sûr, pourquoi la provenance est un signal et pas une preuve absolue, et pourquoi la latence p99 et le coût algorithmique priment sur la moyenne d'un microbenchmark.
 
-## 9.4 Atelier — Durcir les entrées et profiler un pipeline
+## 9.4 Atelier : Durcir les entrées et profiler un pipeline
 
 **Objectif** : écrire des fonctions de sécurité élémentaires, lancer une commande sans shell, masquer un secret, agréger un jeu de données et profiler l'agrégation.
 

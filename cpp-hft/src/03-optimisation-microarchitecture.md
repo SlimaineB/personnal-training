@@ -1,4 +1,4 @@
-# Module 3 — Optimisation, compilateur et microarchitecture
+# Module 3 : Optimisation, compilateur et microarchitecture
 
 > **Objectifs**
 >
@@ -230,7 +230,7 @@ Avant de vectoriser, réduisez les accès mémoire : parcourez les données séq
 
 `perf stat -e cycles,instructions,branches,branch-misses,cache-references,cache-misses` et `perf record -g` donnent une vue matérielle. Pour un microbenchmark, fixez le CPU (`taskset -c`), chauffez le cache et répétez. Un `perf stat` sur un programme de 1 ms est dominé par le démarrage ; mesurez une boucle de plusieurs centaines de milliers d'itérations et vérifiez la fréquence réelle.
 
-## 3.6 TP 3 — Microbenchmark d'un parseur et d'un matching
+## 3.6 TP 3 : Microbenchmark d'un parseur et d'un matching
 
 **Objectif** : comparer plusieurs implémentations d'une opération simple sur des messages d'ordres et expliquer les écarts avec le désassemblage et `perf`.
 

@@ -4,312 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Version condensée de CKS — Kubernetes Security Specialist en pratique, édition décembre 2026.">
-<title>Version condensée — CKS — Kubernetes Security Specialist en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>CKS : Kubernetes Security Specialist : version condensée (2 à 4 h)</title>
+<meta name="description" content="Version condensée de CKS : Kubernetes Security Specialist : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/cks/condense.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="CKS : Kubernetes Security Specialist : version condensée (2 à 4 h)">
+<meta property="og:description" content="Version condensée de CKS : Kubernetes Security Specialist : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/cks/condense.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CKS : Kubernetes Security Specialist : version condensée (2 à 4 h)">
+<meta name="twitter:description" content="Version condensée de CKS : Kubernetes Security Specialist : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=50585b1eb0">
+<script src="../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CKS : Kubernetes Security Specialist : version condensée", "description": "Version condensée de CKS : Kubernetes Security Specialist : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.", "url": "https://slimaineb.github.io/personnal-training/cks/condense.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/condense.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CKS : Kubernetes Security Specialist", "item": "https://slimaineb.github.io/personnal-training/cks/"}, {"@type": "ListItem", "position": 3, "name": "Version condensée", "item": "https://slimaineb.github.io/personnal-training/cks/condense.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
-  <a class="topbar-brand" href="../index.html">CKS — Kubernetes Security Specialist <small>édition 2026</small></a>
+  <a class="topbar-brand" href="../index.html">CKS : Kubernetes Security Specialist <small>édition 2026</small></a>
   <div class="topbar-actions">
     <a class="btn" href="../index.html">Tous les cours</a>
     <a class="btn" href="index.html">Par chapitre</a>
@@ -319,7 +35,7 @@ body.drawer-open{overflow:hidden}
 </nav>
 <div class="page">
   <main class="content chapter-page">
-<h1 id="version-condensee-cks-kubernetes-security-specialist">Version condensée — CKS — Kubernetes Security Specialist</h1>
+<h1 id="version-condensee-cks-kubernetes-security-specialist">Version condensée : CKS : Kubernetes Security Specialist</h1>
 <p>Ce parcours essentiel se lit en deux à quatre heures et couvre l'ossature de la certification CKS (Certified Kubernetes Security Specialist). Chaque chapitre condense un module du cours complet et renvoie aux sections détaillées pour les laboratoires, les commandes et les corrigés. Les liens « Approfondir » pointent vers la version HTML du cours.</p>
 <h2 id="1-cluster-setup-batir-un-socle-verifiable">1. Cluster Setup : bâtir un socle vérifiable</h2>
 <h3 id="11-cartographier-la-surface-et-raisonner-par-zones">1.1 Cartographier la surface et raisonner par zones</h3>
@@ -381,7 +97,7 @@ curl -sI --resolve app.example.com:80:10.0.0.12 http://app.example.com/ | head
 <p>Pour le <strong>chiffrement Pod-à-Pod</strong>, distinguez deux familles. Le chiffrement de nœud (Cilium WireGuard/IPsec, Calico WireGuard/IPsec, Antrea IPsec) crée un tunnel entre nœuds : il protège les paquets sur le réseau physique, mais pas le trafic entre deux Pods du même nœud, et il ne fournit aucune identité applicative. Le <strong>mTLS</strong> d'un maillage (Istio, Linkerd, Cilium) chiffre et authentifie de bout en bout entre charges, avec une identité de type SPIFFE, et permet des politiques d'autorisation L7. Le premier protège le transport, le second permet de dire « seul le service <code>front</code> peut appeler <code>api</code> en <code>GET /orders</code> ».</p>
 <p>Trois précautions de vérification. Pour Cilium, lisez l'état réel de l'agent et de <code>cilium-config</code> (<code>encrypt</code>, <code>wireguard</code>, <code>ipsec</code>) puis capturez sur l'interface physique : vous devez voir des paquets chiffrés, pas le contenu applicatif. Pour Istio, <code>PeerAuthentication</code> en mode <code>STRICT</code> impose mTLS aux récepteurs, mais casse les clients hors maillage, les sondes et certains Ingress ; passez par <code>PERMISSIVE</code> pendant la migration, documentez chaque port exclu, puis durcissez. Enfin, une signature ou un digest vérifié avant déploiement complète le socle : une image doit être identifiée par son digest <code>sha256:...</code> et provenir d'une source vérifiée, pas d'un tag mutable.</p>
 <p><a href="cours-complet.html#16-pod-security-standards-et-secrets">Approfondir : Pod Security Standards et secrets →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <p>Le socle du module 1 tient en quatre contrôles testés : une carte des chemins et des identités, un deny réseau par défaut avec DNS et métadonnées bloquées, un kubelet et un apiserver sans porte anonyme, des Pods sous PSS <code>restricted</code> avec des Secrets chiffrés au repos. Chaque contrôle doit être prouvé par un cas autorisé et un cas refusé ; un objet créé dans l'API n'est pas un contrôle actif.</p>
 </blockquote>
@@ -439,7 +155,7 @@ curl -sk https://127.0.0.1:6443/api -H &quot;Authorization: Bearer &lt;token&gt;
 <p>Une mise à niveau Kubernetes est une opération distribuée : l'apiserver, etcd, les contrôleurs, le scheduler, le kubelet, kube-proxy et le runtime évoluent ensemble, avec une fenêtre pendant laquelle les versions diffèrent. La règle de <strong>skew de version</strong> encadre cette fenêtre : le kubelet ne doit jamais être plus récent que l'apiserver, et l'écart maximal entre composants est documenté par version. En pratique, on monte d'abord le plan de contrôle, puis les nœuds de travail un par un, puis les composants additionnels (CNI, CoreDNS, Ingress, opérateurs) qui ont leurs propres matrices de compatibilité. Sauter un minor n'est pas supporté par kubeadm : passez de <code>1.36</code> à <code>1.37</code>, puis à <code>1.38</code>, avec une vérification à chaque étape.</p>
 <p>Avant toute montée, sauvegardez etcd avec <code>etcdctl snapshot save</code> sur un support hors du nœud, notez les versions et les drapeaux actuels, lisez les notes de version et les dépréciations (pluto, kubent, <code>kubectl api-resources</code>), et vérifiez que les manifestes statiques ne contiennent pas de flag supprimé. Le drain d'un nœud évince les Pods, sauf les DaemonSets ; assurez-vous que les charges ont une réplication suffisante ou un <code>PodDisruptionBudget</code>. <code>--delete-emptydir-data</code> supprime les données éphémères : utilisez-le en connaissance de cause. Après la montée, contrôlez <code>kubectl get nodes</code>, les Pods système, les certificats, les webhooks, le DNS et les charges critiques. Un retour arrière n'est pas une simple remise à la version précédente : etcd et les API peuvent avoir été migrés. La vraie protection reste la sauvegarde et un test en préproduction.</p>
 <p>La gestion des vulnérabilités fait partie du durcissement. Surveillez les avis Kubernetes et CNCF, les CVE des composants (CNI, Ingress, runtime, images), utilisez des versions supportées et supprimez les fonctionnalités dangereuses inutiles. Scannez les images et les configurations, priorisez les vulnérabilités exploitables et les privilèges. En cas de compromission, isolez (cordon, drain, NetworkPolicy de quarantaine), révoquez les identités (jetons, certificats, Secrets), conservez les preuves, puis remédiez et reconstruisez. Un cluster durci n'est pas seulement bien configuré le jour de l'installation : il est maintenu, observé et capable de dire qui a fait quoi.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <p>Le module 2 se résume en trois réflexes. Distinguez AuthN (<code>401</code>), AuthZ (<code>403</code>) et admission pour corriger au bon endroit. Traitez RBAC comme un système additif : cherchez tous les chemins, y compris <code>create pods</code>, <code>pods/exec</code>, <code>serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code> et <code>bind</code>, et testez avec <code>auth can-i --as</code>. Enfin, désactivez l'automount inutile, donnez des jetons courts et dédiés, et fermez l'apiserver comme le kubelet (anonyme, <code>AlwaysAllow</code>, port 10255).</p>
 </blockquote>
@@ -447,7 +163,7 @@ curl -sk https://127.0.0.1:6443/api -H &quot;Authorization: Bearer &lt;token&gt;
 <h3 id="31-reduire-lempreinte-du-nud">3.1 Réduire l'empreinte du nœud</h3>
 <p>Un nœud Kubernetes est une machine Linux complète : le kubelet, le runtime de conteneurs (containerd ou CRI-O), le CNI et les agents de sécurité y tournent souvent en root ou avec des capacités élevées, et parlent à l'apiserver avec des identités puissantes. Les conteneurs partagent le noyau de l'hôte : une faille kernel, un montage <code>hostPath</code>, un socket de runtime monté ou un conteneur <code>privileged</code> peut transformer une compromission applicative en compromission du nœud, puis du cluster. Réduire l'empreinte ne remplace pas l'isolation des Pods, mais elle diminue ce qu'un attaquant trouve après y être parvenu : moins de binaires à détourner, moins de services à pivoter, moins de comptes et de clés à voler.</p>
 <p>Le raisonnement par défaut est celui du <strong>moindre privilège</strong> à tous les étages. Sur l'hôte, cela signifie : une image système minimale ou immuable (Talos, Bottlerocket, Flatcar, distribution durcie) ; pas de compilateur, de shell interactif ni de gestionnaire de paquets inutiles ; les services qui ne servent pas sont désactivés ; SSH restreint aux clés nominatives, avec <code>PermitRootLogin no</code> et <code>PasswordAuthentication no</code> ; <code>sudo</code> journalisé et limité. Un nœud immuable complique aussi la vie de l'administrateur : la mise à jour passe par l'image système, le débogage par des conteneurs éphémères ou un accès hors bande. Le compromis doit être explicite, pas subi.</p>
-<p>L'inventaire doit être concret. Relevez les paquets installés et les services actifs, les comptes avec shell ou UID 0, les clés autorisées dans <code>authorized_keys</code>, les ports en écoute (<code>ss -lntup</code>), les modules noyau chargés, les binaires setuid, les permissions des fichiers sensibles. Sur un nœud de lab, une commande comme <code>ss -lntup</code> révèle vite un kubelet en 10250, un runtime sur son socket Unix, parfois un port de métriques ou un serveur de debug oublié. Les fichiers qui comptent — <code>/etc/kubernetes/pki</code>, les kubeconfigs, <code>/etc/kubernetes/encryption-config.yaml</code>, les journaux d'audit, les clés SSH — doivent être en <code>600</code> ou <code>700</code> selon le cas, avec un propriétaire dédié. Un fichier de configuration lisible par tous peut contenir une clé de chiffrement ou un jeton d'administration.</p>
+<p>L'inventaire doit être concret. Relevez les paquets installés et les services actifs, les comptes avec shell ou UID 0, les clés autorisées dans <code>authorized_keys</code>, les ports en écoute (<code>ss -lntup</code>), les modules noyau chargés, les binaires setuid, les permissions des fichiers sensibles. Sur un nœud de lab, une commande comme <code>ss -lntup</code> révèle vite un kubelet en 10250, un runtime sur son socket Unix, parfois un port de métriques ou un serveur de debug oublié. Les fichiers qui comptent, <code>/etc/kubernetes/pki</code>, les kubeconfigs, <code>/etc/kubernetes/encryption-config.yaml</code>, les journaux d'audit, les clés SSH, doivent être en <code>600</code> ou <code>700</code> selon le cas, avec un propriétaire dédié. Un fichier de configuration lisible par tous peut contenir une clé de chiffrement ou un jeton d'administration.</p>
 <p>Le socket du runtime est l'équivalent d'un accès root : <code>/run/containerd/containerd.sock</code> permet de créer, d'inspecter ou de supprimer des conteneurs, et donc souvent de monter le système de fichiers de l'hôte. Ne le montez jamais dans un Pod, et vérifiez qu'aucun <code>hostPath</code> ne l'expose. De la même manière, <code>hostPID</code> permet de voir et de signaler les processus de l'hôte, <code>hostNetwork</code> partage sa pile réseau et ses ports, <code>hostIPC</code> partage la mémoire inter-processus. Ces champs sont des frontières de confiance : chacun doit être justifié par un besoin précis et listé dans une exception. Un audit utile consiste à lister tous les Pods qui utilisent un <code>hostPath</code>, <code>hostNetwork</code>, <code>hostPID</code> ou <code>privileged</code> et à expliquer pourquoi ; dans un cluster bien tenu, cette liste est courte et connue.</p>
 <p><a href="cours-complet.html#31-reduire-lempreinte-de-lhote">Approfondir : Réduire l'empreinte de l'hôte →</a></p>
 <h3 id="32-apparmor-un-reglement-de-copropriete-par-chemins">3.2 AppArmor : un règlement de copropriété par chemins</h3>
@@ -463,7 +179,7 @@ curl -sk https://127.0.0.1:6443/api -H &quot;Authorization: Bearer &lt;token&gt;
 <p>Testez toujours avec un Pod de démonstration sur chaque type de nœud. Un profil qui refuse l'écriture dans <code>/tmp</code> doit faire échouer <code>touch /tmp/x</code>, tandis qu'un Pod sans restriction réussit. Vérifiez que l'application ne casse pas sur ses écritures légitimes (cache, sockets, fichiers temporaires) : un profil trop strict produit des erreurs peu explicites et des redémarrages en boucle. En production, commencez par <code>RuntimeDefault</code> pour toutes les charges, puis ajoutez des profils <code>Localhost</code> là où le besoin de confinement est justifié, avec un test et une revue documentés.</p>
 <p><a href="cours-complet.html#32-apparmor">Approfondir : AppArmor →</a></p>
 <h3 id="33-seccomp-filtrer-les-appels-systeme">3.3 seccomp : filtrer les appels système</h3>
-<p><strong>seccomp</strong> (secure computing mode) est un mécanisme du noyau qui filtre les <strong>appels système</strong> (syscalls). Un filtre BPF attaché au processus examine à chaque appel le numéro de l'appel, et éventuellement quelques arguments scalaires, puis renvoie une action : <code>ALLOW</code>, <code>ERRNO</code> (l'appel échoue avec une erreur), <code>KILL_PROCESS</code>, <code>TRAP</code> ou <code>LOG</code>. Le filtre s'applique au thread et est hérité par les threads et processus enfants. Il ne peut pas inspecter le contenu pointé par un argument — un chemin de fichier, un buffer — ce qui explique pourquoi seccomp ne remplace ni AppArmor ni les permissions Unix.</p>
+<p><strong>seccomp</strong> (secure computing mode) est un mécanisme du noyau qui filtre les <strong>appels système</strong> (syscalls). Un filtre BPF attaché au processus examine à chaque appel le numéro de l'appel, et éventuellement quelques arguments scalaires, puis renvoie une action : <code>ALLOW</code>, <code>ERRNO</code> (l'appel échoue avec une erreur), <code>KILL_PROCESS</code>, <code>TRAP</code> ou <code>LOG</code>. Le filtre s'applique au thread et est hérité par les threads et processus enfants. Il ne peut pas inspecter le contenu pointé par un argument (un chemin de fichier, un buffer) ce qui explique pourquoi seccomp ne remplace ni AppArmor ni les permissions Unix.</p>
 <p>Dans Kubernetes, <code>securityContext.seccompProfile</code> propose <code>RuntimeDefault</code> (profil raisonnable fourni par le runtime, recommandé et exigé par PSS <code>restricted</code>), <code>Unconfined</code> (aucun filtre, à éviter) et <code>Localhost</code> (profil JSON placé sur le nœud). Le mode <code>RuntimeDefault</code> ne demande aucun fichier et bloque déjà plusieurs appels dangereux comme <code>ptrace</code>, <code>mount</code>, <code>kexec_load</code> ou <code>bpf</code> selon les versions. Un profil <code>Localhost</code> doit être déposé dans le répertoire de seccomp du kubelet (souvent <code>/var/lib/kubelet/seccomp/</code>) sur chaque nœud et référencé par un chemin relatif à ce répertoire ; le Pod échoue au démarrage si le fichier manque ou si le JSON est invalide.</p>
 <p>Un profil personnalisé se construit à partir d'une trace réelle, pas d'une liste théorique. L'approche saine : exécuter l'application sous <code>strace</code> ou un outil équivalent, relever les appels réellement utilisés, autoriser ceux-là et renvoyer <code>ERRNO</code> pour le reste, puis élargir progressivement en écoutant les erreurs. Un profil minimal qui n'autorise que <code>read</code>, <code>write</code>, <code>exit</code>, <code>futex</code> ou <code>mmap</code> cassera vite une application qui utilise <code>epoll_wait</code>, <code>socket</code>, <code>clone</code>, <code>openat</code> ou <code>getrandom</code>. Le mode <code>SCMP_ACT_LOG</code> permet d'observer les appels qui seraient bloqués avant de passer à un refus effectif, ce qui réduit les mauvaises surprises. Testez les images qui embarquent leur propre runtime (Java, Go avec cgo, navigateurs headless) : elles peuvent appeler des syscalls bloqués et échouer avec un <code>Operation not permitted</code> peu explicite.</p>
 <p>Vérifier le profil effectif demande de regarder à la fois le manifeste et le processus :</p>
@@ -503,7 +219,7 @@ kubesec scan pod.yaml | jq '.[0].score, .[0].advice'
 trivy config --severity HIGH,CRITICAL manifests/
 </code></pre>
 <p>Définissez des seuils et des exceptions explicites : échec sur les règles critiques (privileged, <code>hostNetwork</code>, <code>runAsUser: 0</code>, absence de seccomp, Secret en clair), avertissement sur les règles de qualité (limites, sondes). Versionnez le fichier d'exceptions avec un propriétaire et une date de revue. Évitez les <code>|| true</code> dans les scripts CI, qui transforment un contrôle en simple information et masquent les régressions. Archivez les rapports avec le commit ou le digest de l'image pour pouvoir répondre à la question « cette image a-t-elle été scannée dans cet état ? ».</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <p>Le module 3 durcit trois couches : l'hôte (surface minimale, accès root exceptionnel, socket runtime interdit aux Pods), le noyau (AppArmor par chemins, seccomp par syscalls, capabilities réduites à zéro puis ajoutées au strict nécessaire) et le manifeste (<code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>readOnlyRootFilesystem</code>, seccomp <code>RuntimeDefault</code>). Les scanners statiques donnent un signal rapide, mais seuls l'admission et la vérification à l'exécution imposent réellement la politique.</p>
 </blockquote>
@@ -513,7 +229,7 @@ trivy config --severity HIGH,CRITICAL manifests/
 <p>Les trois profils se distinguent par leur niveau d'exigence. <code>privileged</code> n'impose rien. <code>baseline</code> interdit les réglages dangereux : <code>privileged: true</code>, <code>hostNetwork</code>, <code>hostPID</code>, <code>hostIPC</code>, <code>hostPort</code>, <code>hostPath</code> hors types autorisés, <code>procMount: Unmasked</code>, les capabilities ajoutées au-delà d'une liste blanche, les volumes de type non autorisé et un <code>seccompProfile</code> <code>Unconfined</code>. <code>restricted</code> va plus loin : <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: ["ALL"]</code>, <code>seccompProfile</code> <code>RuntimeDefault</code> ou <code>Localhost</code>, <code>runAsUser</code> non nul, volumes autorisés uniquement, interdiction de <code>hostNetwork</code>, <code>hostPID</code>, <code>hostIPC</code> et <code>hostPort</code>. Certains contrôles de <code>baseline</code> sont tolérés différemment selon les versions ; lisez le message d'erreur plutôt que de deviner.</p>
 <p>L'application se fait par labels de namespace, avec trois modes : <code>enforce</code> refuse, <code>audit</code> enregistre une violation sans bloquer, <code>warn</code> renvoie un avertissement à l'appelant. Un namespace sans label reste en <code>privileged</code> implicite : c'est le trou le plus courant. La séquence recommandée est <code>audit</code> et <code>warn</code> d'abord, pour mesurer l'impact sur les charges existantes, puis <code>enforce</code> après correction. Les messages PSA nomment le champ fautif et le conteneur, par exemple <code>allowPrivilegeEscalation != false</code>. Corrigez le <code>securityContext</code> au niveau du Pod ou du conteneur ; ne dégradez pas tout le namespace parce qu'un DaemonSet système échoue. Isolez ce composant dans un namespace dédié avec un profil adapté et une exemption documentée.</p>
 <p>Deux réglages fins méritent attention. Les labels <code>*-version: latest</code> suivent la version de l'apiserver et peuvent changer de comportement lors d'une montée : pour un cluster stable, épinglez la version du profil (<code>enforce-version: v1.37</code>) et mettez-la à jour consciemment. Les exemptions PSA se configurent dans <code>AdmissionConfiguration</code> passé à l'apiserver (<code>--admission-control-config-file</code>) et peuvent cibler des namespaces, utilisateurs ou groupes ; elles sont utiles pour les composants système mais doivent être étroites et revues. Un changement de label <code>enforce</code> ne réécrit pas les Pods existants : il faut les recréer pour qu'ils soient évalués. Enfin, PSA ne couvre ni les limites de ressources, ni les images, ni les signatures, ni le réseau, ni les Secrets : un Pod <code>restricted</code> peut parfaitement tirer une image <code>:latest</code> vulnérable ou monter un Secret trop permissif.</p>
-<p>Un exemple chiffré : dans un cluster de soixante namespaces, appliquer <code>restricted</code> en <code>enforce</code> directement sur tous les namespaces casse en général une dizaine de composants d'infrastructure et quelques applications qui écrivent dans leur rootfs ou tournent en root. La démarche en deux semaines — audit sur tous, correction des charges, isolement des composants système, puis enforce — coûte moins cher qu'un retour en arrière d'urgence. En examen, une tâche typique demande de corriger un Pod refusé par PSA : lisez le message, ajoutez les champs manquants (<code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>drop: ["ALL"]</code>, <code>seccompProfile</code>), ajoutez un volume pour les écritures légitimes, puis vérifiez avec <code>kubectl apply --dry-run=server</code> et les événements.</p>
+<p>Un exemple chiffré : dans un cluster de soixante namespaces, appliquer <code>restricted</code> en <code>enforce</code> directement sur tous les namespaces casse en général une dizaine de composants d'infrastructure et quelques applications qui écrivent dans leur rootfs ou tournent en root. La démarche en deux semaines (audit sur tous, correction des charges, isolement des composants système, puis enforce) coûte moins cher qu'un retour en arrière d'urgence. En examen, une tâche typique demande de corriger un Pod refusé par PSA : lisez le message, ajoutez les champs manquants (<code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>drop: ["ALL"]</code>, <code>seccompProfile</code>), ajoutez un volume pour les écritures légitimes, puis vérifiez avec <code>kubectl apply --dry-run=server</code> et les événements.</p>
 <p><a href="cours-complet.html#41-pod-security-standards-en-profondeur">Approfondir : Pod Security Standards en profondeur →</a></p>
 <h3 id="42-secrets-comprendre-le-cycle-de-vie-complet">4.2 Secrets : comprendre le cycle de vie complet</h3>
 <p>Un Secret Kubernetes est un objet encodé en <strong>base64</strong> dans son champ <code>data</code> ; le base64 est réversible et ne chiffre rien. Sans configuration, un Secret se lit en clair dans etcd et dans <code>kubectl get secret -o yaml</code>. Le risque principal n'est donc pas le transport TLS entre vous et l'apiserver, mais <strong>qui peut lire l'objet</strong> et <strong>où il est stocké</strong>. Les chemins d'exposition sont nombreux : un accès RBAC <code>get secrets</code> trop large, un snapshot etcd non chiffré, un manifeste committé dans Git, une variable d'environnement affichée par une page de diagnostic, un log de crash qui imprime la configuration, un volume partagé.</p>
@@ -544,7 +260,7 @@ kubectl get peerauthentications -A
 <p>La liste de contrôle d'un Deployment sain comprend : un <code>securityContext</code> restrictif au niveau Pod et conteneur (<code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>readOnlyRootFilesystem</code>, <code>capabilities.drop: ["ALL"]</code>, <code>seccompProfile: RuntimeDefault</code>), des volumes explicites pour les écritures légitimes, une image épinglée par digest, un <code>serviceAccountName</code> dédié avec <code>automountServiceAccountToken: false</code>, des <code>requests</code> et <code>limits</code> réalistes, des sondes (<code>liveness</code>, <code>readiness</code>, <code>startup</code>) adaptées, un <code>PodDisruptionBudget</code>, et une NetworkPolicy qui n'ouvre que les flux nécessaires. Les sondes qui lancent <code>curl</code> ou <code>sh</code> dans un conteneur minimal ajoutent des processus et parfois des binaires : préférez une sonde applicative ou un endpoint dédié.</p>
 <p>Les limites de ressources sont aussi un contrôle de sécurité. Sans elles, un Pod peut consommer toute la mémoire ou le CPU d'un nœud, provoquer des évictions en cascade ou masquer une compromission par un déni de service. <code>LimitRange</code> fournit des valeurs par défaut aux conteneurs qui n'en déclarent pas, <code>ResourceQuota</code> borne le total d'un namespace. Les sondes permettent au kubelet de redémarrer un conteneur bloqué ou de l'écarter du Service ; un <code>terminationGracePeriodSeconds</code> trop court peut toutefois couper une application en pleine écriture. Un <code>PodDisruptionBudget</code> garantit qu'un drain ne retire pas simultanément toutes les répliques d'un service critique.</p>
 <p>Un scénario chiffré aide à mesurer l'écart. Une application compromise dans un Pod « par défaut » peut : appeler l'API avec le jeton du SA <code>default</code>, joindre tous les Services du cluster, écrire dans son rootfs pour déposer un binaire, et éventuellement contacter <code>169.254.169.254</code>. La même application dans un Pod durci : aucun jeton monté, aucun droit RBAC, NetworkPolicy limitée à sa base et à son cache, rootfs en lecture seule avec un volume <code>/tmp</code> éphémère, capabilities vides, seccomp actif. L'attaquant dispose encore de l'application et de ses secrets légitimes, mais ses mouvements latéraux et sa persistance sont fortement réduits. Aucun contrôle ne protège à lui seul : le rootfs en lecture seule complique la persistance, il n'empêche pas une évasion ; seccomp réduit les appels dangereux, il ne filtre pas les accès fichiers ; NetworkPolicy limite le réseau, il ne protège pas un Pod en <code>hostNetwork</code>.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <p>Le module 4 borne le rayon d'impact d'un Pod compromis. PSA <code>restricted</code> fixe le plancher de sécurité du Pod ; les Secrets se protègent par chiffrement au repos, RBAC étroit, montage en volume et rotation ; l'isolation multi-tenant combine namespaces, quotas, NetworkPolicy, pools de nœuds et runtimes sandboxés ; le chiffrement Pod-à-Pod se vérifie à deux niveaux, tunnel de nœud et mTLS d'identité ; et un workload durci se reconnaît à ses champs, pas à son intention.</p>
 </blockquote>
@@ -629,7 +345,7 @@ ENTRYPOINT [&quot;/app&quot;]
 <p>Le <strong>registre de confiance</strong> est le maillon logistique. Un registre interne (Harbor, Artifact Registry, ECR, ACR, GCR) doit imposer l'authentification, le contrôle d'accès en écriture, des tags immuables, une politique de rétention, un scan et la conservation des signatures. Les clusters ne devraient tirer que depuis des registres autorisés ; les <code>imagePullSecrets</code> sont dédiés par namespace ou par tenant, à durée courte et à rotation. Un miroir interne doit préserver les digests et les signatures. Un registre « interne » qui accepte les pushes anonymes ou l'écrasement des tags n'est pas plus sûr qu'un registre public.</p>
 <p>L'<strong>analyse statique</strong> complète la chaîne en amont : <code>trivy image</code> pour les vulnérabilités des images, <code>grype</code> sur SBOM, <code>kube-linter</code>, <code>kubesec</code>, <code>checkov</code> ou <code>conftest</code> pour les manifestes et l'IaC. Elle ne remplace ni une politique d'admission à l'exécution, ni une revue humaine : elle détecte des motifs connus, pas le comportement d'une application. Définissez des seuils et une procédure d'exception revue par l'équipe sécurité, archivez les rapports avec le digest, et évitez les <code>|| true</code> qui désarment les contrôles en CI. En CD, revérifiez la signature et le digest au moment du déploiement, même si l'image a déjà été scannée : entre le build et le déploiement, le registre a pu changer, le tag être déplacé ou la politique modifiée.</p>
 <p>Un scénario d'audit utile : une image est poussée avec un tag <code>v2</code>, scannée propre, puis le tag est réécrit vers une image piégée avant le déploiement. Sans digest ni signature, le cluster tire la nouvelle image sans alerte. Avec digest épinglé dans le manifeste, identité de signataire vérifiée à l'admission et registre à tags immuables, la substitution échoue à trois endroits. C'est cette redondance qui fait la robustesse de la chaîne, pas un outil unique.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <p>Le module 5 transforme une chaîne de confiance aveugle en chaîne vérifiable : image minimale et non root, dépendances verrouillées, build sans secrets, image identifiée par digest, SBOM et provenance rattachées à ce digest, signature keyless vérifiée par identité et émetteur, registre à tags immuables, et admission qui refuse ce qui n'est pas prouvé. Une signature ne prouve pas l'innocuité ; elle prouve l'origine, à condition de vérifier qui a signé.</p>
 </blockquote>
@@ -677,7 +393,7 @@ tcpdump -ni any 'host 10.244.1.37' -w /tmp/suspect.pcap -c 200
 <p>La révocation est souvent oubliée. Si un jeton de ServiceAccount a fui, supprimer le Pod ne suffit pas : le jeton projeté reste valide jusqu'à expiration, et un jeton durable ou un Secret peut rester utilisable. Supprimez ou faites tourner le Secret, recréez le ServiceAccount ou révoquez ses droits, changez les identifiants de base de données et les clés d'API concernés, retirez les clés SSH et les certificats émis pour l'incident. Vérifiez que l'attaquant n'a pas créé de nouveau ServiceAccount, de ClusterRoleBinding ou de webhook pour se maintenir. Un incident de supply chain peut nécessiter de retirer une image de tous les clusters et de reconstruire depuis un commit sain.</p>
 <p>L'<strong>immuabilité</strong> et l'<strong>intégrité</strong> réduisent la persistance et rendent les altérations détectables. Au niveau du conteneur, <code>readOnlyRootFilesystem: true</code> empêche l'écriture dans la couche éphémère, mais laisse les volumes inscriptibles : limitez les montages et fixez des <code>defaultMode</code> restrictifs pour les Secrets et ConfigMaps. Au niveau du nœud, <code>chattr +i</code> protège un binaire critique contre la modification ou la suppression, même par root, mais un root compromis peut le retirer ; les images système immuables (ostree, Bottlerocket, Talos) rendent la modification persistante plus difficile et facilitent la reconstruction. <strong>IMA</strong> (Integrity Measurement Architecture) et dm-verity vérifient l'intégrité des fichiers au chargement, au prix de complexité et de performance. Au niveau Kubernetes, les politiques d'admission et les ValidatingAdmissionPolicies protègent certains objets ; les webhooks eux-mêmes sont sensibles, car un webhook compromis peut modifier toutes les créations ou désactiver un contrôle. Surveillez leur configuration, leurs certificats et leur <code>failurePolicy</code>.</p>
 <p>Les journaux doivent être centralisés, en écriture seule pour les composants du cluster, avec une rétention suffisante et un horodatage fiable. Vérifiez aussi les composants de surveillance eux-mêmes : un Falco désactivé, un DaemonSet de logs supprimé ou un webhook modifié peuvent aveugler la détection. Comparez périodiquement l'état observé à l'état désiré (GitOps), surveillez les ressources système créées ou modifiées (<code>kubectl get events</code>, audit, diff), et testez la restauration des sauvegardes. Une réponse à incident réussie ne se mesure pas au temps de suppression du Pod, mais à la capacité de prouver ce qui s'est passé, de couper la propagation et d'empêcher le retour.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <p>Le module 6 complète la prévention par la preuve. L'audit de l'apiserver dit qui a fait quoi via l'API, avec un niveau choisi et des règles ordonnées ; Falco voit le comportement réel mais ne bloque pas par défaut ; l'investigation préserve d'abord les preuves et isole sans supprimer ; la réponse à incident révoque les identités, reconstruit depuis une source saine et corrige la cause. Un cluster sûr est un cluster qui sait aussi raconter et prouver ce qui lui est arrivé.</p>
 </blockquote>
@@ -735,7 +451,7 @@ tcpdump -ni any 'host 10.244.1.37' -w /tmp/suspect.pcap -c 200
 <li>En incident, préservez d'abord les preuves, isolez sans supprimer, révoquez les identités et reconstruisez depuis une source saine ; un Pod recréé sans rotation ni correction de la cause sera compromis à nouveau.</li>
 </ol>
   </main>
-  <p class="print-hint"><strong>CKS — Kubernetes Security Specialist en pratique &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
+  <p class="print-hint"><strong>CKS : Kubernetes Security Specialist &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

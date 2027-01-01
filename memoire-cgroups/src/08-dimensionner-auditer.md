@@ -1,4 +1,4 @@
-# Module 8 — Dimensionner, exploiter, sécuriser et auditer
+# Module 8 : Dimensionner, exploiter, sécuriser et auditer
 
 > **Objectifs**
 >
@@ -105,23 +105,23 @@ Un audit concret part de trois scénarios d'attaque et remonte les contrôles qu
 
 Un audit reproductible collecte des **preuves** : manifestes YAML des pods et des sidecars, sortie de `kubectl get pod -o yaml`, configuration du runtime, paramètres noyau et cgroup, droits des volumes, résultats de tests négatifs (un pod non privilégié doit échouer à monter `/dev/shm` de l'hôte). Horodatez, calculez le hash ou conservez les fichiers, et limitez la collecte aux métadonnées : ne copiez jamais de secrets ni de contenu de `/proc` dans le rapport. Classez les écarts par risque (accès direct à la mémoire de l'hôte, secret exposé, absence d'isolation) et proposez une remédiation réversible : supprimer le privilège, restreindre le volume, activer seccomp, déplacer la charge sur un nœud dédié. Un audit qui se contente de cocher « non-root : oui » sans tester les montages et les capacités manque l'essentiel.
 
-## 8.4 TP 6 — Audit mémoire et dimensionnement multi-tenant
+## 8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant
 
 **Objectif** : produire un rapport d'audit reproductible d'un serveur ou d'un cluster de test, et un dimensionnement argumenté pour 2-3 services.
 
-**Étape 1 — Inventaire**. Relevez : version du noyau et de Kubernetes/Docker/containerd, cgroup v2, swappiness, overcommit, THP (mode, defrag), KSM, zram/zswap, HugePages (total/libre/par nœud), `vm.dirty_*`, `vm.min_free_kbytes`, `vm.vfs_cache_pressure`, limites de nœud (`kube-reserved`, `system-reserved`, `evictionHard`), QoS des pods, DaemonSets, volumes mémoire, `/dev/shm`.
+**Étape 1 : Inventaire**. Relevez : version du noyau et de Kubernetes/Docker/containerd, cgroup v2, swappiness, overcommit, THP (mode, defrag), KSM, zram/zswap, HugePages (total/libre/par nœud), `vm.dirty_*`, `vm.min_free_kbytes`, `vm.vfs_cache_pressure`, limites de nœud (`kube-reserved`, `system-reserved`, `evictionHard`), QoS des pods, DaemonSets, volumes mémoire, `/dev/shm`.
 
-**Étape 2 — Mesure**. Sur une fenêtre représentative (par exemple 24 h ou un test de charge) :
+**Étape 2 : Mesure**. Sur une fenêtre représentative (par exemple 24 h ou un test de charge) :
 
 - par service : working set (p50/p95/p99), pic, `memory.stat` (anon/file/shmem/slab), `memory.events`, `memory.pressure`, limites, OOM/redémarrages ;
 - par nœud : `MemAvailable`, PSI, `Slab`, `SUnreclaim`, `PageTables`, `Dirty/Writeback`, swap, compaction, évictions ;
 - applicatif : latence, erreurs, débit, GC, logs d'OOM.
 
-**Étape 3 — Analyse**. Identifiez les services à risque (working set proche de la limite, croissance monotone, OOM, pression), les gaspillages (limites surdimensionnées sans usage, caches inutiles), les risques de sécurité (secrets, KSM, `/dev/shm` partagé, privilèges), les nœuds surchargés ou sous-utilisés.
+**Étape 3 : Analyse**. Identifiez les services à risque (working set proche de la limite, croissance monotone, OOM, pression), les gaspillages (limites surdimensionnées sans usage, caches inutiles), les risques de sécurité (secrets, KSM, `/dev/shm` partagé, privilèges), les nœuds surchargés ou sous-utilisés.
 
-**Étape 4 — Dimensionnement**. Pour chaque service, proposer `requests`, `limits` (et `high`/`low`/`min` si pertinent), `swap.max`, `/dev/shm` et volumes, avec justification chiffrée et marge. Pour un service type : working set 400 Mo en régime, pic 700 Mo en rafale, page cache utile 200 Mo, sidecar 80 Mo, traitement batch en streaming. Justifiez la limite du conteneur principal, la limite du pod, les requests, la marge de nœud.
+**Étape 4 : Dimensionnement**. Pour chaque service, proposer `requests`, `limits` (et `high`/`low`/`min` si pertinent), `swap.max`, `/dev/shm` et volumes, avec justification chiffrée et marge. Pour un service type : working set 400 Mo en régime, pic 700 Mo en rafale, page cache utile 200 Mo, sidecar 80 Mo, traitement batch en streaming. Justifiez la limite du conteneur principal, la limite du pod, les requests, la marge de nœud.
 
-**Étape 5 — Test et rapport**. Testez au moins un scénario de saturation (sur un environnement de test) : montée en charge jusqu'à l'OOM ou la pression, vérification des alertes, du comportement de redémarrage et des runbooks. Rédigez un rapport de 3 à 5 pages : résumé, inventaire, mesures, analyse, dimensionnement, risques, plan d'action priorisé, limites de l'audit.
+**Étape 5 : Test et rapport**. Testez au moins un scénario de saturation (sur un environnement de test) : montée en charge jusqu'à l'OOM ou la pression, vérification des alertes, du comportement de redémarrage et des runbooks. Rédigez un rapport de 3 à 5 pages : résumé, inventaire, mesures, analyse, dimensionnement, risques, plan d'action priorisé, limites de l'audit.
 
 **Critères de réussite** : le rapport permet à un tiers de reproduire les mesures et de comprendre chaque chiffre ; aucune limite n'est proposée sans justification ni marge ; les risques de sécurité et les pièges (cache, shmem, noyau, sidecars) sont traités.
 

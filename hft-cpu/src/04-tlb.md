@@ -1,4 +1,4 @@
-# Module 4 — TLB, pagination et huge pages
+# Module 4 : TLB, pagination et huge pages
 
 > **Objectifs**
 >
@@ -221,7 +221,7 @@ perf list | grep -i -E 'tlb|walk|page' | head -40
 
 Pour un test contrôlé, mesurez la latence d'un **parcours de pointeurs** sur des régions de taille croissante (par exemple 8 Mo, 64 Mo, 1 Go) en 4 Ko, 2 Mo THP et 2 Mo hugetlbfs/1 Go. Le nombre d'accès aléatoires se traduit directement en comparaison TLB/cache.
 
-## 4.6 TP 3 — TLB : 4 Ko, 2 Mo et 1 Go
+## 4.6 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go
 
 **Objectif** : mesurer l'effet des pages géantes sur un parcours aléatoire en mémoire, puis vérifier la répartition NUMA.
 
@@ -235,7 +235,7 @@ grep -o -E 'pdpe1gb|pse|pcid' /proc/cpuinfo | sort -u
 cat /proc/meminfo | grep -i huge
 ```
 
-**Étape 1 — Parcours aléatoire.** Écrivez un programme qui alloue un tableau de $N$ entrées de 64 octets (pour que chaque accès touche une ligne distincte), crée une permutation aléatoire (cycle de permutation), puis effectue $K$ accès suivis dans cet ordre. Mesurez les cycles par accès avec `rdtscp`. Testez $N$ correspondant à environ 8 Mo, 64 Mo et 512 Mo.
+**Étape 1 : Parcours aléatoire.** Écrivez un programme qui alloue un tableau de $N$ entrées de 64 octets (pour que chaque accès touche une ligne distincte), crée une permutation aléatoire (cycle de permutation), puis effectue $K$ accès suivis dans cet ordre. Mesurez les cycles par accès avec `rdtscp`. Testez $N$ correspondant à environ 8 Mo, 64 Mo et 512 Mo.
 
 ```cpp
 // Extrait : construction d'un cycle de permutation sur un buffer d'entrées de 64 octets
@@ -248,9 +248,9 @@ for (size_t i = 0; i < n; ++i) mem[order[i]].next = order[(i + 1) % n];
 // Boucle de mesure : suivre next pendant K itérations, empêcher l'optimisation
 ```
 
-**Étape 2 — 4 Ko vs THP.** Ajoutez `madvise(ptr, size, MADV_HUGEPAGE)` (et vérifiez que THP est en `madvise` ou `always`), puis comparez les cycles par accès et les compteurs `dTLB-load-misses`. Vérifiez dans `/proc/<pid>/smaps_rollup` la part d'`AnonHugePages`.
+**Étape 2 : 4 Ko vs THP.** Ajoutez `madvise(ptr, size, MADV_HUGEPAGE)` (et vérifiez que THP est en `madvise` ou `always`), puis comparez les cycles par accès et les compteurs `dTLB-load-misses`. Vérifiez dans `/proc/<pid>/smaps_rollup` la part d'`AnonHugePages`.
 
-**Étape 3 — Hugetlbfs explicite.** Réservez des pages 2 Mo :
+**Étape 3 : Hugetlbfs explicite.** Réservez des pages 2 Mo :
 
 ```bash
   # machine de test uniquement ; dimensionnez selon vos besoins
@@ -262,7 +262,7 @@ grep -i huge /proc/meminfo
 
 Adaptez le programme pour mapper avec `mmap(nullptr, size, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_HUGETLB|MAP_HUGE_2MB, -1, 0)`, puis `MAP_POPULATE` ou un toucher explicite avant la mesure. Vérifiez `HugetlbPages` dans `smaps_rollup` et comparez les cycles par accès.
 
-**Étape 4 — NUMA.** Si la machine a plusieurs nœuds, lancez le programme avec `numactl --membind=0 --cpunodebind=0`, puis avec `--membind=1 --cpunodebind=0` (accès distant). Comparez latence et `numastat`. Regardez les pages géantes par nœud :
+**Étape 4 : NUMA.** Si la machine a plusieurs nœuds, lancez le programme avec `numactl --membind=0 --cpunodebind=0`, puis avec `--membind=1 --cpunodebind=0` (accès distant). Comparez latence et `numastat`. Regardez les pages géantes par nœud :
 
 ```bash
 numactl -H

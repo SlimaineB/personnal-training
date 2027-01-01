@@ -1,4 +1,4 @@
-# Module 1 — Fondations de l'Infrastructure as Code
+# Module 1 : Fondations de l'Infrastructure as Code
 
 > **Objectifs**
 >
@@ -178,11 +178,11 @@ Une échelle simple pour se situer :
 
 | Niveau | Pratiques caractéristiques | Preuve disponible |
 |---|---|---|
-| 0 — Manuelle | Console, scripts ad hoc, pas de versionnement | Aucune ou captures d'écran |
-| 1 — Versionnée | Code dans Git, état local, apply manuel | Historique Git incomplet |
-| 2 — Revue et plan | PR, revue, plan lu, backend distant basique | PR + plan, mais identités et secrets fragiles |
-| 3 — Industrialisée | Modules, environnements isolés, OIDC, CI, politiques sur plan, drift | Pipeline, journaux, politiques testées |
-| 4 — Prouvée | Séparation plan/apply, artefacts scellés, admission, audit continu, réponse à incident, provenance | Chaîne de preuve complète, métriques, exercices |
+| 0 : Manuelle | Console, scripts ad hoc, pas de versionnement | Aucune ou captures d'écran |
+| 1 : Versionnée | Code dans Git, état local, apply manuel | Historique Git incomplet |
+| 2 : Revue et plan | PR, revue, plan lu, backend distant basique | PR + plan, mais identités et secrets fragiles |
+| 3 : Industrialisée | Modules, environnements isolés, OIDC, CI, politiques sur plan, drift | Pipeline, journaux, politiques testées |
+| 4 : Prouvée | Séparation plan/apply, artefacts scellés, admission, audit continu, réponse à incident, provenance | Chaîne de preuve complète, métriques, exercices |
 
 Le module 8 propose une architecture cible de niveau 3 à 4, avec des livrables et une feuille de route réaliste. Inutile de vouloir tout construire en une semaine : commencez par un état protégé, des versions figées et un plan relu ; ajoutez ensuite les politiques, l'OIDC et la séparation plan/apply.
 

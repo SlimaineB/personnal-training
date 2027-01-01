@@ -1,8 +1,8 @@
-# Examen final — Linux & réseau en pratique
+# Examen final : Linux & réseau
 
 **Durée conseillée** : 2 h · Partie 1 sans documents ; parties 2 et 3 avec l'accès à une machine de test ou la documentation des commandes si possible. **Corrigés détaillés en annexe E.** **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. On évalue la rigueur du diagnostic, la justification des commandes et la capacité à préserver l'existant, pas la mémorisation de options exotiques.
 
-## Partie 1 — Questions de compréhension (30 points)
+## Partie 1 : Questions de compréhension (30 points)
 
 Répondez en 3 à 6 lignes par question, avec une commande ou un mécanisme à l'appui.
 
@@ -17,9 +17,9 @@ Répondez en 3 à 6 lignes par question, avec une commande ou un mécanisme à l
 9. **(3 pts)** Un `tcpdump` montre un `SYN` unique sans réponse ; un autre montre un `RST` immédiat après le `SYN`. Que concluez-vous dans chaque cas ?
 10. **(3 pts)** Pourquoi `journalctl -b` ne suffit-il pas pour analyser un incident après redémarrage, et comment rendre les journaux persistants ?
 
-## Partie 2 — Analyse et exercices pratiques (30 points)
+## Partie 2 : Analyse et exercices pratiques (30 points)
 
-### Exercice 2.1 — Service systemd durci et diagnostic d'un processus (12 points)
+### Exercice 2.1 : Service systemd durci et diagnostic d'un processus (12 points)
 
 Un service `metrics-agent` tourne comme `root`, écoute sur `0.0.0.0:9100`, écrit dans `/var/lib/metrics-agent/state.db` et lit sa configuration dans `/etc/metrics-agent/config.yaml`. Le service n'est pas compromis mais expose trop de privilèges.
 
@@ -27,7 +27,7 @@ Un service `metrics-agent` tourne comme `root`, écoute sur `0.0.0.0:9100`, écr
 2. **(4 pts)** Comment vérifieriez-vous les privilèges effectifs du processus et ses descripteurs ouverts ? Citez les commandes et les fichiers `/proc` à consulter.
 3. **(4 pts)** Le service échoue au démarrage avec `status=226/NAMESPACE`. Proposez une démarche de diagnostic et trois causes probables liées aux directives de durcissement.
 
-### Exercice 2.2 — Routage, nftables et NAT (8 points)
+### Exercice 2.2 : Routage, nftables et NAT (8 points)
 
 Soit un routeur Linux qui relie `10.20.0.0/24` (interface `eth1`) à `10.30.0.0/24` (interface `eth0`) et doit masquer le premier réseau vers le second.
 
@@ -49,7 +49,7 @@ table inet lab {
 2. **(2 pts)** Quelles conditions de routage et de `sysctl` sont indispensables pour que ce schéma fonctionne ?
 3. **(3 pts)** Un client interne veut joindre le service via son adresse publique ; expliquez le problème du hairpin NAT et une règle `nftables` possible pour le corriger.
 
-### Exercice 2.3 — Enquête sur une panne de bout en bout (10 points)
+### Exercice 2.3 : Enquête sur une panne de bout en bout (10 points)
 
 Un utilisateur signale que `https://api.exemple.local/health` renvoie parfois `504` après 30 secondes, alors que le service applicatif semble « OK ». On dispose d'un accès SSH au client, au reverse proxy et au backend.
 
@@ -57,9 +57,9 @@ Un utilisateur signale que `https://api.exemple.local/health` renvoie parfois `5
 2. **(3 pts)** Sur le reverse proxy, `ss -tn` montre de nombreux états `SYN-SENT` vers le backend et `ss -lnt` montre une file `Recv-Q` saturée sur le port d'écoute. Interprétez et proposez deux actions.
 3. **(3 pts)** Le client reçoit `504` alors que le backend répond en 100 ms en local. Citez deux causes réseau et une cause applicative possibles, et la commande qui permet de trancher.
 
-## Partie 3 — Études de cas (40 points)
+## Partie 3 : Études de cas (40 points)
 
-### Cas 1 — « Le serveur est lent depuis la mise à jour TLS » (20 points)
+### Cas 1 : « Le serveur est lent depuis la mise à jour TLS » (20 points)
 
 Depuis le renouvellement d'un certificat et une mise à jour de configuration de reverse proxy, un site interne présente des ralentissements intermittents. Les symptômes :
 
@@ -77,7 +77,7 @@ Depuis le renouvellement d'un certificat et une mise à jour de configuration de
 2. **(7 pts)** Proposez un plan d'action ordonné, avec les commandes de vérification, les modifications exactes à apporter et les précautions pour ne pas interrompre les flux existants.
 3. **(7 pts)** Définissez les indicateurs et tests à mettre en place pour éviter une régression : vérification de certificat, tests de handshake, surveillance `ss`/`nft`/`ip`, test de charge, canary et retour arrière.
 
-### Cas 2 — Concevoir un bastion d'accès durci et observable (20 points)
+### Cas 2 : Concevoir un bastion d'accès durci et observable (20 points)
 
 Une équipe doit donner accès à des serveurs de production à plusieurs prestataires. Le bastion actuel est une machine unique avec un compte `admin` partagé, SSH ouvert à tous, pas de journal persistant et un script manuel de sauvegarde des logs. On demande une conception Linux/réseau réaliste pour 50 administrateurs, sans réécrire les applications.
 

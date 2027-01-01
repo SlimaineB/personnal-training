@@ -1,4 +1,4 @@
-# Module 4 — Kernel bypass et frameworks
+# Module 4 : Kernel bypass et frameworks
 
 > **Objectifs**
 >
@@ -11,7 +11,7 @@
 
 ## 4.0 Comprendre les concepts
 
-### En clair, avant les détails
+### Vue d'ensemble
 
 Le noyau est un excellent chef d'orchestre : il route, filtre, garantit TCP, surveille et protège. Mais ce service a un prix : pour chaque paquet, il faut une interruption ou un polling, des copies, un réveil et un passage dans plusieurs couches. À l'échelle d'un budget en microsecondes, ce prix est énorme.
 
@@ -24,6 +24,8 @@ Le kernel bypass consiste à **ne plus passer par le chef d'orchestre pour les p
  kernel bypass    : un coursier dédié récupère la lettre au quai et la remet en main propre
                      (rapide, mais vous organisez la sécurité, le suivi et les imprévus)
 ```
+
+![Chemin kernel et kernel bypass : ce qui disparaît du chemin critique et ce qui reste à votre charge](assets/04-kernel-vs-bypass.svg)
 
 Ce qu'on gagne : moins d'interruptions, moins de copies, moins de changements de contexte. Ce qu'on perd : le routage, le pare-feu, la pile TCP prête à l'emploi, les compteurs `ip`/`ss`, `tcpdump`, et une partie de l'isolation. C'est pour cela qu'un bypass se justifie **par un budget de latence chiffré**, jamais par la mode.
 
@@ -64,23 +66,25 @@ NIC -> DMA -> ring -> IRQ/NAPI                NIC -> DMA -> ring -> application
         +---- copies, ordonnanceur, files ----+      +--- cœurs isolés, hugepages, NUMA
 ```
 
-> **En production / hedge fund** — Le bypass se justifie par un budget de latence chiffré, pas par la mode. En pratique, on garde un plan de management et de supervision sur le kernel, on consacre des cœurs isolés au poll mode, on épingle la NIC et la mémoire sur le même nœud NUMA, et on versionne pilotes, firmwares, hugepages et paramètres de ring. Toute modification se valide sous charge avec mesure des drops et du p99.
+> **En production / hedge fund** : Le bypass se justifie par un budget de latence chiffré, pas par la mode. En pratique, on garde un plan de management et de supervision sur le kernel, on consacre des cœurs isolés au poll mode, on épingle la NIC et la mémoire sur le même nœud NUMA, et on versionne pilotes, firmwares, hugepages et paramètres de ring. Toute modification se valide sous charge avec mesure des drops et du p99.
 >
-> **Erreur de débutant** — Croire que DPDK ou AF_XDP est « automatiquement plus rapide », puis oublier le ring trop petit, les hugepages non montées, le CPU sur un mauvais nœud NUMA ou l'absence de compteurs applicatifs. On obtient un système rapide en moyenne et aveugle en cas d'incident.
+> **Erreur de débutant** : Croire que DPDK ou AF_XDP est « automatiquement plus rapide », puis oublier le ring trop petit, les hugepages non montées, le CPU sur un mauvais nœud NUMA ou l'absence de compteurs applicatifs. On obtient un système rapide en moyenne et aveugle en cas d'incident.
 >
-> **À savoir expliquer** — La différence entre **AF_XDP** (reste intégré au kernel via un socket et des rings), **DPDK** (pilote poll-mode entièrement en espace utilisateur), **RDMA** (accès mémoire distant) et **Onload** (compatibilité sockets). Expliquez aussi pourquoi le bypass complique le pare-feu, le routage, l'observabilité et l'isolation : ces services ne doivent pas disparaître sans compensation.
+> **À savoir expliquer** : La différence entre **AF_XDP** (reste intégré au kernel via un socket et des rings), **DPDK** (pilote poll-mode entièrement en espace utilisateur), **RDMA** (accès mémoire distant) et **Onload** (compatibilité sockets). Expliquez aussi pourquoi le bypass complique le pare-feu, le routage, l'observabilité et l'isolation : ces services ne doivent pas disparaître sans compensation.
 
 Le **kernel bypass** consiste à faire traiter les paquets par une application ou un pilote en espace utilisateur, sans traverser la pile réseau du kernel. On supprime des interruptions, des copies et des changements de contexte, mais on perd les services du kernel : routage, pare-feu, TCP, socket API, outils de diagnostic et isolation. C'est un choix d'architecture, pas un réglage. Un bypass mal isolé peut aussi contourner des politiques de sécurité et rendre l'observabilité difficile.
 
 Les grandes familles, en une phrase chacune :
 
 - **AF_XDP** : un « guichet spécial » du noyau qui partage des rings de paquets avec votre processus ; bon compromis entre performance et intégration kernel, mais le support du pilote et le mode zero-copy/copy sont à vérifier.
-- **DPDK** : vous devenez le chauffeur de la carte réseau — pilotes poll-mode, mémoire et cycle de vie des paquets entièrement en espace utilisateur ; très performant, mais tout est à construire.
+- **DPDK** : vous devenez le chauffeur de la carte réseau, pilotes poll-mode, mémoire et cycle de vie des paquets entièrement en espace utilisateur ; très performant, mais tout est à construire.
 - **RDMA/RoCE** : la carte réseau d'une machine écrit directement dans la mémoire d'une autre ; latence et CPU très faibles, mais réseau dédié, configuration PFC/ECN et exploitation exigeante.
 - **Onload/Solarflare** : une bibliothèque qui imite l'API socket et accélère TCP en espace utilisateur ; peu intrusif pour une application existante, dépend du matériel et d'une licence.
 - **io_uring** : un guichet plus rapide pour les entrées-sorties asynchrones ; utile pour le disque et certains chemins réseau, mais **ne contourne pas** la pile TCP.
 - **eBPF/XDP** : un programme vérifié qui s'exécute très tôt dans la réception pour filtrer, compter ou rediriger ; excellent pour la politique et l'observabilité, pas pour remplacer une application TCP complète.
 - **VFIO** : donner à un processus utilisateur l'accès direct à un périphérique PCIe, sous la garde de l'IOMMU ; puissant et dangereux sans isolation.
+- **AF_PACKET / PACKET_MMAP** : socket brute du noyau pour recevoir ou émettre des trames ; `PACKET_MMAP` partage un anneau de trames entre kernel et espace utilisateur pour réduire copies et appels système. Ce n'est **pas** un bypass complet (la pile et les IRQ restent), mais c'est la base de `tcpdump`/`tshark` et de certains moteurs de capture ou de market data à très haut débit.
+- **PF_RING** : module noyau et bibliothèque qui exposent un anneau partagé (polling, zéro copie) entre la NIC et l'application, avec des variantes matérielles selon les pilotes. Puissant mais dépendant du noyau/pilote et du support commercial ou hors arbre ; à comparer à AF_XDP et DPDK avant adoption.
 
 Le **poll-mode** dédie un ou plusieurs cœurs à la vérification continue des descripteurs. Il supprime la latence de réveil mais consomme du CPU même sans trafic. Le nombre de cœurs, la fréquence, les cycles par paquet et la taille des batches déterminent la capacité. Les **hugepages** réduisent les défauts de page et la pression TLB ; réservez-les au démarrage et vérifiez la NUMA. Le **CPU isolation** (`isolcpus`, `nohz_full`, `rcu_nocbs`) évite que l'ordonnanceur ou les interruptions perturbent le polling.
 
@@ -180,7 +184,7 @@ Critères de décision non fonctionnels : compétences de l'équipe, support du 
 - **Perdre le filet** : pas de repli kernel, règles non versionnées, drops non surveillés ; le bypass devient une boîte noire.
 - **Ignorer la sécurité** : VFIO sans IOMMU, processus root, firmware non suivi, ACL absentes du plan de données, secrets en mémoire partagée.
 
-## 4.2 TP 4 — Comparer des profils de capacité
+## 4.2 TP 4 : Comparer des profils de capacité
 
 **Objectif** : calculer la capacité et le nombre de cœurs nécessaires pour un trafic cible selon trois profils.
 

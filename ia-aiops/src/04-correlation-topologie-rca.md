@@ -1,4 +1,4 @@
-# Module 4 — Corrélation, topologie et analyse de cause racine
+# Module 4 : Corrélation, topologie et analyse de cause racine
 
 > **Objectifs**
 >
@@ -143,7 +143,7 @@ Un bon rapport RCA tient sur une page et reste **falsifiable** : impact chiffré
 
 Les biais les plus fréquents sont l'**ancrage** sur le premier service bruyant, la **récence** (le dernier déploiement est accusé par défaut), la **confirmation** (on ne cherche que les preuves qui soutiennent l'hypothèse initiale) et la **fermeture prématurée** (on arrête dès qu'un rollback semble améliorer). Le LLM amplifie ces biais s'il reçoit un contexte déjà orienté ou des preuves tronquées : demandez-lui aussi les hypothèses concurrentes, les tests qui les réfuteraient et les données manquantes. Vérifiez chaque citation en la rapprochant de l'identifiant brut (trace, métrique, événement) : une citation qui existe mais ne soutient pas l'affirmation est une fausse preuve. Enfin, transformez les actions correctives en tests reproductibles : un cas de non-régression, une alerte de couverture ou une étape de runbook, sinon le même incident reviendra avec un autre nom.
 
-## 4.4 TP 3 — Analyse d'incident reproductible et rapport RCA
+## 4.4 TP 3 : Analyse d'incident reproductible et rapport RCA
 
 **Objectif** : à partir de traces synthétiques avant/après incident et d'un journal de changements, classer les hypothèses et rédiger un rapport avec preuves.
 

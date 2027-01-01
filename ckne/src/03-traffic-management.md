@@ -1,4 +1,4 @@
-# Module 3 — Gestion avancée du trafic
+# Module 3 : Gestion avancée du trafic
 
 **Durée** : 6 h · **Objectif** : acheminer le trafic sensible à la latence et au débit (LLM/IA), exposer des réseaux avec BGP, contrôler les sorties et relier plusieurs clusters.
 **Prérequis** : modules 1 et 2, notions BGP, HTTP, TLS.
@@ -337,7 +337,7 @@ Prenons un appel de `front` dans le cluster A vers un Service `web.demo` héberg
 | **DNS externe / ExternalDNS** | Enregistrements publics/privés | DNS + LB/Gateway | Simple mais latence et dépendance DNS, pas de découverte des endpoints |
 | **Fédération / maillage applicatif** | Spécifique | Spécifique | À réserver aux besoins précis |
 
-### MCS API en pratique
+### MCS API : utilisation
 
 ```yaml
 apiVersion: multicluster.x-k8s.io/v1alpha1
@@ -388,26 +388,26 @@ Le rôle des composants se lit dans le trafic : `submariner-gateway` termine les
 - **Observabilité** : latences inter-clusters, taux de basculement, pertes, désynchronisation DNS/ServiceImport. Testez les pannes de cluster et de lien.
 - **Split-brain** : deux clusters croient l'autre disponible ; les politiques d'affinité et de basculement doivent être testées.
 
-## 3.5 TP 3 — Egress contrôlé, BGP et multi-cluster
+## 3.5 TP 3 : Egress contrôlé, BGP et multi-cluster
 
 **Objectif** : maîtriser les sorties, l'exposition L3 et la découverte inter-clusters.
 **Durée** : 1 h 45. **Lab** : deux clusters kind/k3s avec un CNI supportant egress/multi-cluster (Cilium recommandé pour les parties B/C), plus un routeur BGP de lab (FRR dans un conteneur ou une VM). Adaptez selon vos capacités ; certaines parties peuvent être faites en simulation/lecture si le lab ne le permet pas.
 
-### Partie A — Egress
+### Partie A : Egress
 
 1. Déployez deux Pods dans des namespaces différents, `payment` et `batch`, avec le même label `app` ou des labels différents. Vérifiez leur IP source vue à l'extérieur (endpoint de test ou Pod « echo » exposé via un Service NodePort sur le réseau du lab).
 2. Écrivez une politique d'egress ne sélectionnant que `payment`, avec un nœud egress étiqueté. Vérifiez que `payment` sort avec l'IP du nœud egress et que `batch` non.
 3. Ajoutez une destination interdite ou un namespace non sélectionné, vérifiez le comportement. Retirez la politique et vérifiez le retour à la normale.
 4. Comparez avec une approche passerelle L7 ou un Service externe proxifié : quels logs obtient-on en plus, quel coût, quels contournements ?
 
-### Partie B — BGP et LoadBalancer
+### Partie B : BGP et LoadBalancer
 
 5. Configurez MetalLB ou le BGP du CNI avec un pair de lab (FRR). Annoncez une plage d'IP LoadBalancer.
 6. Créez un Service `LoadBalancer` et vérifiez l'IP externe, les sessions BGP, les routes apprises sur le routeur et l'ECMP.
 7. Simulez l'absence de route de retour ou un mauvais AS : documentez le symptôme côté client et côté contrôleur. Corrigez.
 8. Vérifiez qu'un client hors cluster peut joindre le Service et qu'un client qui contourne le LB n'obtient pas l'IP.
 
-### Partie C — Multi-cluster
+### Partie C : Multi-cluster
 
 9. Créez deux clusters avec des CIDR **disjoints** (par exemple `10.10.0.0/16` et `10.20.0.0/16`) et un DNS/MCS ou Cilium Cluster Mesh.
 10. Exportez un Service du cluster A, vérifiez la résolution `clusterset.local` depuis le cluster B et le trafic effectif.

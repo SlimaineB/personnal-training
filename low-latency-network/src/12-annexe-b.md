@@ -1,4 +1,4 @@
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 ## B.1 Audit d'un serveur réseau à faible latence
 

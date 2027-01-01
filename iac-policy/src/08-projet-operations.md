@@ -1,4 +1,4 @@
-# Module 8 — Projet : plateforme IaC et politiques en production
+# Module 8 : Projet : plateforme IaC et politiques en production
 
 > **Objectifs**
 >
@@ -119,7 +119,7 @@ Choisissez **un moteur principal** d'admission pour éviter les conflits, ou dé
 
 Les exceptions doivent être **rares, visibles et temporaires**. Une exception permanente sans date est une politique supprimée par un autre moyen. Prévoyez un rapport mensuel des exceptions actives et expirées, et un test CI qui échoue si une exception n'a pas de ticket ou a dépassé sa date.
 
-## 8.3 Projet final — « Helios » : plateforme IaC et politiques pour un fonds
+## 8.3 Projet final : « Helios » : plateforme IaC et politiques pour un fonds
 
 ### 8.3.1 Contexte et contraintes
 
@@ -131,15 +131,15 @@ Un fonds de taille moyenne gère deux environnements cloud (recherche et product
 
 | Livrable | Contenu attendu | Critères d'évaluation |
 |---|---|---|
-| **D1 — Menaces et risques** | Cartographie des actifs, flux, acteurs, menaces (état, CI, identités, politiques, K8s), registre des risques avec probabilité/impact/mitigation | Couverture complète, scénarios réalistes, contrôles reliés aux menaces |
-| **D2 — Dépôt IaC** | Modules réutilisables, deux environnements (dev/prod), état séparé, backend modèle chiffré/verrouillé, versionnement des providers/modules | Reproductibilité, absence de secrets, séparation des environnements, tests de modules |
-| **D3 — Politiques Terraform** | Politiques Rego pour tags, chiffrement, régions, et au moins une politique d'approbation/exposition ; tests `opa test`/`conftest verify` ; fixtures | Couverture positif/négatif, messages actionnables, intégration au plan |
-| **D4 — Politiques Kubernetes** | Validation (labels, images), mutation ou génération, `PolicyReport`/audit, exception justifiée et contrôlée | Choix du moteur justifié, refus effectif, audit de l'existant, limites documentées |
-| **D5 — Pipeline sécurisé** | Workflow OIDC plan/apply/drift, rôles séparés, artifact hashé, approbation liée au hash, journal d'audit | Moindre privilège, séparation des devoirs, preuve du hash, absence de clé statique |
-| **D6 — État, secrets et résilience** | Stratégie de chiffrement, rotation, sauvegarde/restauration, accès et journalisation, procédure de perte de clé | Procédures testables, chiffrement de bout en bout, restauration documentée |
-| **D7 — Runbooks et RACI** | Runbooks : dérive, plan bloqué, secret exposé, pipeline compromis, Incident K8s, rollback, break-glass ; matrice RACI | Commandes exactes, critères de sortie, rôles clairs, procédure d'urgence testée |
-| **D8 — Preuves et métriques** | Modèle de dossier d'audit, journaux, KPI/SLO, tableau de bord, feuille de route de maturité 90 jours | Traçabilité, métriques pertinentes, plan réaliste et priorisé |
-| **D9 — Soutenance et démo** | 20 min de présentation + démo locale du pipeline et des politiques, réponses aux questions | Clarté, cohérence, capacité à défendre les compromis |
+| **D1 : Menaces et risques** | Cartographie des actifs, flux, acteurs, menaces (état, CI, identités, politiques, K8s), registre des risques avec probabilité/impact/mitigation | Couverture complète, scénarios réalistes, contrôles reliés aux menaces |
+| **D2 : Dépôt IaC** | Modules réutilisables, deux environnements (dev/prod), état séparé, backend modèle chiffré/verrouillé, versionnement des providers/modules | Reproductibilité, absence de secrets, séparation des environnements, tests de modules |
+| **D3 : Politiques Terraform** | Politiques Rego pour tags, chiffrement, régions, et au moins une politique d'approbation/exposition ; tests `opa test`/`conftest verify` ; fixtures | Couverture positif/négatif, messages actionnables, intégration au plan |
+| **D4 : Politiques Kubernetes** | Validation (labels, images), mutation ou génération, `PolicyReport`/audit, exception justifiée et contrôlée | Choix du moteur justifié, refus effectif, audit de l'existant, limites documentées |
+| **D5 : Pipeline sécurisé** | Workflow OIDC plan/apply/drift, rôles séparés, artifact hashé, approbation liée au hash, journal d'audit | Moindre privilège, séparation des devoirs, preuve du hash, absence de clé statique |
+| **D6 : État, secrets et résilience** | Stratégie de chiffrement, rotation, sauvegarde/restauration, accès et journalisation, procédure de perte de clé | Procédures testables, chiffrement de bout en bout, restauration documentée |
+| **D7 : Runbooks et RACI** | Runbooks : dérive, plan bloqué, secret exposé, pipeline compromis, Incident K8s, rollback, break-glass ; matrice RACI | Commandes exactes, critères de sortie, rôles clairs, procédure d'urgence testée |
+| **D8 : Preuves et métriques** | Modèle de dossier d'audit, journaux, KPI/SLO, tableau de bord, feuille de route de maturité 90 jours | Traçabilité, métriques pertinentes, plan réaliste et priorisé |
+| **D9 : Soutenance et démo** | 20 min de présentation + démo locale du pipeline et des politiques, réponses aux questions | Clarté, cohérence, capacité à défendre les compromis |
 
 ### 8.3.3 Déroulé conseillé (4 semaines)
 
@@ -200,10 +200,10 @@ Un fonds de taille moyenne gère deux environnements cloud (recherche et product
 
 | Niveau | Caractéristiques | Risque typique |
 |---|---|---|
-| **1 — Manuel** | Console, scripts locaux, pas d'état partagé fiable | Dérive permanente, secrets exposés |
-| **2 — Répétable** | IaC versionné, état distant, plan/apply de base | Identités larges, politiques absentes ou non testées |
-| **3 — Gouverné** | OIDC, plan/apply séparés, politiques testées, audit, drift | Exceptions non maîtrisées, résilience limitée |
-| **4 — Optimisé** | SLO, automatisation contrôlée, tests de chaos/restauration, amélioration continue | Complexité à documenter et à maintenir |
+| **1 : Manuel** | Console, scripts locaux, pas d'état partagé fiable | Dérive permanente, secrets exposés |
+| **2 : Répétable** | IaC versionné, état distant, plan/apply de base | Identités larges, politiques absentes ou non testées |
+| **3 : Gouverné** | OIDC, plan/apply séparés, politiques testées, audit, drift | Exceptions non maîtrisées, résilience limitée |
+| **4 : Optimisé** | SLO, automatisation contrôlée, tests de chaos/restauration, amélioration continue | Complexité à documenter et à maintenir |
 
 **Feuille de route 90 jours type** : jours 1–30, état distant chiffré, lock, modules, OIDC et pipeline plan/apply ; jours 31–60, politiques Terraform et Kubernetes en mode observation, tests, journal d'audit ; jours 61–90, passage en bloquant sur les contrôles critiques, drift planifié, runbooks testés, tableau de bord et revue des exceptions.
 

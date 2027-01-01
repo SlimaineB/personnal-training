@@ -1,8 +1,8 @@
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
 > **Avertissement** : les corrigés donnent la démarche, les invariants, les preuves attendues et les pièges. Une solution qui atteint le résultat sans nettoyage, sans preuve ni explication du risque n'est pas complète. Adaptez toujours les noms d'interfaces, versions et chemins à votre environnement de test.
 
-## E.1 TP 1 — Service durci, permissions et diagnostic
+## E.1 TP 1 : Service durci, permissions et diagnostic
 
 **Unité de référence** (`/etc/systemd/system/mon-app.service`) :
 
@@ -47,12 +47,12 @@ WantedBy=multi-user.target
 - `User=app`/`Group=app` suppriment le besoin de root ; `NoNewPrivileges` empêche l'escalade par SUID/capabilities ; `ProtectSystem=strict` rend `/usr`, `/etc`, `/boot` en lecture seule, donc `ReadWritePaths=/var/lib/mon-app` est indispensable pour l'état.
 - `SystemCallFilter=@system-service` peut bloquer des appels utilisés par un interpréteur ou une bibliothèque : testez, lisez `journalctl -u mon-app`, ajoutez seulement les exceptions nécessaires (`SystemCallFilter=~@...` ou liste). Ne désactivez pas tout le filtre pour un seul appel.
 - `CapabilityBoundingSet=` vide les capabilities ; si le service écoute sur un port < 1024, ajoutez uniquement `CAP_NET_BIND_SERVICE` via `AmbientCapabilities=CAP_NET_BIND_SERVICE` et `CapabilityBoundingSet=CAP_NET_BIND_SERVICE`, ou préférez un port > 1024 et un proxy.
-- **Panne 1** : `chmod 0550` supprime l'écriture pour le groupe `app` ; Python échoue à `write_text` (`PermissionError: [Errno 13]`), le service sort en erreur — systemd l'a bien lancé, c'est l'application qui échoue. `journalctl -u mon-app -p err` montre l'exception ; `namei -l /var/lib/mon-app/etat.txt` vérifie chaque composant du chemin.
+- **Panne 1** : `chmod 0550` supprime l'écriture pour le groupe `app` ; Python échoue à `write_text` (`PermissionError: [Errno 13]`), le service sort en erreur, systemd l'a bien lancé, c'est l'application qui échoue. `journalctl -u mon-app -p err` montre l'exception ; `namei -l /var/lib/mon-app/etat.txt` vérifie chaque composant du chemin.
 - **Panne 2** : `ProtectSystem=strict` donne `Read-only file system` pour `/etc/mon-app/etat.txt` ; la bonne réponse est de déplacer l'état dans `/var/lib/mon-app` (ou `StateDirectory=mon-app`) plutôt que d'ouvrir `/etc` en écriture. `ReadWritePaths=/etc/mon-app` serait un choix de dernier recours, à documenter et restreindre.
 - **Panne 3** : avec `LimitNOFILE=16`, l'ouverture du 17e fd échoue (`Too many open files`) ; `ls -l /proc/$PID/fd` montre les fd ouverts. Augmenter la limite sans corriger la fuite (fichiers non fermés, sockets oubliées) ne fait que retarder l'échec.
 - **Vérifications** : `systemd-analyze verify`, `systemd-analyze security mon-app.service`, `systemctl status`, `cat /proc/$PID/cgroup` (le PID est dans le cgroup du service), `ls -l /proc/$PID/fd`, `kill -TERM "$PID"` (arrêt propre, pas de `SIGKILL`), puis `systemctl stop` et suppression de l'unité. Le cgroup doit borner `memory.max` et `pids.max` selon la configuration.
 
-## E.2 TP 2 — Loop device, filesystem, montage persistant et I/O
+## E.2 TP 2 : Loop device, filesystem, montage persistant et I/O
 
 **Attendu** :
 
@@ -65,7 +65,7 @@ WantedBy=multi-user.target
 
 **Preuves** : sortie de `lsblk -f`, `findmnt`, `df -h`/`df -i` avant et après les fichiers, et une phrase expliquant pourquoi le montage manuel ne survit pas au reboot.
 
-## E.3 TP 3 — Réseau virtuel namespaces, veth, bridge
+## E.3 TP 3 : Réseau virtuel namespaces, veth, bridge
 
 **Attendu** :
 
@@ -78,7 +78,7 @@ WantedBy=multi-user.target
 
 **Preuves** : table des adresses, sortie de `ip route get`, `bridge link`, `ip neigh`, et explication de chaque panne provoquée.
 
-## E.4 TP 4 — TCP, files, backlog et capture
+## E.4 TP 4 : TCP, files, backlog et capture
 
 **Attendu** :
 
@@ -90,7 +90,7 @@ WantedBy=multi-user.target
 
 **Pièges de capture** : `-i lo` pour le loopback, `-nn` pour éviter la résolution, `-c`/`timeout` pour borner, supprimer le pcap après usage.
 
-## E.5 TP 5 — Filtrer et NATer un réseau de namespaces
+## E.5 TP 5 : Filtrer et NATer un réseau de namespaces
 
 **Attendu** :
 
@@ -102,7 +102,7 @@ WantedBy=multi-user.target
 
 **Preuves** : sortie HTTP 200 sur 8080, échec/timeout sur 9999, ligne du log avec l'adresse NATée, compteurs avant/après.
 
-## E.6 TP 6 — Audit et incident simulé
+## E.6 TP 6 : Audit et incident simulé
 
 **Attendu** : un rapport structuré (modèle B.4) contenant :
 
@@ -128,7 +128,7 @@ WantedBy=multi-user.target
 - **Module 8 (capture)** : la capture doit montrer `SYN`, `SYN-ACK`, `ACK`, requête HTTP, réponse, puis `FIN`/`ACK` (ou `RST`). Un port fermé renvoie `RST` ; un `drop` laisse des `SYN` répétés sans réponse. Les retransmissions (`tcp.analysis.retransmission`) et `ss -ti` (`retrans`) se confirment mutuellement. Une MTU trop faible fait échouer `ping -M do -s 1472` et produit un ICMP `fragmentation needed` ; si cet ICMP est filtré, la connexion se bloque après le handshake. Le rapport doit citer le fichier pcap, les numéros de paquets/heures et la conclusion, puis supprimer la capture.
 - **Module 9 (performance)** : le test `veth` + `netem delay` montre la relation `débit ≤ fenêtre / RTT` ; un RTT plus élevé réduit le débit d'un flux si la fenêtre ne change pas. Les buffers TCP ont un effet mesurable mais peuvent augmenter la latence ; les ring buffers trop grands ajoutent du bufferbloat. Sur un `veth`, les offloads/IRQ matériels ne s'appliquent pas : le test valide la pile et l'application, pas la NIC. Un rapport complet donne débit, RTT, `ss -ti`, CPU (`mpstat`), compteurs avant/après et les limites du test.
 
-## E.8 Corrigé de l'examen — Partie 1
+## E.8 Corrigé de l'examen : Partie 1
 
 1. **Fichier supprimé encore ouvert** : le nom est retiré du répertoire et le lien est décrémenté, mais l'inode et ses blocs restent alloués tant qu'un processus détient un descripteur ouvert (`/proc/PID/fd`).
     - `lsof +L1` (ou `lsof | grep deleted`) montre ces fichiers
@@ -184,9 +184,9 @@ WantedBy=multi-user.target
     - Rendre persistant : créer `/var/log/journal` (ou `Storage=persistent` dans `/etc/systemd/journald.conf`), `systemctl restart systemd-journald`, vérifier `journalctl --disk-usage`, borner `SystemMaxUse`/`MaxRetentionSec`, et exporter vers un collecteur distant pour résister à une compromission locale.
 
 
-## E.9 Corrigé de l'examen — Partie 2
+## E.9 Corrigé de l'examen : Partie 2
 
-### Exercice 2.1 — Service systemd durci (12 points)
+### Exercice 2.1 : Service systemd durci (12 points)
 
 ```ini
 [Unit]
@@ -228,7 +228,7 @@ WantedBy=multi-user.target
 - **`status=226/NAMESPACE`** : systemd n'a pas pu créer un namespace (`ProtectHome`, `PrivateTmp`, `PrivateDevices`, `ProtectKernelModules`, `RestrictNamespaces`, etc.) ou un chemin `ReadWritePaths` n'existe pas. Vérifier `systemctl status`, `journalctl -u metrics-agent`, `systemd-analyze verify`, l'existence des chemins (`/var/lib/metrics-agent` propriété de `metrics-agent`), les limites du noyau/conteneur (`unshare`, `mount`), SELinux/AppArmor, et les options incompatibles. Retirer une directive à la fois pour isoler, puis documenter le compromis ; ne pas désactiver globalement les protections.
 - **Échecs typiques** : `User=metrics-agent` inexistant (`217/USER`), `ReadWritePaths` pointant vers un chemin absent (`226/NAMESPACE`), filtre seccomp trop strict (service qui meurt sur un syscall), port 9100 correct (> 1024) sans capability nécessaire. Tester avec `systemd-analyze verify` et un démarrage manuel sous l'utilisateur.
 
-### Exercice 2.2 — Routage, nftables et NAT (8 points)
+### Exercice 2.2 : Routage, nftables et NAT (8 points)
 
 1. La règle `new` n'autorise que le premier paquet client → serveur :
     - Les paquets de retour serveur → client sont `established` et ne correspondent pas à `ip saddr 10.20.0.0/24 ...`, donc la politique `drop` les supprime.
@@ -247,7 +247,7 @@ WantedBy=multi-user.target
     - Documenter le coût et l'asymétrie.
 
 
-### Exercice 2.3 — Enquête sur 504 (10 points)
+### Exercice 2.3 : Enquête sur 504 (10 points)
 
 1. Séquence : **client** `getent hosts api.exemple.local` + `dig` (DNS, TTL) :
     - `ip route get <ip>` (route/interface)
@@ -266,9 +266,9 @@ WantedBy=multi-user.target
     - Trancher : `curl -v` local puis via l'IP du backend depuis le proxy, `ss -tn`/`ss -ti`, `tcpdump` sur le lien proxy↔backend, logs du proxy avec temps `upstream_connect`/`upstream_response`, métriques de pool.
 
 
-## E.10 Corrigé de l'examen — Partie 3
+## E.10 Corrigé de l'examen : Partie 3
 
-### Cas 1 — « Le serveur est lent depuis la mise à jour TLS » (20 points)
+### Cas 1 : « Le serveur est lent depuis la mise à jour TLS » (20 points)
 
 **Classement des symptômes** :
 
@@ -303,7 +303,7 @@ WantedBy=multi-user.target
 - Revue de configuration avant déploiement.
 
 
-### Cas 2 — Bastion d'accès durci et observable (20 points)
+### Cas 2 : Bastion d'accès durci et observable (20 points)
 
 **Architecture attendue** :
 

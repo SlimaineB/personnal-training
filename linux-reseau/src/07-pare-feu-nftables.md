@@ -1,4 +1,4 @@
-# Module 7 — Pare-feu, NAT, conntrack et nftables
+# Module 7 : Pare-feu, NAT, conntrack et nftables
 
 > **Objectifs**
 >
@@ -43,11 +43,11 @@ NAT destination           : prerouting / output
 conntrack                 : suit le flux avant les règles ; le retour est "established"
 ```
 
-> **En production / hedge fund** — Le ruleset est versionné et appliqué atomiquement, avec une politique par défaut `drop`, des règles explicites pour les flux métier et un accès de management protégé par une règle et une source précises. Les compteurs et logs limités (rate limit) servent au diagnostic sans saturer le disque ou noyer les journaux. Conntrack est dimensionné et surveillé : une table pleine fait perdre des paquets valides et peut couper les sessions de trading.
+> **En production / hedge fund** : Le ruleset est versionné et appliqué atomiquement, avec une politique par défaut `drop`, des règles explicites pour les flux métier et un accès de management protégé par une règle et une source précises. Les compteurs et logs limités (rate limit) servent au diagnostic sans saturer le disque ou noyer les journaux. Conntrack est dimensionné et surveillé : une table pleine fait perdre des paquets valides et peut couper les sessions de trading.
 >
-> **Erreur de débutant** — Faire `flush ruleset` sur une session SSH de production, croire qu'un `accept` dans `input` empêche une autre chaîne de `drop` sur le même hook, ou oublier `established,related` pour le retour. Ajouter un `log` sans limite ou un `reject` sur un flux sensible complique aussi l'incident.
+> **Erreur de débutant** : Faire `flush ruleset` sur une session SSH de production, croire qu'un `accept` dans `input` empêche une autre chaîne de `drop` sur le même hook, ou oublier `established,related` pour le retour. Ajouter un `log` sans limite ou un `reject` sur un flux sensible complique aussi l'incident.
 >
-> **À savoir expliquer** — L'ordre des hooks et des chaînes, pourquoi `ct state established,related` est indispensable mais ne remplace pas une règle `new`, la différence entre `masquerade`, `snat` et `dnat`, et comment diagnostiquer un flux bloqué sans vider le ruleset. Expliquez aussi l'effet d'un paquet asymétrique et de `rp_filter`.
+> **À savoir expliquer** : L'ordre des hooks et des chaînes, pourquoi `ct state established,related` est indispensable mais ne remplace pas une règle `new`, la différence entre `masquerade`, `snat` et `dnat`, et comment diagnostiquer un flux bloqué sans vider le ruleset. Expliquez aussi l'effet d'un paquet asymétrique et de `rp_filter`.
 
 **Netfilter** est le cadre du noyau qui place des points d'accrochage (hooks) sur le chemin d'un paquet : entrée, forwarding, sortie, pré et post-routage. **nftables** est le langage et l'outil qui programment ces hooks sous forme de tables, chaînes et règles. Une table regroupe des chaînes ; une chaîne a un type (filter, nat, route), un hook et une priorité ; les règles sont évaluées dans l'ordre et peuvent accepter, rejeter, abandonner ou sauter vers une autre chaîne. Un paquet peut traverser plusieurs hooks et plusieurs chaînes.
 
@@ -154,7 +154,7 @@ Quand une règle NAT s'applique, le noyau réécrit l'adresse et parfois le port
 
 `masquerade` choisit l'adresse de l'interface de sortie et alloue un port source dans la plage des ports éphémères ; en cas de collision de tuple, le noyau essaie un autre port. `snat to <ip>` fige l'adresse, utile quand la sortie doit être stable (allowlist distante), mais échoue si l'interface ou l'adresse change. Un retour mal routé est le piège principal : avec un DNAT vers un serveur interne, le serveur doit renvoyer sa réponse via le routeur NAT, sinon conntrack ne voit jamais le paquet retour et la connexion reste bloquée. Le hairpin ajoute un SNAT pour forcer ce retour par le routeur et éviter que le serveur réponde directement au client interne. En IPv6, le NAT est généralement évité au profit de préfixes routés et de NPTv6 pour la traduction de préfixe ; en IPv4, gardez la table NAT dans une chaîne `prerouting`/`postrouting` distincte du filtrage pour la lisibilité.
 
-## 7.4 TP 5 — Filtrer et NATer un réseau de namespaces
+## 7.4 TP 5 : Filtrer et NATer un réseau de namespaces
 
 **Objectif** : router deux réseaux de namespaces, n'autoriser que le nécessaire et vérifier le NAT.
 

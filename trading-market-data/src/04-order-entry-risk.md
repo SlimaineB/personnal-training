@@ -1,4 +1,4 @@
-# Module 4 — Order entry, gateways et contrôles de risque
+# Module 4 : Order entry, gateways et contrôles de risque
 
 > **Objectifs**
 >
@@ -44,11 +44,11 @@ intention interne (ClOrdID=ABC)
         + rejet -> motif tracé, position inchangée, compteurs ajustés
 ```
 
-> **En production / hedge fund** — Les limites pré-trade sont versionnées, revues et déployées comme du code ; toute exception est tracée et expire. Les contrôles s'exécutent dans un ordre déterministe et le motif de rejet est conservé avec l'état de la position au moment du contrôle. Le kill switch possède un chemin et une autorisation distincts, testés régulièrement, et la réconciliation tourne au démarrage, après reconnexion et à intervalle régulier.
+> **En production / hedge fund** : Les limites pré-trade sont versionnées, revues et déployées comme du code ; toute exception est tracée et expire. Les contrôles s'exécutent dans un ordre déterministe et le motif de rejet est conservé avec l'état de la position au moment du contrôle. Le kill switch possède un chemin et une autorisation distincts, testés régulièrement, et la réconciliation tourne au démarrage, après reconnexion et à intervalle régulier.
 >
-> **Erreur de débutant** — Réessayer un ordre en timeout avec un nouveau `ClOrdID`, mettre à jour la position avant l'accusé, ou vérifier le risque après avoir envoyé « pour voir ». Un contrôle qui lit une position locale non réconciliée peut laisser passer une exposition réelle.
+> **Erreur de débutant** : Réessayer un ordre en timeout avec un nouveau `ClOrdID`, mettre à jour la position avant l'accusé, ou vérifier le risque après avoir envoyé « pour voir ». Un contrôle qui lit une position locale non réconciliée peut laisser passer une exposition réelle.
 >
-> **À savoir expliquer** — Pourquoi un `ClOrdID` stable rend l'envoi idempotent, comment on traite un accusé perdu, dans quel ordre s'enchaînent les contrôles pré-trade, et pourquoi la position projetée inclut les ordres en vol. Expliquez aussi la différence entre un rejet risk, un rejet venue et un kill switch.
+> **À savoir expliquer** : Pourquoi un `ClOrdID` stable rend l'envoi idempotent, comment on traite un accusé perdu, dans quel ordre s'enchaînent les contrôles pré-trade, et pourquoi la position projetée inclut les ordres en vol. Expliquez aussi la différence entre un rejet risk, un rejet venue et un kill switch.
 
 Une **passerelle d'ordres** traduit une intention interne en message venue (FIX, OUCH, API propriétaire), gère la session, les séquences, les accusés et les rejets, puis met à jour l'état de l'ordre. Elle doit être **idempotente** : un retry ne doit pas créer un deuxième ordre. Pour cela, un identifiant client unique (`ClOrdID`) est associé à une intention, et la passerelle conserve la correspondance avec l'identifiant venue (`OrderID`).
 
@@ -192,7 +192,7 @@ La conservation doit couvrir au minimum : l'ordre brut et ses amendements/annula
 
 Évitez les données personnelles et secrets dans les journaux techniques ; pseudonymisez les identifiants si nécessaire et limitez l'accès. Un audit réussi permet de **reconstruire** une décision et de la relier à un ordre, un compte et une règle à une date donnée.
 
-## 4.2 TP 4 — Chaîne de contrôles pré-trade
+## 4.2 TP 4 : Chaîne de contrôles pré-trade
 
 **Objectif** : appliquer des limites de quantité, notionnel, position et débit, puis mettre à jour la position des ordres acceptés.
 
@@ -247,7 +247,7 @@ print(f"position_finale={position} acceptes={accepted_count}")
 
 **Résultat attendu** : `O1` accepté, `O2` rejeté pour position, `O3` accepté, `O4` rejeté pour quantité, `O5` accepté, `O6` rejeté pour débit, `position_finale=1100`, `acceptes=3`. Les rejets doivent être tracés avec le motif et l'état de la position au moment du contrôle.
 
-### Complément — idempotence de bout en bout et reprise après accusé perdu
+### Complément : idempotence de bout en bout et reprise après accusé perdu
 
 ```python
 from __future__ import annotations

@@ -1,4 +1,4 @@
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 ## B.1 Cadrage et qualification d'un usage IA
 
@@ -56,7 +56,7 @@
 - [ ] Runbook d'incident à jour : propriétaire, canal, kill switch, désactivation des outils d'écriture, données à préserver, communication.
 - [ ] Surveillance post-déploiement : dérive, qualité, coût, sécurité ; revue à J+1 et décision de poursuite/rollback.
 
-## B.5 Réponse à incident IA — modèle
+## B.5 Réponse à incident IA : modèle
 
 1. **Déclencher et qualifier** : impact, services/tenants touchés, données concernées, sécurité ou disponibilité, sévérité, heure, propriétaire.
 2. **Préserver** : journaux, traces, versions de prompt/index/modèle, décisions d'outils, approbation, captures ; ne pas supprimer ni redémarrer avant capture si possible.
@@ -66,7 +66,7 @@
 6. **Notifier et décider** : sécurité, DPO, juridique, direction, clients selon les obligations (RGPD, contrats, secteur) ; consigner les décisions et les délais.
 7. **Apprendre** : postmortem sans blâme, cause racine et causes contributives, actions datées avec propriétaires, nouveaux cas d'évaluation, mise à jour du registre des risques et du runbook.
 
-## B.6 System card et registre des risques — modèle
+## B.6 System card et registre des risques : modèle
 
 ```text
 SYSTEM CARD

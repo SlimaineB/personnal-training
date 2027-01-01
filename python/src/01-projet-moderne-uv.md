@@ -1,4 +1,4 @@
-# Module 1 — Projet Python moderne et uv
+# Module 1 : Projet Python moderne et uv
 
 > **Objectifs**
 >
@@ -247,11 +247,11 @@ Les métadonnées de version et de compatibilité comptent autant que le code. `
 
 > **À savoir expliquer** : ce que décrivent respectivement `pyproject.toml`, `uv.lock` et `.venv`, pourquoi `uv lock --check` échoue après une modification de contrainte, et pourquoi il faut tester la wheel dans un environnement neuf plutôt que de se contenter d'un build vert.
 
-## 1.4 TP 1 — Initialiser un projet uv et une CLI minimale
+## 1.4 TP 1 : Initialiser un projet uv et une CLI minimale
 
 **Objectif** : créer un projet `task-cli`, ajouter une commande, comprendre le lock et exécuter un premier script typé.
 
-**Étape 1 — commandes** :
+**Étape 1 : commandes** :
 
 ```bash
 uv init --package --python 3.12 task-cli
@@ -261,9 +261,9 @@ uv lock --check
 uv run python -c "import sys; print(sys.version)"
 ```
 
-**Étape 2 — configuration** : ajoutez dans `pyproject.toml` un script `task-cli = "task_cli.cli:main"`, activez ruff et pyright, puis créez `src/task_cli/cli.py` (le dossier et `__init__.py` sont déjà créés par `uv init --package`).
+**Étape 2 : configuration** : ajoutez dans `pyproject.toml` un script `task-cli = "task_cli.cli:main"`, activez ruff et pyright, puis créez `src/task_cli/cli.py` (le dossier et `__init__.py` sont déjà créés par `uv init --package`).
 
-**Étape 3 — script minimal** : le code suivant crée une tâche immuable, la sérialise en JSON et illustre le parsing d'arguments. Dans un vrai projet, `main()` lit `sys.argv` ; ici, une démo par défaut s'exécute si aucun argument n'est fourni.
+**Étape 3 : script minimal** : le code suivant crée une tâche immuable, la sérialise en JSON et illustre le parsing d'arguments. Dans un vrai projet, `main()` lit `sys.argv` ; ici, une démo par défaut s'exécute si aucun argument n'est fourni.
 
 ```python
 from __future__ import annotations
@@ -304,7 +304,7 @@ if __name__ == "__main__":
     raise SystemExit(main(cli_args))
 ```
 
-**Étape 4 — vérifications** :
+**Étape 4 : vérifications** :
 
 ```bash
 uv run python src/task_cli/cli.py

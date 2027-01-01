@@ -1,4 +1,4 @@
-# Version condensée — Identités, secrets & PKI
+# Version condensée : Identités, secrets & PKI
 
 Ce condensé constitue un parcours essentiel de 2 à 4 heures : chaque chapitre résume un module du cours complet et renvoie, au fil du texte, aux sections détaillées pour approfondir un point précis. L'objectif n'est pas de remplacer le cours ni les travaux pratiques, mais de fixer les modèles mentaux, les réflexes opérationnels et les pièges à connaître avant de plonger dans les détails.
 

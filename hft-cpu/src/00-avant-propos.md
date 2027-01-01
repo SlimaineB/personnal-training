@@ -1,4 +1,4 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse à des **ingénieurs systèmes, quant developers, SRE et performance engineers de niveau senior** qui veulent comprendre et maîtriser le comportement d'un serveur de trading à très faible latence : du cycle CPU au paquet réseau, du cache L1 au TLB, du page fault à la politique d'ordonnancement.
 
@@ -9,7 +9,7 @@ Le fil rouge est **la latence de queue dans un système déterministe**. En HFT,
 
 **Durée** : environ 43 h de contenu structuré, TP inclus (5 jours intensifs), dont un préliminaire de 1 h 30 à 2 h pour les bases CPU, plus 1 h 30 d'examen. **Niveau** : avancé, avec un chapitre 0 de mise à niveau progressive. **Dernière mise à jour éditoriale** : décembre 2026.
 
-**Prérequis** : Linux en ligne de commande, notions de C/C++ (variables, pointeurs, compilation), idées générales sur le réseau et les processus. Aucune connaissance préalable de microarchitecture, de pagination, de NUMA ou de `perf` n'est supposée : le chapitre **0 — Préliminaires** introduit binaire/hexadécimal et unités, pipeline, caches, TLB, noyau/utilisateur, IRQ, NUMA et la lecture de `lscpu`, `numactl -H` et `perf stat`. Si vous êtes déjà à l'aise avec ces notions, parcourez le P.12 (auto-évaluation) pour vérifier vos acquis et passez directement au Module 1.
+**Prérequis** : Linux en ligne de commande, notions de C/C++ (variables, pointeurs, compilation), idées générales sur le réseau et les processus. Aucune connaissance préalable de microarchitecture, de pagination, de NUMA ou de `perf` n'est supposée : le chapitre **0 : Préliminaires** introduit binaire/hexadécimal et unités, pipeline, caches, TLB, noyau/utilisateur, IRQ, NUMA et la lecture de `lscpu`, `numactl -H` et `perf stat`. Si vous êtes déjà à l'aise avec ces notions, parcourez le P.12 (auto-évaluation) pour vérifier vos acquis et passez directement au Module 1.
 
 ## Comment utiliser ce support
 
@@ -23,17 +23,17 @@ Outils utilisés : `gcc`/`clang`/`g++`, `perf`, `cpupower`, `turbostat`, `numact
 
 | Module | Contenu | TP |
 |---|---|---|
-| **0 — Préliminaires : les bases CPU indispensables** | Binaire/hexadécimal et unités, cœurs/SMT/socket/CCD, registres et instructions, pipeline, exécution dans le désordre, branches, caches, pagination/TLB, noyau/utilisateur et IRQ, NUMA, lecture de `lscpu`/`numactl -H`/`perf stat` | — (manipulations guidées P.11) |
-| **1 — Latence, débit et déterminisme** | Tick-to-trade, percentiles, jitter, TSC, méthodologie de mesure | TP 1 : banc de mesure de latence et d'histogramme |
-| **2 — Microarchitecture et topologie** | Pipeline, exécution dans le désordre, prédiction de branches, SMT, topologie NUMA/LLC, mitigations | — |
-| **3 — Caches et localité** | Hiérarchie, cohérence, false sharing, alignement, structures, prefetch | TP 2 : cache, alignement, false sharing |
-| **4 — TLB et pagination** | Traduction d'adresses, TLB, page walks, huge pages, THP, shootdowns | TP 3 : TLB, 4 Ko vs 2 Mo vs 1 Go |
-| **5 — NUMA, allocation et politiques mémoire** | First-touch, `mbind`, `set_mempolicy`, huge pages par nœud, allocateurs, `mlock` | TP 4 : NUMA, first-touch et politiques |
-| **6 — Ordonnancement, isolation et IRQ** | EEVDF, temps réel, affinité, `isolcpus`, `nohz_full`, `rcu_nocbs`, IRQ, polling | TP 5 : isolation, bruit système et IRQ |
-| **7 — Fréquence, énergie, BIOS et politiques** | P-states, C-states, governors, turbo, fréquence uncore, SMT, BIOS, mitigations | — |
-| **8 — Cohérence, concurrence et communication** | Modèle mémoire, atomics, ring buffers, contention, false sharing, NIC/DMA | — |
-| **9 — Mesure, profilage et chasse aux latences** | `perf`, PMU, top-down, tracing, histogrammes, coordination, études de cas | — |
-| **10 — Concevoir un chemin critique HFT** | Architecture de bout en bout, kernel bypass, NIC, horloges, risque, validation | TP 6 : audit serveur et budget tick-to-trade |
+| **0 : Préliminaires : les bases CPU indispensables** | Binaire/hexadécimal et unités, cœurs/SMT/socket/CCD, registres et instructions, pipeline, exécution dans le désordre, branches, caches, pagination/TLB, noyau/utilisateur et IRQ, NUMA, lecture de `lscpu`/`numactl -H`/`perf stat` | : (manipulations guidées P.11) |
+| **1 : Latence, débit et déterminisme** | Tick-to-trade, percentiles, jitter, TSC, méthodologie de mesure | TP 1 : banc de mesure de latence et d'histogramme |
+| **2 : Microarchitecture et topologie** | Pipeline, exécution dans le désordre, prédiction de branches, SMT, topologie NUMA/LLC, mitigations | — |
+| **3 : Caches et localité** | Hiérarchie, cohérence, false sharing, alignement, structures, prefetch | TP 2 : cache, alignement, false sharing |
+| **4 : TLB et pagination** | Traduction d'adresses, TLB, page walks, huge pages, THP, shootdowns | TP 3 : TLB, 4 Ko vs 2 Mo vs 1 Go |
+| **5 : NUMA, allocation et politiques mémoire** | First-touch, `mbind`, `set_mempolicy`, huge pages par nœud, allocateurs, `mlock` | TP 4 : NUMA, first-touch et politiques |
+| **6 : Ordonnancement, isolation et IRQ** | EEVDF, temps réel, affinité, `isolcpus`, `nohz_full`, `rcu_nocbs`, IRQ, polling | TP 5 : isolation, bruit système et IRQ |
+| **7 : Fréquence, énergie, BIOS et politiques** | P-states, C-states, governors, turbo, fréquence uncore, SMT, BIOS, mitigations | — |
+| **8 : Cohérence, concurrence et communication** | Modèle mémoire, atomics, ring buffers, contention, false sharing, NIC/DMA | — |
+| **9 : Mesure, profilage et chasse aux latences** | `perf`, PMU, top-down, tracing, histogrammes, coordination, études de cas | — |
+| **10 : Concevoir un chemin critique HFT** | Architecture de bout en bout, kernel bypass, NIC, horloges, risque, validation | TP 6 : audit serveur et budget tick-to-trade |
 
 Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennent également un glossaire (A), des checklists et modèles de rapport (B), une bibliographie de sources primaires (C) et un formulaire d'ordres de grandeur et d'aide-mémoire (D).
 

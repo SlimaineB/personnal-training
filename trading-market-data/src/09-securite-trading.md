@@ -1,4 +1,4 @@
-# Module 9 — Sécurité des systèmes de trading
+# Module 9 : Sécurité des systèmes de trading
 
 > **Objectifs**
 >
@@ -44,11 +44,11 @@ accès humain : bastion + MFA + moindre privilège, coffre de secrets, sessions 
 kills switch : chemin séparé, actionnable sans l'application principale
 ```
 
-> **En production / hedge fund** — Les secrets sont courts, stockés dans un coffre et jamais dans le code, les images ou les variables lisibles. Les identités sont séparées par stratégie, session et environnement, avec un processus de révocation immédiat. Le kill switch, la détection comportementale et les journaux d'audit sont testés comme des contrôles critiques. Une revue de code ou un test d'intrusion cherche l'ordre non autorisé, le rejeu de session et l'élévation de privilèges, pas seulement la compromission du serveur.
+> **En production / hedge fund** : Les secrets sont courts, stockés dans un coffre et jamais dans le code, les images ou les variables lisibles. Les identités sont séparées par stratégie, session et environnement, avec un processus de révocation immédiat. Le kill switch, la détection comportementale et les journaux d'audit sont testés comme des contrôles critiques. Une revue de code ou un test d'intrusion cherche l'ordre non autorisé, le rejeu de session et l'élévation de privilèges, pas seulement la compromission du serveur.
 >
-> **Erreur de débutant** — Utiliser un même compte pour toutes les stratégies, mettre une clé de session dans une variable d'environnement, journaliser des ordres en clair avec les secrets, ou croire qu'un pare-feu protège suffisamment parce que le réseau est « interne ». Une authentification MFA désactivée pour un accès d'urgence non révoqué reste une brèche.
+> **Erreur de débutant** : Utiliser un même compte pour toutes les stratégies, mettre une clé de session dans une variable d'environnement, journaliser des ordres en clair avec les secrets, ou croire qu'un pare-feu protège suffisamment parce que le réseau est « interne ». Une authentification MFA désactivée pour un accès d'urgence non révoqué reste une brèche.
 >
-> **À savoir expliquer** — Comment un modèle de menace se traduit en contrôles pour les ordres, pourquoi la validation des messages et l'anti-rejeu sont indispensables, comment mTLS et le coffre protègent les sessions, et pourquoi le kill switch doit être indépendant. Expliquez aussi comment on détecte un compte authentifié qui se comporte anormalement.
+> **À savoir expliquer** : Comment un modèle de menace se traduit en contrôles pour les ordres, pourquoi la validation des messages et l'anti-rejeu sont indispensables, comment mTLS et le coffre protègent les sessions, et pourquoi le kill switch doit être indépendant. Expliquez aussi comment on détecte un compte authentifié qui se comporte anormalement.
 
 Une plateforme de trading est une cible de choix : un ordre non autorisé peut coûter cher, une fuite de stratégie peut détruire un avantage, une indisponibilité peut bloquer une position. Le modèle de menace inclut l'attaquant externe, l'insider, le fournisseur compromis, la dépendance logicielle, l'erreur de configuration, le vol de credentials et le déni de service. Chaque actif (ordres, positions, market data, secrets, code) a une valeur et chaque accès doit être justifié.
 
@@ -127,7 +127,7 @@ En cas de suspicion de compromission, la priorité est de protéger les actifs e
 
 Les **preuves** de sécurité comprennent : journaux d'authentification et de session, journaux d'accès au coffre, journaux de configuration et de changement, alertes et acquittements, captures réseau, hashes des artefacts déployés, résultats de scan, SBOM, rapports d'analyse, chronologie et décisions. Préservez l'intégrité par hash ou signature et documentez la chaîne de conservation. Pour les journaux de trading liés à un incident, appliquez un gel de rétention et empêchez toute purge automatique. Vérifiez que les preuves restent lisibles avec leurs schémas et versions d'outils.
 
-## 9.2 Atelier — Auditer une configuration
+## 9.2 Atelier : Auditer une configuration
 
 **Objectif** : identifier les écarts et proposer un plan de remédiation priorisé.
 
@@ -180,7 +180,7 @@ print(f"total={len(findings)}")
 
 **Résultat attendu** : quatre constats, dont MFA, secrets et séparation market data/ordres en haute, et signature en moyenne. Le tri `sorted` affiche les sévérités par ordre alphabétique ; en production, triez par risque métier et effort.
 
-### Extension de l'atelier — priorisation par risque et effort
+### Extension de l'atelier : priorisation par risque et effort
 
 Le tri alphabétique du code d'atelier n'est pas une priorisation. En production, classez les remédiations par **risque** (impact potentiel × probabilité) et par **effort** (coût et délai), puis par dépendance. Une faille qui permet d'envoyer des ordres est plus prioritaire qu'une signature manquante qui permet seulement de détecter une altération après coup. Le bloc suivant calcule un score et propose un ordre de traitement, en séparant les actions d'urgence, les actions planifiées et les preuves à conserver.
 
@@ -210,7 +210,7 @@ print(f"bloquants={sum(1 for f in findings if f['bloquant'])}")
 
 Ce classement doit être revu par le propriétaire du risque et non uniquement par l'équipe technique : un impact de 5 sur la capacité d'envoi d'ordres justifie une remédiation immédiate, même si l'effort est élevé. Pour chaque constat, conservez la preuve de correction : capture de configuration, résultat de test, journal de déploiement, validation du kill switch, test de séparation réseau. Un constat fermé sans test de non-régression peut réapparaître lors d'une reconstruction ou d'un changement d'identité.
 
-### Cas d'incident — clé de session exfiltrée
+### Cas d'incident : clé de session exfiltrée
 
 Un secret de session FIX apparaît dans un journal de debug conservé sur un serveur de supervision. L'analyse attribue l'exposition à une capture de message trop verbeuse activée lors d'un incident précédent. Les actions sont : révoquer et rotationner la clé, invalider les sessions dépendantes, examiner les journaux d'ordres et de session pour toute activité anormale sur la période d'exposition, activer le kill switch si des ordres suspects sont détectés, préserver les journaux et captures, vérifier qui a eu accès au serveur, corriger la masquage et le niveau de log, ajouter un scan de secrets et une règle de détection d'accès au coffre. La leçon n'est pas seulement « ne pas logger de secret » : c'est que les journaux de debug de production sont un actif sensible et doivent avoir une durée de vie courte, un accès restreint et une masquage par défaut.
 

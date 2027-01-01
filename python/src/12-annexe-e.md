@@ -1,11 +1,11 @@
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
 Les corrigés donnent les résultats attendus et les points clés d'analyse.
 - Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
 - Les scripts des modules 1 à 10 sont exécutables avec Python 3.10 et les dépendances indiquées dans le cours.
 
 
-## E.1 TP 1 — Projet uv et CLI minimale
+## E.1 TP 1 : Projet uv et CLI minimale
 
 **Résultats du script** :
 
@@ -33,7 +33,7 @@ Les corrigés donnent les résultats attendus et les points clés d'analyse.
 5. Vérifications : `uv lock --check` retourne 0, `uv run ruff check .` et `uv run pyright` ne signalent rien, et la wheel produite par `uv build` s'installe dans un environnement neuf.
 
 
-## E.2 TP 2 — Contrats typés et protocoles
+## E.2 TP 2 : Contrats typés et protocoles
 
 **Résultats** :
 
@@ -67,7 +67,7 @@ erreur_attendue=amount_cents doit être positif
     - Les tests vérifient les invariants à l'exécution, les messages et le comportement de parsing.
 
 
-## E.3 TP 3 — Domaine commande et lignes de commande
+## E.3 TP 3 : Domaine commande et lignes de commande
 
 **Résultats** :
 
@@ -100,7 +100,7 @@ erreur_attendue=quantite doit etre positive
     - Ne sérialisez pas directement les champs internes.
 
 
-## E.4 TP 4 — Valider des événements JSON
+## E.4 TP 4 : Valider des événements JSON
 
 **Résultats** :
 
@@ -132,7 +132,7 @@ json_schema_champs=4
     - Les erreurs JSON mal formées sont aussi des `ValidationError` (`json_invalid`).
 
 
-## E.5 TP 5 — ETL pandas, validation et Parquet
+## E.5 TP 5 : ETL pandas, validation et Parquet
 
 **Résultats** :
 
@@ -170,7 +170,7 @@ parquet_ok=True
     - Configurez le seuil par source et testez-le.
 
 
-## E.6 TP 6 — Suite de tests, qualité et CI
+## E.6 TP 6 : Suite de tests, qualité et CI
 
 **Résultat** :
 
@@ -204,7 +204,7 @@ ok=True tests=6 echecs=0
     - Gardez hors de pre-commit les tests lents, réseau/base, l'audit de dépendances complet et les tests de packaging.
 
 
-## E.7 Atelier 6 — CLI configurée, erreurs et journalisation
+## E.7 Atelier 6 : CLI configurée, erreurs et journalisation
 
 **Résultat attendu** :
 
@@ -236,7 +236,7 @@ Les logs JSON sont sur `stderr` : un `warning` avec `ligne=2` et `erreurs=1`, un
     - Vérifiez le résumé, les appels de log et les exceptions.
 
 
-## E.8 Atelier 7 — Téléchargements concurrents bornés
+## E.8 Atelier 7 : Téléchargements concurrents bornés
 
 **Résultat attendu** :
 
@@ -268,7 +268,7 @@ total_tentatives=5
     - Remplacez par `await asyncio.sleep` ou, pour un appel bloquant réel, `await asyncio.to_thread(...)`.
 
 
-## E.9 Atelier 9 — Durcir les entrées et profiler
+## E.9 Atelier 9 : Durcir les entrées et profiler
 
 **Résultat attendu** :
 
@@ -306,7 +306,7 @@ mesure_ms=<variable>
     - Une optimisation n'est retenue que si le gain est mesuré et le code reste lisible.
 
 
-## E.10 Atelier final — Pipeline de bout en bout
+## E.10 Atelier final : Pipeline de bout en bout
 
 **Résultat attendu** :
 
@@ -337,9 +337,9 @@ idempotent=True
     - Tests manquants : doublon, JSON invalide, fichier vide, échec partiel d'écriture, relecture Parquet et idempotence.
 
 
-## E.11 Examen final — Corrigé
+## E.11 Examen final : Corrigé
 
-### Partie 1 — QCM (20 points)
+### Partie 1 : QCM (20 points)
 
 | Question | Réponse | Justification courte |
 |---|---|---|
@@ -364,7 +364,7 @@ idempotent=True
 | 19 | B | `pickle` peut exécuter du code arbitraire au chargement. |
 | 20 | A | Les alertes doivent viser les symptômes qui affectent le SLO. |
 
-### Partie 2 — Exercice 1 (20 points)
+### Partie 2 : Exercice 1 (20 points)
 
 1. Commandes : `uv init --package --python 3.12 orders`, `uv add "pydantic>=2.7,<3"`, `uv add --dev pytest ruff mypy`, `uv lock`, `uv run orders --help`, `uv build`.
     - Le script `[project.scripts] orders = "orders.cli:main"` est déclaré dans `pyproject.toml`.
@@ -392,7 +392,7 @@ idempotent=True
     - (3 pts)
 
 
-### Partie 2 — Exercice 2 (20 points)
+### Partie 2 : Exercice 2 (20 points)
 
 1. `LineItem` avec `alias="unitPriceCents"`, `quantity: int = Field(gt=0)`, `unit_price_cents: int = Field(ge=0, alias="unitPriceCents")` :
     - `OrderCreated` avec `event_id = Field(alias="eventId")`, `order_id = Field(alias="orderId")`, `currency: Literal["EUR", "USD"]`, `items: list[LineItem] = Field(min_length=1)`, `extra="forbid"` et validateur `before` qui normalise la devise.
@@ -418,7 +418,7 @@ idempotent=True
     - (3 pts)
 
 
-### Partie 2 — Exercice 3 (20 points)
+### Partie 2 : Exercice 3 (20 points)
 
 1. `o4` est rejetée (`quantity = 0`) et `o5` est rejetée (`currency = GBP`).
     - Il reste 3 lignes valides.
@@ -447,7 +447,7 @@ idempotent=True
     - (3 pts)
 
 
-### Partie 2 — Exercice 4 (20 points)
+### Partie 2 : Exercice 4 (20 points)
 
 1. Couches : `domain` (dataclasses, invariants), `application` (cas d'usage, orchestration, interfaces), `adapters` (HTTP, JSONL, Parquet, logs), `config`, `cli`.
     - Les dépendances pointent vers le domaine

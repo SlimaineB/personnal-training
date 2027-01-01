@@ -1,4 +1,4 @@
-# Module 1 — Fondations eBPF pour la sécurité et l'observabilité
+# Module 1 : Fondations eBPF pour la sécurité et l'observabilité
 
 ## 1.0 Comprendre les concepts
 
@@ -202,13 +202,13 @@ Limites à connaître avant de promettre monts et merveilles :
 > **Erreur de débutant**
 > Lire `bpftool prog list` et supprimer un programme inconnu pour « faire de la place ». Ces programmes peuvent appartenir à Cilium, kube-proxy, Falco ou au réseau de l'hôte. Contentez-vous de lister ; arrêtez uniquement les outils que vous avez lancés.
 
-## 1.7 TP 1 — BTF, bpftool, bpftrace, mesure de coût et nettoyage
+## 1.7 TP 1 : BTF, bpftool, bpftrace, mesure de coût et nettoyage
 
 **Objectif** : vérifier que le noyau expose BTF, inventorier les programmes et maps, tracer `execve` et `openat` avec `bpftrace`, mesurer le coût d'une sonde sur un appel système fréquent, prouver un cas négatif et nettoyer.
 
 **Prérequis** : VM de laboratoire avec noyau ≥ 5.8, BTF, `sudo`/root, `bpftool`, `bpftrace` et `gcc`. Installez par exemple `bpftool` (`linux-tools-$(uname -r)` ou paquet `bpftool`) et `bpftrace` selon votre distribution. Vérifiez les versions : les options et la syntaxe des sondes évoluent.
 
-### Étape 1 — Vérifier BTF et les outils
+### Étape 1 : Vérifier BTF et les outils
 
 ```bash
 uname -r
@@ -224,7 +224,7 @@ sudo cat /proc/sys/kernel/unprivileged_bpf_disabled
 - `bpftrace --version` : vérifie la version du langage ; les anciennes versions n'ont pas la même syntaxe d'accès aux arguments.
 - `unprivileged_bpf_disabled` : `1` ou `2` est attendu sur un système durci ; `0` n'est pas recommandé en production.
 
-### Étape 2 — Lire le BTF et inventorier
+### Étape 2 : Lire le BTF et inventorier
 
 ```bash
 sudo bpftool btf dump file /sys/kernel/btf/vmlinux format c | head -20
@@ -234,7 +234,7 @@ sudo bpftool map list | head -20
 
 Sortie attendue : des définitions de types C (`typedef`, `struct`) pour la première commande, puis des lignes `id`, `type`, `name`, `tag` et `load_time` pour les programmes, et `id`, `name`, `type`, `key_size`, `value_size`, `max_entries` pour les maps. Piège : les programmes affichés ne sont pas tous à vous ; ne les détachez pas. `bpftool prog list` est en lecture seule.
 
-### Étape 3 — Tracer `execve` avec `bpftrace`
+### Étape 3 : Tracer `execve` avec `bpftrace`
 
 Dans un terminal, lancez :
 
@@ -253,7 +253,7 @@ Dans un second terminal, exécutez par exemple `ls -l /etc/hostname`, puis reven
 - Sortie attendue : une ligne par `execve` de l'hôte, dont celle de votre `ls` (`comm` souvent `bash`, `filename` `/usr/bin/ls`) ; d'autres processus peuvent apparaître, c'est normal.
 - Piège : si rien ne s'affiche, vérifiez que vous n'avez pas filtré sur `comm == "ls"` (au moment du tracepoint, `comm` est encore le shell) et que vous êtes bien root.
 
-### Étape 4 — Tracer `openat` et filtrer côté noyau
+### Étape 4 : Tracer `openat` et filtrer côté noyau
 
 ```bash
 sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat /comm == "cat"/
@@ -268,7 +268,7 @@ Puis, dans un autre terminal : `cat /etc/hostname >/dev/null`.
 - `args->filename` est le chemin tel que passé par `cat` ; `args->flags` est un entier (par exemple `0` pour `O_RDONLY`).
 - Piège : un programme peut utiliser `openat2` ou `open` selon sa libc ; vérifiez les hooks disponibles avec `sudo bpftrace -l 'tracepoint:syscalls:*open*'`. Ne concluez pas qu'un fichier n'a pas été ouvert parce qu'un seul hook est vide.
 
-### Étape 5 — Mesurer le coût d'une sonde
+### Étape 5 : Mesurer le coût d'une sonde
 
 Créez `/tmp/lab-openbench.c` :
 
@@ -323,7 +323,7 @@ cat /tmp/lab-bpftrace.out
 - Piège : si vous remplacez `@opens = count()` par un `printf` par événement, le surcoût est dominé par le ring buffer et la mise en forme vers l'espace utilisateur. Sur un chemin chaud, ne remontez pas chaque occurrence.
 - Comparez aussi avec un filtre encore plus étroit (par exemple `str(args->filename) == "/dev/null"`) et expliquez pourquoi ce filtre réduit le travail mais pas le coût du hook lui-même.
 
-### Étape 6 — Preuve négative
+### Étape 6 : Preuve négative
 
 ```bash
 sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat /comm == "jamais-ce-processus"/
@@ -341,7 +341,7 @@ sudo -u nobody bpftrace -e 'BEGIN { printf("test\n"); }'
 
 Attendez-vous à un échec (`EPERM`, `BPF requires CAP_BPF` ou équivalent selon la version) : le chargement eBPF n'est pas une opération non privilégiée sur un système durci. Si votre test réussit, vérifiez la valeur de `unprivileged_bpf_disabled` et ne considérez pas ce système comme durci.
 
-### Étape 7 — Nettoyage et critères de réussite
+### Étape 7 : Nettoyage et critères de réussite
 
 Faites `Ctrl-C` sur les `bpftrace` encore ouverts, puis :
 

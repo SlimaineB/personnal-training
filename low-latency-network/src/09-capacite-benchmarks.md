@@ -1,4 +1,4 @@
-# Module 9 — Capacité, benchmarks et validation
+# Module 9 : Capacité, benchmarks et validation
 
 > **Objectifs**
 >
@@ -11,7 +11,7 @@
 
 ## 9.0 Comprendre les concepts
 
-### En clair, avant les détails
+### Vue d'ensemble
 
 Un chiffre de capacité sans protocole est un slogan. Pour qu'un benchmark prouve quelque chose, il faut savoir **combien on envoie**, **comment on l'envoie**, **sur quelle topologie**, **pendant combien de temps** et **quel percentile on regarde**.
 
@@ -30,6 +30,8 @@ L'image du restaurant aide : la capacité d'une cuisine n'est pas « 500 clients
                     quand le service ralentit, les envois ralentissent
                     → la latence mesurée reste artificiellement basse
 ```
+
+![Charge ouverte et charge fermée : le gel du service crée un trou de mesure si le générateur attend la réponse](assets/07-charge-ouverte-fermee.svg)
 
 Deux notions à retenir : la **capacité sûre** est la charge maximale qui respecte le budget avec une marge, pas le débit maximal observé ; et un **point de rupture** doit être connu avant la panne pour que la saturation se traduise par un rejet contrôlé et tracé, pas par un effondrement.
 
@@ -68,11 +70,11 @@ coordinated omission : pause de 100 ms
    mesuré   : |               |   <- on ne compte que la requête réellement partie
 ```
 
-> **En production / hedge fund** — Un chiffre de capacité n'est publiable qu'avec son protocole : charge ouverte, mélange de messages, durée, warmup, version du code/kernel/firmware, topologie, ressources et intervalle de confiance. On réserve une marge pour absorber une panne de redondance ou un pic de volatilité, et on teste la saturation pour vérifier que les rejets sont propres et tracés.
+> **En production / hedge fund** : Un chiffre de capacité n'est publiable qu'avec son protocole : charge ouverte, mélange de messages, durée, warmup, version du code/kernel/firmware, topologie, ressources et intervalle de confiance. On réserve une marge pour absorber une panne de redondance ou un pic de volatilité, et on teste la saturation pour vérifier que les rejets sont propres et tracés.
 >
-> **Erreur de débutant** — Faire tourner un générateur en boucle fermée, mesurer 30 secondes sans warmup, ne regarder que la moyenne, ou comparer deux runs sans contrôle de variance. Le générateur peut lui-même être le goulot d'étranglement : mesurez son CPU et ses drops.
+> **Erreur de débutant** : Faire tourner un générateur en boucle fermée, mesurer 30 secondes sans warmup, ne regarder que la moyenne, ou comparer deux runs sans contrôle de variance. Le générateur peut lui-même être le goulot d'étranglement : mesurez son CPU et ses drops.
 >
-> **À savoir expliquer** — Pourquoi la charge ouverte est nécessaire pour mesurer la latence sous débit imposé, comment le coordinated omission déforme le p99, pourquoi le point de rupture n'est pas la capacité sûre, et comment une marge se justifie par le risque et les incidents. Sachez dire ce que ρ représente et pourquoi l'attente diverge quand ρ approche 1.
+> **À savoir expliquer** : Pourquoi la charge ouverte est nécessaire pour mesurer la latence sous débit imposé, comment le coordinated omission déforme le p99, pourquoi le point de rupture n'est pas la capacité sûre, et comment une marge se justifie par le risque et les incidents. Sachez dire ce que ρ représente et pourquoi l'attente diverge quand ρ approche 1.
 
 Un benchmark de latence répond à une question précise : « à quelle charge, avec quel trafic, sur quelle topologie, quel p99 et quel taux d'erreur ? ». Sans ces paramètres, un chiffre est un slogan. La **charge ouverte** envoie des requêtes à un rythme indépendant du temps de réponse ; la **charge fermée** attend la réponse avant d'envoyer la suivante. La charge fermée sous-estime la latence quand le système ralentit, car elle réduit naturellement le débit. Utilisez une charge ouverte pour mesurer la latence sous débit imposé.
 
@@ -163,7 +165,7 @@ La **loi de Little** `L = λW` relie le nombre moyen d'éléments dans le systè
 
 Attention aux unités et aux moyennes : la loi de Little s'applique aux moyennes en régime stable. Un système en rafale ou en saturation n'est pas en régime stable ; utilisez-la pour un ordre de grandeur et pour vérifier la cohérence de vos mesures (par exemple, un `L` mesuré très supérieur à `λW` suggère une file cachée ou une mesure incomplète). Le nombre de messages en vol dans le kernel, dans le NIC et dans l'application doit être suivi séparément : un budget de latence qui ne compte que le traitement applicatif ignore les queues en amont.
 
-## 9.2 TP 6 — Capacité et latence de queue
+## 9.2 TP 6 : Capacité et latence de queue
 
 **Objectif** : calculer le p99 d'attente pour plusieurs taux de charge et identifier la charge qui respecte un budget.
 
@@ -196,7 +198,7 @@ for rho in [0.50, 0.70, 0.80, 0.90, 0.95]:
 
 **Résultat attendu** : `rho=0.50 ... attente_p99_us=46.9 statut=OK`, `rho=0.70 ... 85.0 OK`, `rho=0.80 ... 131.5 OK`, `rho=0.90 ... 270.0 DEPASSEMENT`, `rho=0.95 ... 546.5 DEPASSEMENT`. Retenez la tendance et la nécessité d'une marge. Le modèle M/M/1 est une approximation : validez avec votre trafic réel.
 
-### Extension — file finie et coordinated omission
+### Extension : file finie et coordinated omission
 
 Le premier script étend le modèle à une file finie de `K=10` places : au lieu d'une attente infinie, une partie des messages est bloquée. Le second montre l'effet du coordinated omission sur une même série : la latence brute reste à 500 µs alors que la latence corrigée par rapport à l'échéance planifiée atteint 100 ms.
 

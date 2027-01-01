@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" role="img" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7c86"/>
+    </marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/>
+    </marker>
+  </defs>
+  <rect x="4" y="4" width="892" height="432" rx="18" fill="#fbfdff" stroke="#d9e0ea"/>
+
+  <text x="30" y="34" font-size="13" font-weight="700" fill="#12304f">1 entrée TLB couvre…</text>
+  <g font-size="11.5" fill="#12304f">
+    <rect x="30" y="50" width="36" height="12" rx="3" fill="#e9c46a"/>
+    <text x="78" y="61">page de 4 Ko → 4 Ko</text>
+
+    <rect x="30" y="84" width="150" height="14" rx="3" fill="#5bb3b9"/>
+    <text x="192" y="96">page de 2 Mo → 2 Mo</text>
+
+    <rect x="30" y="118" width="390" height="16" rx="3" fill="#0e7c86"/>
+    <text x="432" y="131">page de 1 Go → 1 Go</text>
+  </g>
+  <text x="30" y="160" font-size="10.5" fill="#596579">Le TLB est un cache de traductions d'adresses ; moins de pages = moins de défauts TLB.</text>
+
+  <rect x="560" y="44" width="310" height="132" rx="12" fill="#f3f8fb" stroke="#9fb3c8"/>
+  <text x="715" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#12304f">Avec 512 entrées TLB</text>
+  <text x="580" y="92" font-size="11.5" fill="#1f3a5f">512 × 4 Ko = 2 Mo couverts</text>
+  <text x="580" y="114" font-size="11.5" fill="#1f3a5f">512 × 2 Mo = 1 Go couvert</text>
+  <text x="580" y="136" font-size="11.5" fill="#1f3a5f">512 × 1 Go = 512 Go couverts</text>
+  <text x="580" y="160" font-size="10.5" fill="#596579">→ moins de page walks, moins de latence mémoire</text>
+
+  <text x="30" y="212" font-size="13" font-weight="700" fill="#12304f">NUMA : la mémoire n'est pas à la même distance de tous les cœurs</text>
+
+  <rect x="80" y="232" width="290" height="90" rx="12" fill="#eef8f2" stroke="#1f7a4d"/>
+  <text x="225" y="262" text-anchor="middle" font-size="13.5" font-weight="700" fill="#145c39">Socket 0</text>
+  <text x="225" y="282" text-anchor="middle" font-size="11.5" fill="#2f5a45">cœurs 0-15 + DDR locale</text>
+  <text x="225" y="302" text-anchor="middle" font-size="10.5" fill="#596579">accès local : ~80-100 ns</text>
+
+  <rect x="530" y="232" width="290" height="90" rx="12" fill="#e8f0fb" stroke="#a8c2e6"/>
+  <text x="675" y="262" text-anchor="middle" font-size="13.5" font-weight="700" fill="#12304f">Socket 1</text>
+  <text x="675" y="282" text-anchor="middle" font-size="11.5" fill="#1f3a5f">cœurs 16-31 + DDR locale</text>
+  <text x="675" y="302" text-anchor="middle" font-size="10.5" fill="#596579">accès local : ~80-100 ns</text>
+
+  <g stroke="#b7791f" stroke-width="2" marker-end="url(#aa)" marker-start="url(#aa)">
+    <line x1="386" y1="277" x2="514" y2="277"/>
+  </g>
+  <text x="450" y="248" text-anchor="middle" font-size="11" fill="#8a5a00">lien inter-socket : +50 à 100 ns</text>
+  <text x="450" y="268" text-anchor="middle" font-size="9.5" fill="#8a5a00">par accès distant</text>
+
+  <rect x="80" y="348" width="740" height="52" rx="10" fill="#fff7e8" stroke="#e2b264"/>
+  <text x="450" y="370" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8a5a00">First-touch : la page physique est placée sur le nœud du cœur qui la touche en premier.</text>
+  <text x="450" y="389" text-anchor="middle" font-size="11" fill="#8a5a00">Un thread de capture et son buffer doivent rester sur le même socket NUMA.</text>
+</svg>

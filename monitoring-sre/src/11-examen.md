@@ -1,10 +1,10 @@
-# Examen final — Monitoring & SRE en pratique
+# Examen final : Monitoring & SRE
 
 **Durée** : 2 heures · **Matériel autorisé** : calculatrice, notes personnelles d'une page, documentation officielle en ligne en cas d'examen ouvert · **Total** : 100 points.
 
 **Consignes** : répondez de manière concise mais justifiée. Pour les calculs, indiquez la formule et l'unité. Pour les requêtes PromQL et les configurations, la lisibilité et la justesse priment sur la longueur. Les corrigés se trouvent en **annexe E**.
 
-## Partie 1 — QCM (20 questions, 1 point chacune)
+## Partie 1 : QCM (20 questions, 1 point chacune)
 
 Pour chaque question, une seule réponse est correcte.
 
@@ -128,9 +128,9 @@ Pour chaque question, une seule réponse est correcte.
     - C. La désignation d'un responsable à sanctionner
     - D. L'absence de chronologie
 
-## Partie 2 — Exercices (4 exercices, 20 points chacun)
+## Partie 2 : Exercices (4 exercices, 20 points chacun)
 
-### Exercice 1 — SLO, budget d'erreur et politique (20 points)
+### Exercice 1 : SLO, budget d'erreur et politique (20 points)
 
 Un service de paiement traite 20 millions de requêtes sur 30 jours glissants. Son SLO de disponibilité est de 99,9 %. Sur la fenêtre, 4 000 requêtes ont échoué (erreurs applicatives et timeouts).
 
@@ -140,7 +140,7 @@ Un service de paiement traite 20 millions de requêtes sur 30 jours glissants. S
 4. Rédigez les trois premières actions de la politique d'erreur si le budget est épuisé. (3 pts)
 5. Proposez un second SLI (latence) : formule, seuil, fenêtre, et source de mesure. (3 pts)
 
-### Exercice 2 — PromQL et règles (20 points)
+### Exercice 2 : PromQL et règles (20 points)
 
 On dispose des métriques suivantes : `http_requests_total{service,method,code}`, `http_request_duration_seconds_bucket{service,le}` et `up{job,instance}`.
 
@@ -150,7 +150,7 @@ On dispose des métriques suivantes : `http_requests_total{service,method,code}`
 4. Transformez l'expression d'erreur en recording rule `job:http_error_ratio:rate5m`, puis écrivez une alerte `APIHighErrorRate` à 2 % pendant 2 minutes avec labels `severity: page`, `team: payments`, et annotations utiles. (5 pts)
 5. Identifiez l'erreur dans cette expression et corrigez-la : `avg(rate(http_requests_total{code=~"5.."}[5m]) / rate(http_requests_total[5m]))`. Expliquez pourquoi le calcul est trompeur. (3 pts)
 
-### Exercice 3 — Architecture, cardinalité et coût (20 points)
+### Exercice 3 : Architecture, cardinalité et coût (20 points)
 
 Une plateforme scrape 800 cibles, avec en moyenne 150 séries par cible, 20 000 séries supplémentaires, un intervalle de 15 s et 60 jours de rétention dans Prometheus local. Elle ingère aussi 80 GB/jour de logs et 20 GB/jour de traces.
 
@@ -159,7 +159,7 @@ Une plateforme scrape 800 cibles, avec en moyenne 150 séries par cible, 20 000 
 3. Choisissez une architecture de longue durée (Prometheus + Thanos, Mimir, VictoriaMetrics ou SaaS) et justifiez en trois critères. Quels composants surveillez-vous ? (5 pts)
 4. Rédigez un plan de rétention par signal (métriques, logs, traces) et deux garde-fous de coût. (4 pts)
 
-### Exercice 4 — Incident, astreinte et maturité (20 points)
+### Exercice 4 : Incident, astreinte et maturité (20 points)
 
 Vendredi 18 h, un déploiement du service `checkout` introduit une erreur de calcul de taxe. Les erreurs 500 augmentent à 18 h 05. L'alerte `HighErrorRate` se déclenche à 18 h 17. L'astreinte reçoit 45 notifications pour 6 alertes réelles, dont des doublons par pod. Le runbook de rollback date de deux ans et référence un ancien pipeline. Le rollback est effectué à 18 h 38. La direction est informée à 18 h 55 par un message du support client.
 

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7c86"/>
+    </marker>
+  </defs>
+  <rect x="4" y="4" width="892" height="412" rx="18" fill="#fbfdff" stroke="#d9e0ea"/>
+  <text x="28" y="30" font-size="12" font-weight="700" letter-spacing="1.5" fill="#0e7c86">RÉCEPTION</text>
+  <g font-size="13.5" font-weight="700" fill="#12304f">
+    <rect x="28" y="44" width="124" height="78" rx="10" fill="#eef8f8" stroke="#9fd6da"/>
+    <text x="90" y="75" text-anchor="middle">Fibre / switch</text>
+    <text x="90" y="96" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">le paquet arrive</text>
+
+    <rect x="172" y="44" width="124" height="78" rx="10" fill="#eef8f8" stroke="#9fd6da"/>
+    <text x="234" y="75" text-anchor="middle">NIC : PHY/MAC</text>
+    <text x="234" y="96" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">trame, CRC, filtres</text>
+
+    <rect x="316" y="44" width="124" height="78" rx="10" fill="#fff7e8" stroke="#e2b264"/>
+    <text x="378" y="75" text-anchor="middle">DMA + Ring Rx</text>
+    <text x="378" y="96" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">écrit en RAM</text>
+
+    <rect x="460" y="44" width="124" height="78" rx="10" fill="#eef8f8" stroke="#9fd6da"/>
+    <text x="522" y="75" text-anchor="middle">IRQ MSI-X</text>
+    <text x="522" y="96" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">ou polling (NAPI)</text>
+
+    <rect x="604" y="44" width="124" height="78" rx="10" fill="#eef8f8" stroke="#9fd6da"/>
+    <text x="666" y="75" text-anchor="middle">Pile IP / TCP</text>
+    <text x="666" y="96" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">noyau : NAPI, softirq</text>
+
+    <rect x="748" y="44" width="124" height="78" rx="10" fill="#e8f0fb" stroke="#a8c2e6"/>
+    <text x="810" y="75" text-anchor="middle">Socket + app</text>
+    <text x="810" y="96" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">recv()</text>
+  </g>
+  <g stroke="#0e7c86" stroke-width="2" marker-end="url(#a)">
+    <line x1="155" y1="83" x2="168" y2="83"/>
+    <line x1="299" y1="83" x2="312" y2="83"/>
+    <line x1="443" y1="83" x2="456" y2="83"/>
+    <line x1="587" y1="83" x2="600" y2="83"/>
+    <line x1="731" y1="83" x2="744" y2="83"/>
+  </g>
+  <g font-size="9.5" font-weight="700" fill="#8a5a00">
+    <rect x="346" y="126" width="64" height="16" rx="8" fill="#fff7e8" stroke="#e2b264"/>
+    <text x="378" y="138" text-anchor="middle">attente</text>
+    <rect x="778" y="126" width="64" height="16" rx="8" fill="#fff7e8" stroke="#e2b264"/>
+    <text x="810" y="138" text-anchor="middle">attente</text>
+  </g>
+
+  <rect x="110" y="158" width="680" height="44" rx="10" fill="#f3f8fb" stroke="#dbe5ef"/>
+  <text x="450" y="185" text-anchor="middle" font-size="13" fill="#1f3a5f">Chaque flèche est un endroit où le paquet peut attendre : NIC, ring, IRQ, socket, qdisc.</text>
+
+  <text x="28" y="232" font-size="12" font-weight="700" letter-spacing="1.5" fill="#0e7c86">ÉMISSION</text>
+  <g font-size="13.5" font-weight="700" fill="#12304f">
+    <rect x="28" y="246" width="148" height="78" rx="10" fill="#e8f0fb" stroke="#a8c2e6"/>
+    <text x="102" y="277" text-anchor="middle">App + socket</text>
+    <text x="102" y="298" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">send()</text>
+
+    <rect x="200" y="246" width="148" height="78" rx="10" fill="#fff7e8" stroke="#e2b264"/>
+    <text x="274" y="277" text-anchor="middle">qdisc</text>
+    <text x="274" y="298" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">politique d'envoi</text>
+
+    <rect x="372" y="246" width="148" height="78" rx="10" fill="#fff7e8" stroke="#e2b264"/>
+    <text x="446" y="277" text-anchor="middle">Ring Tx + DMA</text>
+    <text x="446" y="298" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">descripteurs</text>
+
+    <rect x="544" y="246" width="148" height="78" rx="10" fill="#eef8f8" stroke="#9fd6da"/>
+    <text x="618" y="277" text-anchor="middle">NIC MAC/PHY</text>
+    <text x="618" y="298" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">trame, CRC</text>
+
+    <rect x="716" y="246" width="148" height="78" rx="10" fill="#eef8f8" stroke="#9fd6da"/>
+    <text x="790" y="277" text-anchor="middle">Fibre / switch</text>
+    <text x="790" y="298" text-anchor="middle" font-size="11.5" font-weight="400" fill="#596579">vers le réseau</text>
+  </g>
+  <g stroke="#0e7c86" stroke-width="2" marker-end="url(#a)">
+    <line x1="179" y1="285" x2="196" y2="285"/>
+    <line x1="351" y1="285" x2="368" y2="285"/>
+    <line x1="523" y1="285" x2="540" y2="285"/>
+    <line x1="695" y1="285" x2="712" y2="285"/>
+  </g>
+  <g font-size="9.5" font-weight="700" fill="#8a5a00">
+    <rect x="242" y="328" width="64" height="16" rx="8" fill="#fff7e8" stroke="#e2b264"/>
+    <text x="274" y="340" text-anchor="middle">attente</text>
+    <rect x="414" y="328" width="64" height="16" rx="8" fill="#fff7e8" stroke="#e2b264"/>
+    <text x="446" y="340" text-anchor="middle">attente</text>
+  </g>
+  <text x="450" y="386" text-anchor="middle" font-size="12.5" fill="#596579">En émission comme en réception, le CPU et la carte se passent le relais par des files en RAM.</text>
+</svg>

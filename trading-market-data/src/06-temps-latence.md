@@ -1,4 +1,4 @@
-# Module 6 — Temps et latence de bout en bout
+# Module 6 : Temps et latence de bout en bout
 
 > **Objectifs**
 >
@@ -47,11 +47,11 @@ ingestion     = t_start - t_rx        (kernel + décodage + file)
 chaque flèche peut contenir une file ; mesurez le p99 par étage, pas seulement le total
 ```
 
-> **En production / hedge fund** — Les SLO sont définis par flux et par stratégie : un p99 tick-to-trade, un p99 tick-to-ack et un taux de dépassement avec fenêtre d'évaluation. Les métriques sont collectées en charge ouverte avec des timestamps d'émission planifiés et des histogrammes ; les alertes se déclenchent sur la consommation du budget d'erreur, pas sur un pic isolé. Toute comparaison entre deux machines exige de documenter le domaine d'horloge et la source de timestamp.
+> **En production / hedge fund** : Les SLO sont définis par flux et par stratégie : un p99 tick-to-trade, un p99 tick-to-ack et un taux de dépassement avec fenêtre d'évaluation. Les métriques sont collectées en charge ouverte avec des timestamps d'émission planifiés et des histogrammes ; les alertes se déclenchent sur la consommation du budget d'erreur, pas sur un pic isolé. Toute comparaison entre deux machines exige de documenter le domaine d'horloge et la source de timestamp.
 >
-> **Erreur de débutant** — Comparer le tick-to-trade d'une machine à l'ack d'une autre sans convertir les horloges, ne regarder que la moyenne, ou mesurer avec un client qui attend la réponse avant d'envoyer. Un p99 calculé sur un mélange de charges (ouverture, clôture, volatilité) ne représente aucun régime réel.
+> **Erreur de débutant** : Comparer le tick-to-trade d'une machine à l'ack d'une autre sans convertir les horloges, ne regarder que la moyenne, ou mesurer avec un client qui attend la réponse avant d'envoyer. Un p99 calculé sur un mélange de charges (ouverture, clôture, volatilité) ne représente aucun régime réel.
 >
-> **À savoir expliquer** — La différence entre tick-to-trade, tick-to-ack et round-trip, pourquoi un timestamp matériel et un timestamp applicatif ne se soustraient pas sans conversion, et comment une charge ouverte corrige le coordinated omission. Expliquez aussi comment un SLO et un budget d'erreur se traduisent en alerte.
+> **À savoir expliquer** : La différence entre tick-to-trade, tick-to-ack et round-trip, pourquoi un timestamp matériel et un timestamp applicatif ne se soustraient pas sans conversion, et comment une charge ouverte corrige le coordinated omission. Expliquez aussi comment un SLO et un budget d'erreur se traduisent en alerte.
 
 La **latence tick-to-trade** est le temps entre la réception d'un tick de marché et l'envoi de l'ordre. Elle se décompose en : réception, décodage, mise à jour du carnet, décision, contrôles de risque, sérialisation et envoi. Le **round-trip** ajoute l'aller-retour vers la venue et l'accusé. Le **tick-to-ack** inclut l'attente de l'accusé. Ces métriques ne sont pas interchangeables : un tick-to-trade de 50 µs avec un round-trip de 2 ms ne signifie pas que l'ordre est exécuté en 50 µs.
 
@@ -184,7 +184,7 @@ print(f"max_backlog_events={rate * 0.0001:.1f} pour 100us")
 
 La marge (« headroom ») cible usuellement au moins 30 à 50 % au-dessus du pic prévu, en tenant compte des rafales, des redémarrages et de la perte d'un nœud. La capacité doit être mesurée avec la même topologie, les mêmes règles de risque et la même distribution de messages que la production ; un débit synthétique de messages identiques surestime souvent la capacité réelle.
 
-## 6.2 TP 6 — Latence tick-to-trade
+## 6.2 TP 6 : Latence tick-to-trade
 
 **Objectif** : calculer les latences par étage et les percentiles à partir d'événements synthétiques.
 
@@ -238,7 +238,7 @@ print(
 
 **Résultat attendu** : `E1` tick-to-trade 58 µs, `E2` 65 µs, `E3` 62 µs, `E4` 120 µs, `E5` 70 µs ; `ingestion_p50=15`, `tick_to_trade_p50=65`, `tick_to_trade_p99=120`, `tick_to_ack_p99=500`. Le p99 du tick-to-ack inclut l'attente de l'accusé et ne doit pas être comparé directement au tick-to-trade.
 
-### Extension du TP — horodatage matériel et correction de queue
+### Extension du TP : horodatage matériel et correction de queue
 
 Pour relier les événements du TP à une mesure réaliste, ajoutez un timestamp matériel `hw` (même domaine que `arrival`) et un timestamp de venue `venue_ts` dans un domaine distinct avec un offset connu. Calculez `rx_to_hw = arrival - hw` comme latence locale d'ingestion (du timestamp matériel à la réception logicielle), et `venue_to_hw = hw - venue_ts - offset` uniquement si l'offset est borné. Ajoutez ensuite des événements planifiés `scheduled` pour corriger le coordinated omission : la latence corrigée est `sent - scheduled`, pas `sent - arrival` quand `arrival` a été retardé par la file.
 
@@ -295,7 +295,7 @@ Le point important n'est pas la valeur exacte de ce jeu synthétique, mais la s�
 
 Un benchmark doit aussi mesurer le **coût de l'outil** : exécutez une campagne avec instrumentation complète et une campagne avec échantillonnage réduit ; l'écart indique la perturbation. Pour les tests réseau, méfiez-vous des offloads, de la segmentation, de la coalescence d'interruptions et de la virtualisation : le timestamp applicatif peut précéder ou suivre la réception réelle selon la pile. Le timestamp matériel du NIC ou d'une sonde externe est la référence pour les segments réseau.
 
-### Incident type — dégradation de latence en pic de volatilité
+### Incident type : dégradation de latence en pic de volatilité
 
 À 09:31:12, le p99 passe de 80 µs à 1,2 ms : débit ×2,5, file de 5 à 4 000 événements, un cœur à 99 %, drops NIC et offset PTP à 4 µs. Les ordres restent valides mais arrivent après le mouvement. Réponse : constat burn-rate, contrôle horloge/fraîcheur, identification du cœur saturé (décodage et allocations), mode dégradé borné (conflation ou réduction du périmètre), vérification du carnet et des gaps, alerte risk, puis collecte des histogrammes et post-mortem. Causes probables : rafale CPU, allocations, file non bornée, batching aval, perte multicast. Mitigation réversible et corrections structurelles : budget CPU par étage, structures sans allocation, files bornées avec politique de drop, alertes sur file et débit, tests de rafales et replay au runbook.
 

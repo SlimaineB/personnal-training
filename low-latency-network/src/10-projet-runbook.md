@@ -1,4 +1,4 @@
-# Module 10 — Projet réel et runbook
+# Module 10 : Projet réel et runbook
 
 > **Objectifs**
 >
@@ -11,7 +11,7 @@
 
 ## 10.0 Comprendre les concepts
 
-### En clair, avant les détails
+### Vue d'ensemble
 
 Un système à faible latence n'est pas livré quand le benchmark est vert : il est livré quand une personne de garde, réveillée à 3 h du matin, peut comprendre ce qui se passe, diagnostiquer, décider et revenir à un état sain. Le runbook est la **checklist de l'équipage d'avion** : on l'écrit à froid, on la teste à blanc, et on la suit sous stress.
 
@@ -67,11 +67,11 @@ conception -> preuves (p99, drops, PTP, bascule, sécurité, rollback)
                                                 post-mortem -> actions
 ```
 
-> **En production / hedge fund** — Le runbook est un artefact testé : on organise des exercices de panne (perte de PTP, de NIC, de switch, d'un flux multicast, d'un risque), on chronomètre la détection et la décision, et on met à jour les commandes et les contacts. En salle de marché, la communication vers le desk et la direction fait partie de l'incident ; chaque action est horodatée dans une chronologie commune.
+> **En production / hedge fund** : Le runbook est un artefact testé : on organise des exercices de panne (perte de PTP, de NIC, de switch, d'un flux multicast, d'un risque), on chronomètre la détection et la décision, et on met à jour les commandes et les contacts. En salle de marché, la communication vers le desk et la direction fait partie de l'incident ; chaque action est horodatée dans une chronologie commune.
 >
-> **Erreur de débutant** — Écrire un runbook une fois et ne jamais le relire, ou valider un go-live sur un seul p99 sans test de rollback ni de bascule. Un script « vert » ne remplace ni une revue humaine, ni une preuve de restauration.
+> **Erreur de débutant** : Écrire un runbook une fois et ne jamais le relire, ou valider un go-live sur un seul p99 sans test de rollback ni de bascule. Un script « vert » ne remplace ni une revue humaine, ni une preuve de restauration.
 >
-> **À savoir expliquer** — Comment un SLI alimente un SLO, ce que signifie brûler son budget d'erreur, pourquoi on distingue rollback et roll-forward, et ce que contient un dossier de conception exploitable. Expliquez aussi le rôle de l'incident commander, du RTO/RPO et du post-mortem sans blâme.
+> **À savoir expliquer** : Comment un SLI alimente un SLO, ce que signifie brûler son budget d'erreur, pourquoi on distingue rollback et roll-forward, et ce que contient un dossier de conception exploitable. Expliquez aussi le rôle de l'incident commander, du RTO/RPO et du post-mortem sans blâme.
 
 Un projet de réseau à faible latence ne se termine pas avec un benchmark. Il se termine avec un **système exploitable** : une architecture documentée, des métriques, des alertes, des procédures de basculement, un plan de capacité, une revue de sécurité et une preuve de rollback. Le runbook est le contrat opérationnel : il doit permettre à une personne de garde de comprendre l'état du système, de diagnostiquer un incident et de revenir à un état sain sans improviser.
 
@@ -217,7 +217,7 @@ Pour le flux d'ordres, un SLO exploitable pourrait être : 99,9 % des ordres tra
 
 Les fiches de décision évitent l'improvisation : « si p99 > budget pendant 2 fenêtres consécutives et que le CPU d'un cœur est > 90 %, réduire d'abord la charge ou basculer sur le standby, ne pas redémarrer avant d'avoir conservé les compteurs ». Elles doivent être courtes, testées et cohérentes avec le runbook. Une alerte sans action associée crée de la fatigue ; une action sans critère de retour crée de l'incertitude.
 
-## 10.2 Atelier — Valider un dossier et un runbook
+## 10.2 Atelier : Valider un dossier et un runbook
 
 **Objectif** : vérifier les preuves minimales et rendre un verdict de mise en production.
 

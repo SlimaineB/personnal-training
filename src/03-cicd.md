@@ -1,4 +1,4 @@
-# Module 4 — Sécurité de la CI/CD et du build
+# Module 4 : Sécurité de la CI/CD et du build
 
 > **Objectifs**
 >
@@ -44,7 +44,7 @@ La CI/CD est une **zone de confiance** : du code peut y être exécuté automati
 
 Les mécanismes d'attaque classiques sont le **pwn request**, l'**injection d'expression** (une expression `${{ ... }}` est substituée dans le script avant le shell), l'empoisonnement de **cache** ou d'artefacts, la réécriture de tags d'actions, le vol de jeton OIDC dans la mémoire du runner et l'abus d'un canal de publication légitime. Les défenses sont architecturales : permissions minimales, séparation des jobs non fiables et privilégiés, pas de secrets dans les jobs de PR, épinglage des actions par digest, runners isolés, sorties validées.
 
-Le principe **build once, promote by digest** réduit la surface : on construit un artefact unique, on le signe et on le promeut sans reconstruire à chaque environnement. Les **SBOM**, la **provenance** (SLSA), les signatures et les attestations permettent de vérifier ce qui a été construit, par qui et comment — mais une signature valide ne rend pas un build sain si le pipeline est compromis. Le module entraîne à auditer un pipeline et à écrire un workflow de release défendable.
+Le principe **build once, promote by digest** réduit la surface : on construit un artefact unique, on le signe et on le promeut sans reconstruire à chaque environnement. Les **SBOM**, la **provenance** (SLSA), les signatures et les attestations permettent de vérifier ce qui a été construit, par qui et comment, mais une signature valide ne rend pas un build sain si le pipeline est compromis. Le module entraîne à auditer un pipeline et à écrire un workflow de release défendable.
 
 ## 4.1 Pourquoi la CI/CD est devenue la cible principale
 
@@ -52,21 +52,21 @@ La CI/CD concentre tout ce qu'un attaquant recherche : du code exécuté automat
 
 Trois incidents récents montrent trois motifs complémentaires.
 
-### Mars 2025 — tj-actions : les tags sont mutables
+### Mars 2025 : tj-actions : les tags sont mutables
 
 `tj-actions/changed-files`, action très populaire, voit ses tags réécrits vers un commit malveillant. Le code détourne les commandes exécutées dans les workflows consommateurs pour afficher des secrets dans les logs du runner. Des milliers de dépôts sont exposés. Leçon : **un tag Git n'est pas une identité immuable**. `@v4` peut pointer aujourd'hui sur un code sain et demain sur autre chose.
 
-### Mars 2026 — TeamPCP : la chaîne d'outils devient le vecteur
+### Mars 2026 : TeamPCP : la chaîne d'outils devient le vecteur
 
 TeamPCP réécrit **76 des 77 tags** de `trivy-action` et tous ceux de `setup-trivy`, en plus des images Docker Hub de l'éditeur, après compromission de la chaîne de publication. Les identifiants récoltés permettent de publier LiteLLM 1.82.7 et 1.82.8, Telnyx SDK, puis de compromettre des actions Checkmarx (KICS). L'incident est suivi sous **CVE-2026-33634, CVSS 9,4**. Un seul jeton ou accès éditeur devient une compromission multi-écosystèmes : npm, PyPI, images, actions.
 
-### Mai 2026 — Mini Shai-Hulud : le workflow de confiance exécute l'attaquant
+### Mai 2026 : Mini Shai-Hulud : le workflow de confiance exécute l'attaquant
 
-Sur TanStack, un `pull_request_target` exécute du code de fork. Le code empoisonne le cache du gestionnaire de paquets ; le workflow de release restaure ce cache. Le binaire malveillant lit les jetons OIDC dans la mémoire du processus runner (`/proc/<pid>/mem`) — le jeton est éphémère, mais valide pendant la fenêtre d'exploitation — puis publie via le **trusted publishing npm légitime** du projet. Bilan : **84 versions malveillantes sur 42 paquets TanStack** (CVE-2026-45321). La vague touche ensuite UiPath, Mistral, guardrails-ai, puis AntV (**639 versions, 323 paquets**). Le 14 juillet 2026, un nouvel incident AsyncAPI montre une variante : **provenance valide** mais charge utile stockée sur IPFS et téléchargée à l'exécution. Le 21 octobre 2026, LiteLLM 1.107.0 illustre encore la réutilisation d'un canal de publication officiel.
+Sur TanStack, un `pull_request_target` exécute du code de fork. Le code empoisonne le cache du gestionnaire de paquets ; le workflow de release restaure ce cache. Le binaire malveillant lit les jetons OIDC dans la mémoire du processus runner (`/proc/<pid>/mem`) (le jeton est éphémère, mais valide pendant la fenêtre d'exploitation) puis publie via le **trusted publishing npm légitime** du projet. Bilan : **84 versions malveillantes sur 42 paquets TanStack** (CVE-2026-45321). La vague touche ensuite UiPath, Mistral, guardrails-ai, puis AntV (**639 versions, 323 paquets**). Le 14 juillet 2026, un nouvel incident AsyncAPI montre une variante : **provenance valide** mais charge utile stockée sur IPFS et téléchargée à l'exécution. Le 21 octobre 2026, LiteLLM 1.107.0 illustre encore la réutilisation d'un canal de publication officiel.
 
 Derrière ces histoires, le mécanisme est presque toujours le même : le pipeline est le seul endroit où du code non fiable rencontre des identités de confiance. Un dépôt accepte une contribution (PR, issue, branche), un workflow exécute automatiquement une partie de ce contenu, et ce contenu trouve dans l'environnement du job des jetons, des secrets ou un accès réseau. L'attaquant n'a pas besoin de compromettre GitHub ni le registre : il lui suffit de faire entrer son code dans une étape que la plateforme considère comme interne. C'est pourquoi la question centrale n'est pas « ce workflow est-il correct ? » mais « quelles données et quel code entrent dans ce job, et avec quels droits sortent-ils ? ». Par exemple, une PR qui modifie un `Makefile` ou un script de build peut sembler inoffensive ; si le workflow de release l'appelle après avoir obtenu un jeton OIDC, le jeton est déjà dans l'environnement au moment où le script s'exécute. De même, un cache n'est pas un fichier passif : il est restauré dans le répertoire de travail et peut contenir des modules natifs, des binaires ou des configurations chargés par le build suivant. La défense consiste à réduire les croisements : du code non fiable ne doit jamais partager un job, un cache ou une identité avec une opération privilégiée.
 
-> **Risque 2026 — leçon centrale**
+> **Risque 2026 : leçon centrale**
 > Une **provenance valide** prouve qu'un artefact a été construit par un workflow donné, pas que ce workflow était sain. Si du code non fiable s'exécute dans le workflow de confiance, ou si son cache est empoisonné, l'artefact porte une attestation parfaitement valide tout en étant malveillant. La confiance doit porter sur **toute la chaîne d'exécution** : code de workflow, actions, cache, runner, dépendances, et identités.
 
 ## 4.2 Le modèle d'exécution de GitHub Actions
@@ -331,7 +331,7 @@ Le même artefact doit traverser les environnements sans être reconstruit : bui
 | Exécution | Runners éphémères, `privileged=false`, réseau limité | Conteneurs d'agents éphémères, pas de socket hôte, agents non partagés |
 | Preuves | Job artifacts, attestations via outils externes | Archivage, signature via outils externes, journaux centralisés |
 
-> **Piège — le runner auto-hébergé « pratique »**
+> **Piège : le runner auto-hébergé « pratique »**
 > Un runner installé sur un serveur mutualisé, avec un compte à privilèges, le socket Docker, les identifiants cloud de l'équipe et un cache persistant, est un **point de compromission de production**. Si vous devez l'utiliser : machine dédiée, éphémère (autoscaling), compte non privilégié, réseau de sortie filtré, aucun secret longue durée, réinstallation entre jobs, et séparation stricte des runners de PR et de release.
 
 ### Détection et réponse
@@ -365,7 +365,7 @@ Passez ces questions sur chaque workflow avant de le déclarer « durci » :
 - [ ] Les événements critiques déclenchent-ils une alerte ?
 - [ ] Les logs contiennent-ils des secrets (masquage, débogage activé, `set -x`) ?
 
-## 4.6 TP 4 — Durcir un pipeline compromettable
+## 4.6 TP 4 : Durcir un pipeline compromettable
 
 **Contexte** : le workflow ci-dessous est volontairement mauvais. Il est déclenché sur PR et sur tag, possède `write-all`, utilise `pull_request_target` pour les previews, checkout le head de la PR, installe les dépendances avec les scripts activés, écrit dans le cache, utilise des actions par tag et interpole le titre de la PR dans un `run:`.
 
@@ -396,7 +396,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 ```
 
-### Étape 1 — Cartographier la compromission (20 min)
+### Étape 1 : Cartographier la compromission (20 min)
 
 Créez un dépôt local `tp4-cicd` contenant ce workflow, puis répondez par écrit :
 
@@ -404,7 +404,7 @@ Créez un dépôt local `tp4-cicd` contenant ce workflow, puis répondez par éc
 2. **Défauts** : listez au moins **10 défauts** et rattachez-les aux risques CICD-SEC ou à la taxonomie NHI/OWASP. Attendez-vous notamment à : déclencheur `pull_request_target`, checkout du head, `write-all`, actions par tag, `npm ci` avec scripts, cache partagé, `self-hosted` persistant, injection du titre, `NPM_TOKEN` longue durée, clés AWS statiques, publication depuis une PR, absence d'environnement et d'approbation, absence de scan/SBOM/signature.
 3. **Impact** : si le `postinstall` lit `/proc/self/environ`, quelles variables d'environnement sont accessibles ? Si le runner est auto-hébergé avec le socket Docker, que peut faire l'attaquant ?
 
-### Étape 2 — Analyse statique (optionnelle, 15 min)
+### Étape 2 : Analyse statique (optionnelle, 15 min)
 
 Installez `actionlint` et `zizmor` (outils d'analyse de workflows), ou utilisez `uvx zizmor .github/workflows` :
 
@@ -419,7 +419,7 @@ zizmor .github/workflows
 
 **Résultats attendus** : `actionlint` signale des expressions non échappées et des problèmes de syntaxe ; `zizmor` signale notamment `dangerous-triggers` (`pull_request_target`), `unpinned-uses`, `excessive-permissions`, `template-injection`, `cache-poisoning`, `self-hosted-runner`, `artipacked`. Classez les résultats, mais ne vous arrêtez pas là : un analyseur ne comprend pas la logique de publication.
 
-### Étape 3 — Réécrire en deux workflows (45 min)
+### Étape 3 : Réécrire en deux workflows (45 min)
 
 **`pr.yml`** : non privilégié, sans secrets, sans publication, sans cache partagé, sans runner auto-hébergé.
 
@@ -469,7 +469,7 @@ Notez `cache: ""` : on évite le cache npm tant que la politique de cache n'est 
 
 Si votre plateforme ne supporte pas le trusted publishing, utilisez un jeton fine-grained à durée de vie courte stocké dans un coffre ou un environnement protégé, avec rotation et restriction au paquet. Ne remettez jamais un `NPM_TOKEN` de publication dans un job de PR.
 
-### Étape 4 — Simuler l'injection de titre et prouver la correction (20 min)
+### Étape 4 : Simuler l'injection de titre et prouver la correction (20 min)
 
 En local, comparez les deux rendus :
 
@@ -496,7 +496,7 @@ test ! -e /tmp/pwned && echo "aucune exécution : OK"
   run: printf 'Preview de %s\n' "$PR_TITLE"
 ```
 
-### Étape 5 — Preuves et vérification côté consommateur (25 min)
+### Étape 5 : Preuves et vérification côté consommateur (25 min)
 
 Ajoutez la génération de SBOM, l'attestation et la signature (section 4.4), puis vérifiez-les en local. Exemple avec `cosign` et `gh` :
 
@@ -519,7 +519,7 @@ gh attestation verify "oci://$IMAGE" --repo acme/app
 
 **Résultats attendus** : `cosign verify` liste les signatures et vérifie le certificat éphémère ; `verify-attestation` affiche le SBOM CycloneDX ; `gh attestation verify` valide la provenance et montre le workflow, le commit, le dépôt et le digest. Si vous remplacez le digest ou si la signature vient d'un autre workflow, la vérification doit échouer : testez ce cas négatif.
 
-### Étape 6 — Détection et conclusion (15 min)
+### Étape 6 : Détection et conclusion (15 min)
 
 Rédigez cinq règles d'alerte (voir section 4.4) avec pour chacune : source (journal d'audit, registre, SIEM), condition, fenêtre, destinataire, première action. Puis complétez une fiche d'audit du workflow de départ : chaque défaut, la correction appliquée, la preuve (ligne du nouveau workflow, résultat du scan, test négatif).
 

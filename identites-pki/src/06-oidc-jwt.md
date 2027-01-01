@@ -1,4 +1,4 @@
-# Module 6 — OIDC, OAuth 2.0 et validation JWT
+# Module 6 : OIDC, OAuth 2.0 et validation JWT
 
 ## 6.0 Comprendre les concepts
 
@@ -164,7 +164,7 @@ Points de vigilance :
 
 > **À savoir expliquer** : pourquoi un access token JWT volé reste utilisable jusqu'à son expiration, et pourquoi PKCE ne remplace pas la protection du stockage des jetons. La réponse attendue : le JWT est autoporteur et vérifié hors ligne par l'API ; PKCE protège l'échange du code, pas le porteur du jeton. On réduit la fenêtre avec des durées courtes, la rotation des refresh tokens, la liaison au client (DPoP/mTLS) et une révocation adaptée.
 
-## 6.5 TP 5 — Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT
+## 6.5 TP 5 : Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT
 
 ### Objectif et prérequis
 
@@ -172,7 +172,7 @@ Points de vigilance :
 - **Prérequis** : Docker ou Podman, `curl`, `jq`, `openssl`, Python 3 avec `venv`. Répertoire de travail dédié : `mkdir -p ~/tp5-oidc && cd ~/tp5-oidc`.
 - **Durée indicative** : 45 à 60 minutes. Aucune connexion à un IdP réel n'est nécessaire ; tout est local.
 
-### Étape 1 — Démarrer Keycloak
+### Étape 1 : Démarrer Keycloak
 
 ```bash
 docker run --name keycloak-tp5 -d \
@@ -191,7 +191,7 @@ done
 
 Lecture pas à pas : `start-dev` lance un serveur HTTP de développement sur le port 8080 ; il ne faut pas l'utiliser en production. Les variables `KC_BOOTSTRAP_ADMIN_*` créent l'administrateur initial au premier démarrage. La boucle attend que l'endpoint de découverte du realm `master` réponde 200. Si le conteneur s'arrête, inspectez `docker logs keycloak-tp5`.
 
-### Étape 2 — Créer le realm, les clients, l'utilisateur et le mapper d'audience
+### Étape 2 : Créer le realm, les clients, l'utilisateur et le mapper d'audience
 
 ```bash
 kc() {
@@ -232,7 +232,7 @@ kc create "clients/$CLIENT_UUID/protocol-mappers/models" -r lab \
 
 Lecture pas à pas : `payments-cli` est public, sans secret, avec PKCE `S256` obligatoire et une seule URL de redirection exacte. `payments-api` représente l'API cible ; il est créé pour que le mapper d'audience puisse référencer son `clientId` et pour d'éventuels appels service à service. `alice` est l'utilisateur de test. Le mapper ajoute `payments-api` dans `aud` de l'access token uniquement ; l'ID token garde `aud` = `payments-cli`. Vérifiez que `CLIENT_UUID` n'est pas vide ; sinon, inspectez la sortie de `kc get clients ...`.
 
-### Étape 3 — Préparer PKCE, le serveur de callback et le navigateur
+### Étape 3 : Préparer PKCE, le serveur de callback et le navigateur
 
 ```bash
 VERIFIER=$(openssl rand 64 | base64 -w0 | tr '+/' '-_' | tr -d '=')
@@ -256,7 +256,7 @@ echo "$AUTH_URL"
 
 Ouvrez cette URL dans un navigateur, connectez-vous avec `alice` / `Alice-Lab-Password-1`. Après redirection, copiez le paramètre `code` de l'URL dans le terminal (ou du journal du serveur Python) et vérifiez que `state` correspond à `$STATE`. Le code est à usage unique et expire rapidement : enchaînez immédiatement l'étape suivante. Si vous voyez une page Keycloak d'erreur « Invalid parameter: redirect_uri », l'URI enregistrée et l'URI demandée diffèrent (schéma, port, `localhost` vs `127.0.0.1`).
 
-### Étape 4 — Échanger le code avec le vérificateur PKCE
+### Étape 4 : Échanger le code avec le vérificateur PKCE
 
 ```bash
 CODE='<coller_le_code>'
@@ -281,7 +281,7 @@ jq -r .id_token tokens.json > id.jwt
 
 Attendu : `token_type: "Bearer"`, `expires_in` autour de 300 secondes, `has_access`, `has_id`, `has_refresh` à `true`, pas de champ `error`. Le token endpoint vérifie que `SHA256(code_verifier)` correspond au `code_challenge` présenté à l'étape d'autorisation. Sans `code_verifier` correct, il répond `400 invalid_grant`.
 
-### Étape 5 — Valider les jetons en Python
+### Étape 5 : Valider les jetons en Python
 
 ```bash
 python3 -m venv .venv-tp5
@@ -338,7 +338,7 @@ Lecture pas à pas : `PyJWKClient` télécharge le JWKS et choisit la clé dont 
 python3 -c 'import base64,json,sys; t=open(sys.argv[1]).read().strip().split(".")[0]; print(json.dumps(json.loads(base64.urlsafe_b64decode(t + "=" * (-len(t) % 4))), indent=2))' access.jwt
 ```
 
-### Étape 6 — Tests négatifs
+### Étape 6 : Tests négatifs
 
 **6a. Audience incorrecte.**
 
@@ -417,7 +417,7 @@ python3 verify_oidc.py id.jwt payments-cli '0000' || true
 
 Attendu : `INVALID: InvalidTokenError: nonce mismatch`.
 
-### Étape 7 — Clé de signature, rotation et configuration Kubernetes/OIDC
+### Étape 7 : Clé de signature, rotation et configuration Kubernetes/OIDC
 
 Inspectez le JWKS :
 

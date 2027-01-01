@@ -1,4 +1,4 @@
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 ## B.1 Durcissement d'un serveur Linux
 
@@ -60,7 +60,7 @@
 
 | Champ | Contenu attendu |
 |---|---|
-| **ID / titre** | `INC-2026-001` — « 504 intermittents sur api.exemple.local » ; titre factuel, sans conclusion hâtive. |
+| **ID / titre** | `INC-2026-001` : « 504 intermittents sur api.exemple.local » ; titre factuel, sans conclusion hâtive. |
 | **Sévérité / statut** | Critique/élevée/moyenne/faible ; ouvert, contenu, éradiqué, rétabli, clôturé. |
 | **Dates** | Début, détection, confinement, rétablissement, clôture (avec fuseau). |
 | **Périmètre** | Services, machines, réseaux, utilisateurs, données touchés ; ce qui n'est **pas** touché. |

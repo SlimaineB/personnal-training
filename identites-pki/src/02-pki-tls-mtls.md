@@ -1,4 +1,4 @@
-# Module 2 — PKI, X.509 et mTLS
+# Module 2 : PKI, X.509 et mTLS
 
 **Durée** : 4 h 30 avec TP · **Objectif** : maîtriser la chaîne de confiance, lire et vérifier un certificat sans magie, exploiter TLS 1.3 et mTLS, comprendre révocation et rotation, et construire une PKI de lab reproductible.
 **Prérequis** : module 1, ligne de commande Unix, notions de cryptographie asymétrique, OpenSSL 3.x installé.
@@ -83,7 +83,7 @@ Un certificat X.509 v3 contient un sujet, une clé publique, un émetteur, un nu
 **Taille et algorithme (repères 2026)** : RSA 2048 bits reste accepté pour la compatibilité, RSA 3072/4096 pour les racines et signatures longues ; ECDSA P-256 (environ 128 bits de sécurité), P-384 (environ 192 bits) ; Ed25519 pour les signatures modernes lorsque la chaîne d'outils le supporte. NIST SP 800-57 et les orientations de migration post-quantique déprécient RSA et ECC à horizon 2030-2035 pour les systèmes critiques : concevez l'agilité (inventaire des algorithmes, capacité à changer de CA et d'algorithme) dès maintenant.
 
 > **Erreur de débutant**
-> Générer un certificat avec `-x509` pour chaque service, sans CA intermédiaire, et le distribuer comme « certificat de confiance » à tous les clients. Vous créez des dizaines de racines impossibles à révoquer et à faire tourner. De plus, un certificat auto-signé avec `CN=localhost` et sans SAN sera rejeté par `curl`, Go, Java et les navigateurs modernes.
+> Générer un certificat avec `-x509` pour chaque service, sans CA intermédiaire, et le distribuer comme « certificat de confiance » à tous les clients. Vous créez des dizaines de racines impossibles à révoquer et à faire tourner. Un certificat auto-signé avec `CN=localhost` et sans SAN sera rejeté par `curl`, Go, Java et les navigateurs modernes.
 
 ## 2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve
 
@@ -217,13 +217,13 @@ openssl pkey -in server/server.key -pubout | sha256sum
 - Les deux empreintes `sha256sum` doivent être identiques : une clé ne correspondant pas au certificat est une erreur fréquente après un copier-coller de fichiers.
 - **Piège** : ne testez pas avec `-CAfile intermediate.crt` en production pour « faire passer » une chaîne cassée. Le client doit valider jusqu'à la racine ; l'erreur de chaîne est un défaut à corriger côté serveur.
 
-## 2.7 TP 1 — CA locale, certificats, mTLS et révocation
+## 2.7 TP 1 : CA locale, certificats, mTLS et révocation
 
 **Objectif** : construire une racine et une intermédiaire, émettre un certificat serveur et un certificat client avec SAN, vérifier chaîne/date/SAN, établir une session mTLS, refuser un client sans certificat ou révoqué, puis révoquer et vérifier.
 
 **Prérequis** : OpenSSL 3.x (`openssl version`), Bash, répertoire de lab dédié. Durée : 45 à 60 minutes. Aucun privilège root nécessaire.
 
-### Étape 1 — Préparer l'arborescence et la racine
+### Étape 1 : Préparer l'arborescence et la racine
 
 ```bash
 mkdir -p ~/lab-identites-pki/tp1/{root,intermediate/newcerts,server,client}
@@ -264,7 +264,7 @@ openssl x509 -in root/root.crt -noout -subject -dates -ext basicConstraints,keyU
 - La vérification attend `CA:TRUE, pathlen:1` et `Certificate Sign, CRL Sign`.
 - **Piège** : ne réutilisez jamais cette clé de lab en production ; une racine réelle doit être générée dans un HSM ou hors ligne avec cérémonie et sauvegardes chiffrées.
 
-### Étape 2 — Créer et signer l'intermédiaire
+### Étape 2 : Créer et signer l'intermédiaire
 
 `intermediate/intermediate.cnf` :
 
@@ -296,7 +296,7 @@ openssl verify -CAfile root/root.crt intermediate/intermediate.crt
 
 Le résultat attendu est `intermediate/intermediate.crt: OK`. L'intermédiaire a `pathlen:0` : il ne peut pas créer de sous-CA.
 
-### Étape 3 — Émettre le certificat serveur avec SAN
+### Étape 3 : Émettre le certificat serveur avec SAN
 
 `server/server.ext` :
 
@@ -327,7 +327,7 @@ openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt se
 - La vérification attend `server/server.crt: OK` ; la chaîne est feuille → intermédiaire → racine.
 - **Piège** : le CN `payments.lab.internal` ne dispense pas du SAN. Sans `subjectAltName`, la vérification de nom échoue.
 
-### Étape 4 — Émettre le certificat client via la base de la CA
+### Étape 4 : Émettre le certificat client via la base de la CA
 
 Pour pouvoir révoquer proprement, émettez le client avec `openssl ca` :
 
@@ -402,7 +402,7 @@ openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt cl
 - `-notext` produit un fichier PEM propre, sans texte explicatif, utilisable directement.
 - **Piège** : la base de données et la clé de l'intermédiaire sont sensibles ; en production, elles vivent dans un HSM ou un service d'émission, pas dans le répertoire d'un développeur.
 
-### Étape 5 — Vérifier chaîne, date, nom et usages (cas positifs et négatifs)
+### Étape 5 : Vérifier chaîne, date, nom et usages (cas positifs et négatifs)
 
 ```bash
 openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt \
@@ -418,7 +418,7 @@ openssl verify -attime $((END + 1)) -CAfile root/root.crt \
 
 Résultats attendus : `OK` pour les deux premiers, `Hostname mismatch` pour le nom erroné, `certificate has expired` pour la date simulée. `-attime` accepte un horodatage UNIX et permet de tester l'expiration sans changer l'horloge système.
 
-### Étape 6 — Session mTLS avec `s_server` et `s_client`
+### Étape 6 : Session mTLS avec `s_server` et `s_client`
 
 Terminal A :
 
@@ -446,7 +446,7 @@ echo | openssl s_client -connect 127.0.0.1:8443 -CAfile root/root.crt \
 - **Test négatif 1** : relancez `s_client` sans `-cert`/`-key`. Le handshake doit échouer côté serveur (`peer did not return a certificate` ou alerte).
 - **Test négatif 2** : générez un certificat client auto-signé par une autre CA (« rogue ») et présentez-le : le serveur doit refuser avec `certificate verify failed`.
 
-### Étape 7 — Révoquer le client et prouver le refus
+### Étape 7 : Révoquer le client et prouver le refus
 
 ```bash
 openssl ca -config intermediate/ca.cnf -revoke client/client.crt -batch

@@ -1,4 +1,4 @@
-# Module 9 — Performance réseau, tuning et exploitation
+# Module 9 : Performance réseau, tuning et exploitation
 
 > **Objectifs**
 >
@@ -43,11 +43,11 @@ Coût CPU : softirq, copies, checksum, offloads
 Mesure : baseline -> changer UNE variable -> delta compteurs + p50/p99 -> rollback
 ```
 
-> **En production / hedge fund** — On part toujours d'une baseline documentée (kernel, driver, firmware, CPU, gouverneur, IRQ, qdisc, buffers) puis on change une seule variable en mesurant débit, p99, pertes et CPU. Les réglages sont versionnés avec un plan de rollback ; les buffers ne sont pas « poussés au maximum » et les offloads critiques ne sont pas désactivés sans mesurer le coût CPU. Les tests loopback servent à la logique, pas à conclure sur la performance NIC.
+> **En production / hedge fund** : On part toujours d'une baseline documentée (kernel, driver, firmware, CPU, gouverneur, IRQ, qdisc, buffers) puis on change une seule variable en mesurant débit, p99, pertes et CPU. Les réglages sont versionnés avec un plan de rollback ; les buffers ne sont pas « poussés au maximum » et les offloads critiques ne sont pas désactivés sans mesurer le coût CPU. Les tests loopback servent à la logique, pas à conclure sur la performance NIC.
 >
-> **Erreur de débutant** — Copier une liste de `sysctl`, augmenter tous les buffers (bufferbloat), tester uniquement sur `lo`/`veth`, ou comparer des moyennes sur un seul essai. Désactiver un offload pour « voir les paquets » peut sature le CPU et créer la panne que l'on cherchait.
+> **Erreur de débutant** : Copier une liste de `sysctl`, augmenter tous les buffers (bufferbloat), tester uniquement sur `lo`/`veth`, ou comparer des moyennes sur un seul essai. Désactiver un offload pour « voir les paquets » peut sature le CPU et créer la panne que l'on cherchait.
 >
-> **À savoir expliquer** — Comment on identifie un goulot (CPU, IRQ, ring, fenêtre, qdisc, disque, application), pourquoi un buffer plus grand n'est pas toujours meilleur, ce que sont RSS/RPS/XPS et les offloads, et comment le BDP et le congestion control déterminent le débit. Expliquez aussi les limites d'un test loopback ou `veth`.
+> **À savoir expliquer** : Comment on identifie un goulot (CPU, IRQ, ring, fenêtre, qdisc, disque, application), pourquoi un buffer plus grand n'est pas toujours meilleur, ce que sont RSS/RPS/XPS et les offloads, et comment le BDP et le congestion control déterminent le débit. Expliquez aussi les limites d'un test loopback ou `veth`.
 
 La performance réseau se raisonne comme un **chemin** : application, socket, pile TCP/IP, qdisc, driver, NIC, PCIe, switch et réseau. Chaque étage a une capacité, une latence et des files. Un débit faible peut venir d'un CPU saturé, d'une seule file d'interruption, d'un offload mal réglé, d'un petit buffer, d'une fenêtre TCP trop petite, d'une perte ou d'une application qui traite lentement. Augmenter un paramètre sans identifier le goulot déplace souvent le problème.
 
@@ -164,7 +164,7 @@ Le coût CPU du handshake est loin d'être nul : un RSA-2048 signé coûte de l'
 
 Mesurez par phase plutôt que globalement : `curl -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer}'` sépare DNS, TCP, TLS et premier octet ; `ss -ti` donne `rtt`, `cwnd`, `bytes_acked` et parfois `delivery_rate`. Un `time_namelookup` élevé avec un cache vide ou un `ndots` important se corrige côté résolution (cache, `resolv.conf`, résolveur local) ; un `time_appconnect` élevé se diagnostique avec `openssl s_client -msg -state` (version, reprise, chaîne) et non en augmentant les buffers. Si IPv6 est mal routé, Happy Eyeballs attend souvent 250 ms avant de basculer en IPv4 : testez `curl -6` et `curl -4` séparément pour voir si la latence vient de là. Enfin, sur un load balancer, vérifiez que les tickets de session TLS sont partagés ou que la reprise n'est pas cassée par une rotation trop fréquente des clés : un taux de reprise nul peut expliquer une facture CPU et une latence inattendues.
 
-## 9.5 Atelier — Profil de performance et test de charge reproductible
+## 9.5 Atelier : Profil de performance et test de charge reproductible
 
 **Objectif** : comparer un débit et une latence avant/après un délai réseau et un réglage, avec des preuves.
 

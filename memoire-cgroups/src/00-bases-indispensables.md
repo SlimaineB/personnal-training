@@ -1,4 +1,4 @@
-# Préliminaires — Les bases indispensables de la mémoire Linux
+# Préliminaires : Les bases indispensables de la mémoire Linux
 
 > **Objectifs**
 >
@@ -149,7 +149,7 @@ La **table de pages** est la structure de données qui associe une adresse virtu
                                               la page (frame) de 4 Kio
 ```
 
-Chaque niveau est une **table de 512 entrées de 8 octets**, soit exactement 4 Kio — une page. Chaque entrée contient l'adresse physique de la table suivante (ou de la page finale au dernier niveau) et des bits de contrôle.
+Chaque niveau est une **table de 512 entrées de 8 octets**, soit exactement 4 Kio, une page. Chaque entrée contient l'adresse physique de la table suivante (ou de la page finale au dernier niveau) et des bits de contrôle.
 
 **Exemple de lecture d'une adresse, bit par bit.** Prenons l'adresse virtuelle `0x00007f3a2c001234` dans un espace 48 bits. Le processeur la découpe en cinq champs : les bits 47 à 39 donnent l'index dans la table PGD, 38 à 30 l'index dans la PUD, 29 à 21 celui dans la PMD, 20 à 12 celui dans la PTE, et les 12 derniers bits (0 à 11) l'offset dans la page. Les 12 bits d'offset suffisent parce que 2¹² = 4 096, soit une page de 4 Kio. Le parcours est alors mécanique :
 

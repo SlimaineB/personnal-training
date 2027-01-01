@@ -1,4 +1,4 @@
-# Module 7 — Architecture du chemin critique
+# Module 7 : Architecture du chemin critique
 
 > **Objectifs**
 >
@@ -11,7 +11,7 @@
 
 ## 7.0 Comprendre les concepts
 
-### En clair, avant les détails
+### Vue d'ensemble
 
 Concevoir un chemin critique, c'est tracer **un itinéraire** sur une carte : entre l'endroit où naît le signal et l'endroit où arrive votre ordre, chaque composant est un carrefour avec sa propre latence, ses files et ses pannes possibles. Un bon itinéraire n'est pas seulement le plus court ; il doit aussi rester praticable si un pont est fermé.
 
@@ -22,6 +22,8 @@ Concevoir un chemin critique, c'est tracer **un itinéraire** sur une carte : en
                           ▼                                  │
                         switch B (secours)                   └──► émission ordre
 ```
+
+![Architecture redondée : deux chemins distincts, un ring, un cœur isolé et un plan de management séparé](assets/08-architecture.svg)
 
 Trois idées à garder en tête :
 
@@ -70,11 +72,11 @@ capture/PTP <-- plan de management séparé (kernel, firewall, logs)
 chaque boîte = latence de séjour + file + point de panne + frontière de confiance
 ```
 
-> **En production / hedge fund** — Une architecture se juge sur son pire chemin et ses domaines de panne : deux alimentations, deux switches, deux NIC, deux chemins de temps, deux liens, mais surtout des chemins réellement indépendants. Le plan de management, les logs et les sauvegardes ne passent pas par le chemin critique. Les bascules sont testées à froid puis à chaud, avec un objectif de perte de session borné et une mesure du temps de convergence.
+> **En production / hedge fund** : Une architecture se juge sur son pire chemin et ses domaines de panne : deux alimentations, deux switches, deux NIC, deux chemins de temps, deux liens, mais surtout des chemins réellement indépendants. Le plan de management, les logs et les sauvegardes ne passent pas par le chemin critique. Les bascules sont testées à froid puis à chaud, avec un objectif de perte de session borné et une mesure du temps de convergence.
 >
-> **Erreur de débutant** — Additionner des redondances qui partagent le même switch, le même rack ou le même PTP, ou mettre un proxy/overlay « pour la sécurité » sur le chemin le plus sensible sans mesurer son coût. Un basculement non testé est une hypothèse, pas une garantie.
+> **Erreur de débutant** : Additionner des redondances qui partagent le même switch, le même rack ou le même PTP, ou mettre un proxy/overlay « pour la sécurité » sur le chemin le plus sensible sans mesurer son coût. Un basculement non testé est une hypothèse, pas une garantie.
 >
-> **À savoir expliquer** — Pourquoi le chemin le plus court n'est pas toujours le meilleur si la sécurité ou le contrôle exigent un saut, où placer chaque composant (switch, NIC, bypass, risk gateway), et comment VXLAN/BGP/multicast/bonding changent le MTU, la convergence, la perte et l'observabilité. Sachez aussi justifier colocation vs cloud et actif/passif vs actif/actif avec RTO/RPO et budget de latence.
+> **À savoir expliquer** : Pourquoi le chemin le plus court n'est pas toujours le meilleur si la sécurité ou le contrôle exigent un saut, où placer chaque composant (switch, NIC, bypass, risk gateway), et comment VXLAN/BGP/multicast/bonding changent le MTU, la convergence, la perte et l'observabilité. Sachez aussi justifier colocation vs cloud et actif/passif vs actif/actif avec RTO/RPO et budget de latence.
 
 Une architecture de trading à faible latence se conçoit **de bout en bout**, pas composant par composant. Le chemin critique relie l'exchange, le réseau, la NIC, le kernel/bypass, l'application, la risk gateway, l'ordre de sortie et l'accusé. Chaque ajout (firewall, proxy, load balancer, sidecar, encryption) ajoute des sauts, des files et des points de panne. La question n'est pas « quel est le composant le plus rapide ? » mais « quel est le chemin le plus court et le plus déterministe qui satisfait les exigences de sécurité et de contrôle ? ».
 
@@ -204,7 +206,7 @@ Un budget de latence se construit de haut en bas puis se vérifie de bas en haut
 
 Un budget n'est pas une prévision : c'est un **contrat de mesure**. Il faut préciser la charge, la taille des messages, la définition du p99, la fenêtre, le nombre d'échantillons et la précision des horloges. Sans cela, deux équipes peuvent mesurer le même flux et obtenir des chiffres incompatibles sans qu'aucune ne soit fautive. Lors d'un changement (nouveau pilote, nouvelle version, nouveau switch), comparez chaque étage au budget et pas seulement le total.
 
-## 7.2 Atelier — Auditer une conception
+## 7.2 Atelier : Auditer une conception
 
 **Objectif** : évaluer une description de plateforme et produire des constats priorisés.
 

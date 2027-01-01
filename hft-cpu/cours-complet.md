@@ -1,4 +1,4 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse à des **ingénieurs systèmes, quant developers, SRE et performance engineers de niveau senior** qui veulent comprendre et maîtriser le comportement d'un serveur de trading à très faible latence : du cycle CPU au paquet réseau, du cache L1 au TLB, du page fault à la politique d'ordonnancement.
 
@@ -9,7 +9,7 @@ Le fil rouge est **la latence de queue dans un système déterministe**. En HFT,
 
 **Durée** : environ 43 h de contenu structuré, TP inclus (5 jours intensifs), dont un préliminaire de 1 h 30 à 2 h pour les bases CPU, plus 1 h 30 d'examen. **Niveau** : avancé, avec un chapitre 0 de mise à niveau progressive. **Dernière mise à jour éditoriale** : décembre 2026.
 
-**Prérequis** : Linux en ligne de commande, notions de C/C++ (variables, pointeurs, compilation), idées générales sur le réseau et les processus. Aucune connaissance préalable de microarchitecture, de pagination, de NUMA ou de `perf` n'est supposée : le chapitre **0 — Préliminaires** introduit binaire/hexadécimal et unités, pipeline, caches, TLB, noyau/utilisateur, IRQ, NUMA et la lecture de `lscpu`, `numactl -H` et `perf stat`. Si vous êtes déjà à l'aise avec ces notions, parcourez le P.12 (auto-évaluation) pour vérifier vos acquis et passez directement au Module 1.
+**Prérequis** : Linux en ligne de commande, notions de C/C++ (variables, pointeurs, compilation), idées générales sur le réseau et les processus. Aucune connaissance préalable de microarchitecture, de pagination, de NUMA ou de `perf` n'est supposée : le chapitre **0 : Préliminaires** introduit binaire/hexadécimal et unités, pipeline, caches, TLB, noyau/utilisateur, IRQ, NUMA et la lecture de `lscpu`, `numactl -H` et `perf stat`. Si vous êtes déjà à l'aise avec ces notions, parcourez le P.12 (auto-évaluation) pour vérifier vos acquis et passez directement au Module 1.
 
 ## Comment utiliser ce support
 
@@ -23,17 +23,17 @@ Outils utilisés : `gcc`/`clang`/`g++`, `perf`, `cpupower`, `turbostat`, `numact
 
 | Module | Contenu | TP |
 |---|---|---|
-| **0 — Préliminaires : les bases CPU indispensables** | Binaire/hexadécimal et unités, cœurs/SMT/socket/CCD, registres et instructions, pipeline, exécution dans le désordre, branches, caches, pagination/TLB, noyau/utilisateur et IRQ, NUMA, lecture de `lscpu`/`numactl -H`/`perf stat` | — (manipulations guidées P.11) |
-| **1 — Latence, débit et déterminisme** | Tick-to-trade, percentiles, jitter, TSC, méthodologie de mesure | TP 1 : banc de mesure de latence et d'histogramme |
-| **2 — Microarchitecture et topologie** | Pipeline, exécution dans le désordre, prédiction de branches, SMT, topologie NUMA/LLC, mitigations | — |
-| **3 — Caches et localité** | Hiérarchie, cohérence, false sharing, alignement, structures, prefetch | TP 2 : cache, alignement, false sharing |
-| **4 — TLB et pagination** | Traduction d'adresses, TLB, page walks, huge pages, THP, shootdowns | TP 3 : TLB, 4 Ko vs 2 Mo vs 1 Go |
-| **5 — NUMA, allocation et politiques mémoire** | First-touch, `mbind`, `set_mempolicy`, huge pages par nœud, allocateurs, `mlock` | TP 4 : NUMA, first-touch et politiques |
-| **6 — Ordonnancement, isolation et IRQ** | EEVDF, temps réel, affinité, `isolcpus`, `nohz_full`, `rcu_nocbs`, IRQ, polling | TP 5 : isolation, bruit système et IRQ |
-| **7 — Fréquence, énergie, BIOS et politiques** | P-states, C-states, governors, turbo, fréquence uncore, SMT, BIOS, mitigations | — |
-| **8 — Cohérence, concurrence et communication** | Modèle mémoire, atomics, ring buffers, contention, false sharing, NIC/DMA | — |
-| **9 — Mesure, profilage et chasse aux latences** | `perf`, PMU, top-down, tracing, histogrammes, coordination, études de cas | — |
-| **10 — Concevoir un chemin critique HFT** | Architecture de bout en bout, kernel bypass, NIC, horloges, risque, validation | TP 6 : audit serveur et budget tick-to-trade |
+| **0 : Préliminaires : les bases CPU indispensables** | Binaire/hexadécimal et unités, cœurs/SMT/socket/CCD, registres et instructions, pipeline, exécution dans le désordre, branches, caches, pagination/TLB, noyau/utilisateur et IRQ, NUMA, lecture de `lscpu`/`numactl -H`/`perf stat` | : (manipulations guidées P.11) |
+| **1 : Latence, débit et déterminisme** | Tick-to-trade, percentiles, jitter, TSC, méthodologie de mesure | TP 1 : banc de mesure de latence et d'histogramme |
+| **2 : Microarchitecture et topologie** | Pipeline, exécution dans le désordre, prédiction de branches, SMT, topologie NUMA/LLC, mitigations | — |
+| **3 : Caches et localité** | Hiérarchie, cohérence, false sharing, alignement, structures, prefetch | TP 2 : cache, alignement, false sharing |
+| **4 : TLB et pagination** | Traduction d'adresses, TLB, page walks, huge pages, THP, shootdowns | TP 3 : TLB, 4 Ko vs 2 Mo vs 1 Go |
+| **5 : NUMA, allocation et politiques mémoire** | First-touch, `mbind`, `set_mempolicy`, huge pages par nœud, allocateurs, `mlock` | TP 4 : NUMA, first-touch et politiques |
+| **6 : Ordonnancement, isolation et IRQ** | EEVDF, temps réel, affinité, `isolcpus`, `nohz_full`, `rcu_nocbs`, IRQ, polling | TP 5 : isolation, bruit système et IRQ |
+| **7 : Fréquence, énergie, BIOS et politiques** | P-states, C-states, governors, turbo, fréquence uncore, SMT, BIOS, mitigations | — |
+| **8 : Cohérence, concurrence et communication** | Modèle mémoire, atomics, ring buffers, contention, false sharing, NIC/DMA | — |
+| **9 : Mesure, profilage et chasse aux latences** | `perf`, PMU, top-down, tracing, histogrammes, coordination, études de cas | — |
+| **10 : Concevoir un chemin critique HFT** | Architecture de bout en bout, kernel bypass, NIC, horloges, risque, validation | TP 6 : audit serveur et budget tick-to-trade |
 
 Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennent également un glossaire (A), des checklists et modèles de rapport (B), une bibliographie de sources primaires (C) et un formulaire d'ordres de grandeur et d'aide-mémoire (D).
 
@@ -66,7 +66,7 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 > - Les gains les plus rentables viennent rarement d'une micro-optimisation isolée : ils viennent de la suppression des pages faults, des migrations, des interruptions, des partages de cache et des blocages sur le chemin critique.
 > - Chaque réglage doit être accompagné de sa justification, de son coût (sécurité, énergie, complexité) et de sa mesure.
 
-# Préliminaires — Les bases CPU indispensables
+# Préliminaires : Les bases CPU indispensables
 
 Ce chapitre est une **passerelle pour débutants** vers le reste du cours. Le public visé connaît Linux et un peu de C/C++, mais les termes « cœur logique », « LLC », « TLB », « branche mal prédite », « nœud NUMA », « C-state » ou « IPC » ne sont pas supposés connus. Chaque terme est introduit avant d'être utilisé, avec une analogie, un schéma et un ordre de grandeur.
 
@@ -157,7 +157,7 @@ Socket 0 (puce physique)
 
 Le système d'exploitation voit ces threads matériels comme des **CPU logiques** numérotés 0, 1, 2, … Dans `lscpu`, `CPU(s)` compte les CPU logiques, pas les cœurs physiques. Un **thread logiciel** (par exemple un `std::thread` C++ ou une tâche POSIX) est un flux d'exécution créé par le programme ; l'ordonnanceur le place sur un CPU logique. Ne confondez pas « thread matériel » (ce que le CPU expose) et « thread logiciel » (ce que le programme crée).
 
-### SMT en pratique
+### SMT : mise en œuvre
 
 Deux threads SMT d'un même cœur partagent les unités d'exécution, les caches L1 et L2, le TLB et le prédicteur de branches, mais ont des **registres architecturaux distincts** (chacun a ses propres `rax`, `rsp`, `rip`, etc.). Le matériel alterne entre les deux flux pour combler les temps morts : quand le thread A attend une donnée, le thread B peut utiliser les unités.
 
@@ -652,9 +652,9 @@ Répondez oralement ou par écrit avant de passer au Module 1 :
 
 **Réponses synthétiques** : (1) 64 = 0x40, 4 096 = 0x1000, car un chiffre hexadécimal = 4 bits. (2) 900 / 3 GHz = 300 ns ; 900 / 2,4 GHz = 375 ns. (3) Ils partagent L1/L2, TLB et ports : contention et latence imprévisible ; placer sur des cœurs physiques distincts. (4) La latence est le temps d'une opération ; le débit est le nombre d'opérations par cycle. Une division a une latence et un coût de port élevés ; une addition est rapide. (5) Elles cassent la chaîne de dépendances et remplissent les ports d'exécution en parallèle. (6) Une branche imprévisible vide le pipeline (15-25 cycles) alors que le `cmov` fait un calcul constant ; si la condition est rarement vraie et bien prédite, la branche est moins coûteuse. (7) Deux variables différentes sur la même ligne de 64 octets écrites par deux cœurs ; aligner/espacer les variables chaudes sur des lignes distinctes. (8) Le TLB stocke des traductions de pages, pas des octets ; une page géante réduit le nombre d'entrées nécessaires. (9) Le first-touch alloue la page physique sur le nœud du CPU qui écrit le premier. (10) SMT actif ; support des pages de 1 Gio ; accès mémoire ayant manqué le nœud local ; proportion de branches mal prédites.
 
-Vous êtes prêt pour le **Module 1 — Latence, débit et déterminisme**, puis le Module 2 qui réutilise directement le pipeline, les branches, la topologie et les caches de ce préliminaire. Gardez ce chapitre ouvert comme glossaire de poche ; les annexes A (glossaire) et D (formulaire) complètent les définitions et les ordres de grandeur.
+Vous êtes prêt pour le **Module 1 : Latence, débit et déterminisme**, puis le Module 2 qui réutilise directement le pipeline, les branches, la topologie et les caches de ce préliminaire. Gardez ce chapitre ouvert comme glossaire de poche ; les annexes A (glossaire) et D (formulaire) complètent les définitions et les ordres de grandeur.
 
-# Module 1 — Latence, débit et déterminisme
+# Module 1 : Latence, débit et déterminisme
 
 > **Objectifs**
 >
@@ -688,10 +688,10 @@ Le mécanisme économique derrière cette course est simple à formaliser. Le ca
 
 La latence a donc deux composantes à optimiser séparément :
 
-1. **La latence centrale** (médiane, p50) : elle reflète le coût moyen du chemin critique — nombre d'instructions, accès mémoire, appels système, copies.
-2. **La queue de latence** (p99, p99.9, p99.99, max) et le **jitter** : ils reflètent les événements rares et non déterministes — interruption, page fault, migration de tâche, compaction mémoire, TLB shootdown, lock contention, changement de fréquence, contention de bande passante.
+1. **La latence centrale** (médiane, p50) : elle reflète le coût moyen du chemin critique, nombre d'instructions, accès mémoire, appels système, copies.
+2. **La queue de latence** (p99, p99.9, p99.99, max) et le **jitter** : ils reflètent les événements rares et non déterministes, interruption, page fault, migration de tâche, compaction mémoire, TLB shootdown, lock contention, changement de fréquence, contention de bande passante.
 
-> **Piège — optimiser la moyenne**
+> **Piège : optimiser la moyenne**
 > Un benchmark qui affiche « latence moyenne : 1,8 µs » ne dit rien sur la queue. Un système peut améliorer sa moyenne en supprimant du travail sur les cas fréquents tout en dégradant les pics (par exemple en déclenchant des réveils du noyau ou des allocations sur les cas rares). Publiez toujours une distribution, au minimum p50, p99, p99.9 et max, avec le nombre d'échantillons et la durée de la mesure.
 
 ## 1.2 La chaîne tick-to-trade
@@ -826,14 +826,14 @@ Une mesure isolée ne vaut rien. Une baseline doit documenter :
 
 Le warm-up n'est pas une formalité : au premier passage, le code et les données froides paient des défauts de page, des remplissages de TLB, des chargements de lignes dans L1/L2/L3 et l'entraînement des prédicteurs de branche. Sur un banc de 20 000 itérations, les premières centaines d'itérations peuvent être deux à dix fois plus lentes et contaminer le p99 si elles sont incluses. Le nombre d'itérations de chauffe doit couvrir au moins la taille des structures utilisées et laisser les préfetcheurs stabiliser leur état. Inversement, un warm-up trop long peut masquer une pathologie réelle (par exemple une allocation paresseuse qui ne se produit qu'au premier événement) : si le comportement en production inclut des démarrages à froid ou des reprises après incident, mesurez aussi ce cas séparément. L'alternance A/B/B/A répond à un autre biais : la fréquence et la température dérivent au cours d'une session, et un run A toujours en premier peut sembler plus rapide grâce à un turbo plus élevé ou des caches plus propres. Enfin, comparez toujours la dispersion entre runs à l'écart que vous cherchez à mesurer : un gain de 5 % sur un banc dont la variabilité inter-runs est de 10 % n'est pas démontré. Pour les microbenchmarks, publiez au minimum la médiane, le p99 et l'écart entre le meilleur et le pire run dans des conditions documentées ; pour les mesures de production, conservez les histogrammes bruts afin de pouvoir recalculer les percentiles et détecter une dérive de distribution.
 
-> **Piège — le banc qui mesure le banc**
+> **Piège : le banc qui mesure le banc**
 > Un benchmark qui alloue dynamiquement, écrit sur stdout, fait des appels système ou mesure avec une horloge coûteuse sur chaque événement mesure surtout le coût de son instrumentation. Vérifiez que la latence observée ne s'effondre pas quand vous retirez l'instrumentation, et que l'ordre de grandeur est cohérent avec le nombre d'instructions et les accès mémoire attendus.
 
-## 1.6 TP 1 — Banc de mesure de latence et d'histogramme
+## 1.6 TP 1 : Banc de mesure de latence et d'histogramme
 
 **Objectif** : écrire un petit banc qui mesure la latence d'une fonction et produit un histogramme en percentiles, sur un cœur épinglé.
 
-**Étape 1 — Préparer la machine.** Vérifiez la topologie et la fréquence.
+**Étape 1 : Préparer la machine.** Vérifiez la topologie et la fréquence.
 
 ```bash
 lscpu -e
@@ -844,7 +844,7 @@ taskset -pc $$
 
 Notez un cœur isolé (par exemple le CPU 4) que vous utiliserez pour le banc. Pour un premier TP, contentez-vous d'épingler le processus avec `taskset -c 4` ; l'isolation complète sera vue au Module 6.
 
-**Étape 2 — Écrire le banc.** Le programme suivant mesure une fonction de hachage ou une somme de tableau, collecte des milliers d'échantillons et imprime un histogramme logarithmique simple.
+**Étape 2 : Écrire le banc.** Le programme suivant mesure une fonction de hachage ou une somme de tableau, collecte des milliers d'échantillons et imprime un histogramme logarithmique simple.
 
 ```cpp
 #include <x86intrin.h>
@@ -897,9 +897,9 @@ taskset -c 4 ./bench
 
 **Résultat attendu** : des valeurs de l'ordre de quelques centaines à quelques milliers de cycles selon la taille du tableau, avec un p99 proche du p50 si rien ne perturbe le banc. Si vous observez des pics à 10 000-50 000 cycles, cherchez : fréquence variable, contention, IRQ sur le cœur, migration (vérifiez avec `taskset -pc`), défauts de cache du warmup, ou compilateur qui a supprimé/transformé le travail.
 
-**Étape 3 — Faire varier la charge.** Réduisez `data.size()` à 64 puis augmentez à 1 000 000 d'éléments. Que devient la latence ? Pourquoi ? (Indice : L1/L2/L3, TLB, DRAM.)
+**Étape 3 : Faire varier la charge.** Réduisez `data.size()` à 64 puis augmentez à 1 000 000 d'éléments. Que devient la latence ? Pourquoi ? (Indice : L1/L2/L3, TLB, DRAM.)
 
-**Étape 4 — Instrumenter sans mesurer.** Enregistrez la fréquence effective avec `turbostat --show Bzy_MHz` ou `perf stat -e cycles,ref-cycles` pendant le run. Refaites le run avec le gouvernor `performance` (si vous pouvez) et comparez les cycles, pas seulement les nanosecondes.
+**Étape 4 : Instrumenter sans mesurer.** Enregistrez la fréquence effective avec `turbostat --show Bzy_MHz` ou `perf stat -e cycles,ref-cycles` pendant le run. Refaites le run avec le gouvernor `performance` (si vous pouvez) et comparez les cycles, pas seulement les nanosecondes.
 
 **Critères de réussite** : vous savez convertir cycles TSC en ns, vous avez produit un histogramme, vous avez vérifié l'épinglage et la fréquence, et vous pouvez expliquer l'écart entre deux runs.
 
@@ -947,7 +947,7 @@ taskset -c 4 ./bench
 > - Le **budget tick-to-trade** se construit étage par étage ; chaque étage a un poste dominant et un levier.
 > - Le coût de l'instrumentation et le *coordinated omission* peuvent fausser complètement vos conclusions.
 
-# Module 2 — Microarchitecture et topologie
+# Module 2 : Microarchitecture et topologie
 
 > **Objectifs**
 >
@@ -1220,7 +1220,7 @@ Chaque ligne du tableau précédent correspond à un mécanisme précis. Voici c
 
 **Erreur fréquente** : croire que le BIOS est figé ou que le noyau contrôle tout. Un changement de microcode livré par une mise à jour de firmware peut modifier le coût des mitigations et la fréquence turbo sans que votre code change. **Lien HFT** : le BIOS fait partie de la baseline de performance et de sécurité ; il doit être documenté, testé et réaudité après mise à jour, comme n'importe quelle version logicielle (Module 7).
 
-## 2.6 Atelier pratique — mesurer IPC et dépendances
+## 2.6 Atelier pratique : mesurer IPC et dépendances
 
 Ce programme exécute une chaîne de calcul dépendante, sans accès mémoire significatif. Il sert à lire l'IPC, la fréquence relative et l'effet d'une dépendance de données avec `perf stat`.
 
@@ -1327,7 +1327,7 @@ L'atelier ne cherche pas à « battre un record » : il sert à **voir** l'effet
 > - Les **mitigations** et les réglages **BIOS/firmware** ont un coût mesurable et des implications de sécurité : documentez l'arbitrage.
 > - En VM, le contrôle est partiel : mesurez ce que l'hyperviseur laisse voir et comparez au bare metal.
 
-# Module 3 — Caches et localité
+# Module 3 : Caches et localité
 
 > **Objectifs**
 >
@@ -1569,7 +1569,7 @@ perf c2c report --stdio
 
 **Erreur fréquente** : lire `cache-misses: 10 %` et conclure « 10 % de latence en plus ». Un miss L2, L3 et DRAM n'ont pas le même coût ; un miss prédit et recouvert par du parallélisme mémoire ou par le préfetcheur coûte moins qu'un miss dépendant. **Lien HFT** : utilisez ces compteurs pour orienter une hypothèse (structure, taille de travail, partage, pagination), puis validez avec la distribution de latence par événement.
 
-## 3.5 TP 2 — Cache, alignement et false sharing
+## 3.5 TP 2 : Cache, alignement et false sharing
 
 **Objectif** : mesurer l'effet du false sharing et le corriger, puis nettoyer un microbenchmark contaminé par le compilateur.
 
@@ -1577,13 +1577,13 @@ perf c2c report --stdio
 
 | Étape | Ce que vous cherchez à prouver | Ce qu'il faut mesurer |
 |---|---|---|
-| 1 — benchmark naïf | deux variables sur la même ligne écrites par deux cœurs se disputent la ligne | temps total, dispersion entre runs, `HITM` dans `perf c2c` |
-| 1 — version alignée | le padding supprime le ping-pong et stabilise la latence | même temps total, même nombre d'incréments, mêmes CPU |
-| 2 — anti-optimisation | le compilateur ne supprime pas le travail mesuré et le résultat est utilisé | temps de la version vide/optimisée, assemblage `objdump -d` |
-| 3 — tailles de travail | les paliers de latence correspondent aux capacités L1/L2/L3 | latence par accès et compteurs L1/LLC pour 64, 4 096, 65 536, 4 000 000 d'éléments |
-| 4 — accès aléatoire | le préfetcheur matériel ne suit pas un parcours aléatoire dépendant | cycles par accès et LLC misses avec/sans prefetch logiciel |
+| 1, benchmark naïf | deux variables sur la même ligne écrites par deux cœurs se disputent la ligne | temps total, dispersion entre runs, `HITM` dans `perf c2c` |
+| 1, version alignée | le padding supprime le ping-pong et stabilise la latence | même temps total, même nombre d'incréments, mêmes CPU |
+| 2, anti-optimisation | le compilateur ne supprime pas le travail mesuré et le résultat est utilisé | temps de la version vide/optimisée, assemblage `objdump -d` |
+| 3, tailles de travail | les paliers de latence correspondent aux capacités L1/L2/L3 | latence par accès et compteurs L1/LLC pour 64, 4 096, 65 536, 4 000 000 d'éléments |
+| 4, accès aléatoire | le préfetcheur matériel ne suit pas un parcours aléatoire dépendant | cycles par accès et LLC misses avec/sans prefetch logiciel |
 
-**Étape 1 — Le benchmark naïf.** Deux threads incrémentent chacun un compteur situé dans la même ligne, sur deux cœurs physiques distincts (vérifiez `thread_siblings_list` ; par exemple CPU 4 et CPU 6 si 4 et 5 sont frères). Mesurez le temps total pour $10^7$ incrémentations par thread.
+**Étape 1 : Le benchmark naïf.** Deux threads incrémentent chacun un compteur situé dans la même ligne, sur deux cœurs physiques distincts (vérifiez `thread_siblings_list` ; par exemple CPU 4 et CPU 6 si 4 et 5 sont frères). Mesurez le temps total pour $10^7$ incrémentations par thread.
 
 ```cpp
 #include <atomic>
@@ -1661,11 +1661,11 @@ g++ -O2 -std=c++20 -pthread -o /tmp/false_sharing_fixed /tmp/false_sharing_fixed
 taskset -c 4,6 /tmp/false_sharing_fixed
 ```
 
-**Étape 2 — Ne vous faites pas piéger par le compilateur.** Dans un benchmark de lecture, le compilateur peut supprimer une boucle dont le résultat n'est pas utilisé. Ajoutez un résultat imprimé ou un `asm volatile("" : : "r"(x) : "memory")` après la boucle, et vérifiez l'assembleur (`objdump -d` ou `perf annotate`) pour confirmer que le travail est réellement exécuté.
+**Étape 2 : Ne vous faites pas piéger par le compilateur.** Dans un benchmark de lecture, le compilateur peut supprimer une boucle dont le résultat n'est pas utilisé. Ajoutez un résultat imprimé ou un `asm volatile("" : : "r"(x) : "memory")` après la boucle, et vérifiez l'assembleur (`objdump -d` ou `perf annotate`) pour confirmer que le travail est réellement exécuté.
 
-**Étape 3 — Localité.** Faites tourner le TP 1 avec un tableau de 64, 4 096, 65 536 et 4 000 000 d'éléments ; notez les latences par accès et les compteurs L1/LLC. Expliquez les paliers en fonction des tailles de L1, L2 et L3 de votre machine (`lscpu -C`).
+**Étape 3 : Localité.** Faites tourner le TP 1 avec un tableau de 64, 4 096, 65 536 et 4 000 000 d'éléments ; notez les latences par accès et les compteurs L1/LLC. Expliquez les paliers en fonction des tailles de L1, L2 et L3 de votre machine (`lscpu -C`).
 
-**Étape 4 — Accès aléatoire.** Comparez un parcours séquentiel et un parcours aléatoire d'un tableau de 64 Mo (indices mélangés à l'avance). Mesurez les LLC misses et la latence par accès. Que se passe-t-il si vous ajoutez un `__builtin_prefetch` sur l'indice suivant du parcours aléatoire ? Pourquoi le prefetch matériel ne suffit-il pas ?
+**Étape 4 : Accès aléatoire.** Comparez un parcours séquentiel et un parcours aléatoire d'un tableau de 64 Mo (indices mélangés à l'avance). Mesurez les LLC misses et la latence par accès. Que se passe-t-il si vous ajoutez un `__builtin_prefetch` sur l'indice suivant du parcours aléatoire ? Pourquoi le prefetch matériel ne suffit-il pas ?
 
 **Critères de réussite** : vous avez reproduit le false sharing, l'avez corrigé, constaté l'effet avec `perf`, et savez expliquer les paliers de cache et l'échec du prefetch matériel sur un parcours aléatoire.
 
@@ -1743,7 +1743,7 @@ taskset -c 4,6 /tmp/false_sharing_fixed
 > - Le **false sharing** se détecte avec `perf c2c` et se corrige par le padding/alignement ou par le découpage par cœur.
 > - Prefetch et stores non temporels sont des outils **spécifiques**, à mesurer ; ils ne remplacent pas une bonne structure de données.
 
-# Module 4 — TLB, pagination et huge pages
+# Module 4 : TLB, pagination et huge pages
 
 > **Objectifs**
 >
@@ -1966,7 +1966,7 @@ perf list | grep -i -E 'tlb|walk|page' | head -40
 
 Pour un test contrôlé, mesurez la latence d'un **parcours de pointeurs** sur des régions de taille croissante (par exemple 8 Mo, 64 Mo, 1 Go) en 4 Ko, 2 Mo THP et 2 Mo hugetlbfs/1 Go. Le nombre d'accès aléatoires se traduit directement en comparaison TLB/cache.
 
-## 4.6 TP 3 — TLB : 4 Ko, 2 Mo et 1 Go
+## 4.6 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go
 
 **Objectif** : mesurer l'effet des pages géantes sur un parcours aléatoire en mémoire, puis vérifier la répartition NUMA.
 
@@ -1980,7 +1980,7 @@ grep -o -E 'pdpe1gb|pse|pcid' /proc/cpuinfo | sort -u
 cat /proc/meminfo | grep -i huge
 ```
 
-**Étape 1 — Parcours aléatoire.** Écrivez un programme qui alloue un tableau de $N$ entrées de 64 octets (pour que chaque accès touche une ligne distincte), crée une permutation aléatoire (cycle de permutation), puis effectue $K$ accès suivis dans cet ordre. Mesurez les cycles par accès avec `rdtscp`. Testez $N$ correspondant à environ 8 Mo, 64 Mo et 512 Mo.
+**Étape 1 : Parcours aléatoire.** Écrivez un programme qui alloue un tableau de $N$ entrées de 64 octets (pour que chaque accès touche une ligne distincte), crée une permutation aléatoire (cycle de permutation), puis effectue $K$ accès suivis dans cet ordre. Mesurez les cycles par accès avec `rdtscp`. Testez $N$ correspondant à environ 8 Mo, 64 Mo et 512 Mo.
 
 ```cpp
 // Extrait : construction d'un cycle de permutation sur un buffer d'entrées de 64 octets
@@ -1993,9 +1993,9 @@ for (size_t i = 0; i < n; ++i) mem[order[i]].next = order[(i + 1) % n];
 // Boucle de mesure : suivre next pendant K itérations, empêcher l'optimisation
 ```
 
-**Étape 2 — 4 Ko vs THP.** Ajoutez `madvise(ptr, size, MADV_HUGEPAGE)` (et vérifiez que THP est en `madvise` ou `always`), puis comparez les cycles par accès et les compteurs `dTLB-load-misses`. Vérifiez dans `/proc/<pid>/smaps_rollup` la part d'`AnonHugePages`.
+**Étape 2 : 4 Ko vs THP.** Ajoutez `madvise(ptr, size, MADV_HUGEPAGE)` (et vérifiez que THP est en `madvise` ou `always`), puis comparez les cycles par accès et les compteurs `dTLB-load-misses`. Vérifiez dans `/proc/<pid>/smaps_rollup` la part d'`AnonHugePages`.
 
-**Étape 3 — Hugetlbfs explicite.** Réservez des pages 2 Mo :
+**Étape 3 : Hugetlbfs explicite.** Réservez des pages 2 Mo :
 
 ```bash
   # machine de test uniquement ; dimensionnez selon vos besoins
@@ -2007,7 +2007,7 @@ grep -i huge /proc/meminfo
 
 Adaptez le programme pour mapper avec `mmap(nullptr, size, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_HUGETLB|MAP_HUGE_2MB, -1, 0)`, puis `MAP_POPULATE` ou un toucher explicite avant la mesure. Vérifiez `HugetlbPages` dans `smaps_rollup` et comparez les cycles par accès.
 
-**Étape 4 — NUMA.** Si la machine a plusieurs nœuds, lancez le programme avec `numactl --membind=0 --cpunodebind=0`, puis avec `--membind=1 --cpunodebind=0` (accès distant). Comparez latence et `numastat`. Regardez les pages géantes par nœud :
+**Étape 4 : NUMA.** Si la machine a plusieurs nœuds, lancez le programme avec `numactl --membind=0 --cpunodebind=0`, puis avec `--membind=1 --cpunodebind=0` (accès distant). Comparez latence et `numastat`. Regardez les pages géantes par nœud :
 
 ```bash
 numactl -H
@@ -2170,7 +2170,7 @@ Sur une machine où THP est disponible, `thp` réduit généralement les `dTLB-l
 > - **Pré-réservez, pré-touchez, mlockez** ; évitez les changements de mapping et les cycles allocation/libération sur le hot path.
 > - **Mesurez** avec `perf` et `smaps_rollup` : le nom des compteurs et les tailles de TLB varient selon le CPU.
 
-# Module 5 — NUMA, allocation et politiques mémoire
+# Module 5 : NUMA, allocation et politiques mémoire
 
 > **Objectifs**
 >
@@ -2265,7 +2265,7 @@ Bonnes pratiques :
 3. **Vérifier** avec `numastat -p <pid>`, `/proc/<pid>/numa_maps`, `move_pages` ou `numastat -m`.
 4. **Éviter les allocations paresseuses sur le hot path** : un premier accès à une page non touchée provoque un défaut de page (Module 4), voire une compaction ou une migration.
 
-**Exemple chiffré du piège du first-touch.** Un buffer de 256 MiB représente `256 × 1024 / 4 = 65 536` pages de 4 Kio. Le thread principal, épinglé sur le nœud 0, alloue et remplit le buffer : les 65 536 pages sont allouées sur le nœud 0. On crée ensuite un thread de travail sur le nœud 1 qui parcourt une table de 1 000 entrées pointant aléatoirement dans ce buffer. Si chaque accès rate les caches et vise une page sur le nœud 0, chaque accès paie environ 160 ns au lieu de 90 ns, soit **70 µs de plus** pour 1 000 accès dépendants — un coût qui peut dépasser tout le budget de latence d'une décision. La correction ne consiste pas à migrer les pages après coup avec `move_pages` (coûteux), mais à faire allouer et toucher chaque buffer par le thread qui l'utilisera, ou à appliquer une politique `MPOL_BIND` avant le premier toucher. Après correction, `numastat -p <pid>` doit montrer les pages du thread 1 sur le nœud 1 et les compteurs `Numa_Miss` proches de zéro pour son flux local. Autre subtilité : deux threads partageant le même buffer mais sur des nœuds différents ne peuvent pas tous les deux être locaux ; il faut alors **dupliquer** le buffer par nœud (chacun avec sa copie alimentée localement) ou déplacer le thread sur le nœud des données, pas espérer qu'une seule copie soit locale pour tous.
+**Exemple chiffré du piège du first-touch.** Un buffer de 256 MiB représente `256 × 1024 / 4 = 65 536` pages de 4 Kio. Le thread principal, épinglé sur le nœud 0, alloue et remplit le buffer : les 65 536 pages sont allouées sur le nœud 0. On crée ensuite un thread de travail sur le nœud 1 qui parcourt une table de 1 000 entrées pointant aléatoirement dans ce buffer. Si chaque accès rate les caches et vise une page sur le nœud 0, chaque accès paie environ 160 ns au lieu de 90 ns, soit **70 µs de plus** pour 1 000 accès dépendants, un coût qui peut dépasser tout le budget de latence d'une décision. La correction ne consiste pas à migrer les pages après coup avec `move_pages` (coûteux), mais à faire allouer et toucher chaque buffer par le thread qui l'utilisera, ou à appliquer une politique `MPOL_BIND` avant le premier toucher. Après correction, `numastat -p <pid>` doit montrer les pages du thread 1 sur le nœud 1 et les compteurs `Numa_Miss` proches de zéro pour son flux local. Autre subtilité : deux threads partageant le même buffer mais sur des nœuds différents ne peuvent pas tous les deux être locaux ; il faut alors **dupliquer** le buffer par nœud (chacun avec sa copie alimentée localement) ou déplacer le thread sur le nœud des données, pas espérer qu'une seule copie soit locale pour tous.
 
 **Erreur fréquente** : croire que `malloc` ou `mmap` « appartient » au nœud où l'appel a été fait, ou que `mlock` fixe le placement. C'est le **premier accès** qui décide, et `mlock` ne fait que retenir la page là où elle est déjà. Autre erreur : lancer un benchmark avec `numactl --membind=0` puis conclure sur le NUMA en oubliant que le benchmark a modifié le placement qu'il prétend mesurer. **Lien HFT** : le placement se décide à l'initialisation, se vérifie avec `numastat`/`numa_maps`, et se fige avant la phase de trading ; sur le hot path, aucune migration ni défaut de page ne doit avoir lieu.
 
@@ -2358,7 +2358,7 @@ mlockall(MCL_CURRENT | MCL_FUTURE);
 // ou mlock(ptr, len) après pré-touch
 ```
 
-Vérifiez `ulimit -l` (`RLIMIT_MEMLOCK`) et, avec systemd, `LimitMEMLOCK=infinity`. Attention : `mlockall(MCL_FUTURE)` peut faire échouer les allocations futures si la limite est dépassée ; dimensionnez la mémoire et surveillez. `mlock` ne garantit pas le placement NUMA ; il empêche l'expulsion et le swap. `mlock2` avec `MLOCK_ONFAULT` verrouille paresseusement, ce qui évite un blocage d'initialisation mais laisse des défauts de page au premier accès — souvent inacceptable sur le hot path.
+Vérifiez `ulimit -l` (`RLIMIT_MEMLOCK`) et, avec systemd, `LimitMEMLOCK=infinity`. Attention : `mlockall(MCL_FUTURE)` peut faire échouer les allocations futures si la limite est dépassée ; dimensionnez la mémoire et surveillez. `mlock` ne garantit pas le placement NUMA ; il empêche l'expulsion et le swap. `mlock2` avec `MLOCK_ONFAULT` verrouille paresseusement, ce qui évite un blocage d'initialisation mais laisse des défauts de page au premier accès, souvent inacceptable sur le hot path.
 
 **Swap et overcommit** : pour un serveur HFT, désactivez le swap ou réduisez-le au minimum (`swapoff -a`, `vm.swappiness` faible) et dimensionnez la mémoire avec une marge. `vm.overcommit_memory=1` peut masquer une sursouscription ; `=2` (mode strict) peut faire échouer des allocations volumineuses. Le choix dépend de votre plateforme ; documentez-le et surveillez `CommitLimit`/`Committed_AS`. Les pages `mlock`ées comptent dans le verrouillage et ne doivent pas être laissées sans limite.
 
@@ -2375,7 +2375,7 @@ Le page cache est une copie des blocs de fichiers en mémoire gérée par le noy
 
 Pour des fichiers critiques (paramètres, carnets de référence, tables), préchargez, tactilez et `mlock`ez pendant l'initialisation. Évitez d'`mmap`er de gros fichiers de log dans le hot path ; le page cache peut être évincé. `O_DIRECT` évite le page cache mais impose des I/O synchrones et des alignements ; rarement utile pour la latence CPU, utile pour certains accès stockage. Les journaux et logs doivent être écrits hors du chemin critique, sur un cœur et un appareil dédiés, avec des buffers pré-alloués.
 
-## 5.6 TP 4 — NUMA, first-touch et politiques mémoire
+## 5.6 TP 4 : NUMA, first-touch et politiques mémoire
 
 **Objectif** : reproduire un problème de first-touch, le corriger avec une politique mémoire, et mesurer l'effet des accès distants.
 
@@ -2383,14 +2383,14 @@ Pour des fichiers critiques (paramètres, carnets de référence, tables), préc
 
 **But des étapes.** L'étape 1 établit la carte réelle (nœuds, CPU, distances) sans laquelle on ne peut pas interpréter les mesures. L'étape 2 force un first-touch distant avec `--membind=1` depuis un CPU du nœud 0 et vérifie le placement dans `numastat -p`/`numa_maps`. L'étape 3 corrige par un first-touch local (`--membind=0`) : le thread alloue et initialise sur son propre nœud, puis l'on compare les deux scénarios à charge identique. L'étape 4 remplace le choix de `numactl` par une politique explicite (`mbind`/`MPOL_BIND`), y compris le cas volontairement défavorable d'un thread sur le nœud 1 lisant un buffer lié au nœud 0, et observe les échecs quand la politique est impossible. L'étape 5 combine pages géantes et NUMA pour vérifier que la taille de page ne corrige pas un mauvais placement, et que `numa_balancing` ajoute ou non de la variabilité.
 
-**Étape 1 — Topologie.** Relevez les nœuds, les distances et les CPU.
+**Étape 1 : Topologie.** Relevez les nœuds, les distances et les CPU.
 
 ```bash
 numactl -H
 lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
 ```
 
-**Étape 2 — First-touch distant.** Enregistrez d'abord le programme `/tmp/numa_touch.c` fourni à la section « Programme complet », compilez-le, puis forcez son allocation et son pré-touch sur le nœud 1 depuis un CPU du nœud 0. Chaque défaut de page passe alors par le chemin inter-sockets, ce qui dégrade le débit de pré-touch. Pour observer le placement pendant que le processus vit, passez l'argument de délai `30` (secondes) et lancez-le en arrière-plan.
+**Étape 2 : First-touch distant.** Enregistrez d'abord le programme `/tmp/numa_touch.c` fourni à la section « Programme complet », compilez-le, puis forcez son allocation et son pré-touch sur le nœud 1 depuis un CPU du nœud 0. Chaque défaut de page passe alors par le chemin inter-sockets, ce qui dégrade le débit de pré-touch. Pour observer le placement pendant que le processus vit, passez l'argument de délai `30` (secondes) et lancez-le en arrière-plan.
 
 ```bash
 gcc -O2 -Wall -Wextra -o /tmp/numa_touch /tmp/numa_touch.c
@@ -2403,7 +2403,7 @@ perf stat -e cycles,instructions,page-faults,minor-faults \
 wait "$PID"
 ```
 
-**Étape 3 — Correction par first-touch local.** Relancez le même programme avec `--membind=0` (ou, si le nœud 1 a des CPU, `--cpunodebind=1 --membind=1`). Les pages sont allouées et touchées sur le nœud du CPU qui les utilise. Comparez le débit, les défauts de page et le placement affiché par `numastat -p` et `numa_maps` : `N0=65536 N1=0` pour 256 MiB sur le nœud 0.
+**Étape 3 : Correction par first-touch local.** Relancez le même programme avec `--membind=0` (ou, si le nœud 1 a des CPU, `--cpunodebind=1 --membind=1`). Les pages sont allouées et touchées sur le nœud du CPU qui les utilise. Comparez le débit, les défauts de page et le placement affiché par `numastat -p` et `numa_maps` : `N0=65536 N1=0` pour 256 MiB sur le nœud 0.
 
 ```bash
 numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256 30 &
@@ -2412,9 +2412,9 @@ numastat -p "$PID"
 wait "$PID"
 ```
 
-**Étape 4 — Politique explicite.** Écrivez une variante du programme avec `mbind(ptr, len, MPOL_BIND, mask_n0, ...)` avant le toucher, et une variante `MPOL_BIND` sur le nœud 0 alors que le thread tourne sur le nœud 1 (accès distant forcé). Mesurez les deux. Que se passe-t-il si `MPOL_BIND` pointe vers un nœud sans mémoire disponible ou avec `MPOL_MF_STRICT` ?
+**Étape 4 : Politique explicite.** Écrivez une variante du programme avec `mbind(ptr, len, MPOL_BIND, mask_n0, ...)` avant le toucher, et une variante `MPOL_BIND` sur le nœud 0 alors que le thread tourne sur le nœud 1 (accès distant forcé). Mesurez les deux. Que se passe-t-il si `MPOL_BIND` pointe vers un nœud sans mémoire disponible ou avec `MPOL_MF_STRICT` ?
 
-**Étape 5 — Huge pages et NUMA.** Réservez des pages 2 Mo sur chaque nœud (`/sys/devices/system/node/node*/hugepages/hugepages-2048kB/nr_hugepages`), mappez sur le nœud local et mesurez. Vérifiez `numastat -m` et `smaps_rollup`. Testez `numa_balancing` activé/désactivé si votre machine le permet (redémarrage ou sysctl), et observez les compteurs `numa_*` dans `/proc/vmstat`.
+**Étape 5 : Huge pages et NUMA.** Réservez des pages 2 Mo sur chaque nœud (`/sys/devices/system/node/node*/hugepages/hugepages-2048kB/nr_hugepages`), mappez sur le nœud local et mesurez. Vérifiez `numastat -m` et `smaps_rollup`. Testez `numa_balancing` activé/désactivé si votre machine le permet (redémarrage ou sysctl), et observez les compteurs `numa_*` dans `/proc/vmstat`.
 
 **Résultat attendu** : un accès distant est plus lent et moins prévisible ; le first-touch local ou un `mbind` bien placé rétablit la latence ; les politiques strictes peuvent échouer si le nœud cible est plein, ce qui est préférable à une allocation silencieuse sur le mauvais nœud dans un système HFT.
 
@@ -2543,7 +2543,7 @@ Adaptez les nœuds à votre topologie. Le placement distant alloue et touche les
 > - **Pré-allouez, pré-touchez, mlockez, pool par cœur** ; pas d'allocation dynamique dans le hot path.
 > - **Désactivez `numa_balancing`** pour la latence et vérifiez le placement avec `numastat`/`numa_maps`.
 
-# Module 6 — Ordonnancement, isolation et interruptions
+# Module 6 : Ordonnancement, isolation et interruptions
 
 > **Objectifs**
 >
@@ -2761,15 +2761,15 @@ Indicateurs système :
 - `/proc/pressure/cpu`, `/proc/pressure/memory` (PSI) : pression globale.
 - `dmesg | grep -i -E 'mce|thermal|throttl|nmi'` : événements matériels.
 
-## 6.6 TP 5 — Isoler un cœur et mesurer le bruit
+## 6.6 TP 5 : Isoler un cœur et mesurer le bruit
 
 **Objectif** : configurer un cœur isolé (dans une VM ou sur une machine de test), épingler un thread temps réel et mesurer la latence résiduelle avec `cyclictest`, puis identifier les sources de bruit.
 
-**Attention** : sur une VM ou un serveur partagé, l'isolation est limitée par l'hyperviseur ; les résultats ne sont pas ceux d'une machine dédiée. Sur une machine physique, les modifications GRUB nécessitent un redémarrage — faites-le sur un système de test, pas sur votre poste de travail principal sans sauvegarde de la configuration.
+**Attention** : sur une VM ou un serveur partagé, l'isolation est limitée par l'hyperviseur ; les résultats ne sont pas ceux d'une machine dédiée. Sur une machine physique, les modifications GRUB nécessitent un redémarrage, faites-le sur un système de test, pas sur votre poste de travail principal sans sauvegarde de la configuration.
 
 **But des étapes.** L'étape 1 établit la **baseline sans isolation** : relevez la distribution complète (pas seulement max) et les sources actives (IRQ, kthreads, governor, C-states). Sans cette référence, impossible de savoir ce que l'isolation a changé. L'étape 2 configure l'isolation et vérifie que les paramètres sont réellement actifs après redémarrage ; une option mal orthographiée ou non régénérée donne l'illusion d'une isolation inexistante. L'étape 3 répète exactement la même mesure sur le cœur isolé et compare à la baseline. L'étape 4 corrèle les pics restants avec `trace-cmd` pour identifier l'événement (IRQ, timer, kthread, migration) plutôt que de deviner. L'étape 5 compare thread réveillé et busy-poll : mesurez la latence **et** la consommation CPU, car le polling n'est pas gratuit.
 
-**Étape 1 — État initial.** Sans isolation, lancez :
+**Étape 1 : État initial.** Sans isolation, lancez :
 
 ```bash
 sudo cyclictest -t 1 -p 80 -a 4 -i 1000 -m -n -D 30
@@ -2777,7 +2777,7 @@ sudo cyclictest -t 1 -p 80 -a 4 -i 1000 -m -n -D 30
 
 Notez min/avg/max et le nombre de pics > 100 µs. Relevez `cat /proc/cmdline`, le governor, C-states, `irqbalance`.
 
-**Étape 2 — Isolation.** Ajoutez à la ligne de commande du noyau (exemple avec cœurs 2-7 isolés, à adapter) :
+**Étape 2 : Isolation.** Ajoutez à la ligne de commande du noyau (exemple avec cœurs 2-7 isolés, à adapter) :
 
 ```text
 isolcpus=2-7 nohz_full=2-7 rcu_nocbs=2-7 irqaffinity=0-1 processor.max_cstate=1 intel_idle.max_cstate=1
@@ -2792,9 +2792,9 @@ cat /sys/devices/system/cpu/nohz_full
 cat /proc/interrupts
 ```
 
-**Étape 3 — Mesure.** Relancez `cyclictest` sur un cœur isolé (par exemple CPU 4) avec `SCHED_FIFO`, mlock et un thread. Relevez les distributions. Regardez si des IRQ ou des kthreads apparaissent encore sur le cœur : `ps -eo pid,psr,cls,rtprio,comm | awk '$2==4'`, `cat /proc/interrupts` filtré sur CPU 4.
+**Étape 3 : Mesure.** Relancez `cyclictest` sur un cœur isolé (par exemple CPU 4) avec `SCHED_FIFO`, mlock et un thread. Relevez les distributions. Regardez si des IRQ ou des kthreads apparaissent encore sur le cœur : `ps -eo pid,psr,cls,rtprio,comm | awk '$2==4'`, `cat /proc/interrupts` filtré sur CPU 4.
 
-**Étape 4 — Identifier un pic.** Si un pic important apparaît, utilisez `trace-cmd` ou `perf sched` pour voir l'événement :
+**Étape 4 : Identifier un pic.** Si un pic important apparaît, utilisez `trace-cmd` ou `perf sched` pour voir l'événement :
 
 ```bash
 sudo trace-cmd record -e sched_switch -e sched_wakeup -e irq_handler_entry \
@@ -2802,7 +2802,7 @@ sudo trace-cmd record -e sched_switch -e sched_wakeup -e irq_handler_entry \
 sudo trace-cmd report | grep -B5 -A5 'IRQ'
 ```
 
-**Étape 5 — Comparaison.** Comparez trois scénarios : (a) sans isolation, (b) isolation sans polling (thread réveillé), (c) busy-poll sur cœur isolé (boucle qui lit un compteur/TSC). Expliquez les différences de min/avg/max et de consommation CPU.
+**Étape 5 : Comparaison.** Comparez trois scénarios : (a) sans isolation, (b) isolation sans polling (thread réveillé), (c) busy-poll sur cœur isolé (boucle qui lit un compteur/TSC). Expliquez les différences de min/avg/max et de consommation CPU.
 
 **Critères de réussite** : vous avez réduit la latence maximale et le nombre de pics, identifié au moins une source de bruit (IRQ, kthread, timer, migration, hyperviseur), et savez expliquer pourquoi un busy-poll améliore la régularité au prix du CPU.
 
@@ -2933,7 +2933,7 @@ Comparez les trois scénarios du TP : sans isolation, avec cœur isolé, puis en
 > - **`nohz_full` + `rcu_nocbs` + `irqaffinity`** forment un ensemble cohérent ; ne croyez pas qu'un seul paramètre suffise.
 > - **Mesurez le bruit résiduel** avec `cyclictest` et `ftrace` : l'isolation n'est jamais parfaite, surtout en VM.
 
-# Module 7 — Fréquence, énergie, BIOS et politiques CPU
+# Module 7 : Fréquence, énergie, BIOS et politiques CPU
 
 > **Objectifs**
 >
@@ -3263,7 +3263,7 @@ Dans un autre terminal, lancez `turbostat --quiet --interval 1 --show Core,CPU,A
 > - **BIOS/UEFI** fait partie de la configuration de performance et de sécurité : versionnez, mesurez, documentez.
 > - **Gardez les mitigations** sauf décision de sécurité explicite et validée ; réduisez plutôt les transitions.
 
-# Module 8 — Cohérence, concurrence et communication inter-cœurs
+# Module 8 : Cohérence, concurrence et communication inter-cœurs
 
 > **Objectifs**
 >
@@ -3374,7 +3374,7 @@ Derrière ces choix, le coût matériel d'une opération atomique dépend du nom
 
 **Principe de conception** : **un écrivain par donnée**. Si un seul thread modifie une structure, il n'y a pas de contention sur cette structure ; les autres la lisent par des messages ou des snapshots. Les compteurs par cœur (shardés) puis agrégés hors hot path sont souvent préférables à un compteur global atomique.
 
-## 8.3 Anneau SPSC en pratique
+## 8.3 Anneau SPSC : implémentation
 
 Un anneau SPSC (single-producer, single-consumer) transmet des messages d'un cœur à un autre sans verrou. Éléments clés :
 
@@ -3429,7 +3429,7 @@ public:
 - **Pourquoi `relaxed` sur ses propres indices ?** Le producteur est le seul écrivain de `head_`, le consommateur le seul écrivain de `tail_`. Lire sa propre écriture avec `relaxed` ne nécessite pas de synchronisation avec un autre cœur ; la synchronisation nécessaire est portée par l'`acquire` sur l'index de l'autre côté. Remplacer tous les `relaxed` par `seq_cst` fonctionnerait mais ajouterait des barrières inutiles ; mettre `relaxed` partout casserait la visibilité des données.
 - **Piège du wrap et de la taille.** Sur une machine 32 bits, `size_t` fait 32 bits et le wrap arrive après `2^32` messages ; sur x86-64, après `2^64`, ce qui est inatteignable à court terme. En pratique, le risque n'est pas le wrap lui-même mais le débordement logique si `N` est comparé en signé ou si la file dépasse sa capacité à cause d'une condition de plein mal écrite. Vérifiez avec un compteur de pertes et un test qui sature volontairement la file.
 
-**Pièges** : ne pas copier un objet non trivially copyable de façon non synchronisée ; si `T` contient des pointeurs ou des `std::string`, la propriété et la durée de vie doivent être gérées (transfert de propriété, pool, `std::move` et destruction côté consommateur). Un anneau de descripteurs vers des buffers possédés par le producteur exige que le consommateur signale quand il a fini (ring de retour ou compteur de crédits). Attention aux tailles : si `size_t` est 64 bits, la différence `head - tail` fonctionne modulo 2^64, théoriquement sujet au wrap après 2^64 messages — négligeable en pratique mais à connaître.
+**Pièges** : ne pas copier un objet non trivially copyable de façon non synchronisée ; si `T` contient des pointeurs ou des `std::string`, la propriété et la durée de vie doivent être gérées (transfert de propriété, pool, `std::move` et destruction côté consommateur). Un anneau de descripteurs vers des buffers possédés par le producteur exige que le consommateur signale quand il a fini (ring de retour ou compteur de crédits). Attention aux tailles : si `size_t` est 64 bits, la différence `head - tail` fonctionne modulo 2^64, théoriquement sujet au wrap après 2^64 messages, négligeable en pratique mais à connaître.
 
 ## 8.4 Latence et débit de communication entre cœurs
 
@@ -3447,7 +3447,7 @@ Le ping-pong mérite un ordre de grandeur pour interpréter les résultats. Sur 
 
 **`mlock`, `madvise`, placement** : verrouillez les buffers partagés et placez-les sur le bon nœud ; un anneau alloué sur le nœud du producteur mais lu par un consommateur distant paie le coût NUMA à chaque échange. Pour un anneau entre deux cœurs du même socket, la donnée est dans la LLC partagée.
 
-## 8.5 TP associé — Mesurer un anneau SPSC
+## 8.5 TP associé : Mesurer un anneau SPSC
 
 **Objectif** : implémenter un anneau SPSC, mesurer la latence et le débit entre deux cœurs, et observer l'effet du batch, de la taille et du placement.
 
@@ -3628,7 +3628,7 @@ Vérifiez d'abord que `ordre=ok` et que le débit est stable sur plusieurs exéc
 > - **SPSC** est le choix sûr pour une communication point à point ; alignez les indices, évitez le false sharing.
 > - **Batch, même socket, cœurs dédiés** ; mesurez les distributions de latence et le débit, pas seulement la moyenne.
 
-# Module 9 — Mesure, profilage et chasse aux latences
+# Module 9 : Mesure, profilage et chasse aux latences
 
 > **Objectifs**
 >
@@ -3776,7 +3776,7 @@ Scénario : un service de traitement de flux signale des pics de latence p99.9 �
 9. Formuler et tester une hypothèse (par exemple THP/khugepaged, IRQ non routée, IRQ storm, mauvaise affinité, verrou, allocation) ; une modification à la fois, répétée.
 10. Documenter la cause racine, le correctif, les mesures avant/après et la prévention (test, alerte, configuration).
 
-## 9.5 Atelier pratique — préparer un binaire pour `perf`
+## 9.5 Atelier pratique : préparer un binaire pour `perf`
 
 Ce programme effectue des accès aléatoires dans un tableau de 256 MiB, donc largement au-delà des caches. Il produit un profil lisible avec `perf record` et `perf report` et montre la différence entre une moyenne et un profil d'échantillonnage.
 
@@ -3850,7 +3850,7 @@ Le profil doit concentrer les échantillons sur l'accès `acc += p[...]` et ses 
 > - **Reproduire, isoler, modifier une variable, répéter, documenter** ; ne jamais optimiser sur une mesure contaminée.
 > - **L'observation coûte** : échantillonnez, agréguez, et mesurez l'impact de vos outils.
 
-# Module 10 — Concevoir et exploiter un chemin critique HFT
+# Module 10 : Concevoir et exploiter un chemin critique HFT
 
 > **Objectifs**
 >
@@ -3922,11 +3922,11 @@ La séparation chaud/froid est une propriété de conception avant d'être une o
 
 **Colocation et temps** : la distance au matching engine, le choix du fournisseur et du switch comptent souvent plus que des micro-optimisations logicielles. Synchronisez les horloges (PTP, GPS, PPS) et documentez la précision ; les timestamps matériels de la NIC et du switch aident à mesurer chaque segment. Attention aux dérives de fréquence et aux sauts d'horloge dans les mesures.
 
-## 10.3 TP 6 — Audit serveur et budget tick-to-trade
+## 10.3 TP 6 : Audit serveur et budget tick-to-trade
 
 **Objectif** : produire un rapport d'audit reproductible d'un serveur de test et un budget de latence tick-to-trade mesuré, avec les commandes et les résultats.
 
-**Étape 1 — Inventaire matériel et firmware**.
+**Étape 1 : Inventaire matériel et firmware**.
 
 ```bash
 lscpu
@@ -3944,7 +3944,7 @@ cat /sys/devices/system/cpu/vulnerabilities/*
 
 Consignez : CPU (modèle, cœurs, SMT), sockets, nœuds NUMA, topologie NIC (PCIe attaché à quel socket/CCD), version BIOS/microcode, modèle NIC et pilote, options de boot, mitigations.
 
-**Étape 2 — Configuration système**.
+**Étape 2 : Configuration système**.
 
 ```bash
 tuned-adm active 2>/dev/null || true
@@ -3962,7 +3962,7 @@ ps -eo pid,psr,cls,rtprio,comm --sort=-rtprio | head -20
 
 Consignez les écarts par rapport à la politique cible (gouverneur, turbo, C-states, THP, NUMA balancing, swap, HugePages, IRQ, SMT).
 
-**Étape 3 — Isolation et bruit**.
+**Étape 3 : Isolation et bruit**.
 
 ```bash
 cat /sys/devices/system/cpu/isolated
@@ -3974,7 +3974,7 @@ sudo cyclictest -t 1 -p 80 -a <cpu_isolé> -i 1000 -m -n -D 60
 
 Consignez les IRQ/softirqs sur le cœur critique, la distribution de `cyclictest` (min/avg/max, nombre de pics), la présence de kthreads sur le cœur (`ps -eo psr,cls,comm | awk '$1==<cpu>'`).
 
-**Étape 4 — Mesure du pipeline**. Utilisez une application de test ou votre service en mode simulation, instrumenté aux étapes clés (arrivée, décodage, décision, émission) avec des horodatages TSC ou `CLOCK_MONOTONIC_RAW`. Mesurez sur au moins 30 minutes, avec des charges calme, nominale et en rafale. Calculez p50, p99, p99.9, p99.99 et max par étage et de bout en bout. Vérifiez la coordinated omission.
+**Étape 4 : Mesure du pipeline**. Utilisez une application de test ou votre service en mode simulation, instrumenté aux étapes clés (arrivée, décodage, décision, émission) avec des horodatages TSC ou `CLOCK_MONOTONIC_RAW`. Mesurez sur au moins 30 minutes, avec des charges calme, nominale et en rafale. Calculez p50, p99, p99.9, p99.99 et max par étage et de bout en bout. Vérifiez la coordinated omission.
 
 ```bash
 perf stat -e cycles,instructions,branches,branch-misses,\
@@ -3982,7 +3982,7 @@ cache-misses,LLC-load-misses,dTLB-load-misses,context-switches,cpu-migrations \
 taskset -c <cpu> ./pipeline_sim --duration 1800 --load nominal
 ```
 
-**Étape 5 — Rapport**. Rédigez un document d'environ 2 à 4 pages avec :
+**Étape 5 : Rapport**. Rédigez un document d'environ 2 à 4 pages avec :
 
 - résumé exécutif : configuration, points forts, risques, écarts ;
 - topologie et chemins (cœur ↔ NIC ↔ nœud mémoire ↔ consommateur) ;
@@ -4127,13 +4127,13 @@ Le TP 6 clôt la partie pratique ; l'examen final propose des études de cas et 
 > - **La correction et la reprise** font partie du système ; la latence ne justifie pas de perdre des messages ou de fausser les positions.
 > - **Le réseau et la colocation** fixent souvent le plancher ; optimisez le logiciel en connaissance de cause.
 
-# Examen final — CPU & HFT en pratique
+# Examen final : CPU & HFT
 
 **Durée conseillée** : 1 h 30 · **Sans documents** pour la partie 1, **avec documents et calculatrice** pour les parties 2 et 3. Les corrigés détaillés sont en **annexe E**.
 
 **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif n'est pas de mémoriser des commandes, mais de démontrer un raisonnement rigoureux : hypothèse, mesure, interprétation, décision, limites.
 
-## Partie 1 — Questions de compréhension (30 points)
+## Partie 1 : Questions de compréhension (30 points)
 
 Répondez en 3 à 6 lignes par question, en justifiant.
 
@@ -4148,9 +4148,9 @@ Répondez en 3 à 6 lignes par question, en justifiant.
 9. **(3 pts)** Pourquoi un TLB shootdown peut-il provoquer un pic de latence sur un cœur isolé ? Citez deux opérations applicatives qui peuvent en déclencher un sans que le développeur y pense.
 10. **(3 pts)** Un collègue propose de désactiver toutes les mitigations CPU pour « gagner 5 % » sur le serveur de production multi-clients. Rédigez une réponse argumentée en trois points.
 
-## Partie 2 — Analyse et calcul (30 points)
+## Partie 2 : Analyse et calcul (30 points)
 
-### Exercice 2.1 — Budget de latence (12 points)
+### Exercice 2.1 : Budget de latence (12 points)
 
 Vous disposez des mesures suivantes pour un flux unique, sur un serveur à deux sockets, en colocation avec le venue :
 
@@ -4168,7 +4168,7 @@ Vous disposez des mesures suivantes pour un flux unique, sur un serveur à deux 
 2. **(4 pts)** Le p99.9 de l'émission (20 µs) attire l'attention. Proposez une hypothèse et une expérience pour la vérifier. Quel indicateur système regarderiez-vous ?
 3. **(4 pts)** L'exigence métier est un p99.9 de 100 µs pour le tick-to-trade logiciel. Proposez deux actions prioritaires et estimez leur effet attendu, sans promettre de chiffre ferme.
 
-### Exercice 2.2 — Cache et cohérence (10 points)
+### Exercice 2.2 : Cache et cohérence (10 points)
 
 Deux threads, sur deux cœurs physiques, traitent chacun leurs messages entrants. Chaque thread incrémente un compteur de messages dans un tableau `uint64_t counters[2]`, et tous les 1 000 messages, il met à jour un compteur partagé `std::atomic<uint64_t> total` avec `fetch_add(1, relaxed)`.
 
@@ -4176,16 +4176,16 @@ Deux threads, sur deux cœurs physiques, traitent chacun leurs messages entrants
 2. **(4 pts)** Proposez une structure de données et une stratégie de mise à jour qui éliminent ou réduisent fortement ces contentions, sans changer la sémantique globale (`total` doit refléter exactement le nombre de mises à jour, `counters[i]` le nombre de messages du thread i).
 3. **(3 pts)** Comment vérifieriez-vous que votre correction a bien eu un effet, et quelles réserves auriez-vous sur la mesure ?
 
-### Exercice 2.3 — First-touch et NUMA (8 points)
+### Exercice 2.3 : First-touch et NUMA (8 points)
 
 Un service démarre, alloue un buffer de 4 Go dans le thread principal épinglé sur le nœud 0, l'initialise, puis crée 4 threads de traitement épinglés sur les nœuds 0 et 1. En production, les threads du nœud 1 ont une latence mémoire plus élevée que les autres.
 
 1. **(4 pts)** Expliquez le mécanisme et proposez trois corrections possibles avec leurs avantages et inconvénients.
 2. **(4 pts)** Comment vérifieriez-vous le placement réel des pages avant et après correction ? Quelles commandes utilisez-vous, et quel indicateur vous paraît le plus fiable ?
 
-## Partie 3 — Études de cas (40 points)
+## Partie 3 : Études de cas (40 points)
 
-### Cas 1 — Le carnet qui « rame le vendredi soir » (20 points)
+### Cas 1 : Le carnet qui « rame le vendredi soir » (20 points)
 
 Un service de tenue de carnet traite les mises à jour d'un instrument très liquide. La latence p99.9 passe de 80 µs en journée à 2 ms lors des pics d'activité du vendredi soir. Le débit de messages est multiplié par 4 pendant ces pics. Le CPU par cœur montre des migrations, des context switches, des IRQ réseau concentrées sur les cœurs de traitement, et `perf stat` indique une hausse des `LLC-load-misses`, des `dTLB-load-misses` et des `page-faults`. `turbostat` montre la fréquence qui passe de 3,6 à 3,0 GHz. `/proc/interrupts` montre que l'IRQ de la NIC tombe sur le cœur 6, qui exécute aussi un des threads de carnet. Les buffers sont alloués dynamiquement avec `std::vector` qui grandit pendant la journée.
 
@@ -4195,7 +4195,7 @@ Un service de tenue de carnet traite les mises à jour d'un instrument très liq
 2. **(7 pts)** Proposez un plan d'investigation ordonné, avec les commandes et les précautions pour ne pas perturber la production.
 3. **(7 pts)** Proposez un plan d'action priorisé (correctifs à court terme, changements structurels, prévention), en précisant pour chaque action le gain attendu, le coût et le risque.
 
-### Cas 2 — Le passage à 2 Mo qui ne tient pas ses promesses (20 points)
+### Cas 2 : Le passage à 2 Mo qui ne tient pas ses promesses (20 points)
 
 Une équipe active `MADV_HUGEPAGE` sur des buffers de 1 Go et observe une amélioration moyenne, mais des pics de latence imprévisibles de plusieurs millisecondes pendant les heures de forte activité. `khugepaged` tourne, `compact_stall` augmente, `/proc/vmstat` montre des `thp_fault_alloc` élevés et `numastat` montre des HugePages réparties inégalement entre les nœuds. Le système tourne dans un conteneur avec une limite mémoire, sur un nœud NUMA dont la mémoire est très fragmentée par d'autres services.
 
@@ -4218,7 +4218,7 @@ Une équipe active `MADV_HUGEPAGE` sur des buffers de 1 Go et observe une améli
 
 > **Consigne de correction** : toute réponse qui propose une optimisation sans mesure, ou qui désactive une protection de sécurité sans analyse de risque documentée, ne peut pas obtenir la note maximale sur le critère concerné.
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 | Terme | Définition opérationnelle |
 |---|---|
@@ -4286,7 +4286,7 @@ Une équipe active `MADV_HUGEPAGE` sur des buffers de 1 Go et observe une améli
 | **Volatile** | Qualificatif C/C++ empêchant certaines optimisations d'accès, mais sans garantie d'atomicité ni de synchronisation inter-threads. |
 | **Warm-up** | Phase d'échauffement des caches, du TLB, du code et des files avant de mesurer ou de trader. |
 
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 ## B.1 Checklist d'audit d'un serveur de latence
 
@@ -4391,7 +4391,7 @@ Décision
 
 Règles : les cibles par étage ne s'additionnent pas arithmétiquement pour donner un percentile global ; mesurez toujours le total de bout en bout. Laissez une marge explicite pour les rafales, les événements système et la variabilité matérielle. Documentez la définition exacte des points de mesure (timestamp matériel NIC, timestamp logiciel, etc.).
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Les sources primaires (manuels constructeurs, documentation du noyau, spécifications) priment sur les articles de blog, souvent datés ou simplifiés. Vérifiez toujours la version et la date.
 
@@ -4451,7 +4451,7 @@ Les sources primaires (manuels constructeurs, documentation du noyau, spécifica
 
 > **Méthode de lecture** : quand un article et un manuel constructeur se contredisent, le manuel et la mesure sur le matériel cible priment. Notez la date, la version du CPU, du microcode, du noyau et des bibliothèques : une optimisation valable sur une génération peut être contre-productive sur la suivante.
 
-# Annexe D — Formulaire, ordres de grandeur et aide-mémoire
+# Annexe D : Formulaire, ordres de grandeur et aide-mémoire
 
 ## D.1 Ordres de grandeur (à vérifier sur votre matériel)
 
@@ -4608,18 +4608,18 @@ journalctl -k --since '1 hour ago'
 - **Dégradation progressive** → fuite, fragmentation, fréquence/thermique, file qui grossit, logs.
 - **Résultats instables** → bruit, ordonnancement des essais, charge de fond, hyperviseur ; randomiser et répéter.
 
-# Annexe E — Corrigés des TP et de l'examen
+# Annexe E : Corrigés des TP et de l'examen
 
 > **Avertissement sur les corrigés de TP** : les valeurs numériques exactes dépendent du CPU, du microcode, du noyau, de la charge et de la configuration. Les corrigés donnent la **démarche**, les **ordres de grandeur attendus** et les **pièges** ; un TP est réussi si la mesure est reproductible et l'explication cohérente, pas si le chiffre correspond à un exemple.
 
-## E.1 TP 1 — Banc de mesure de latence et histogramme
+## E.1 TP 1 : Banc de mesure de latence et histogramme
 
 **Attendu** : un programme qui mesure une opération (par exemple un accès mémoire ou un traitement de message) sur un grand nombre d'itérations, avec :
 
 - horodatage par `rdtscp` ou `clock_gettime(CLOCK_MONOTONIC_RAW)`, jamais `gettimeofday` pour les durées ;
 - stockage des échantillons dans un tableau pré-alloué (pas de `vector::push_back` non réservé pendant la mesure), ou histogramme à buckets logarithmiques pour limiter la mémoire ;
 - suppression des optimisations par `asm volatile` sur le résultat ou impression d'une somme de contrôle ;
-- calcul des percentiles exacts sur les échantillons ou à partir de l'histogramme, avec la définition précise (plus petite valeur telle que p % des observations soient ≤, ou interpolation — précisez) ;
+- calcul des percentiles exacts sur les échantillons ou à partir de l'histogramme, avec la définition précise (plus petite valeur telle que p % des observations soient ≤, ou interpolation, précisez) ;
 - échauffement, affinité fixe, nombre d'itérations suffisant (par exemple 10⁶ à 10⁷), plusieurs runs.
 
 **Résultats attendus**
@@ -4646,7 +4646,7 @@ journalctl -k --since '1 hour ago'
 - Cache chaud faussant une mesure « à froid ».
 
 
-## E.2 TP 2 — Cache, alignement et false sharing
+## E.2 TP 2 : Cache, alignement et false sharing
 
 **False sharing**
 
@@ -4690,7 +4690,7 @@ journalctl -k --since '1 hour ago'
 - Compilateur qui vectorise ou supprime.
 
 
-## E.3 TP 3 — TLB : 4 Ko, 2 Mo et 1 Go
+## E.3 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go
 
 **Attendu**
 
@@ -4727,7 +4727,7 @@ journalctl -k --since '1 hour ago'
 - Confondre réduction des TLB misses et réduction des cache misses (les deux se cumulent).
 
 
-## E.4 TP 4 — NUMA, first-touch et politiques
+## E.4 TP 4 : NUMA, first-touch et politiques
 
 **First-touch naïf**
 
@@ -4771,7 +4771,7 @@ journalctl -k --since '1 hour ago'
 - Mémoire du nœud cible insuffisante.
 
 
-## E.5 TP 5 — Isolation, bruit et IRQ
+## E.5 TP 5 : Isolation, bruit et IRQ
 
 **Sans isolation**
 
@@ -4810,7 +4810,7 @@ journalctl -k --since '1 hour ago'
 - Attentes irréalistes (Linux n'est pas un RTOS dur sans préparation spécifique).
 
 
-## E.6 TP 6 — Audit et budget tick-to-trade
+## E.6 TP 6 : Audit et budget tick-to-trade
 
 **Attendu** : un rapport structuré, reproductible, comprenant :
 
@@ -4832,7 +4832,7 @@ journalctl -k --since '1 hour ago'
 
 ---
 
-## E.7 Corrigé de l'examen — Partie 1
+## E.7 Corrigé de l'examen : Partie 1
 
 1. **Moyenne vs queue** : la moyenne est dominée par le cas courant :
     - P99.9 à 5 ms signifie qu'un événement sur mille subit un retard de 5 ms, ce qui peut faire manquer une opportunité, déclencher un rejet ou un risque.
@@ -4859,7 +4859,7 @@ journalctl -k --since '1 hour ago'
     - Le producteur écrit les données puis fait `head.store(n, release)`, le consommateur fait `head.load(acquire)` avant de lire les données.
     - Les indices `tail`/`head` internes peuvent être lus en `relaxed` quand leur rôle ne publie pas de données : par exemple, le producteur lit `tail` en `acquire` pour vérifier l'espace (ou `relaxed` si la seule conséquence est un faux « plein » temporaire, sans danger), et le consommateur met à jour `tail` avec `release` pour que le producteur ne réutilise pas un emplacement avant que la lecture soit terminée.
     - Les données elles-mêmes ne doivent jamais être publiées par un simple `relaxed`.
-    - En résumé : `release` sur la publication de `head` et sur la libération de `tail`
+    - À retenir : `release` sur la publication de `head` et sur la libération de `tail`
     - `acquire` en face
     - `relaxed` pour les lectures d'indices dont la course est bénigne (faux plein) et les opérations internes.
 
@@ -4908,7 +4908,7 @@ journalctl -k --since '1 hour ago'
     - Refuser la désactivation globale en production multi-clients.
 
 
-## E.8 Corrigé de l'examen — Partie 2
+## E.8 Corrigé de l'examen : Partie 2
 
 ### Exercice 2.1
 
@@ -4923,7 +4923,7 @@ journalctl -k --since '1 hour ago'
     - Regarder aussi si le p99.9 augmente avec le taux d'émission (test en paliers) et si agrandir le TX ring ou changer la politique de backpressure réduit la queue (au prix de la mémoire et du risque de rafale).
 
 
-3. Actions prioritaires possibles : (a) traiter l'émission (ring plus grand, backpressure explicite, éviter l'attente synchrone, vérifier le débit et les drops) — c'est le p99.9 le plus élevé (20 µs)
+3. Actions prioritaires possibles : (a) traiter l'émission (ring plus grand, backpressure explicite, éviter l'attente synchrone, vérifier le débit et les drops), c'est le p99.9 le plus élevé (20 µs)
     - (b) traiter le décodage (12 µs p99.9 pour 3 % de messages optionnels) en prévoyant un chemin rapide pour les messages courants et un chemin lent hors critique, ou en pré-traitant ces attributs
     - (c) vérifier la décision (15 µs p99.9) pour des branches imprévisibles, des calculs ou des allocations cachées.
     - Estimation : réduire l'émission de 20 à 10 µs et le décodage de 12 à 4 µs pourrait ramener le p99.9 total autour de 90-100 µs, mais c'est à mesurer
@@ -4975,9 +4975,9 @@ journalctl -k --since '1 hour ago'
     - Comparer avant/après correction et vérifier que `numa_balancing` n'a pas remigré les pages.
 
 
-## E.9 Corrigé de l'examen — Partie 3
+## E.9 Corrigé de l'examen : Partie 3
 
-### Cas 1 — Le carnet qui « rame le vendredi soir »
+### Cas 1 : Le carnet qui « rame le vendredi soir »
 
 1. Facteurs plausibles, par ordre décroissant (discutable, une justification cohérente est acceptée) :
 
@@ -5011,7 +5011,7 @@ journalctl -k --since '1 hour ago'
     - Prioriser les actions à fort impact et faible risque (IRQ, affinité, pré-allocation) avant les refontes.
 
 
-### Cas 2 — Le passage à 2 Mo qui ne tient pas ses promesses
+### Cas 2 : Le passage à 2 Mo qui ne tient pas ses promesses
 
 1. Les pages géantes réduisent le nombre d'entrées TLB et donc les TLB misses en moyenne, d'où l'amélioration moyenne.
     - Mais THP peut nécessiter une **compaction** ou un repliement par `khugepaged` au moment où la mémoire est fragmentée ou sous pression

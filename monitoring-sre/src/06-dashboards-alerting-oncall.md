@@ -1,4 +1,4 @@
-# Module 6 — Dashboards, alerting et astreinte
+# Module 6 : Dashboards, alerting et astreinte
 
 > **Objectifs**
 >
@@ -178,9 +178,9 @@ La passation est un artefact court et daté : incidents ouverts, silences actifs
 
 Un bon postmortem raconte une chaîne causale système : par exemple « la nouvelle route n'émettait pas de métrique d'erreur », « l'alerte portait sur le CPU et non sur le taux d'échec », « le canary n'était pas activé sur ce parcours », « le runbook de rollback référençait un ancien nom de service ». Les actions doivent être vérifiables : ajouter un test de règle d'alerte, publier le runbook testé, activer une analyse canary, pas « être plus attentif ». Suivez le délai médian de clôture des actions, le taux d'actions en retard et la récidive des incidents ; un postmortem dont les actions dorment six mois est un document décoratif. Sans blâme ne veut pas dire sans responsabilité : la responsabilité porte sur la correction du système et le suivi des engagements, pas sur la personne qui a cliqué.
 
-> **En production — hedge fund** : pendant les heures de marché, une page doit indiquer le parcours touché, la stratégie ou le desk concerné et l'action de repli. Préparez des runbooks spécifiques (flux de prix, passerelle d'ordres, risque, règlement), testez les silences de maintenance avant l'ouverture et interdissez les déploiements non planifiés pendant les fenêtres critiques. Le postmortem doit inclure le coût de l'incident (perte, exposition, opportunité manquée) et pas seulement la durée.
+> **En production : hedge fund** : pendant les heures de marché, une page doit indiquer le parcours touché, la stratégie ou le desk concerné et l'action de repli. Préparez des runbooks spécifiques (flux de prix, passerelle d'ordres, risque, règlement), testez les silences de maintenance avant l'ouverture et interdissez les déploiements non planifiés pendant les fenêtres critiques. Le postmortem doit inclure le coût de l'incident (perte, exposition, opportunité manquée) et pas seulement la durée.
 
-## 6.4 TP 6 — Règles d'alerte et simulation d'astreinte
+## 6.4 TP 6 : Règles d'alerte et simulation d'astreinte
 
 **Objectif** : simuler le groupement, l'inhibition et le routage d'alertes, puis calculer une priorisation par burn rate.
 

@@ -4,308 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Version condensée de IaC &amp; Policy as Code en pratique, édition décembre 2026.">
-<title>Version condensée — IaC &amp; Policy as Code en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>IaC &amp; Policy as Code : version condensée (2 à 4 h)</title>
+<meta name="description" content="Version condensée de IaC &amp; Policy as Code : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/iac-policy/condense.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="IaC &amp; Policy as Code : version condensée (2 à 4 h)">
+<meta property="og:description" content="Version condensée de IaC &amp; Policy as Code : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/iac-policy/condense.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="IaC &amp; Policy as Code : version condensée (2 à 4 h)">
+<meta name="twitter:description" content="Version condensée de IaC &amp; Policy as Code : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=50585b1eb0">
+<script src="../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "IaC & Policy as Code : version condensée", "description": "Version condensée de IaC & Policy as Code : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.", "url": "https://slimaineb.github.io/personnal-training/iac-policy/condense.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/condense.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IaC & Policy as Code", "item": "https://slimaineb.github.io/personnal-training/iac-policy/"}, {"@type": "ListItem", "position": 3, "name": "Version condensée", "item": "https://slimaineb.github.io/personnal-training/iac-policy/condense.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
@@ -319,7 +35,7 @@ body.drawer-open{overflow:hidden}
 </nav>
 <div class="page">
   <main class="content chapter-page">
-<h1 id="version-condensee-iac-policy-as-code">Version condensée — IaC &amp; Policy as Code</h1>
+<h1 id="version-condensee-iac-policy-as-code">Version condensée : IaC &amp; Policy as Code</h1>
 <p>Ce parcours essentiel se lit en 2 à 4 heures et condense les huit modules du cours iac-policy. Chaque chapitre reprend les idées, définitions et gestes clés d'un module, puis renvoie au cours complet pour les démonstrations détaillées et les travaux pratiques. L'objectif n'est pas de remplacer la pratique : c'est de vous donner une carte mentale solide avant d'ouvrir les ateliers.</p>
 <h2 id="1-fondations-de-linfrastructure-as-code">1. Fondations de l'Infrastructure as Code</h2>
 <p>L'Infrastructure as Code (IaC) consiste à décrire et gérer des ressources réelles avec des fichiers versionnés et exécutables, plutôt qu'avec une suite d'actions manuelles ou de scripts ponctuels. Un outil d'IaC sait ce qui existe, ce qui devrait exister, ce qui va changer et comment revenir en arrière. Cette promesse repose sur quatre piliers : le code comme intention, l'état comme mémoire, le plan comme projection et le journal comme preuve.</p>
@@ -327,7 +43,7 @@ body.drawer-open{overflow:hidden}
 <p>Un script impératif décrit une suite d'étapes : créer un réseau, créer un sous-réseau, lancer une machine. Le deuxième passage du script crée un doublon ou échoue à mi-chemin, car rien ne lui indique que le réseau existe déjà. Le programmeur finit par ajouter des tests « si la ressource existe », puis des cas particuliers pour les attributs modifiés, les dépendances et les ressources orphelines. Cette complexité est réelle : un outil déclaratif la déplace dans un moteur qui construit un graphe de dépendances et compare l'état désiré à l'état connu.</p>
 <p>Dans le modèle déclaratif, vous dites « je veux un réseau avec deux sous-réseaux et un groupe de sécurité fermé » ; l'outil calcule qu'il doit créer trois objets et lier leurs identifiants. Il en résulte trois propriétés utiles. L'<strong>idempotence</strong> signifie que rejouer la même définition ne crée pas de doublon et converge vers le même résultat. La <strong>convergence</strong> signifie que l'outil réduit l'écart entre le réel et le souhaité, y compris après une modification partielle. L'<strong>immutabilité</strong>, enfin, est une stratégie qui consiste à remplacer une ressource plutôt qu'à la modifier en place quand c'est possible et raisonnable : c'est fréquent pour une machine ou un conteneur, plus délicat pour une base de données ou une identité.</p>
 <p>Une analogie utile est celle de l'architecte et du notaire. Le code est le plan de l'architecte, l'état est le registre du notaire qui relie chaque pièce dessinée à une parcelle réelle, le plan d'exécution est le permis de construire, et les politiques sont le règlement d'urbanisme. Sans registre, l'architecte ignore quelles parcelles sont déjà bâties et risque de reconstruire sur une fondation existante. Sans permis relu, on démolit avant d'avoir vérifié. Sans règlement, chaque chantier invente ses propres normes. Dans un fonds de trading, ce registre et ce règlement doivent être assez solides pour qu'un auditeur puisse reconstituer qui a modifié un groupe de sécurité à 23 h, sur quel plan et avec quelle approbation.</p>
-<p>Un exemple chiffré aide à voir l'enjeu. Une équipe gère 120 ressources cloud, dont 4 bases de données et 12 groupes de sécurité. Un changement manuel en console sur un groupe de sécurité ajoute une règle d'ouverture sur le port 3389 ; il n'apparaît ni dans Git ni dans la revue. Au prochain <code>plan</code>, l'outil propose de supprimer cette règle, mais personne ne sait si elle était temporaire ou malveillante. Si le groupe de sécurité est partagé par 30 applications, le <strong>blast radius</strong> — périmètre maximal touché par une erreur ou une compromission — couvre tout un environnement. Isoler les ressources en petits ensembles et surveiller les écarts coûte moins cher que d'expliquer un incident.</p>
+<p>Un exemple chiffré aide à voir l'enjeu. Une équipe gère 120 ressources cloud, dont 4 bases de données et 12 groupes de sécurité. Un changement manuel en console sur un groupe de sécurité ajoute une règle d'ouverture sur le port 3389 ; il n'apparaît ni dans Git ni dans la revue. Au prochain <code>plan</code>, l'outil propose de supprimer cette règle, mais personne ne sait si elle était temporaire ou malveillante. Si le groupe de sécurité est partagé par 30 applications, le <strong>blast radius</strong> (périmètre maximal touché par une erreur ou une compromission) couvre tout un environnement. Isoler les ressources en petits ensembles et surveiller les écarts coûte moins cher que d'expliquer un incident.</p>
 <p>La documentation des exigences aide à prioriser. DORA (règlement européen sur la résilience opérationnelle numérique) demande de maîtriser les changements et les dépendances critiques ; NIS2 (directive sur la sécurité des réseaux et systèmes d'information) insiste sur la gouvernance et la chaîne d'approvisionnement ; le CRA (Cyber Resilience Act) vise la sécurité des produits numériques ; CIS et NIST fournissent des contrôles de référence. Aucun outil ne rend conforme à lui seul : l'IaC fournit des preuves reproductibles, mais la conformité reste un processus de gouvernance, de tests et de revue.</p>
 <p><a href="cours-complet.html#11-du-script-a-la-plateforme-declarative">Approfondir : du script à la plateforme déclarative →</a></p>
 <h3 id="12-etat-plan-et-derive-la-memoire-de-linfrastructure">1.2 État, plan et dérive : la mémoire de l'infrastructure</h3>
@@ -343,18 +59,18 @@ body.drawer-open{overflow:hidden}
 <p>Un scénario concret : le module réseau passe de <code>v2.3.0</code> à <code>v2.3.1</code>, qui ajoute une journalisation DNS. En <code>dev</code>, le plan montre deux ressources modifiées et zéro destruction ; après validation, la version est promue en <code>staging</code>, puis en <code>prod</code> avec un plan spécifique et une approbation liée à l'environnement. Si le plan de production propose de remplacer un sous-réseau parce qu'un attribut est immuable, la revue s'arrête : on ne transporte pas un changement de version sans lire ses effets sur chaque environnement. La promotion est un processus de décision, pas une simple copie de branche.</p>
 <p><a href="cours-complet.html#13-environnements-git-et-promotion">Approfondir : environnements, Git et promotion →</a></p>
 <h3 id="14-policy-as-code-du-texte-au-controle-executable">1.4 Policy as Code : du texte au contrôle exécutable</h3>
-<p>Une <strong>politique as code</strong> est une règle sur des données structurées — plan JSON, manifeste Kubernetes, configuration YAML, requête d'admission — qui produit une décision : autoriser, refuser, avertir, auditer ou fournir une preuve. Elle est versionnée, relue, testée et déployée comme du code. Elle ne remplace ni la revue humaine ni le contrôle d'accès : elle rend certains contrôles déterministes et reproductibles, et libère ainsi l'attention humaine pour les changements à fort enjeu.</p>
+<p>Une <strong>politique as code</strong> est une règle sur des données structurées (plan JSON, manifeste Kubernetes, configuration YAML, requête d'admission) qui produit une décision : autoriser, refuser, avertir, auditer ou fournir une preuve. Elle est versionnée, relue, testée et déployée comme du code. Elle ne remplace ni la revue humaine ni le contrôle d'accès : elle rend certains contrôles déterministes et reproductibles, et libère ainsi l'attention humaine pour les changements à fort enjeu.</p>
 <p>Les points d'application se complètent selon le moment où l'on veut détecter un défaut. Le <strong>shift-left</strong> consiste à détecter le plus tôt possible : formatage et règles simples dans l'éditeur ou en pré-commit, politiques sur le plan en intégration continue, contrôle à l'admission dans Kubernetes, audit des objets existants, garde-fous d'organisation dans le cloud. Chaque étage a ses forces et ses limites. Une politique sur le plan voit les valeurs effectives avant le cloud et bloque vite, mais le plan peut différer de la réalité. L'admission Kubernetes bloque à chaud quel que soit l'outil utilisé, y compris <code>kubectl</code> ou GitOps, mais dépend d'un webhook disponible et ne voit pas les ressources cloud. L'audit rattrape l'existant mais arrive trop tard pour empêcher.</p>
-<p>Prenons des chiffres simples : une organisation a 40 règles, dont 12 critiques (chiffrement, exposition publique, régions autorisées, images signées) et 28 de convention (tags, propriétaires, annotations). Mettre les 40 règles en refus brutal dès le premier jour provoque en moyenne des dizaines de blocages légitimes et pousse les équipes à demander des exemptions larges. Une approche progressive — observation en <code>dryrun</code> ou <code>Audit</code> sur 2 à 4 semaines, correction des gabarits, puis passage en <code>Deny</code> sur les 12 règles critiques — produit moins de friction et plus de confiance. Les règles de convention peuvent rester en avertissement plus longtemps.</p>
+<p>Prenons des chiffres simples : une organisation a 40 règles, dont 12 critiques (chiffrement, exposition publique, régions autorisées, images signées) et 28 de convention (tags, propriétaires, annotations). Mettre les 40 règles en refus brutal dès le premier jour provoque en moyenne des dizaines de blocages légitimes et pousse les équipes à demander des exemptions larges. Une approche progressive, observation en <code>dryrun</code> ou <code>Audit</code> sur 2 à 4 semaines, correction des gabarits, puis passage en <code>Deny</code> sur les 12 règles critiques, produit moins de friction et plus de confiance. Les règles de convention peuvent rester en avertissement plus longtemps.</p>
 <p>Une politique utile est testable (cas valide, cas invalide, cas limite et champ absent), lisible (le message dit quoi corriger, où et pourquoi), observable (nombre de refus, de dérogations, latence) et gouvernée (propriétaire, revue, cycle de vie et procédure d'exception). Sans ces qualités, elle devient une boîte noire que les équipes contournent. Il faut aussi séparer les politiques de conformité, souvent appliquées au plan Terraform, des politiques de sécurité d'exécution, souvent appliquées à l'admission Kubernetes : elles n'ont ni le même propriétaire, ni le même cycle de test, ni le même mode de dérogation.</p>
 <p><a href="cours-complet.html#14-policy-as-code-du-reglement-au-controle-executable">Approfondir : Policy as Code →</a></p>
 <h3 id="15-menaces-maturite-et-pieges">1.5 Menaces, maturité et pièges</h3>
 <p>La chaîne IaC est une surface d'attaque complète : code, dépendances, runners, identités, état, plans, politiques et admission. Un modèle de menace simple associe chaque actif à une attaque et à des contrôles. Une pull request malveillante peut ouvrir un groupe de sécurité ou modifier un workflow pour exfiltrer un jeton ; un module ou un fournisseur compromis peut exécuter du code dans le runner ; une clé cloud statique volée donne un accès persistant ; un état lisible expose des secrets ; un plan remplacé avant application contourne l'approbation ; un webhook en panne laisse passer ou bloque tout selon sa politique d'échec.</p>
 <p>Classer les menaces selon la probabilité et l'impact évite la checklist uniforme. Une clé cloud statique présente dans un dépôt public est un incident immédiat ; un tag manquant est un défaut de conformité à corriger sans arrêter le marché. Pour chaque scénario, on choisit un contrôle proportionné : revue et protection de branche, épinglage par commit ou par empreinte, runners éphémères, OIDC à courte durée, séparation des rôles, chiffrement de l'état, hash du plan, politiques testées et exceptions nominatives.</p>
-<p>Les anti-patterns les plus coûteux sont connus. Le <strong>ClickOps parallèle</strong> — modifications manuelles en console — rend la dérive permanente. L'<strong>état monolithique</strong> ralentit chaque plan et transforme une erreur locale en risque global. Les <strong>secrets dans le code ou l'état non protégé</strong> exposent des accès. Les <strong>versions flottantes</strong> (<code>latest</code>, branche <code>main</code> d'un module) rendent un apply ultérieur imprévisible. Les <strong>politiques non testées</strong> activées directement en refus bloquent la production. Les <strong>pipelines ambiants</strong> utilisent un rôle unique pour tous les environnements. L'<strong>absence de propriétaire</strong> laisse personne responsable des modules, des exceptions ou des alertes. L'<strong>automatisation sans frein</strong> applique chaque merge en production sans approbation.</p>
+<p>Les anti-patterns les plus coûteux sont connus. Le <strong>ClickOps parallèle</strong> : modifications manuelles en console : rend la dérive permanente. L'<strong>état monolithique</strong> ralentit chaque plan et transforme une erreur locale en risque global. Les <strong>secrets dans le code ou l'état non protégé</strong> exposent des accès. Les <strong>versions flottantes</strong> (<code>latest</code>, branche <code>main</code> d'un module) rendent un apply ultérieur imprévisible. Les <strong>politiques non testées</strong> activées directement en refus bloquent la production. Les <strong>pipelines ambiants</strong> utilisent un rôle unique pour tous les environnements. L'<strong>absence de propriétaire</strong> laisse personne responsable des modules, des exceptions ou des alertes. L'<strong>automatisation sans frein</strong> applique chaque merge en production sans approbation.</p>
 <p>L'échelle de maturité aide à situer une équipe sans se raconter d'histoires. Au niveau 0, tout est manuel et la preuve se limite à des captures d'écran. Au niveau 1, le code est dans Git mais l'état est local et l'application manuelle. Au niveau 2, les pull requests, la revue et un backend distant basique existent, mais les identités et les secrets restent fragiles. Au niveau 3, modules, environnements isolés, OIDC, CI, politiques sur plan et détection de dérive sont en place. Au niveau 4, la séparation plan/apply, les artefacts scellés, l'admission, l'audit continu, la provenance et les exercices d'incident fournissent une chaîne de preuve complète. Le bon test est opérationnel : combien de temps faut-il pour répondre à « qui a modifié ce groupe de sécurité hier à 23 h, sur quel plan et avec quelle approbation ? ». Si la réponse exige d'ouvrir trois consoles, le niveau réel est plus bas que celui affiché sur une présentation.</p>
-<blockquote>
-<p><strong>À retenir</strong> — L'IaC combine intention versionnée, état mémoire, plan relu et journal de preuve. L'état et le plan sont des actifs sensibles ; les environnements se séparent par comptes, backends, rôles et approbations ; une politique utile est testée, observée et gouvernée ; la maturité se prouve par la traçabilité des changements, pas par le nombre d'outils installés.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : L'IaC combine intention versionnée, état mémoire, plan relu et journal de preuve. L'état et le plan sont des actifs sensibles ; les environnements se séparent par comptes, backends, rôles et approbations ; une politique utile est testée, observée et gouvernée ; la maturité se prouve par la traçabilité des changements, pas par le nombre d'outils installés.</p>
 </blockquote>
 <h2 id="2-opentofuterraform-hcl-etat-et-cycle-de-vie">2. OpenTofu/Terraform : HCL, état et cycle de vie</h2>
 <p>Le deuxième module descend dans le moteur : le langage HCL, les fournisseurs, le cycle de commandes et la lecture précise du plan. OpenTofu et Terraform partagent une syntaxe et une philosophie, mais leurs licences, leur gouvernance et certaines fonctionnalités diffèrent. Savoir lire un plan et comprendre l'état évite la majorité des accidents coûteux.</p>
@@ -387,8 +103,8 @@ body.drawer-open{overflow:hidden}
 <p>Les pièges fréquents sont souvent simples. Confondre <code>local</code> (une valeur) et <code>locals</code> (le bloc qui les déclare). Croire qu'une data source crée une ressource. Renommer une ressource ou un module sans bloc <code>moved</code> et provoquer destruction puis recréation. Mettre un secret dans un fichier <code>.tfvars</code> ou dans une sortie non sensible. Utiliser <code>-target</code> comme outil quotidien et laisser des ressources orphelines. Lancer <code>init -upgrade</code> pendant un incident pour « voir si ça marche », au risque de changer les fournisseurs. Appliquer un plan sans l'avoir relu parce que le résumé affiche peu de lignes. Oublier que <code>validate</code> ne teste ni les droits cloud ni les politiques.</p>
 <p>Un autre piège concerne les dépendances. HCL construit un graphe à partir des références : si une ressource lit l'identifiant d'une autre, l'ordre est déduit. Parfois, une dépendance existe à travers une API ou une valeur non référencée, et l'on ajoute <code>depends_on</code>. Mal employé, <code>depends_on</code> crée des dépendances en cascade difficiles à lire et ralentit les plans. De même, <code>count</code> sur une liste instable provoque des décalages d'adresses ; <code>for_each</code> sur une map stable est presque toujours préférable pour des ressources nommées.</p>
 <p>Enfin, la lecture de l'état lui-même doit être maîtrisée. <code>show</code>, <code>state list</code> et <code>state show</code> servent à inspecter sans modifier. Toute commande <code>state mv</code>, <code>state rm</code> ou <code>import</code> doit être précédée d'une sauvegarde et suivie d'un plan de vérification. Un état n'est pas une sauvegarde complète de l'infrastructure : il ne contient que ce que l'outil gère et peut être incomplet ou désynchronisé. La sauvegarde et la restauration doivent être testées, car un état perdu ou corrompu peut bloquer toutes les opérations futures.</p>
-<blockquote>
-<p><strong>À retenir</strong> — OpenTofu et Terraform partagent HCL et une grande partie du comportement, mais diffèrent par la licence, la gouvernance et le chiffrement natif. Le lock file se versionne, l'état et le plan se protègent. <code>for_each</code> stabilise les adresses, <code>moved</code> évite les recréations, <code>prevent_destroy</code> protège l'essentiel. Toujours lire un plan avant de l'appliquer et traiter le verrouillage d'état comme un contrôle de concurrence.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : OpenTofu et Terraform partagent HCL et une grande partie du comportement, mais diffèrent par la licence, la gouvernance et le chiffrement natif. Le lock file se versionne, l'état et le plan se protègent. <code>for_each</code> stabilise les adresses, <code>moved</code> évite les recréations, <code>prevent_destroy</code> protège l'essentiel. Toujours lire un plan avant de l'appliquer et traiter le verrouillage d'état comme un contrôle de concurrence.</p>
 </blockquote>
 <h2 id="3-modules-environnements-et-etat-avance">3. Modules, environnements et état avancé</h2>
 <p>Passer d'un projet unique à une plateforme demande trois choses : des modules réutilisables, des environnements réellement isolés et un état protégé. Ce module traite ces trois sujets ensemble, car ils se renforcent : un bon module réduit la duplication, une bonne séparation limite le blast radius, et un état bien protégé rend la réutilisation sûre.</p>
@@ -401,7 +117,7 @@ body.drawer-open{overflow:hidden}
 <p><a href="cours-complet.html#31-concevoir-des-modules-reutilisables">Approfondir : concevoir des modules réutilisables →</a></p>
 <h3 id="32-environnements-repertoires-workspaces-ou-stacks">3.2 Environnements : répertoires, workspaces ou stacks</h3>
 <p>Le choix du motif d'environnement détermine l'isolation, la lisibilité et le risque d'erreur. Les <strong>répertoires par environnement</strong> utilisent un module de racine par dossier (<code>envs/dev</code>, <code>envs/prod</code>), chacun avec son backend et sa clé d'état, tout en partageant les modules. L'isolation de l'état est forte, le risque de cibler le mauvais environnement est faible car le chemin est visible, et la duplication reste limitée à quelques fichiers de racine. C'est le choix recommandé pour séparer développement, pré-production et production d'un fonds.</p>
-<p>Les <strong>workspaces</strong> sont des instances nommées d'un même module de racine, avec un état séparé mais le même code et le même backend physique. Ils sont pratiques pour des copies éphémères, des prévisualisations de branche ou des tenants identiques. Ils ne constituent pas une frontière de sécurité : tous les états vivent dans le même stockage et sont accessibles avec le même rôle si les identités ne sont pas séparées. De plus, la variable <code>terraform.workspace</code> introduit un comportement caché : le même code se comporte différemment selon le workspace courant, ce qui complique la revue et les tests. Un <code>workspace select</code> oublié peut faire planifier la production dans le mauvais contexte.</p>
+<p>Les <strong>workspaces</strong> sont des instances nommées d'un même module de racine, avec un état séparé mais le même code et le même backend physique. Ils sont pratiques pour des copies éphémères, des prévisualisations de branche ou des tenants identiques. Ils ne constituent pas une frontière de sécurité : tous les états vivent dans le même stockage et sont accessibles avec le même rôle si les identités ne sont pas séparées. La variable <code>terraform.workspace</code> introduit un comportement caché : le même code se comporte différemment selon le workspace courant, ce qui complique la revue et les tests. Un <code>workspace select</code> oublié peut faire planifier la production dans le mauvais contexte.</p>
 <p>Les <strong>stacks ou dépôts séparés</strong> offrent une isolation maximale, avec des backends, des cycles de vie et parfois des équipes distinctes. Le coût est une coordination plus lourde et une duplication de gouvernance. Ce modèle convient à de très grandes organisations ou à des domaines réglementés séparés. Quelle que soit l'option, le principe reste le même : la frontière de sécurité doit être visible dans le dépôt, le backend, les identités et le pipeline, pas seulement dans un préfixe de nom de ressource.</p>
 <p>Un tableau de décision résume les compromis : répertoires pour une isolation forte avec peu de duplication ; workspaces pour des environnements jetables sans exigence de cloisonnement ; stacks pour une autonomie à grande échelle. Pour un fonds, la production de trading doit avoir son propre compte ou projet cloud, son propre état, son propre rôle d'application et sa propre approbation. La promotion se fait par version de module et par artefact, jamais par copie manuelle de fichiers entre dossiers. Les fichiers de racine restent minces : ils déclarent les modules, les paramètres, les sorties et le backend, rien de plus.</p>
 <p><a href="cours-complet.html#32-environnements-repertoires-workspaces-ou-stacks">Approfondir : environnements, workspaces ou stacks →</a></p>
@@ -416,8 +132,8 @@ body.drawer-open{overflow:hidden}
 <p>Les migrations d'adresses sont une source classique d'accidents. Renommer un bloc ou déplacer un module change son adresse dans l'état. Pour l'éviter, on déclare la correspondance dans le même changement que le renommage, avec un bloc <code>moved</code> qui indique l'ancienne et la nouvelle adresse. Le plan doit alors montrer zéro destruction et zéro création pour cette ressource. Un <code>moved</code> mal ciblé laisse l'ancienne ressource dans l'état et crée un doublon. Pour rattacher une ressource déjà existante, on utilise un bloc <code>import</code> ou la commande <code>import</code> avec l'adresse cible et l'identifiant réel ; après import, on relit le plan, car des attributs non représentables dans le code peuvent proposer des modifications.</p>
 <p>Les tests de modules offrent un filet de sécurité avant la promotion. Un test déclaratif peut exécuter un plan avec deux jeux de variables et vérifier des sorties, ou simuler une création locale avec les fournisseurs <code>local</code> et <code>random</code>. On teste les invariants : nom préfixé par l'environnement, nombre de fichiers générés, validation qui rejette une région interdite, sortie absente quand <code>create = false</code>. On teste aussi les cas négatifs : un test qui ne vérifie que le chemin heureux ne prouve pas qu'une validation fonctionne. Les tests doivent rester rapides et sans accès réseau ni secret réel ; les tests d'intégration cloud, s'ils existent, tournent dans un compte de test dédié avec des ressources jetables.</p>
 <p>Le TP 2 rassemble ces briques : un module réutilisable, deux environnements <code>dev</code> et <code>prod</code> avec des états séparés, un état chiffré avec OpenTofu, des tests de module et une preuve de migration d'adresse. Le livrable attendu n'est pas seulement un code qui fonctionne, mais une démonstration que le plan ne détruit rien d'inattendu, que l'état ne contient plus de secret en clair et que les tests échouent quand on introduit une régression volontaire.</p>
-<blockquote>
-<p><strong>À retenir</strong> — Un module réutilisable a une interface étroite, ne configure pas les fournisseurs et possède des tests. Un répertoire par environnement critique, avec compte, backend, rôle et approbation distincts, vaut mieux qu'un workspace partagé. L'état doit être chiffré, versionné, verrouillé, cloisonné et accessible au moindre privilège. Les migrations passent par <code>moved</code> ou <code>import</code>, et toute version est épinglée.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Un module réutilisable a une interface étroite, ne configure pas les fournisseurs et possède des tests. Un répertoire par environnement critique, avec compte, backend, rôle et approbation distincts, vaut mieux qu'un workspace partagé. L'état doit être chiffré, versionné, verrouillé, cloisonné et accessible au moindre privilège. Les migrations passent par <code>moved</code> ou <code>import</code>, et toute version est épinglée.</p>
 </blockquote>
 <h2 id="4-securiser-la-chaine-iac">4. Sécuriser la chaîne IaC</h2>
 <p>La chaîne IaC est un système distribué : dépôt, CI, runners, identités cloud, état, plans, fournisseurs et modules. La sécuriser revient à réduire la surface d'attaque à chaque maillon, à supprimer les secrets longue durée et à produire une preuve pour chaque changement. Ce module décrit les menaces, la protection des secrets, l'identité OIDC, la séparation plan/approbation/apply et la détection de dérive.</p>
@@ -449,8 +165,8 @@ body.drawer-open{overflow:hidden}
 <p>Le TP 3 construit un pipeline local sécurisé : plan chiffré, approbation liée au hash, application du plan exact, détection de dérive et journal d'audit. L'intérêt est de manipuler les mécanismes sans compte cloud payant : on simule les rôles, on hache l'artefact, on vérifie l'approbation et on provoque une dérive contrôlée. Les gestes à acquérir sont la sauvegarde avant manipulation, la vérification du hash, la lecture des codes de sortie et la conservation des journaux sans secrets.</p>
 <p>Les pièges sont nombreux. Committer un fichier <code>.tfvars</code> ou un plan JSON. Croire que <code>sensitive = true</code> chiffre. Donner <code>id-token: write</code> à tous les jobs ou utiliser un sujet OIDC trop large. Replanifier pendant l'apply et croire que l'approbation couvre le nouveau plan. Approuver une branche plutôt qu'un hash de plan. Laisser un rôle unique lire et écrire tous les environnements. Stocker le plan dans un artefact public ou avec une rétention de 90 jours. Détecter la dérive puis lancer un apply correctif sans revue. Enfin, oublier de scanner l'historique Git après une fuite, ou considérer qu'un secret supprimé du dernier commit est sûr.</p>
 <p>Un exemple de bonne pratique : un job de plan s'exécute avec le rôle en lecture, produit <code>tfplan</code> et <code>plan.json</code>, calcule le SHA-256 et publie l'empreinte dans le commentaire de la pull request. Les politiques Rego évaluent <code>plan.json</code> avant l'approbation. Un humain approuve l'empreinte. Le job d'application télécharge l'artefact, recalcule le hash, vérifie qu'il correspond à l'approbation, assume le rôle d'écriture et applique <code>tfplan</code>. Le journal conserve le commit, l'exécution, le hash, l'identité de l'approbateur et le résultat. En cas d'écart, l'application s'arrête et aucune ressource n'est modifiée.</p>
-<blockquote>
-<p><strong>À retenir</strong> — La sécurité de la chaîne IaC repose sur la réduction des privilèges, l'élimination des secrets longue durée et la preuve par le hash du plan. OIDC remplace les clés statiques avec des rôles et des sujets étroits. L'état et les plans sont des secrets à chiffrer, restreindre et purger. L'approbation porte sur un plan exact, pas sur une branche. La dérive se détecte en lecture seule et se réconcilie par le chemin normal.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : La sécurité de la chaîne IaC repose sur la réduction des privilèges, l'élimination des secrets longue durée et la preuve par le hash du plan. OIDC remplace les clés statiques avec des rôles et des sujets étroits. L'état et les plans sont des secrets à chiffrer, restreindre et purger. L'approbation porte sur un plan exact, pas sur une branche. La dérive se détecte en lecture seule et se réconcilie par le chemin normal.</p>
 </blockquote>
 <h2 id="5-opa-et-rego-politiques-et-tests">5. OPA et Rego : politiques et tests</h2>
 <p>OPA (Open Policy Agent) est un moteur de politique générique : il évalue des règles écrites dans le langage déclaratif Rego sur une entrée JSON et des données. Conftest applique ces politiques à des fichiers de configuration. L'intérêt pour l'IaC est direct : on transforme des exigences en contrôles exécutables, testés et versionnés, appliqués au plan Terraform avant toute création de ressource.</p>
@@ -483,8 +199,8 @@ body.drawer-open{overflow:hidden}
 <p>Le TP 4 demande d'écrire des politiques de tags, de chiffrement, de régions et d'images, avec des tests positifs et négatifs, puis de les exécuter sur un plan Terraform et des manifestes Kubernetes avec Conftest. C'est le moment de vérifier que l'on sait écrire des fixtures, lire la sortie de <code>opa eval</code>, corriger un paquet que Conftest ignore et intégrer le tout dans une CI.</p>
 <p>Les pièges classiques : oublier <code>import rego.v1</code> ou mélanger syntaxe v0 et v1 ; utiliser <code>not</code> sur un champ absent sans distinguer absence et valeur vide ; oublier <code>is_object(after)</code> et faire échouer la politique sur les suppressions ; nommer le paquet autre chose que <code>main</code> et croire que Conftest l'évalue ; tester seulement le cas conforme ; laisser une image sans tag passer parce que la règle ne vérifie que le suffixe <code>:latest</code> ; oublier les <code>initContainers</code> dans une politique Kubernetes ; stocker des secrets dans les fixtures ; ou rendre le job de politique non bloquant dans la CI.</p>
 <p>Un bon réflexe de revue : ouvrir le rapport de refus et se demander si un développeur pressé peut comprendre l'action à faire en moins d'une minute. Si ce n'est pas le cas, améliorer le message avant d'ajouter une nouvelle règle. Une politique qui produit dix messages redondants pour le même problème est aussi nuisible qu'une politique qui n'en produit aucun : elle noie le signal et pousse à ignorer les résultats.</p>
-<blockquote>
-<p><strong>À retenir</strong> — OPA sépare la décision de l'application ; <code>input</code> est le dossier évalué, <code>data</code> le référentiel. En Rego v1, on décrit des règles et des compréhensions, avec <code>default allow := false</code> et <code>deny contains</code> pour accumuler les refus. Le plan JSON est le meilleur point de contrôle Terraform ; l'admission complète pour Kubernetes. Une politique se teste avec des cas positifs, négatifs et limites, et s'intègre dans un job CI obligatoire.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : OPA sépare la décision de l'application ; <code>input</code> est le dossier évalué, <code>data</code> le référentiel. En Rego v1, on décrit des règles et des compréhensions, avec <code>default allow := false</code> et <code>deny contains</code> pour accumuler les refus. Le plan JSON est le meilleur point de contrôle Terraform ; l'admission complète pour Kubernetes. Une politique se teste avec des cas positifs, négatifs et limites, et s'intègre dans un job CI obligatoire.</p>
 </blockquote>
 <h2 id="6-opa-gatekeeper-pour-kubernetes">6. OPA Gatekeeper pour Kubernetes</h2>
 <p>Gatekeeper est un contrôleur d'admission Kubernetes qui évalue des politiques OPA. Il ajoute à OPA les objets personnalisés (<code>ConstraintTemplate</code>, <code>Constraint</code>), un webhook d'admission, une boucle d'audit et un reporting d'état. Pour les équipes qui utilisent déjà Rego pour Terraform, il permet de réutiliser le même langage de politique à l'entrée du cluster.</p>
@@ -506,8 +222,8 @@ body.drawer-open{overflow:hidden}
 <p>Les messages doivent être précis. Un modèle qui refuse un label manquant doit indiquer quel label et quelle ressource. Un modèle qui refuse une image doit afficher l'image fautive et les préfixes autorisés. Les messages sont lus par des humains dans <code>kubectl</code>, dans les pipelines et dans les tickets ; un message trop vague provoque des contournements. On prévoit aussi des métriques et des alertes : nombre de violations par contrainte, latence du webhook, erreurs d'audit, pods non prêts. L'audit est une photo périodique, pas une garantie temps réel : pour les preuves, on exporte régulièrement les statuts vers un stockage immuable ou un SIEM, sinon un rapport écrasé ne survit pas à un audit.</p>
 <p>Les limites de Gatekeeper doivent être connues. Il ne voit pas les ressources cloud, il ne couvre pas les objets créés hors API, il ne mute pas, et il dépend de la disponibilité du webhook. Il ne remplace donc pas les politiques sur le plan Terraform ni les garde-fous d'organisation cloud. Dans une architecture de défense en profondeur, il contrôle l'admission Kubernetes, tandis que Conftest/OPA contrôle le plan Terraform et que les politiques d'organisation cloud limitent les API autorisées. Les rapports et exceptions sont revus périodiquement : une politique obsolète doit être retirée, pas laissée en place « au cas où ».</p>
 <p>Le TP 5 déroule le cycle complet sur un cluster kind : politiques de labels et d'images, refus effectif, audit de l'existant, exemption et nettoyage. On y apprend à lire les violations, à basculer une contrainte de <code>dryrun</code> à <code>deny</code>, à vérifier qu'un objet existant non conforme apparaît dans l'audit et à contrôler qu'une exemption ne s'étend pas au-delà de ce qui est justifié. À la fin, on supprime le cluster pour ne pas laisser traîner des ressources.</p>
-<blockquote>
-<p><strong>À retenir</strong> — Gatekeeper est un webhook d'admission OPA avec audit et reporting. Le modèle définit le type et le Rego, la contrainte fixe le périmètre, les paramètres et l'action. Sans contrainte, rien ne s'applique. Déployez en <code>dryrun</code>, puis <code>warn</code>, puis <code>deny</code>. Lisez <code>totalViolations</code> plutôt que la liste tronquée à 20, gérez les exemptions avec parcimonie et choisissez <code>failurePolicy</code> selon la criticité et la disponibilité voulue.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Gatekeeper est un webhook d'admission OPA avec audit et reporting. Le modèle définit le type et le Rego, la contrainte fixe le périmètre, les paramètres et l'action. Sans contrainte, rien ne s'applique. Déployez en <code>dryrun</code>, puis <code>warn</code>, puis <code>deny</code>. Lisez <code>totalViolations</code> plutôt que la liste tronquée à 20, gérez les exemptions avec parcimonie et choisissez <code>failurePolicy</code> selon la criticité et la disponibilité voulue.</p>
 </blockquote>
 <h2 id="7-kyverno-politiques-kubernetes-natives">7. Kyverno : politiques Kubernetes natives</h2>
 <p>Kyverno est un moteur de politique natif pour Kubernetes. Là où Gatekeeper se concentre sur la validation et l'audit avec OPA/Rego, Kyverno couvre aussi la mutation, la génération de ressources et la vérification d'images, avec une orientation croissante vers CEL (Common Expression Language). Le module insiste sur un changement majeur : en version 1.20, les anciens types <code>ClusterPolicy</code> et <code>Policy</code> ne sont plus exécutés.</p>
@@ -534,8 +250,8 @@ body.drawer-open{overflow:hidden}
 <p>Enfin, distinguez clairement les actions. <code>Audit</code> admet l'objet et laisse le rapport signaler l'écart ; <code>Warn</code> admet avec un avertissement visible ; <code>Deny</code> refuse. Une politique en <code>Audit</code> n'est donc pas un contrôle bloquant, même si son rapport affiche de nombreuses violations. Pour un rapport de conformité, indiquez l'action réelle de chaque politique et la date de son dernier test. Un tableau politique / type / action / propriétaire / date de revue évite les illusions d'une conformité affichée mais non appliquée.</p>
 <p>Les commandes utiles restent simples : appliquer les politiques, lire les rapports, décrire les webhooks pour vérifier la politique d'échec, consulter les événements en cas de refus. En cas de blocage inattendu, la première question est : la politique est-elle réellement active, avec le bon type et la bonne action ? La deuxième : l'objet est-il couvert par <code>matchConstraints</code> et <code>autogen</code> ? La troisième : une exception s'applique-t-elle, ou le webhook est-il indisponible ? Ces trois vérifications résolvent la majorité des incidents d'admission.</p>
 <p><a href="cours-complet.html#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">Approfondir : TP 6, Kyverno en pratique →</a></p>
-<blockquote>
-<p><strong>À retenir</strong> — Kyverno est un moteur Kubernetes natif qui valide, mute, génère et vérifie les images. En 1.20, <code>ClusterPolicy</code> et <code>Policy</code> ne s'exécutent plus : migrez vers les types CEL <code>ValidatingPolicy</code>, <code>MutatingPolicy</code>, <code>GeneratingPolicy</code> et <code>ImageValidatingPolicy</code>. Les exceptions sont désactivées par défaut, doivent vivre dans un namespace sécurité dédié et porter des contrôles compensatoires. Les rapports sont écrasés à chaque évaluation : exportez-les pour la preuve. Choisissez le moteur selon vos besoins de mutation, de génération et de réutilisation de Rego.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Kyverno est un moteur Kubernetes natif qui valide, mute, génère et vérifie les images. En 1.20, <code>ClusterPolicy</code> et <code>Policy</code> ne s'exécutent plus : migrez vers les types CEL <code>ValidatingPolicy</code>, <code>MutatingPolicy</code>, <code>GeneratingPolicy</code> et <code>ImageValidatingPolicy</code>. Les exceptions sont désactivées par défaut, doivent vivre dans un namespace sécurité dédié et porter des contrôles compensatoires. Les rapports sont écrasés à chaque évaluation : exportez-les pour la preuve. Choisissez le moteur selon vos besoins de mutation, de génération et de réutilisation de Rego.</p>
 </blockquote>
 <h2 id="8-projet-plateforme-iac-et-politiques-en-production">8. Projet : plateforme IaC et politiques en production</h2>
 <p>Le dernier module rassemble tout dans une architecture cible et un projet fil rouge, « Helios », pour un fonds de taille moyenne. L'objectif n'est pas d'ajouter un outil, mais de concevoir une plateforme qui tienne trois promesses simultanées : rapidité pour les équipes, sécurité pour les actifs et preuve pour les auditeurs. Une plateforme IaC inclut le dépôt, les modules, les environnements, l'état, les identités, le pipeline, les politiques, les runbooks et les preuves.</p>
@@ -561,8 +277,8 @@ body.drawer-open{overflow:hidden}
 <p>Six scénarios d'incident doivent avoir un runbook. Un secret dans l'état ou un artefact : révoquer et tourner le secret, restreindre l'accès au stockage, identifier la fuite via les journaux et nettoyer les versions si possible. Un pipeline compromis : désactiver les workflows, révoquer les rôles et sessions OIDC, examiner les exécutions et artefacts, faire tourner les secrets. Un état corrompu ou perdu : stopper les applications, restaurer depuis une version ou une sauvegarde, vérifier la cohérence avec les ressources réelles et réconcilier. Un webhook d'admission indisponible : vérifier les pods, la politique d'échec et les métriques, basculer en procédure d'urgence si nécessaire, rétablir la haute disponibilité. Une politique qui bloque la production à tort : accorder une exception temporaire contrôlée ou retirer la règle, ouvrir un ticket, corriger la politique et ajouter un test de non-régression. Une dérive détectée : qualifier, contenir, réconcilier et mettre à jour les détections. Chaque runbook contient déclencheur, rôles, commandes exactes, critères de sortie, communication et révocation des accès temporaires ; testez au moins la dérive et la perte d'état dans un lab.</p>
 <p>Les métriques et SLO rendent la plateforme mesurable : délai de plan et taux d'échec, délai entre plan et application, nombre d'environnements avec dérive et ancienneté de celle-ci, violations par règle et par environnement, exceptions actives et expirées, disponibilité et latence des webhooks, pods prêts et taux d'erreur, lectures inhabituelles de l'état, temps de résolution des incidents et des tickets de politique, couverture des tests. On publie un tableau de bord unique plateforme/sécurité, on revoit les exceptions chaque mois et les politiques et rôles chaque trimestre. On relie chaque changement à un ticket et chaque incident à un post-mortem sans blâme. La conformité DORA, NIS2 ou CRA n'est pas un document séparé : elle se démontre par les journaux, les revues, les tests de restauration et les procédures d'urgence produits en fonctionnement normal.</p>
 <p>La maturité se lit en quatre niveaux : manuel, répétable, gouverné, optimisé. Le niveau 1 vit dans la console et les scripts locaux, avec une dérive permanente et des secrets exposés. Le niveau 2 a un IaC versionné, un état distant et un plan/apply de base, mais des identités larges et des politiques absentes ou non testées. Le niveau 3 ajoute OIDC, la séparation plan/apply, des politiques testées, l'audit et la dérive, avec encore des exceptions non maîtrisées et une résilience limitée. Le niveau 4 ajoute des SLO, une automatisation contrôlée, des tests de chaos et de restauration et une amélioration continue, au prix d'une complexité à documenter. Une feuille de route de 90 jours typique : jours 1 à 30, état distant chiffré, verrouillage, modules, OIDC et pipeline plan/apply ; jours 31 à 60, politiques Terraform et Kubernetes en observation, tests et journal d'audit ; jours 61 à 90, passage en bloquant sur les contrôles critiques, dérive planifiée, runbooks testés, tableau de bord et revue des exceptions.</p>
-<blockquote>
-<p><strong>À retenir</strong> — Une plateforme IaC est un système socio-technique : dépôt, modules, environnements séparés, identités courtes, pipeline prouvable, politiques gouvernées et runbooks testés. Le cycle de vie d'une politique va de la proposition au retrait, en passant par l'observation et le blocage progressif. Les exceptions sont rares, datées et compensées. Les opérations se mesurent par la dérive, la disponibilité des webhooks, les violations, les exceptions et le temps de résolution. La maturité se construit par étapes, en commençant par l'état protégé et le plan relu.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Une plateforme IaC est un système socio-technique : dépôt, modules, environnements séparés, identités courtes, pipeline prouvable, politiques gouvernées et runbooks testés. Le cycle de vie d'une politique va de la proposition au retrait, en passant par l'observation et le blocage progressif. Les exceptions sont rares, datées et compensées. Les opérations se mesurent par la dérive, la disponibilité des webhooks, les violations, les exceptions et le temps de résolution. La maturité se construit par étapes, en commençant par l'état protégé et le plan relu.</p>
 </blockquote>
 <h2 id="parcours-de-revision">Parcours de révision</h2>
 <p>Pour réviser en 2 heures, relisez les huit résumés « À retenir », puis reconstruisez de mémoire la chaîne complète sur une feuille : intention dans Git, modules et environnements, plan relu et hashé, politiques OPA/Conftest, identité OIDC, application séparée, admission Gatekeeper ou Kyverno, dérive et audit. Pour chaque maillon, notez l'actif, la menace, le contrôle et la preuve attendue.</p>
@@ -583,7 +299,7 @@ body.drawer-open{overflow:hidden}
 </ol>
 <p>Ces dix points tiennent en une page, mais chacun se démontre par une preuve : journal de plan, hash d'approbation, rapport de politique, test de restauration, runbook répété et tableau de bord. Le reste du cours fournit les ateliers, les corrigés et les modèles pour transformer cette liste en pratique.</p>
   </main>
-  <p class="print-hint"><strong>IaC & Policy as Code en pratique &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
+  <p class="print-hint"><strong>IaC & Policy as Code &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

@@ -1,6 +1,6 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
-Ce cours prépare à la certification **CKNE — Certified Kubernetes Network Engineer**, lancée par la CNCF et la Linux Foundation le **10 novembre 2026**. Il s'adresse aux administrateurs Kubernetes, SRE, platform engineers, ingénieurs réseau et sécurité qui savent déjà exploiter un cluster (niveau CKA) et veulent maîtriser la couche réseau : CNI, IPAM, Services, DNS, Gateway API, routage avancé, politiques, chiffrement, identité et observabilité.
+Ce cours prépare à la certification **CKNE : Certified Kubernetes Network Engineer**, lancée par la CNCF et la Linux Foundation le **10 novembre 2026**. Il s'adresse aux administrateurs Kubernetes, SRE, platform engineers, ingénieurs réseau et sécurité qui savent déjà exploiter un cluster (niveau CKA) et veulent maîtriser la couche réseau : CNI, IPAM, Services, DNS, Gateway API, routage avancé, politiques, chiffrement, identité et observabilité.
 
 L'examen CKNE est **pratique** : deux heures sur un bureau Linux distant, des tâches à résoudre avec le terminal et des interfaces web, sans QCM. Ce cours suit exactement le blueprint officiel et privilégie les gestes, les commandes, les YAML, les chemins de paquets et les méthodes de diagnostic.
 
@@ -13,11 +13,11 @@ L'examen CKNE est **pratique** : deux heures sur un bureau Linux distant, des t�
 
 | Domaine | Poids | Contenu |
 |---|---|---|
-| **1 — Core Infrastructure and CNI** | **15 %** | Installer/configurer les plugins CNI, IPAM et Pod CIDR, outils Linux (iptables, ip, tcpdump), connectivité Pod, Pods multi-interfaces |
-| **2 — Service Networking and DNS** | **25 %** | Services L4, kube-proxy et alternatives CNI, CoreDNS, diagnostic du trafic Service, disponibilité des endpoints, Gateway API (Gateway, HTTPRoute) |
-| **3 — Advanced Traffic Management** | **20 %** | Optimisation du trafic LLM, routage pour exposer les réseaux (BGP), egress gateways, découverte inter-clusters et répartition de charge |
-| **4 — Network Security and Policy** | **25 %** | NetworkPolicies, chiffrement au niveau nœud et Pod, certificats TLS pour Gateway API, authentification/autorisation au niveau Pod |
-| **5 — Observability** | **15 %** | Santé réseau par métriques, performance de bout en bout par tracing, audit du trafic par logs |
+| **1 : Core Infrastructure and CNI** | **15 %** | Installer/configurer les plugins CNI, IPAM et Pod CIDR, outils Linux (iptables, ip, tcpdump), connectivité Pod, Pods multi-interfaces |
+| **2 : Service Networking and DNS** | **25 %** | Services L4, kube-proxy et alternatives CNI, CoreDNS, diagnostic du trafic Service, disponibilité des endpoints, Gateway API (Gateway, HTTPRoute) |
+| **3 : Advanced Traffic Management** | **20 %** | Optimisation du trafic LLM, routage pour exposer les réseaux (BGP), egress gateways, découverte inter-clusters et répartition de charge |
+| **4 : Network Security and Policy** | **25 %** | NetworkPolicies, chiffrement au niveau nœud et Pod, certificats TLS pour Gateway API, authentification/autorisation au niveau Pod |
+| **5 : Observability** | **15 %** | Santé réseau par métriques, performance de bout en bout par tracing, audit du trafic par logs |
 
 **Durée du cours** : environ 29 heures de contenu structuré, TP inclus (3 à 4 jours selon le rythme), plus 2 h d'examen blanc. **Niveau** : intermédiaire à avancé. **Prérequis** : Linux réseau (namespaces, veth, bridges, routes, iptables/nftables, `ip`, `ss`, `tcpdump`, `dig`), Kubernetes niveau CKA (`kubectl`, YAML, Pods, Services, CoreDNS, NetworkPolicy, EndpointSlices, TLS/PKI).
 
@@ -25,11 +25,11 @@ L'examen CKNE est **pratique** : deux heures sur un bureau Linux distant, des t�
 
 | Module | Contenu | TP |
 |---|---|---|
-| **1 — Cœur réseau, CNI et IPAM** | Modèle réseau Kubernetes, netns/veth/bridge, spécification CNI, CNI plugins, IPAM/CIDR, Multus et Pods multi-interfaces, diagnostic paquet par paquet | TP 1 : rayons X d'un Pod, CNI, Multus et capture |
-| **2 — Services, DNS et Gateway API** | Chemin d'un paquet Service, kube-proxy (iptables/IPVS/nftables) et eBPF, EndpointSlices, CoreDNS, Gateway API L4/L7, diagnostic | TP 2 : publier une application, DNS et Gateway API |
-| **3 — Trafic avancé** | Trafic sensible à la latence et LLM, BGP et annonce de routes, egress gateways, multi-cluster (MCS, Cluster Mesh, Submariner) | TP 3 : egress contrôlé, BGP et multi-cluster |
-| **4 — Sécurité et politiques** | NetworkPolicy et moindre privilège, AdminNetworkPolicy, chiffrement nœud/Pod, TLS Gateway API, SPIFFE/SPIRE, authn/authz Pod | TP 4 : zéro confiance, TLS et identité de charge |
-| **5 — Observabilité** | Métriques réseau, PromQL, tracing OpenTelemetry, logs et audit, corrélation, méthode de diagnostic | TP 5 : incidents réseau et postmortem |
+| **1 : Cœur réseau, CNI et IPAM** | Modèle réseau Kubernetes, netns/veth/bridge, spécification CNI, CNI plugins, IPAM/CIDR, Multus et Pods multi-interfaces, diagnostic paquet par paquet | TP 1 : rayons X d'un Pod, CNI, Multus et capture |
+| **2 : Services, DNS et Gateway API** | Chemin d'un paquet Service, kube-proxy (iptables/IPVS/nftables) et eBPF, EndpointSlices, CoreDNS, Gateway API L4/L7, diagnostic | TP 2 : publier une application, DNS et Gateway API |
+| **3 : Trafic avancé** | Trafic sensible à la latence et LLM, BGP et annonce de routes, egress gateways, multi-cluster (MCS, Cluster Mesh, Submariner) | TP 3 : egress contrôlé, BGP et multi-cluster |
+| **4 : Sécurité et politiques** | NetworkPolicy et moindre privilège, AdminNetworkPolicy, chiffrement nœud/Pod, TLS Gateway API, SPIFFE/SPIRE, authn/authz Pod | TP 4 : zéro confiance, TLS et identité de charge |
+| **5 : Observabilité** | Métriques réseau, PromQL, tracing OpenTelemetry, logs et audit, corrélation, méthode de diagnostic | TP 5 : incidents réseau et postmortem |
 
 Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles YAML (B), une bibliographie de sources primaires (C) et un aide-mémoire de commandes (D).
 
@@ -43,7 +43,7 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 6. **La sécurité de l'examen passe par la maîtrise du temps.** Lisez le contexte, sauvegardez les ressources, vérifiez avec des commandes, nettoyez les états partiels, passez les tâches bloquantes.
 7. **Mesurez avant d'optimiser.** Pour l'IA et le temps réel, les métriques utiles sont la latence de queue, le TTFT, le TPOT, les réutilisations de cache et le temps passé dans chaque composant.
 
-# Module 1 — Cœur réseau, CNI et IPAM
+# Module 1 : Cœur réseau, CNI et IPAM
 
 **Durée** : 5 h · **Objectif** : comprendre et administrer le réseau des Pods, du namespace Linux au plugin CNI, jusqu'aux Pods multi-interfaces.
 **Prérequis** : niveau CKA, Linux réseau, `ip`, `iptables`/`nftables`, `tcpdump`, `nsenter`.
@@ -99,7 +99,7 @@ Ces plages **ne doivent jamais se chevaucher**, ni entre elles, ni avec les rés
 
 Le Pod CIDR est découpé par nœud. Dans le mode classique, chaque nœud reçoit un bloc (`10.244.3.0/24` par exemple) et le CNI installe une route vers le bloc de chaque autre nœud. Les Pods d'un même nœud passent par le bridge local ; entre nœuds, le paquet est encapsulé (VXLAN, IPIP, Geneve, WireGuard) ou routé nativement (BGP, réseau L3 sous-jacent).
 
-### Ce que « sans NAT » veut dire en pratique
+### Ce que « sans NAT » veut dire concrètement
 
 Prenons un Pod client `10.244.1.5` sur le nœud A qui joint un Pod serveur `10.244.2.7` sur le nœud B. Le client route vers la passerelle du bridge (`10.244.1.1`), le paquet traverse la paire veth, arrive sur `cni0`, puis la table du nœud A reconnaît `10.244.2.0/24` et l'envoie vers le tunnel ou le next-hop L3 du nœud B, qui le livre au Pod serveur. L'adresse source reste `10.244.1.5` de bout en bout : c'est la règle « sans NAT » entre Pods, et c'est ce qui permet aux NetworkPolicies de raisonner sur des IP de Pods stables. Les exceptions sont le trafic externe NodePort/LoadBalancer (SNAT selon `externalTrafficPolicy`) et l'egress gateway (module 3). En overlay, l'en-tête externe transporte le paquet original : la MTU doit être réduite et une capture sur l'interface physique montre l'encapsulation.
 
@@ -114,7 +114,7 @@ Pod A (10.244.1.5)                    Nœud A                         Nœud B   
    src=10.244.1.5            MTU = 1500 - surcharge         retour: route inverse (conntrack / symétrie)
 ```
 
-Lecture du schéma en quatre contrôles : (1) **Pod** — `ip route` montre-t-il la bonne passerelle et `ip neigh` la bonne MAC ? (2) **Nœud source** — `ip route get <PodB>` sort-il par le bon tunnel ou next-hop, avec l'encapsulation attendue ? (3) **Nœud destination** — le dé-encapsulation est-elle visible et le paquet livré au bon veth ? (4) **Retour** — la route de `PodB` vers `PodA` emprunte-t-elle le même chemin (symétrie) et conntrack est-il cohérent ? C'est exactement l'ordre des captures de la section 1.7.
+Lecture du schéma en quatre contrôles : (1) **Pod**, `ip route` montre-t-il la bonne passerelle et `ip neigh` la bonne MAC ? (2) **Nœud source**, `ip route get <PodB>` sort-il par le bon tunnel ou next-hop, avec l'encapsulation attendue ? (3) **Nœud destination** : le dé-encapsulation est-elle visible et le paquet livré au bon veth ? (4) **Retour**, la route de `PodB` vers `PodA` emprunte-t-elle le même chemin (symétrie) et conntrack est-il cohérent ? C'est exactement l'ordre des captures de la section 1.7.
 
 > **En production / hedge fund**
 > Dans une infrastructure de trading régulée, ce schéma est la pièce à produire lors d'un audit de segmentation : *quel flux, de quelle IP à quelle IP, par quel chemin, avec quel contrôle et quelle trace ?* Conservez la topologie du datapath (overlay vs routage natif, BGP annoncé, plages) dans le dossier d'architecture. Un auditeur DORA/NIS2 ne se contente pas d'un « c'est isolé » : il demande la preuve que le chemin inter-nœuds est bien celui attendu et que la capture ou les flow logs confirment le refus.
@@ -164,7 +164,7 @@ sudo nsenter -t <pid> -n ss -lntup
 - `ip -br addr` doit montrer `lo` et `eth0` avec l'IP du Pod ; une adresse manquante ou `DOWN` pointe vers le CNI ou le veth hôte.
 - `ip route` doit montrer la route par défaut via la passerelle du CNI. Sans route par défaut, le Pod ne sort pas ; avec une route inattendue, vérifiez `ip rule`.
 - `ip neigh` vide après un ping échoué révèle un problème ARP/L2 local (bridge, VLAN, veth down).
-- `ss -lntup` vérifie que l'application écoute réellement sur le port attendu, et sur quelle adresse (`0.0.0.0` vs `127.0.0.1` — un piège classique où le Pod répond à lui-même mais pas aux autres).
+- `ss -lntup` vérifie que l'application écoute réellement sur le port attendu, et sur quelle adresse (`0.0.0.0` vs `127.0.0.1`, un piège classique où le Pod répond à lui-même mais pas aux autres).
 
 **Sortie attendue** : une interface `eth0` avec `10.244.x.y/24`, une route `default via 10.244.x.1`, et le socket d'écoute. **Piège** : lancer `ip addr` sur l'hôte ne montre jamais l'IP du Pod (seulement le veth pair) ; il faut entrer dans le namespace. **Vérification** : `nsenter ... ip route get <ip-distante>` doit indiquer l'interface et la source attendues.
 
@@ -277,7 +277,7 @@ Le CNI par défaut se trouve dans `/etc/cni/net.d/` ; les binaires dans `/opt/cn
 Un plugin peut être **châiné** : le premier attribue l'interface et l'IP, les suivants ajustent (bande passante, portmap, tuning, firewall). `portmap` implémente `hostPort` ; il exige que le plugin précédent déclare la capacité `portMappings`. La sortie du `ADD` est un objet `result` avec `cniVersion`, `interfaces`, `ips`, `routes` et éventuellement `dns`.
 
 **Lecture pas à pas du `conflist` ci-dessus** :
-1. `cniVersion` : contrat de version entre kubelet et plugins. Un plugin trop ancien ou incompatible échoue au chargement — vérifiez-le dans les logs kubelet.
+1. `cniVersion` : contrat de version entre kubelet et plugins. Un plugin trop ancien ou incompatible échoue au chargement, vérifiez-le dans les logs kubelet.
 2. `name` : nom logique du réseau, sans effet de routage mais utilisé dans les fichiers d'état (`/var/lib/cni/networks/<name>/`).
 3. `plugins[0].type = "bridge"` : crée un bridge `cni0` et y branche l'extrémité hôte du veth. `isGateway: true` fait du bridge la passerelle du Pod ; `ipMasq: true` ajoute du NAT pour la sortie externe ; `hairpinMode: true` permet à un Pod de joindre un autre Pod via le même bridge dans certains cas de port mapping.
 4. `ipam.type = "host-local"` : l'IP est attribuée depuis les plages locales du nœud (`ranges`), avec `gateway` et `routes` (défaut `0.0.0.0/0`).
@@ -578,12 +578,12 @@ Lire une sortie `tcpdump` demande de repérer les trois choses utiles : la direc
 > **Méthode d'examen**
 > Avant de modifier, **constatez** ; après avoir modifié, **vérifiez avec une commande**. Un `kubectl apply` qui réussit ne prouve pas que le trafic passe. Préparez une commande de test reproductible (ping, curl, `tcpdump -c`) et notez l'état initial pour pouvoir revenir.
 
-## 1.8 TP 1 — Rayons X d'un Pod, CNI, Multus et capture
+## 1.8 TP 1 : Rayons X d'un Pod, CNI, Multus et capture
 
 **Objectif** : observer de bout en bout le réseau d'un Pod et créer un Pod à deux interfaces.
 **Durée** : 50 à 70 minutes. **Cluster** : kind ou k3s à 2 nœuds avec Calico ou Cilium (adaptez les noms d'interface). Ne réalisez la partie Multus que sur un cluster de lab.
 
-### Partie A — Observer
+### Partie A : Observer
 
 1. Déployez deux Pods et notez leurs nœuds :
 
@@ -626,7 +626,7 @@ wait
 
 5. Provoquez une panne contrôlée : supprimez le Pod `server`, observez le temps de disparition de l'EndpointSlice et testez le Service si vous en créez un.
 
-### Partie B — Multus
+### Partie B : Multus
 
 6. Installez Multus sur un cluster de lab, puis créez une NAD `macvlan` sur un réseau de lab (vérifiez d'abord l'interface et le range disponibles ; ne réutilisez pas un réseau de production).
 
@@ -692,7 +692,7 @@ EOF
 7. 400 nœuds × 40 Pods = 16 000 Pods : un /18 ne suffit pas dès qu'on aligne les blocs par nœud. Avec un /24 par nœud (256 adresses), il faut 400 blocs /24 : un /16 n'en contient que 256, donc prévoir au moins un /15 (512 blocs /24) ou, avec marge, un /14 (1 024 blocs /24). Avec un /26 par nœud (64 adresses, suffisant pour 40 Pods), il faut 400 blocs /26 : un /17 en contient 512, alors qu'un /18 n'en contient que 256. Choisir un Pod CIDR plus grand que /18 (par exemple /14 en /24 par nœud, ou /17 en /26 par nœud), vérifier le chevauchement et la compatibilité CNI.
 </details>
 
-# Module 2 — Service Networking, DNS et Gateway API
+# Module 2 : Service Networking, DNS et Gateway API
 
 **Durée** : 7 h · **Objectif** : maîtriser la publication d'applications, du Service L4 à Gateway API, et diagnostiquer DNS et équilibrage de charge.
 **Prérequis** : module 1, notions de TCP/UDP, TLS, HTTP.
@@ -1054,7 +1054,7 @@ Un `Gateway` `Programmed: True` signifie que le contrôleur a configuré le data
 
 **Lecture pas à pas du couple Gateway/HTTPRoute** :
 1. `Gateway.spec.gatewayClassName` : désigne le contrôleur (`GatewayClass`). Si la classe n'existe pas ou n'est pas `Accepted`, le Gateway reste sans adresse.
-2. `listeners[].protocol/port` : ce que le contrôleur écoute réellement (et le port du Service d'infrastructure généré). `allowedRoutes.namespaces.from: Same` limite les routes au namespace du Gateway — c'est un contrôle de sécurité : un autre namespace ne peut pas détourner le listener.
+2. `listeners[].protocol/port` : ce que le contrôleur écoute réellement (et le port du Service d'infrastructure généré). `allowedRoutes.namespaces.from: Same` limite les routes au namespace du Gateway, c'est un contrôle de sécurité : un autre namespace ne peut pas détourner le listener.
 3. `HTTPRoute.spec.parentRefs`: rattache la route au Gateway. Sans `sectionName`, la route peut s'attacher à n'importe quel listener compatible ; précisez-le si plusieurs listeners coexistent (HTTP/HTTPS).
 4. `hostnames` : filtre sur l'en-tête `Host`/SNI. **Piège** : un hôte absent ou mal orthographié produit un `404` du contrôleur, pas une erreur d'attache.
 5. `matches` : règles de routage (préfixe, en-tête, méthode). L'ordre et la spécificité comptent selon l'implémentation ; testez le chemin réel.
@@ -1148,12 +1148,12 @@ kubectl -n demo exec client -- curl -v --max-time 3 http://web.demo.svc.cluster.
 > **À l'examen**
 > Si un Service ne répond pas, testez l'IP du Pod backend avant le Service. Cela sépare en un test la couche Pod/CNI/politique de la couche Service/DNS. Si le Pod répond et le Service non : EndpointSlice, port, règles, politique. Si le nom échoue et l'IP fonctionne : DNS.
 
-## 2.6 TP 2 — Publier une application, DNS et Gateway API
+## 2.6 TP 2 : Publier une application, DNS et Gateway API
 
 **Objectif** : déployer une application, diagnostiquer un Service, corriger le DNS et exposer via Gateway API.
 **Durée** : 1 h 30. **Cluster** : lab 2 nœuds avec un contrôleur Gateway API disponible (sinon installez-en un dans le lab ou limitez-vous à la partie A).
 
-### Partie A — Services et DNS
+### Partie A : Services et DNS
 
 1. Déployez :
 
@@ -1193,7 +1193,7 @@ kubectl -n kube-system get cm coredns -o yaml | grep -A20 Corefile
 kubectl -n kube-system logs deploy/coredns --tail=30
 ```
 
-### Partie B — Gateway API
+### Partie B : Gateway API
 
 8. Créez un Gateway et une HTTPRoute vers le Service `web` comme dans la partie théorique. Utilisez la `gatewayClassName` réellement installée.
 
@@ -1241,7 +1241,7 @@ curl -sI -H 'Host: web.example.com' http://127.0.0.1:8080/
 7. Il autorise une ressource (par exemple un HTTPRoute d'un namespace) à référencer une ressource (Service) d'un autre namespace. Il est créé dans le namespace de la ressource cible.
 </details>
 
-# Module 3 — Gestion avancée du trafic
+# Module 3 : Gestion avancée du trafic
 
 **Durée** : 6 h · **Objectif** : acheminer le trafic sensible à la latence et au débit (LLM/IA), exposer des réseaux avec BGP, contrôler les sorties et relier plusieurs clusters.
 **Prérequis** : modules 1 et 2, notions BGP, HTTP, TLS.
@@ -1580,7 +1580,7 @@ Prenons un appel de `front` dans le cluster A vers un Service `web.demo` héberg
 | **DNS externe / ExternalDNS** | Enregistrements publics/privés | DNS + LB/Gateway | Simple mais latence et dépendance DNS, pas de découverte des endpoints |
 | **Fédération / maillage applicatif** | Spécifique | Spécifique | À réserver aux besoins précis |
 
-### MCS API en pratique
+### MCS API : utilisation
 
 ```yaml
 apiVersion: multicluster.x-k8s.io/v1alpha1
@@ -1631,26 +1631,26 @@ Le rôle des composants se lit dans le trafic : `submariner-gateway` termine les
 - **Observabilité** : latences inter-clusters, taux de basculement, pertes, désynchronisation DNS/ServiceImport. Testez les pannes de cluster et de lien.
 - **Split-brain** : deux clusters croient l'autre disponible ; les politiques d'affinité et de basculement doivent être testées.
 
-## 3.5 TP 3 — Egress contrôlé, BGP et multi-cluster
+## 3.5 TP 3 : Egress contrôlé, BGP et multi-cluster
 
 **Objectif** : maîtriser les sorties, l'exposition L3 et la découverte inter-clusters.
 **Durée** : 1 h 45. **Lab** : deux clusters kind/k3s avec un CNI supportant egress/multi-cluster (Cilium recommandé pour les parties B/C), plus un routeur BGP de lab (FRR dans un conteneur ou une VM). Adaptez selon vos capacités ; certaines parties peuvent être faites en simulation/lecture si le lab ne le permet pas.
 
-### Partie A — Egress
+### Partie A : Egress
 
 1. Déployez deux Pods dans des namespaces différents, `payment` et `batch`, avec le même label `app` ou des labels différents. Vérifiez leur IP source vue à l'extérieur (endpoint de test ou Pod « echo » exposé via un Service NodePort sur le réseau du lab).
 2. Écrivez une politique d'egress ne sélectionnant que `payment`, avec un nœud egress étiqueté. Vérifiez que `payment` sort avec l'IP du nœud egress et que `batch` non.
 3. Ajoutez une destination interdite ou un namespace non sélectionné, vérifiez le comportement. Retirez la politique et vérifiez le retour à la normale.
 4. Comparez avec une approche passerelle L7 ou un Service externe proxifié : quels logs obtient-on en plus, quel coût, quels contournements ?
 
-### Partie B — BGP et LoadBalancer
+### Partie B : BGP et LoadBalancer
 
 5. Configurez MetalLB ou le BGP du CNI avec un pair de lab (FRR). Annoncez une plage d'IP LoadBalancer.
 6. Créez un Service `LoadBalancer` et vérifiez l'IP externe, les sessions BGP, les routes apprises sur le routeur et l'ECMP.
 7. Simulez l'absence de route de retour ou un mauvais AS : documentez le symptôme côté client et côté contrôleur. Corrigez.
 8. Vérifiez qu'un client hors cluster peut joindre le Service et qu'un client qui contourne le LB n'obtient pas l'IP.
 
-### Partie C — Multi-cluster
+### Partie C : Multi-cluster
 
 9. Créez deux clusters avec des CIDR **disjoints** (par exemple `10.10.0.0/16` et `10.20.0.0/16`) et un DNS/MCS ou Cilium Cluster Mesh.
 10. Exportez un Service du cluster A, vérifiez la résolution `clusterset.local` depuis le cluster B et le trafic effectif.
@@ -1686,7 +1686,7 @@ Le rôle des composants se lit dans le trafic : `submariner-gateway` termine les
 7. Fuite de préfixes internes vers l'Internet ou attraction de trafic non souhaité, détournement de trafic, blocage par filtres, et exposition d'IP de Pods à des réseaux non autorisés. Filtrez les annonces, utilisez des plages dédiées, max-prefix et communautés.
 </details>
 
-# Module 4 — Sécurité réseau et politiques
+# Module 4 : Sécurité réseau et politiques
 
 **Durée** : 7 h · **Objectif** : appliquer le moindre privilège réseau, chiffrer les communications, sécuriser Gateway API avec TLS et mettre en place l'identité des charges.
 **Prérequis** : modules 1 à 3, TLS/PKI, notions de mTLS et OIDC.
@@ -2056,25 +2056,25 @@ kubectl -n app exec deploy/web -- ls /var/run/secrets/tokens 2>/dev/null
 kubectl auth can-i --as=system:serviceaccount:app:web get pods -n app
 ```
 
-## 4.7 TP 4 — Zéro confiance, TLS et identité de charge
+## 4.7 TP 4 : Zéro confiance, TLS et identité de charge
 
 **Objectif** : mettre en place un modèle deny-by-default, exposer en HTTPS, chiffrer les communications et vérifier l'identité.
 **Durée** : 2 h. **Lab** : kind/k3s avec CNI supportant NetworkPolicy (Calico/Cilium), cert-manager facultatif, un contrôleur Gateway API et, si possible, Istio ou Cilium pour mTLS/L7.
 
-### Partie A — NetworkPolicy
+### Partie A : NetworkPolicy
 
 1. Créez trois namespaces `front`, `app`, `data` et déployez un Pod `client` dans `front`, un Service `web` dans `app`, un Pod `db` dans `data`. Testez les flux initiaux.
 2. Appliquez un `default-deny` Ingress/Egress dans `app`. Vérifiez que le DNS est cassé, puis ajoutez l'autorisation DNS vers `kube-system` (UDP/TCP 53). Vérifiez que le DNS fonctionne à nouveau mais que le Service web est injoignable.
 3. Autorisez l'Ingress vers `web` depuis `front` uniquement sur le port du conteneur. Testez depuis `front` et depuis `data` (doit échouer). Ajoutez l'Egress du Pod `db` uniquement vers le Pod `web` et le DNS ; testez.
 4. Écrivez une politique qui autorise par `ipBlock` une source externe (un Pod sur le réseau du lab), vérifiez la différence entre `ipBlock` et `namespaceSelector`. Documentez la sémantique d'addition des politiques.
 
-### Partie B — TLS et Gateway
+### Partie B : TLS et Gateway
 
 5. Créez un certificat auto-signé pour `web.example.com` (ou cert-manager avec un ClusterIssuer de lab) et un Secret TLS dans le namespace du Gateway. Créez un listener HTTPS et une HTTPRoute. Testez avec `curl --resolve` et vérifiez la chaîne avec `openssl s_client`.
 6. Supprimez le certificat ou rendez-le invalide (mauvais nom) ; observez les conditions du Gateway et les erreurs du contrôleur. Réparez.
 7. Ajoutez une redirection HTTP→HTTPS et vérifiez qu'elle ne crée pas de boucle. Testez le mode `TLS` passthrough si le contrôleur le supporte, et comparez les possibilités de routage.
 
-### Partie C — mTLS et identité
+### Partie C : mTLS et identité
 
 8. Si le lab dispose d'un maillage : activez `STRICT` mTLS, créez une `AuthorizationPolicy` qui n'autorise que le ServiceAccount `front` sur `GET /`, vérifiez qu'un autre appel est refusé (403) et lisez les logs. Sinon, déployez SPIRE si possible, ou décrivez précisément les sélecteurs et le socket Workload API attendus pour `app:web`.
 9. Vérifiez le certificateur et l'identité présentés (SAN/SPIFFE), la durée de vie, et testez l'échec avec un certificat d'un autre trust domain.
@@ -2110,7 +2110,7 @@ kubectl auth can-i --as=system:serviceaccount:app:web get pods -n app
 7. Par jetons projetés à audience et durée de vie courtes (OIDC federation) : le service externe fait confiance à l'émetteur Kubernetes pour l'audience donnée, le Pod présente le jeton, sans secret statique partagé.
 </details>
 
-# Module 5 — Observabilité réseau
+# Module 5 : Observabilité réseau
 
 **Durée** : 4 h · **Objectif** : mesurer la santé réseau, tracer une requête de bout en bout, exploiter les logs et l'audit, et mener un diagnostic structuré.
 **Prérequis** : modules 1 à 4, Prometheus/PromQL de base, notions de tracing distribué.
@@ -2139,7 +2139,7 @@ kubectl auth can-i --as=system:serviceaccount:app:web get pods -n app
 >
 > **Analogie de départ** : les métriques sont le tableau de bord (vitesse, carburant, voyants), les logs sont le journal de bord horodaté, les traces sont l'itinéraire GPS d'une requête. Une trace sans métrique ne dit pas combien d'usagers sont touchés ; une métrique sans log ni trace dit qu'il y a un problème sans dire lequel.
 >
-> **Méthode** : partir du symptôme utilisateur, formuler une hypothèse de couche, choisir le signal le moins coûteux qui la confirme ou la réfute, puis corréler par labels et horodatage (NTP). En cas de doute, une capture ciblée est la preuve ultime — mais elle ne remplace pas les compteurs du datapath.
+> **Méthode** : partir du symptôme utilisateur, formuler une hypothèse de couche, choisir le signal le moins coûteux qui la confirme ou la réfute, puis corréler par labels et horodatage (NTP). En cas de doute, une capture ciblée est la preuve ultime, mais elle ne remplace pas les compteurs du datapath.
 
 L'observabilité réseau repose sur trois signaux complémentaires : les **métriques** (compteurs, débits, latences, erreurs), les **logs** (événements, décisions, refus) et les **traces** (chemin d'une requête à travers les composants). Une métrique répond à « combien et à quelle vitesse ? », une trace à « par où est passée cette requête et où a-t-elle attendu ? », un log à « que s'est-il passé à cet instant ? ». Aucun des trois ne suffit seul : un taux d'erreur élevé sans trace donne le symptôme, une trace sans métrique ne dit pas l'ampleur.
 
@@ -2356,25 +2356,25 @@ Cet arbre est un ordre de tests, pas une garantie que la couche fautive est uniq
 
 Rédigez un postmortem sans blâme : impact, chronologie, cause racine, facteurs contributifs, ce qui a bien fonctionné, actions correctives avec responsables et échéances. Ajoutez des tests de non-régression (politique, alerte, test synthétique). Un incident réseau qui se reproduit est souvent un contrôle manquant : métrique absente, alerte trop tardive, documentation incomplète, ou règle appliquée sans test.
 
-## 5.6 TP 5 — Incidents réseau et postmortem
+## 5.6 TP 5 : Incidents réseau et postmortem
 
 **Objectif** : diagnostiquer avec métriques, traces et logs, puis documenter.
 **Durée** : 1 h 15. **Lab** : cluster de TP avec Prometheus/Grafana (kube-prometheus-stack) et, si possible, Hubble ou Istio/Jaeger.
 
-### Partie A — Observer
+### Partie A : Observer
 
 1. Déployez une application `web` (nginx) et un client. Générez du trafic (boucle `curl`, éventuellement avec des noms DNS valides et invalides).
 2. Interrogez Prometheus : trafic par Pod, erreurs DNS, endpoints prêts, redémarrages. Trouvez au moins trois métriques pertinentes et écrivez une requête PromQL pour chacune.
 3. Activez ou utilisez le tracing disponible. Envoyez une requête avec un `traceparent`, retrouvez la trace et listez les spans. Si le tracing n'est pas disponible, décrivez les spans attendus et les attributs utiles.
 
-### Partie B — Trois pannes
+### Partie B : Trois pannes
 
 4. **Panne DNS** : appliquez une NetworkPolicy qui bloque UDP/TCP 53 pour le client. Constatez avec `dig`, logs CoreDNS et métriques. Corrigez.
 5. **Panne Service** : modifiez le selector pour qu'il ne corresponde à aucun Pod. Observez les EndpointSlices, les métriques `kube_endpoint_address_available`, les logs éventuels. Corrigez.
 6. **Panne TLS/Gateway** : rendez le Secret TLS invalide ou expirez le certificat. Observez les conditions, les logs du contrôleur et l'erreur client (`curl -v`, `openssl s_client`). Corrigez.
 7. Pour chaque panne, notez : heure, symptôme, signal utilisé, hypothèse, test, cause, correctif, temps de résolution.
 
-### Partie C — Postmortem et alerte
+### Partie C : Postmortem et alerte
 
 8. Rédigez un postmortem d'une page pour la panne Service : impact, chronologie, cause racine, actions.
 9. Écrivez deux règles d'alerte Prometheus pertinentes (par exemple endpoints nuls sur un Service critique, taux de SERVFAIL DNS anormal) avec un seuil justifié et une durée. Expliquez pourquoi un seuil trop sensible ou trop lent est problématique.
@@ -2410,14 +2410,14 @@ Rédigez un postmortem sans blâme : impact, chronologie, cause racine, facteurs
 7. Par exemple : alerte/test synthétique sur le Service, revue de changement des politiques/certificats, documentation et runbook, formation, postmortem sans blâme, contrôle automatisé (CI) des manifestes réseau.
 </details>
 
-# Examen final — Simulation CKNE
+# Examen final : Simulation CKNE
 
 **Durée** : 2 h · **Barème** : 100 points · **Seuil de réussite** : 67/100 · **Documents autorisés** : documentation Kubernetes et CNI officielle uniquement, si votre contexte d'entraînement le permet ; en conditions réelles, vérifiez les règles de l'examen CKNE avant de vous y présenter.
 **Consignes** : répondez dans un fichier `reponses.md` ou directement dans votre terminal pour les exercices pratiques. Pour chaque tâche, indiquez les commandes exécutées, les observations et la conclusion. Ne modifiez pas les composants `kube-system` sans nécessité et sauvegardez les objets avant de les modifier.
 
 > Cet examen blanc est un entraînement. Il ne reproduit pas les questions officielles et ne garantit pas la réussite. Les noms de CRD, les versions d'API et les contrôleurs varient : adaptez selon le cluster fourni.
 
-## Partie 1 — Questions courtes (30 points, 3 points chacune)
+## Partie 1 : Questions courtes (30 points, 3 points chacune)
 
 1. Expliquez pourquoi une adresse ClusterIP n'apparaît sur aucune interface et comment un paquet atteint un Pod backend.
 2. Une NetworkPolicy avec `policyTypes: [Ingress]` et aucune règle `ingress` est appliquée à un Pod. Décrivez précisément l'effet et une exception à vérifier côté kubelet.
@@ -2430,9 +2430,9 @@ Rédigez un postmortem sans blâme : impact, chronologie, cause racine, facteurs
 9. Un Service a 3 EndpointSlices avec des adresses prêtes, mais le trafic échoue. Citez quatre vérifications au niveau du Service/datapath.
 10. Vous voyez des paquets visibles sur le veth côté hôte mais pas dans le namespace du Pod. Quelles causes suspectez-vous et comment confirmer ?
 
-## Partie 2 — Exercices pratiques (40 points)
+## Partie 2 : Exercices pratiques (40 points)
 
-### Exercice 1 — Service et NetworkPolicy (15 points)
+### Exercice 1 : Service et NetworkPolicy (15 points)
 
 Dans le namespace `ex1`, un Deployment `api` (image nginx, 2 réplicas, labels `app=api`) doit être joignable :
 
@@ -2442,20 +2442,20 @@ Dans le namespace `ex1`, un Deployment `api` (image nginx, 2 réplicas, labels `
 
 Écrivez les objets Service et NetworkPolicy nécessaires, appliquez-les, testez depuis `front`/`role=client`, depuis un Pod `front`/`role=other` et depuis un Pod `ex1` non marqué. Expliquez la sémantique d'addition et donnez les commandes de preuve. Assurez-vous que le DNS de `api` fonctionne après application du default-deny.
 
-### Exercice 2 — DNS, Gateway et TLS (15 points)
+### Exercice 2 : DNS, Gateway et TLS (15 points)
 
 1. Un Service `web` dans `ex2` n'est pas résolu par le nom `web.ex2.svc.cluster.local`. Rédigez une séquence de diagnostic ordonnée (max 8 commandes) qui couvre le Pod client, les EndpointSlices, le Service DNS et CoreDNS.
 2. Créez un `Gateway` HTTPS (port 443) et une `HTTPRoute` pour `app.ex2.example` vers le Service `web` (port 80). Utilisez un certificat auto-signé contenant le SAN `app.ex2.example`. Vérifiez avec `curl --resolve` et `openssl s_client`.
 3. Ajoutez une redirection HTTP→HTTPS sur le port 80. Expliquez pourquoi il ne faut pas créer de boucle entre les listeners et la route.
 
-### Exercice 3 — Trafic avancé et observabilité (10 points)
+### Exercice 3 : Trafic avancé et observabilité (10 points)
 
 1. Un Pod `payment` doit sortir par un nœud egress dédié. Écrivez une politique d'egress compatible avec votre CNI et décrivez deux vérifications prouvant que le trafic sort bien par ce nœud.
 2. Écrivez trois requêtes PromQL : latence p99 DNS, taux de réponses DNS non `NOERROR`, services sans endpoint prêt. Justifiez les fenêtres et les seuils.
 
-## Partie 3 — Cas d'incident (30 points, 15 points chacun)
+## Partie 3 : Cas d'incident (30 points, 15 points chacun)
 
-### Cas A — « Le Service répond une fois sur deux »
+### Cas A : « Le Service répond une fois sur deux »
 
 Contexte : une application `shop` (5 réplicas) est exposée par un Service. Les EndpointSlices montrent 5 adresses prêtes, toutes sur des nœuds A, B et C. Environ la moitié des requêtes échouent en timeout, depuis tous les nœuds. Aucun changement récent de politique. Les métriques montrent que les règles kube-proxy se synchronisent correctement. Le trafic vers l'IP des Pods depuis un Pod client fonctionne pour certains, pas pour d'autres.
 
@@ -2463,7 +2463,7 @@ Contexte : une application `shop` (5 réplicas) est exposée par un Service. Les
 2. Rédigez les commandes de diagnostic (max 10) qui discriminent ces hypothèses.
 3. Pour chaque hypothèse, indiquez le correctif probable et la vérification.
 
-### Cas B — « Le LLM est lent à démarrer mais rapide ensuite »
+### Cas B : « Le LLM est lent à démarrer mais rapide ensuite »
 
 Contexte : un Service LLM streamé est exposé par un Gateway. Le TTFB est parfois de 8 à 15 secondes, puis les tokens arrivent rapidement. Le CPU/GPU des backends est stable. Les métriques du proxy montrent des temps d'attente avant le premier octet ; les logs du proxy ne montrent pas d'erreur.
 
@@ -2477,7 +2477,7 @@ Contexte : un Service LLM streamé est exposé par un Gateway. Le TTFB est parfo
 Le corrigé détaillé se trouve en **annexe E**, section « Examen blanc ».
 </details>
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 | Terme | Définition |
 |---|---|
@@ -2535,7 +2535,7 @@ Le corrigé détaillé se trouve en **annexe E**, section « Examen blanc ».
 | **WireGuard** | VPN moderne du noyau, utilisé pour chiffrer le trafic entre nœuds. |
 | **Zone** | Domaine de défaillance (souvent un datacenter ou une zone cloud) utilisé par la topologie. |
 
-# Annexe B — Checklists et modèles YAML
+# Annexe B : Checklists et modèles YAML
 
 ## B.1 Checklist avant de modifier un cluster
 
@@ -2561,7 +2561,7 @@ Le corrigé détaillé se trouve en **annexe E**, section « Examen blanc ».
 - [ ] Capture sur le client, sur le nœud, dans le namespace du serveur.
 - [ ] Si le nom échoue et l'IP fonctionne : DNS ; si l'IP du Pod fonctionne et le Service non : datapath Service.
 
-## B.3 Modèle — Service, Deployment et NetworkPolicy
+## B.3 Modèle : Service, Deployment et NetworkPolicy
 
 ```yaml
 apiVersion: v1
@@ -2612,7 +2612,7 @@ spec:
 
 Le `targetPort` est ici un **nom de port** du conteneur (`http`), ce qui évite de désynchroniser Service et Pod. Le port de la politique est le port du **Pod**, pas le port du Service.
 
-## B.4 Modèle — Gateway API avec TLS et redirection
+## B.4 Modèle : Gateway API avec TLS et redirection
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -2682,7 +2682,7 @@ spec:
       port: 80
 ```
 
-## B.5 Modèle — Pod multi-interface
+## B.5 Modèle : Pod multi-interface
 
 ```yaml
 apiVersion: k8s.cni.cncf.io/v1
@@ -2718,7 +2718,7 @@ spec:
     command: ["sleep", "infinity"]
 ```
 
-## B.6 Modèle — Egress gateway Cilium
+## B.6 Modèle : Egress gateway Cilium
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -2741,7 +2741,7 @@ spec:
 
 Étiquetez le nœud egress (`kubectl label node <n> egress.cilium.io=true`) et vérifiez que Cilium est configuré pour l'egress gateway. Adaptez les champs à votre version.
 
-## B.7 Modèle — PromQL d'alerte
+## B.7 Modèle : PromQL d'alerte
 
 ```yaml
 groups:
@@ -2769,21 +2769,21 @@ groups:
 
 Vérifiez les noms de métriques et de labels de votre installation avant de déployer ces règles.
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Les liens ci-dessous pointent vers les sources officielles ou les projets de référence. Les versions évoluent : vérifiez la date de consultation et la version de Kubernetes/CNI de votre cluster.
 
 ## Certification et curriculum
 
-- CNCF — Certified Kubernetes Network Engineer (CKNE) : https://www.cncf.io/training/certification/ckne/
-- Linux Foundation — CKNE : https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/
+- CNCF : Certified Kubernetes Network Engineer (CKNE) : https://www.cncf.io/training/certification/ckne/
+- Linux Foundation : CKNE : https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/
 - Curriculum CKNE (CNCF) : https://raw.githubusercontent.com/cncf/curriculum/master/CKNE_Curriculum.pdf
 - Annonce CNCF du 10 novembre 2026 : https://www.cncf.io/announcements/2026/11/10/cncf-launches-certified-kubernetes-network-engineer-certification-ckne-to-advance-production-ready-networking-skills-for-ai-era/
-- Kubernetes — Training and certification : https://kubernetes.io/training/
+- Kubernetes : Training and certification : https://kubernetes.io/training/
 
 ## Kubernetes réseau
 
-- Documentation Kubernetes — Services, Load Balancing, and Networking : https://kubernetes.io/docs/concepts/services-networking/
+- Documentation Kubernetes : Services, Load Balancing, and Networking : https://kubernetes.io/docs/concepts/services-networking/
 - Service : https://kubernetes.io/docs/concepts/services-networking/service/
 - DNS for Services and Pods : https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
 - Network Policies : https://kubernetes.io/docs/concepts/services-networking/network-policies/
@@ -2797,17 +2797,17 @@ Les liens ci-dessous pointent vers les sources officielles ou les projets de ré
 
 - Spécification CNI : https://github.com/containernetworking/cni/blob/main/SPEC.md
 - Plugins CNI : https://www.cni.dev/plugins/current/
-- CNI — Network plugins (Kubernetes) : https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/
+- CNI : Network plugins (Kubernetes) : https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/
 - Calico : https://docs.tigera.io/calico/latest/about/
-- Calico — BGP : https://docs.tigera.io/calico/latest/networking/configuring/bgp
-- Calico — IPAM : https://docs.tigera.io/calico/latest/networking/ipam/get-started-ip-addresses
+- Calico : BGP : https://docs.tigera.io/calico/latest/networking/configuring/bgp
+- Calico : IPAM : https://docs.tigera.io/calico/latest/networking/ipam/get-started-ip-addresses
 - Cilium : https://docs.cilium.io/en/stable/
-- Cilium — IPAM : https://docs.cilium.io/en/stable/network/concepts/ipam/
-- Cilium — BGP : https://docs.cilium.io/en/stable/network/bgp-control-plane/
-- Cilium — Egress Gateway : https://docs.cilium.io/en/stable/network/egress-gateway/
-- Cilium — Encryption : https://docs.cilium.io/en/stable/security/network/encryption/
-- Cilium — Cluster Mesh : https://docs.cilium.io/en/stable/network/clustermesh/
-- Cilium — Hubble : https://docs.cilium.io/en/stable/observability/hubble/
+- Cilium : IPAM : https://docs.cilium.io/en/stable/network/concepts/ipam/
+- Cilium : BGP : https://docs.cilium.io/en/stable/network/bgp-control-plane/
+- Cilium : Egress Gateway : https://docs.cilium.io/en/stable/network/egress-gateway/
+- Cilium : Encryption : https://docs.cilium.io/en/stable/security/network/encryption/
+- Cilium : Cluster Mesh : https://docs.cilium.io/en/stable/network/clustermesh/
+- Cilium : Hubble : https://docs.cilium.io/en/stable/observability/hubble/
 - Flannel : https://github.com/flannel-io/flannel
 - Antrea : https://antrea.io/docs/
 - Multus CNI : https://github.com/k8snetworkplumbingwg/multus-cni
@@ -2816,44 +2816,44 @@ Les liens ci-dessous pointent vers les sources officielles ou les projets de ré
 ## Gateway API et exposition
 
 - Gateway API : https://gateway-api.sigs.k8s.io/
-- Gateway API — HTTPRoute : https://gateway-api.sigs.k8s.io/reference/spec/#httproute
-- Gateway API — ReferenceGrant : https://gateway-api.sigs.k8s.io/api-types/referencegrant/
+- Gateway API : HTTPRoute : https://gateway-api.sigs.k8s.io/reference/spec/#httproute
+- Gateway API : ReferenceGrant : https://gateway-api.sigs.k8s.io/api-types/referencegrant/
 - Envoy Gateway : https://gateway.envoyproxy.io/docs/
 - MetalLB : https://metallb.io/
-- MetalLB — BGP : https://metallb.io/concepts/bgp/
+- MetalLB : BGP : https://metallb.io/concepts/bgp/
 - ingress-nginx : https://kubernetes.github.io/ingress-nginx/
 
 ## Multi-cluster
 
 - Kubernetes Multicluster Services API : https://github.com/kubernetes-sigs/mcs-api
 - Submariner : https://submariner.io/
-- Istio — Multi-cluster : https://istio.io/latest/docs/setup/install/multicluster/
-- Istio — ServiceEntry : https://istio.io/latest/docs/reference/config/networking/service-entry/
-- Istio — Egress : https://istio.io/latest/docs/tasks/traffic-management/egress/
+- Istio : Multi-cluster : https://istio.io/latest/docs/setup/install/multicluster/
+- Istio : ServiceEntry : https://istio.io/latest/docs/reference/config/networking/service-entry/
+- Istio : Egress : https://istio.io/latest/docs/tasks/traffic-management/egress/
 
 ## Sécurité et identité
 
 - SPIFFE : https://spiffe.io/docs/latest/spiffe-about/overview/
 - SPIRE : https://spiffe.io/docs/latest/spire-about/spire-concepts/
-- Istio — Authentication : https://istio.io/latest/docs/concepts/security/
-- Istio — AuthorizationPolicy : https://istio.io/latest/docs/reference/config/security/authorization-policy/
+- Istio : Authentication : https://istio.io/latest/docs/concepts/security/
+- Istio : AuthorizationPolicy : https://istio.io/latest/docs/reference/config/security/authorization-policy/
 - cert-manager : https://cert-manager.io/docs/
-- Kubernetes — Service Accounts : https://kubernetes.io/docs/concepts/security/service-accounts/
-- Kubernetes — RBAC : https://kubernetes.io/docs/reference/access-authn-authz/rbac/
-- Kubernetes — Audit : https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
-- Cilium — Network Policy : https://docs.cilium.io/en/stable/security/policy/
-- Calico — Network Policy : https://docs.tigera.io/calico/latest/network-policy/
+- Kubernetes : Service Accounts : https://kubernetes.io/docs/concepts/security/service-accounts/
+- Kubernetes : RBAC : https://kubernetes.io/docs/reference/access-authn-authz/rbac/
+- Kubernetes : Audit : https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
+- Cilium : Network Policy : https://docs.cilium.io/en/stable/security/policy/
+- Calico : Network Policy : https://docs.tigera.io/calico/latest/network-policy/
 
 ## Observabilité
 
-- Prometheus — Querying basics : https://prometheus.io/docs/prometheus/latest/querying/basics/
-- OpenTelemetry — Concepts : https://opentelemetry.io/docs/concepts/
-- OpenTelemetry — Propagation : https://www.w3.org/TR/trace-context/
+- Prometheus : Querying basics : https://prometheus.io/docs/prometheus/latest/querying/basics/
+- OpenTelemetry : Concepts : https://opentelemetry.io/docs/concepts/
+- OpenTelemetry : Propagation : https://www.w3.org/TR/trace-context/
 - Jaeger : https://www.jaegertracing.io/docs/
 - Grafana Tempo : https://grafana.com/docs/tempo/latest/
 - kube-state-metrics : https://github.com/kubernetes/kube-state-metrics
 - node_exporter : https://github.com/prometheus/node_exporter
-- Hubble — Observe : https://docs.cilium.io/en/stable/observability/hubble/hubble-cli/
+- Hubble : Observe : https://docs.cilium.io/en/stable/observability/hubble/hubble-cli/
 
 ## Outils de lab
 
@@ -2865,7 +2865,7 @@ Les liens ci-dessous pointent vers les sources officielles ou les projets de ré
 - FRR (BGP de lab) : https://docs.frrouting.org/
 - Killer.sh (simulateur associé aux certifications Linux Foundation) : https://killer.sh/
 
-# Annexe D — Aide-mémoire des commandes
+# Annexe D : Aide-mémoire des commandes
 
 ## Contexte et inspection
 
@@ -3023,11 +3023,11 @@ sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace="kube-
 - Gérez le temps : une tâche bloquée = notez l'hypothèse, passez, revenez ensuite.
 - Vérifiez chaque tâche par une commande observable.
 
-# Annexe E — Corrigés des TP et de l'examen blanc
+# Annexe E : Corrigés des TP et de l'examen blanc
 
 Les corrigés donnent une démarche et des commandes représentatives. Les noms d'interfaces, de contrôleurs, de CRD et les sorties exactes varient selon votre cluster : l'important est la méthode, la preuve et la vérification.
 
-## E.1 Corrigé du TP 1 — Rayons X d'un Pod, CNI, Multus et capture
+## E.1 Corrigé du TP 1 : Rayons X d'un Pod, CNI, Multus et capture
 
 ### Partie A
 
@@ -3073,7 +3073,7 @@ Les corrigés donnent une démarche et des commandes représentatives. Les noms 
     - `failed to create sandbox` = CNI/IPAM/noyau.
 
 
-## E.2 Corrigé du TP 2 — Publier une application, DNS et Gateway API
+## E.2 Corrigé du TP 2 : Publier une application, DNS et Gateway API
 
 ### Partie A
 
@@ -3127,7 +3127,7 @@ Les corrigés donnent une démarche et des commandes représentatives. Les noms 
     - Le contrôleur Gateway peut rester installé si vous en avez besoin pour d'autres TPs.
 
 
-## E.3 Corrigé du TP 3 — Egress, BGP et multi-cluster
+## E.3 Corrigé du TP 3 : Egress, BGP et multi-cluster
 
 ### Partie A
 
@@ -3155,7 +3155,7 @@ Avec Cilium Cluster Mesh : clusters aux CIDR disjoints, certificats partagés (o
 - Avec MCS/Submariner : `ServiceExport`/`ServiceImport`, DNS `clusterset.local`, pods `submariner-gateway`/`route-agent`/`lighthouse` en bonne santé.
 
 
-## E.4 Corrigé du TP 4 — Zéro confiance, TLS et identité
+## E.4 Corrigé du TP 4 : Zéro confiance, TLS et identité
 
 ### Partie A
 
@@ -3192,7 +3192,7 @@ Avec un maillage : `PeerAuthentication` en `STRICT` impose mTLS
 - Un certificat d'un autre trust domain échoue à la vérification.
 
 
-## E.5 Corrigé du TP 5 — Incidents et postmortem
+## E.5 Corrigé du TP 5 : Incidents et postmortem
 
 - **Panne DNS** : `dig` vers le Service DNS et vers l'IP du Service DNS, `/etc/resolv.conf`, logs CoreDNS, capture UDP/TCP 53. La politique bloquant 53 est visible dans les logs de refus (CNI) et le correctif est d'autoriser UDP et TCP 53 vers `kube-system`.
 - **Panne Service** : EndpointSlices vides, `kube_endpoint_address_available == 0`, selector incorrect. Preuve : `kubectl get pod -l app=web` ne retourne rien ; correctif : restaurer le selector.
@@ -3202,7 +3202,7 @@ Avec un maillage : `PeerAuthentication` en `STRICT` impose mTLS
 
 ## E.6 Corrigé de l'examen blanc
 
-### Partie 1 — Questions
+### Partie 1 : Questions
 
 1. Le ClusterIP est une adresse virtuelle sans interface :
     - Les paquets sont interceptés sur le nœud (iptables/nftables/eBPF) et DNATés vers une IP:port de Pod prête sélectionnée par EndpointSlice, puis routés par le CNI.
@@ -3242,7 +3242,7 @@ Avec un maillage : `PeerAuthentication` en `STRICT` impose mTLS
     - Confirmer avec `ip -d link`, `iflink`, `bridge link`, compteurs de l'interface, capture dans le namespace par `nsenter`.
 
 
-### Partie 2 — Exercices
+### Partie 2 : Exercices
 
 #### Exercice 1
 
@@ -3361,9 +3361,9 @@ TLS HTTPS :
     - Seuils à ajuster sur la baseline, alerte sur une durée (`for`) pour éviter les faux positifs.
 
 
-### Partie 3 — Cas d'incident
+### Partie 3 : Cas d'incident
 
-#### Cas A — « Le Service répond une fois sur deux »
+#### Cas A : « Le Service répond une fois sur deux »
 
 Hypothèses probables :
 
@@ -3397,7 +3397,7 @@ Commandes utiles :
 Un test par IP de backend et par nœud localise rapidement la couche.
 
 
-#### Cas B — « LLM lent à démarrer, rapide ensuite »
+#### Cas B : « LLM lent à démarrer, rapide ensuite »
 
 Causes côté proxy/équilibrage :
 - Buffering de réponse : le proxy attend des données avant de renvoyer.

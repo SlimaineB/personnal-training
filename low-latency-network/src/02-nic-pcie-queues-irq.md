@@ -1,4 +1,4 @@
-# Module 2 — NIC, PCIe, DMA, queues et interruptions
+# Module 2 : NIC, PCIe, DMA, queues et interruptions
 
 > **Objectifs**
 >
@@ -11,7 +11,7 @@
 
 ## 2.0 Comprendre les concepts
 
-### En clair, avant les détails
+### Vue d'ensemble
 
 Vous avez déjà lu « le paquet arrive, le noyau le traite ». En réalité, la carte réseau est un **pipeline autonome** qui fait une grande partie du travail avant que le CPU ne soit réveillé. Reprenez l'image de l'entrepôt :
 
@@ -36,6 +36,10 @@ Chaque terme du module correspond à un objet de cet entrepôt :
 - **RPS/RFS/XPS** : des répartiteurs logiciels (ou d'émission) quand le matériel ne suffit pas ou pour coller au cache de l'application.
 - **NUMA** : la carte et la mémoire sont sur un même « côté » du serveur ; un accès distant traverse un couloir plus long.
 - **IOMMU** : le gardien qui vérifie que le chariot DMA a le droit d'écrire à cette adresse.
+
+![Ring Rx, buffers et DMA : la carte écrit la trame en RAM et met à jour un descripteur](assets/02-ring-dma.svg)
+
+![RSS, RETA, files et IRQ : un flux reste sur une file et un cœur](assets/03-rss-irq.svg)
 
 La question à vous poser devant tout réglage de ce module : **qui doit traiter ce flux, sur quel cœur, avec quelle file, sur quel nœud NUMA, et comment le saurai-je si ça dérape ?**
 
@@ -72,11 +76,11 @@ sortie : app -> send() -> qdisc -> ring Tx -> DMA -> MAC/PHY -> fibre
          (chaque étage a une file ; la plus lente fixe le p99)
 ```
 
-> **En production / hedge fund** — Sur un serveur de trading, on fige volontairement la topologie : NIC sur le nœud NUMA du CPU chaud, une IRQ par queue sur un cœur isolé, coalescing réduit ou désactivé sur la file critique, `irqbalance` maîtrisé. Ces réglages se versionnent et se testent sous charge, car un upgrade de pilote ou de firmware peut changer les noms de queues et les compteurs.
+> **En production / hedge fund** : Sur un serveur de trading, on fige volontairement la topologie : NIC sur le nœud NUMA du CPU chaud, une IRQ par queue sur un cœur isolé, coalescing réduit ou désactivé sur la file critique, `irqbalance` maîtrisé. Ces réglages se versionnent et se testent sous charge, car un upgrade de pilote ou de firmware peut changer les noms de queues et les compteurs.
 >
-> **Erreur de débutant** — Désactiver `irqbalance` sans distribuer les IRQ à la main, ou augmenter les rings pour masquer un CPU trop lent : on transforme un drop visible en latence de plusieurs millisecondes.
+> **Erreur de débutant** : Désactiver `irqbalance` sans distribuer les IRQ à la main, ou augmenter les rings pour masquer un CPU trop lent : on transforme un drop visible en latence de plusieurs millisecondes.
 >
-> **À savoir expliquer** — Pourquoi `ethtool -S` et `/proc/net/softnet_stat` se lisent en **deltas corrélés au débit** : un drop isolé peut être bénin, un `time_squeeze` qui croît pendant une rafale est déjà un incident.
+> **À savoir expliquer** : Pourquoi `ethtool -S` et `/proc/net/softnet_stat` se lisent en **deltas corrélés au débit** : un drop isolé peut être bénin, un `time_squeeze` qui croît pendant une rafale est déjà un incident.
 
 Une carte réseau moderne est un système à part : PHY/MAC, moteur DMA, rings de descripteurs, filtres, moteur RSS, horodatage matériel et files de réception/transmission. Le paquet arrive dans un **ring** (buffer circulaire) ; la NIC écrit les données en mémoire par **DMA** sans passer par le CPU, puis signale un événement. Le kernel récupère les descripteurs, construit les `sk_buff`, traverse la pile réseau et dépose les données dans le socket. Chaque copie, chaque interruption et chaque réveil de thread ajoute de la latence et de la variance.
 
@@ -137,11 +141,33 @@ Le **busy polling** (`SO_BUSY_POLL` par socket, `net.core.busy_poll`/`busy_read`
 - Interaction avec le coalescing : si l'IRQ est différée et que le thread poll, le paquet peut être traité avant l'IRQ ; si le thread ne poll pas (socket non configuré), le paquet attend le délai de coalescing. Configurez les deux ensemble.
 - `SO_BUSY_POLL` ne s'applique qu'aux réceptions sur le socket ; pour l'émission, le coût est dans le chemin `sendmsg` et le driver, pas dans le busy poll.
 
-### 2.0.6 NUMA, mémoire et IOMMU en pratique
+### 2.0.6 NUMA, mémoire et IOMMU
 
 La NIC est rattachée à un complexe racine PCIe qui appartient à un nœud NUMA. Vérifiez `cat /sys/class/net/<if>/device/numa_node` (peut valoir -1 si l'information n'est pas exposée) et la topologie via `lstopo`. Les buffers DMA, les rings et les buffers applicatifs doivent être alloués sur ce nœud ; un accès mémoire distant ajoute latence et consomme de la bande passante inter-socket. `numactl --localalloc` ou `mbind`/`set_mempolicy` aident, mais le **first-touch** détermine le placement des pages anonymes : allouez et touchez les buffers depuis le thread qui les utilisera. Les transparent huge pages réduisent les défauts de page et la pression TLB ; vérifiez qu'elles ne créent pas de pauses de compaction (`/proc/vmstat`, `compact_stall`). La bande passante mémoire agrégée peut être un plafond avant le PCIe : un cœur à 3 GHz ne traite pas plus de paquets que la mémoire ne peut en fournir.
 
 L'**IOMMU** (VT-d/AMD-Vi) traduit les adresses DMA : il apporte l'isolation et permet le VFIO, au prix de marches de tables et d'invalidations IOTLB. Mappings persistants et caches IOTLB dimensionnés limitent le surcoût. Le mode `iommu=pt` réduit le coût mais retire la protection : ne l'activez qu'avec une analyse de menace explicite. Une faute DMAR/IOTLB dans `dmesg` est un bug de mapping ou une attaque, jamais un réglage de performance ; ne désactivez pas l'IOMMU sur une machine multi-tenant ou exposée.
+
+### 2.0.7 Files d'attente du noyau : backlog, txqueuelen et qdisc
+
+Entre le ring NIC et la socket, le noyau possède d'autres files qu'il faut savoir lire et borner :
+
+- **Backlog d'entrée par CPU** : après le polling NAPI et le hook TC ingress, les paquets sont empilés sur une file par cœur avant le traitement IP/TCP, bornée par `net.core.netdev_max_backlog` (défaut 1 000). Un dépassement incrémente la colonne 2 (`dropped`) de `/proc/net/softnet_stat` : ce n'est **pas** un drop de ring NIC. `net.core.dev_weight` (défaut 64) fixe le nombre maximal de paquets traités par appel du poll NAPI sur un cœur (un paquet agrégé par GRO compte pour un) ; augmentez-le pour absorber une charge par paquet élevée, mais il allonge le temps passé en softirq.
+- **Ingress qdisc** : `tc qdisc add dev eth0 handle ffff: ingress` n'est pas une file d'attente mais un point d'accroche pour des filtres et du policing (drops, comptage, redirection) avant la pile protocolaire. Un paquet retardé ne doit pas l'être ici : l'ingress qdisc ne bufferise pas.
+- **Queue d'émission** : `txqueuelen` (défaut 1 000, selon le pilote) borne la file de l'interface, et `net.core.default_qdisc` choisit la discipline appliquée aux **nouveaux** périphériques (souvent `fq_codel` sur les distributions récentes, `pfifo_fast` ailleurs). Pour un périphérique déjà en service, changez la discipline en direct avec `tc qdisc replace dev eth0 root fq_codel` (ou `fq`, `etf`, `taprio`) : modifier le sysctl ne remplace pas le qdisc existant. Une file d'émission plus courte réduit la latence de queue mais augmente les drops si la contre-pression (TSQ, pacing, `SO_TXTIME`) ne suffit pas ; une file plus longue absorbe les rafales au prix du bufferbloat.
+
+```bash
+cat /proc/net/softnet_stat        # colonnes hexa : processed, dropped, time_squeeze, ...
+cat /proc/softirqs | grep -E 'NET_RX|NET_TX'
+sysctl net.core.netdev_budget net.core.netdev_budget_usecs net.core.dev_weight
+sysctl net.core.netdev_max_backlog net.core.default_qdisc
+ip -s link show eth0
+tc qdisc show dev eth0
+tc -s qdisc show dev eth0
+ip link set dev eth0 txqueuelen 1000
+tc qdisc replace dev eth0 root fq_codel
+```
+
+Lisez ces compteurs en **deltas** et corrélez-les au débit : un `dropped` softnet qui croît signale que le CPU ne vide pas le backlog (ou que `netdev_max_backlog` est trop bas) ; un `time_squeeze` qui croît signale que NAPI épuise `netdev_budget` (ou `netdev_budget_usecs`) avant d'avoir vidé le ring. Les deux se corrigent d'abord en répartissant les flux et les IRQ, ensuite seulement en augmentant un budget. La table complète des paramètres et de leurs pièges est en **annexe D.11**.
 
 ## 2.1 Rings, drops et diagnostic
 
@@ -204,7 +230,7 @@ Chaque changement doit être testé seul, avec la même charge et un rollback. U
 - **Paquets manquants silencieux ou `tx_timeout`** : ajoutez une vérification de séquence applicative ; pour Tx, inspectez `dmesg`, `ethtool -S` et `tc -s qdisc show dev <if>`.
 - **Bonding/teaming** : au basculement, la queue critique peut suivre un slave mal réglé ; testez le failover et documentez chaque slave.
 
-## 2.2 TP 2 — Audit RSS, IRQ et équilibrage
+## 2.2 TP 2 : Audit RSS, IRQ et équilibrage
 
 **Objectif** : à partir d'un relevé synthétique, calculer la charge par CPU, détecter un déséquilibre et proposer une nouvelle affinité.
 

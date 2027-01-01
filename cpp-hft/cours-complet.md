@@ -1,4 +1,4 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours est un tutoriel complet de **C et C++ orienté performance et trading haute fréquence (HFT)**. Il part de zéro pour les deux langages, puis construit progressivement les compétences d'ingénierie nécessaires à un chemin critique déterministe : maîtrise du modèle mémoire, cache et allocations, concurrence sans verrou, réseau et I/O, décodage binaire, carnet d'ordres, mesure de latence, build reproductible, CI/CD, benchmark, déploiement et exploitation.
 
@@ -7,13 +7,13 @@ Le fil rouge est un **moteur de trading didactique** : un flux de market data bi
 > **Avertissement**
 > Les exemples réseau, mémoire, `mmap`, `mlock`, affinité CPU, ordonnancement temps réel, `io_uring`, AF_XDP, DPDK, options de compilation et déploiement modifient le comportement d'une machine. Testez-les dans un environnement de formation ou une machine dédiée. Ne désactivez jamais des protections de sécurité, ne copiez pas de code `unsafe` ou bas niveau sans comprendre ses invariants, et ne mettez jamais une clé de trading réelle dans un exercice. Les ordres de grandeur de latence et de débit dépendent du matériel, du noyau, du réseau et de la charge : mesurez votre propre baseline.
 
-**Durée** : environ 45 heures de contenu structuré, TP inclus, plus 14 à 18 heures pour les préliminaires si vous débutez en C/C++ (chapitre de lecture du code et deux chapitres de bases), plus 2 heures d'examen blanc. **Niveau** : débutant à avancé. **Prérequis** : aucune connaissance préalable de C ou C++ si vous suivez le chapitre de lecture du code et les deux chapitres de bases ; Linux, ligne de commande, Git et notions de mémoire ou de réseau facilitent la suite. Le chapitre **Lire du code C/C++ — méthode et syntaxe** est recommandé avant les bases ou en parallèle : il donne la grammaire de lecture et la méthode pour ne pas décrocher devant les exemples denses des modules 2 à 7.
+**Durée** : environ 45 heures de contenu structuré, TP inclus, plus 14 à 18 heures pour les préliminaires si vous débutez en C/C++ (chapitre de lecture du code et deux chapitres de bases), plus 2 heures d'examen blanc. **Niveau** : débutant à avancé. **Prérequis** : aucune connaissance préalable de C ou C++ si vous suivez le chapitre de lecture du code et les deux chapitres de bases ; Linux, ligne de commande, Git et notions de mémoire ou de réseau facilitent la suite. Le chapitre **Lire du code C/C++ : méthode et syntaxe** est recommandé avant les bases ou en parallèle : il donne la grammaire de lecture et la méthode pour ne pas décrocher devant les exemples denses des modules 2 à 7.
 
 ## Comment utiliser ce support
 
-- Si vous débutez en C ou C++ : lisez d'abord **Lire du code C/C++ — méthode et syntaxe** (ou parcourez-le en parallèle des bases) pour apprendre à décoder includes, types, pointeurs, références, classes, templates et messages d'erreur, puis suivez **Les bases de C — premiers pas** et **Les bases de C++ — passage au C++ moderne** en compilant chaque exemple avant le module 1.
-- Si vous débutez en C : le chapitre de lecture du code sert de dictionnaire de syntaxe ; lisez **Les bases de C — premiers pas**, compilez chaque exemple et faites les exercices avant le module 1.
-- Si vous venez de C ou d'un autre langage : lisez **Lire du code C/C++ — méthode et syntaxe** en diagonale pour le vocabulaire C++ et le débogage, puis **Les bases de C++ — passage au C++ moderne** en entier, et relisez les pièges de propriété, d'exceptions et de move semantics.
+- Si vous débutez en C ou C++ : lisez d'abord **Lire du code C/C++ : méthode et syntaxe** (ou parcourez-le en parallèle des bases) pour apprendre à décoder includes, types, pointeurs, références, classes, templates et messages d'erreur, puis suivez **Les bases de C : premiers pas** et **Les bases de C++ : passage au C++ moderne** en compilant chaque exemple avant le module 1.
+- Si vous débutez en C : le chapitre de lecture du code sert de dictionnaire de syntaxe ; lisez **Les bases de C : premiers pas**, compilez chaque exemple et faites les exercices avant le module 1.
+- Si vous venez de C ou d'un autre langage : lisez **Lire du code C/C++ : méthode et syntaxe** en diagonale pour le vocabulaire C++ et le débogage, puis **Les bases de C++ : passage au C++ moderne** en entier, et relisez les pièges de propriété, d'exceptions et de move semantics.
 - Si vous êtes déjà à l'aise avec C et C++ : parcourez les trois chapitres préliminaires en diagonale, puis attaquez le module 1. Les modules 2 à 10 supposent que vous savez compiler, lire un message d'erreur, naviguer dans un débogueur et expliquer qui possède chaque ressource.
 - Les TP sont progressifs : chacun produit un composant réutilisé dans le TP suivant et dans le projet final. Les corrigés sont en annexe E.
 
@@ -21,19 +21,19 @@ Le fil rouge est un **moteur de trading didactique** : un flux de market data bi
 
 | Module | Contenu | TP |
 |---|---|---|
-| **Préliminaire — Lire du code C/C++** | Structure d'un programme, préprocesseur et includes, types et littéraux, déclarations/affectations, opérateurs et priorité, portée et durée de vie, fonctions et passages par valeur/pointeur/référence/const, tableaux et décroissance, structures/classes et opérateurs `.`, `->`, `::`, casts, `auto`, namespaces, templates, lambdas, itérateurs/STL, erreurs de compilation et d'édition de liens, méthode de lecture en 7 étapes, vérification au compilateur et au débogueur | Lecture guidée d'exemples complets |
-| **Préliminaires C — Les bases de C** | Compilation, types et représentation mémoire, littéraux et bitwise, entrées/sorties, conditions, boucles, fonctions, tableaux, pointeurs, chaînes, structures, alignement, pile/tas, compilation séparée et linkage, allocation dynamique, fichiers et appels système, erreurs, pièges, exercices corrigés | Exercices guidés |
-| **Préliminaires C++ — passage au C++ moderne** | Références, `const`, RAII, classes, constructeurs/destructeurs, smart pointers, STL, conteneurs, itérateurs, algorithmes, lambdas, move semantics, templates, exceptions, codes d'erreur, threads/atomics, pièges, exercices corrigés | Exercices guidés |
-| **1 — Outillage, build reproductible et DevOps C/C++** | Chaîne de compilation, flags, CMake/Ninja, dépendances, ABI, symboles, sanitizers, analyse statique, CI/CD, cache, artefacts, SBOM, signatures | TP 1 : projet CMake, CI locale et chaîne de qualité |
-| **2 — Types, layout et zéro allocation** | Types de largeur fixe, endianness, padding, alignement, AoS/SoA, hot/cold, arènes, pools, `std::array`, `std::span`, `bit_cast`, objets en place | TP 2 : structures compactes et arène d'ordres |
-| **3 — Optimisation, compilateur et microarchitecture** | `-O3`, LTO, PGO, aliasing, branches, prédiction, dispatch, inlining, SIMD, intrinsics, désassemblage, pièges UB | TP 3 : microbenchmark d'un parseur et d'un matching |
-| **4 — Mémoire, caches, TLB et NUMA** | Hiérarchie cache, fausse répartition, alignement, huge pages, `mlock`, first-touch, NUMA, allocateurs, défauts de page | TP 4 : fausse répartition, arène et placement NUMA |
-| **5 — Concurrence, atomics et lock-free** | Modèle mémoire C++11+, `atomic`, acquire/release, fences, spinlocks, SPSC ring buffer, busy polling, affinité, TSAN | TP 5 : file SPSC sans verrou et test de stress |
-| **6 — Réseau, sockets et I/O faible latence** | UDP multicast, TCP, options, non-bloquant, epoll, busy polling, `io_uring`, AF_XDP/DPDK, horodatage, zéro-copie | — |
-| **7 — Décodage binaire, carnet et risque** | SBE/ITCH/FIX minimal, parseur zéro-copie, gaps de séquence, carnet compact, tables plates, risque pré-trade, kill switch, réconciliation | TP 6 : parseur, carnet et portail de risque |
-| **8 — Mesure, benchmark et performance en CI** | `rdtsc`/`clock_gettime`, histogrammes, coordinated omission, warm-up, perf/PMU, flamegraphs, Google Benchmark, gates de régression | — |
-| **9 — Architecture HFT et exploitation DevOps** | Topologie single-writer, handoff lock-free, événements, rejeu, observabilité, CI/CD, déploiement, rollback, runbook, sécurité | — |
-| **10 — Projet final guidé** | Assemblage du moteur tick-to-trade, budget de latence, tests de défaillance, rejeu déterministe, audit et dossier d'exploitation | Projet intégrateur |
+| **Préliminaire : Lire du code C/C++** | Structure d'un programme, préprocesseur et includes, types et littéraux, déclarations/affectations, opérateurs et priorité, portée et durée de vie, fonctions et passages par valeur/pointeur/référence/const, tableaux et décroissance, structures/classes et opérateurs `.`, `->`, `::`, casts, `auto`, namespaces, templates, lambdas, itérateurs/STL, erreurs de compilation et d'édition de liens, méthode de lecture en 7 étapes, vérification au compilateur et au débogueur | Lecture guidée d'exemples complets |
+| **Préliminaires C : Les bases de C** | Compilation, types et représentation mémoire, littéraux et bitwise, entrées/sorties, conditions, boucles, fonctions, tableaux, pointeurs, chaînes, structures, alignement, pile/tas, compilation séparée et linkage, allocation dynamique, fichiers et appels système, erreurs, pièges, exercices corrigés | Exercices guidés |
+| **Préliminaires C++ : passage au C++ moderne** | Références, `const`, RAII, classes, constructeurs/destructeurs, smart pointers, STL, conteneurs, itérateurs, algorithmes, lambdas, move semantics, templates, exceptions, codes d'erreur, threads/atomics, pièges, exercices corrigés | Exercices guidés |
+| **1 : Outillage, build reproductible et DevOps C/C++** | Chaîne de compilation, flags, CMake/Ninja, dépendances, ABI, symboles, sanitizers, analyse statique, CI/CD, cache, artefacts, SBOM, signatures | TP 1 : projet CMake, CI locale et chaîne de qualité |
+| **2 : Types, layout et zéro allocation** | Types de largeur fixe, endianness, padding, alignement, AoS/SoA, hot/cold, arènes, pools, `std::array`, `std::span`, `bit_cast`, objets en place | TP 2 : structures compactes et arène d'ordres |
+| **3 : Optimisation, compilateur et microarchitecture** | `-O3`, LTO, PGO, aliasing, branches, prédiction, dispatch, inlining, SIMD, intrinsics, désassemblage, pièges UB | TP 3 : microbenchmark d'un parseur et d'un matching |
+| **4 : Mémoire, caches, TLB et NUMA** | Hiérarchie cache, fausse répartition, alignement, huge pages, `mlock`, first-touch, NUMA, allocateurs, défauts de page | TP 4 : fausse répartition, arène et placement NUMA |
+| **5 : Concurrence, atomics et lock-free** | Modèle mémoire C++11+, `atomic`, acquire/release, fences, spinlocks, SPSC ring buffer, busy polling, affinité, TSAN | TP 5 : file SPSC sans verrou et test de stress |
+| **6 : Réseau, sockets et I/O faible latence** | UDP multicast, TCP, options, non-bloquant, epoll, busy polling, `io_uring`, AF_XDP/DPDK, horodatage, zéro-copie | — |
+| **7 : Décodage binaire, carnet et risque** | SBE/ITCH/FIX minimal, parseur zéro-copie, gaps de séquence, carnet compact, tables plates, risque pré-trade, kill switch, réconciliation | TP 6 : parseur, carnet et portail de risque |
+| **8 : Mesure, benchmark et performance en CI** | `rdtsc`/`clock_gettime`, histogrammes, coordinated omission, warm-up, perf/PMU, flamegraphs, Google Benchmark, gates de régression | — |
+| **9 : Architecture HFT et exploitation DevOps** | Topologie single-writer, handoff lock-free, événements, rejeu, observabilité, CI/CD, déploiement, rollback, runbook, sécurité | — |
+| **10 : Projet final guidé** | Assemblage du moteur tick-to-trade, budget de latence, tests de défaillance, rejeu déterministe, audit et dossier d'exploitation | Projet intégrateur |
 
 Les annexes contiennent un glossaire (A), des checklists de revue et de production (B), des sources primaires (C), un formulaire et un aide-mémoire de commandes (D), et les corrigés des TP et de l'examen (E).
 
@@ -54,9 +54,9 @@ Les annexes contiennent un glossaire (A), des checklists de revue et de producti
 
 Ce n'est pas un cours de finance quantitative ni une garantie de rentabilité : les stratégies, signaux et règles de risque sont simplifiés pour se concentrer sur l'ingénierie. Ce n'est pas non plus une introduction à un fournisseur de marché ou à une API propriétaire : les exemples utilisent des formats binaires génériques inspirés de SBE/ITCH/FIX et des sockets POSIX. Enfin, ce n'est pas un manuel de « micro-optimisation magique » : les gains durables viennent de la suppression des allocations, défauts de page, copies, verrous, appels système, branches imprévisibles et mesures biaisées.
 
-# Les bases de C — premiers pas
+# Les bases de C : premiers pas
 
-Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d'expérience préalable. Il couvre ce qu'il faut pour lire et écrire du C sûr, compiler un programme, comprendre les pointeurs, la représentation mémoire et l'allocation dynamique, et éviter les comportements indéfinis qui ruinent les benchmarks HFT. Les exemples sont compilables avec `gcc -std=c17 -Wall -Wextra`. Si une syntaxe vous bloque, gardez ouvert le chapitre **Lire du code C/C++ — méthode et syntaxe** : il explique les mêmes constructions avec une méthode de lecture en 7 étapes.
+Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d'expérience préalable. Il couvre ce qu'il faut pour lire et écrire du C sûr, compiler un programme, comprendre les pointeurs, la représentation mémoire et l'allocation dynamique, et éviter les comportements indéfinis qui ruinent les benchmarks HFT. Les exemples sont compilables avec `gcc -std=c17 -Wall -Wextra`. Si une syntaxe vous bloque, gardez ouvert le chapitre **Lire du code C/C++ : méthode et syntaxe** : il explique les mêmes constructions avec une méthode de lecture en 7 étapes.
 
 **Prérequis et vocabulaire.** Aucune expérience de C n'est nécessaire, mais il faut savoir ouvrir un terminal, lancer `gcc` et lire un message d'erreur. Vocabulaire utilisé dès ce chapitre : *unité de compilation* (un fichier `.c` et ses `#include`), *symbole* (nom de fonction ou de variable vu par l'éditeur de liens), *pile* (mémoire rapide et limitée des variables locales), *tas* (mémoire dynamique allouée avec `malloc`), *pointeur* (adresse d'un objet), *comportement indéfini* (cas que le langage ne définit pas et que le compilateur peut optimiser arbitrairement), *liaison* (étape qui résout les symboles entre fichiers objets).
 
@@ -645,11 +645,11 @@ Le C laisse le compilateur optimiser agressivement les cas de comportement indé
 
 Vous savez maintenant écrire un programme C, le découper en unités, gérer des structures et des fichiers, et reconnaître les pièges de base. Le chapitre suivant présente C++ moderne et RAII : il réutilise ces fondations mais remplace progressivement les tableaux nus et `malloc` par des types qui expriment la propriété et la durée de vie.
 
-# Les bases de C++ — passage au C++ moderne
+# Les bases de C++ : passage au C++ moderne
 
 Ce chapitre prolonge les bases de C pour amener jusqu'à un C++ moderne, sûr et lisible. C++ n'est pas « C avec des classes » : il apporte des références, des constructeurs et destructeurs, la propriété exprimée par des types, la bibliothèque standard, les templates et un modèle mémoire plus riche. Les exemples se compilent avec `g++ -std=c++20 -Wall -Wextra -Wpedantic`.
 
-**Prérequis et vocabulaire.** Il faut savoir lire un programme C simple (types, tableaux, pointeurs, `struct`, compilation séparée, pile et tas). Les termes suivants reviennent dans tout le chapitre et dans les modules : *objet* (une zone mémoire typée et sa durée de vie), *référence* (alias obligatoire d'un objet existant), *valeur* / *lvalue* (objet nommé et adressable) et *rvalue* (valeur temporaire), *constructeur* (code qui établit les invariants à la création), *destructeur* (code qui libère à la destruction), *RAII* (acquisition d'une ressource dans un constructeur, libération dans le destructeur), *propriété* (quel objet est responsable de la libération), *surcharge* (même nom, paramètres différents), *template* (code paramétré par un type ou une valeur), *lambda* (fonction anonyme avec captures), *itérateur* (objet qui désigne une position dans un conteneur), *move* (transfert de ressource au lieu d'une copie) et *exception* (propagation d'une erreur hors du flot normal). Le chapitre **Lire du code C/C++ — méthode et syntaxe** donne la grammaire de lecture et la méthode en 7 étapes : gardez-le ouvert en parallèle si une ligne `std::` ou un `template` vous arrête.
+**Prérequis et vocabulaire.** Il faut savoir lire un programme C simple (types, tableaux, pointeurs, `struct`, compilation séparée, pile et tas). Les termes suivants reviennent dans tout le chapitre et dans les modules : *objet* (une zone mémoire typée et sa durée de vie), *référence* (alias obligatoire d'un objet existant), *valeur* / *lvalue* (objet nommé et adressable) et *rvalue* (valeur temporaire), *constructeur* (code qui établit les invariants à la création), *destructeur* (code qui libère à la destruction), *RAII* (acquisition d'une ressource dans un constructeur, libération dans le destructeur), *propriété* (quel objet est responsable de la libération), *surcharge* (même nom, paramètres différents), *template* (code paramétré par un type ou une valeur), *lambda* (fonction anonyme avec captures), *itérateur* (objet qui désigne une position dans un conteneur), *move* (transfert de ressource au lieu d'une copie) et *exception* (propagation d'une erreur hors du flot normal). Le chapitre **Lire du code C/C++ : méthode et syntaxe** donne la grammaire de lecture et la méthode en 7 étapes : gardez-le ouvert en parallèle si une ligne `std::` ou un `template` vous arrête.
 
 Chaque exemple de ce chapitre est suivi d'une lecture pas à pas et du résultat attendu. Compilez-le vous-même avant de lire la sortie : c'est le moyen le plus fiable de distinguer ce que vous croyez comprendre de ce que le compilateur comprend.
 
@@ -1267,7 +1267,7 @@ En C++ moderne, `<filesystem>` fournit `std::filesystem::path`, `exists`, `creat
 
 Pour un flux binaire (snapshot, fichier de rejeu, capture réseau), ouvrez en mode binaire et lisez toujours la taille exacte et le nombre d'octets effectivement transférés. En C, on utilise `fopen`/`fread`/`fwrite` ; en C++, `std::ifstream fichier(chemin, std::ios::binary);` puis `fichier.read(reinterpret_cast<char*>(buffer.data()), static_cast<std::streamsize>(buffer.size()));` et `const auto lus = fichier.gcount();`. Un `read` peut lire moins que demandé (fin de fichier, fichier spécial, socket) : bouclez ou vérifiez `lus`, et ne lisez pas au-delà de la capacité du buffer. `reinterpret_cast<char*>` est autorisé ici parce que `char`/`std::byte` peuvent inspecter la représentation d'un objet, mais le type relu doit rester trivialement copiable et son layout documenté.
 
-Les appels système — `open`, `read`, `write`, `close`, et plus tard `socket`, `recvfrom`, `sendto`, `epoll_wait` — sont des fonctions de la bibliothèque C qui passent au noyau. Leur convention est uniforme :
+Les appels système, `open`, `read`, `write`, `close`, et plus tard `socket`, `recvfrom`, `sendto`, `epoll_wait`, sont des fonctions de la bibliothèque C qui passent au noyau. Leur convention est uniforme :
 
 - le retour est un **descripteur** (`int` non négatif) ou un nombre d'octets, et vaut `-1` en cas d'erreur ;
 - en cas d'erreur, `errno` (déclaré dans `<cerrno>`) contient le code (`EAGAIN`, `EINTR`, `ENOENT`, `EPIPE`, `EACCES`, etc.) ;
@@ -1446,7 +1446,7 @@ Même un compteur atomique partagé peut créer de la contention de cache. En HF
 
 Vous êtes prêt pour le module 1 : outillage, build reproductible, DevOps et qualité. Les modules suivants supposent que vous savez lire du C++ moderne, comprendre la propriété et écrire un programme testable. Si un exemple vous paraît opaque, recompilez-le avec `-g`, parcourez-le au débogueur et relisez la section correspondante avant d'avancer.
 
-# Lire du code C/C++ — méthode et syntaxe
+# Lire du code C/C++ : méthode et syntaxe
 
 Ce chapitre préliminaire répond à une difficulté fréquente : on reconnaît un `if`, une boucle ou une fonction, mais on ne sait pas lire une ligne comme `const std::uint64_t* p = reinterpret_cast<const std::uint64_t*>(buf + 4);` ni deviner ce qu'elle fait dans un moteur HFT. L'objectif n'est pas de réécrire le langage en entier, mais de donner une **méthode de lecture** et le **vocabulaire syntaxique minimal** pour aborder les chapitres suivants sans sauter de ligne.
 
@@ -2145,7 +2145,7 @@ Lecture de la session : `break somme` arrête l'exécution à l'entrée de la fo
 
 Pour vérifier un layout ou une taille sans exécuter, utilisez `static_assert(sizeof(Order) == 24);` dans le code, ou compilez un petit programme qui affiche `sizeof` et `offsetof`. Pour vérifier qu'un comportement indéfini n'est pas masqué, compilez avec `-fsanitize=address,undefined` et exécutez les tests ; pour la concurrence, utilisez `-fsanitize=thread`. Enfin, pour vérifier une hypothèse sur un algorithme, écrivez un test minimal avec assertions (`assert` ou vérification manuelle et code de retour non nul) plutôt que de regarder seulement la sortie à l'œil.
 
-# Module 1 — Outillage, build reproductible et DevOps C/C++
+# Module 1 : Outillage, build reproductible et DevOps C/C++
 
 > **Objectifs**
 >
@@ -2344,7 +2344,7 @@ jobs:
 
 Ce YAML est un squelette : en production, épinglez les actions par SHA, utilisez un runner dédié pour les benchmarks, et ne donnez pas au job de PR les secrets de publication.
 
-## 1.6 TP 1 — Projet CMake, CI locale et chaîne de qualité
+## 1.6 TP 1 : Projet CMake, CI locale et chaîne de qualité
 
 **Objectif** : créer un projet minimal `cpp-hft-lab` avec une bibliothèque `hft_core`, un exécutable de démonstration et des tests, puis le compiler dans deux configurations.
 
@@ -2382,7 +2382,7 @@ Ce YAML est un squelette : en production, épinglez les actions par SHA, utilise
 5. Version du compilateur et de la libc, flags de compilation, hash du commit, hash des dépendances, hash de l'artefact, recette de build et éventuellement SBOM et signature.
 6. Une branche ou une PR peut empoisonner le cache avec un artefact malveillant ou corrompu, réutilisé ensuite par une branche de confiance. Liez la clé de cache au commit/lockfile et isolez les caches en écriture.
 
-# Module 2 — Types, layout et zéro allocation
+# Module 2 : Types, layout et zéro allocation
 
 > **Objectifs**
 >
@@ -2681,7 +2681,7 @@ int main() {
 1 1065353216
 ```
 
-## 2.6 TP 2 — Structures compactes et arène d'ordres
+## 2.6 TP 2 : Structures compactes et arène d'ordres
 
 **Objectif** : concevoir un modèle d'ordre compact et une arène capable de stocker un million d'ordres sans allocation pendant le traitement.
 
@@ -2712,7 +2712,7 @@ int main() {
 4. Quand le buffer sous-jacent est détruit, réalloué ou réutilisé avant la fin de vie de la vue ; `span` ne possède pas la mémoire.
 5. Une assertion de compilation échoue immédiatement si le layout change, tandis qu'un commentaire peut devenir faux sans alerte.
 
-# Module 3 — Optimisation, compilateur et microarchitecture
+# Module 3 : Optimisation, compilateur et microarchitecture
 
 > **Objectifs**
 >
@@ -2944,7 +2944,7 @@ Avant de vectoriser, réduisez les accès mémoire : parcourez les données séq
 
 `perf stat -e cycles,instructions,branches,branch-misses,cache-references,cache-misses` et `perf record -g` donnent une vue matérielle. Pour un microbenchmark, fixez le CPU (`taskset -c`), chauffez le cache et répétez. Un `perf stat` sur un programme de 1 ms est dominé par le démarrage ; mesurez une boucle de plusieurs centaines de milliers d'itérations et vérifiez la fréquence réelle.
 
-## 3.6 TP 3 — Microbenchmark d'un parseur et d'un matching
+## 3.6 TP 3 : Microbenchmark d'un parseur et d'un matching
 
 **Objectif** : comparer plusieurs implémentations d'une opération simple sur des messages d'ordres et expliquer les écarts avec le désassemblage et `perf`.
 
@@ -2975,7 +2975,7 @@ Avant de vectoriser, réduisez les accès mémoire : parcourez les données séq
 4. Certains CPU n'ont pas AVX2/AVX-512 ; exécuter l'instruction provoque `SIGILL`. Utilisez une détection de fonctionnalité et une implémentation de repli.
 5. Stockez et imprimez une somme de contrôle, comparez avec une version non optimisée, désassemblez et vérifiez que la boucle est présente ; utilisez `volatile` ou des barrières uniquement dans le banc.
 
-# Module 4 — Mémoire, caches, TLB et NUMA
+# Module 4 : Mémoire, caches, TLB et NUMA
 
 > **Objectifs**
 >
@@ -3184,7 +3184,7 @@ cat /proc/<pid>/numa_maps | head
 
 **Piège** : un buffer alloué et zéro-initialisé dans le thread principal avant la création des threads est déjà attaché au nœud du thread principal. « Réallouer sur le nœud 1 » après coup ne suffit pas si les pages ont déjà été touchées. Allouez tard, dans le thread cible, ou utilisez `mbind`/`numa_tonode_memory` avant le premier accès.
 
-## 4.6 TP 4 — False sharing, arène et placement NUMA
+## 4.6 TP 4 : False sharing, arène et placement NUMA
 
 **Objectif** : démontrer expérimentalement l'effet de la fausse répartition et d'une allocation localisée.
 
@@ -3212,7 +3212,7 @@ cat /proc/<pid>/numa_maps | head
 4. La page physique est allouée lors du premier accès et placée sur le nœud du CPU qui effectue cet accès (selon la politique en vigueur).
 5. La compaction et `khugepaged` peuvent s'exécuter en arrière-plan et bloquer brièvement des threads ; l'allocation initiale peut aussi être plus coûteuse.
 
-# Module 5 — Concurrence, atomics et lock-free
+# Module 5 : Concurrence, atomics et lock-free
 
 > **Objectifs**
 >
@@ -3270,7 +3270,7 @@ int main() {
 
 Dans un vrai protocole, le producteur écrit d'abord les données dans un buffer, puis publie un indicateur avec `release` ; le consommateur lit l'indicateur avec `acquire`, puis lit les données. `volatile` n'offre aucune garantie d'atomicité ni de synchronisation entre threads : ne l'utilisez jamais pour cela.
 
-En résumé : `relaxed` dit « cette opération est atomique, mais je n'ordonne rien autour » ; `release` sur une écriture dit « tout ce que j'ai écrit avant est publié avec cette valeur » ; `acquire` sur une lecture dit « si je lis cette valeur, je vois tout ce qui a été publié avant son `release` » ; `acq_rel` combine les deux pour une opération lecture-modification-écriture comme `fetch_add` participe à une chaîne de publication. Pour un compteur statistique dont personne ne dépend pour lire d'autres données, `relaxed` suffit et coûte moins cher. Pour un drapeau qui protège un buffer non atomique, `release`/`acquire` est le minimum correct. `seq_cst` ajoute un ordre total entre toutes les opérations `seq_cst` ; c'est le défaut et le plus facile à raisonner, mais aussi le plus contraignant.
+À retenir : `relaxed` dit « cette opération est atomique, mais je n'ordonne rien autour » ; `release` sur une écriture dit « tout ce que j'ai écrit avant est publié avec cette valeur » ; `acquire` sur une lecture dit « si je lis cette valeur, je vois tout ce qui a été publié avant son `release` » ; `acq_rel` combine les deux pour une opération lecture-modification-écriture comme `fetch_add` participe à une chaîne de publication. Pour un compteur statistique dont personne ne dépend pour lire d'autres données, `relaxed` suffit et coûte moins cher. Pour un drapeau qui protège un buffer non atomique, `release`/`acquire` est le minimum correct. `seq_cst` ajoute un ordre total entre toutes les opérations `seq_cst` ; c'est le défaut et le plus facile à raisonner, mais aussi le plus contraignant.
 
 `std::memory_order_seq_cst` est le défaut et le plus fort ; il simplifie le raisonnement mais peut coûter plus cher. Utilisez `relaxed` pour des compteurs statistiques indépendants, `acquire`/`release` pour les publications de données, et `seq_cst` si vous n'êtes pas certain de la correction (puis mesurez et affinez).
 
@@ -3352,7 +3352,7 @@ int main() {
 
 Dans `push(const T& value)`, le producteur lit d'abord son propre `head_` avec `relaxed` (personne d'autre ne l'écrit ; il connaît sa propre valeur), puis lit `tail_` avec `acquire` pour voir jusqu'où le consommateur a libéré des places. `if (head - tail == Capacity) return false;` refuse quand l'anneau est plein. `slots_[head & (Capacity - 1)] = value;` écrit la donnée dans le slot ; cette écriture **non atomique** est ensuite publiée par `head_.store(head + 1, release)`. L'ordre est essentiel : écrire la donnée **avant** le `release` de `head_` ; le `acquire` correspondant chez le consommateur garantit qu'il verra la donnée. Dans `pop(T& out)`, le consommateur lit son `tail_` avec `relaxed`, lit `head_` avec `acquire` pour voir les publications du producteur, vérifie `if (tail == head) return false;` (anneau vide), copie `slots_[tail & (Capacity - 1)]` dans `out`, puis publie `tail_.store(tail + 1, release)` pour que le producteur sache que le slot est libre et ne l'écrase pas pendant la lecture. `size()` lit les deux index avec `acquire` et rend une valeur approximative (instantané non atomique des deux) : utile pour un diagnostic, pas pour une décision métier.
 
-Le slot `T` doit être copiable/assignable sans allocation ; `T` doit rester valide pendant la copie. Dans `main`, le producteur pousse `0..99999` et réessaie tant que l'anneau est plein ; le consommateur boucle jusqu'à `recu == 100000`, additionne les valeurs et `producer.join()`/`consumer.join()` ferment proprement. La capacité `1024` est largement inférieure au million de messages, donc le producteur et le consommateur se synchronisent en continu : le résultat est la somme `0 + 1 + ... + 99999 = 4 999 950 000`, affichée avec `recus=100000`. L'ordre FIFO est conservé par construction : le producteur incrémente `head` après chaque écriture, le consommateur ne lit qu'entre `tail` et `head`. Les membres `alignas(64) std::atomic<std::size_t> head_` et `tail_` sont sur des lignes différentes pour éviter la fausse répartition ; `slots_` est aussi aligné à 64 au début, mais chaque `T` n'est pas individuellement aligné sur une ligne — si `T` est un petit type et que producteur/consommateur travaillent sur des indices voisins, vérifiez le partage de ligne (pour un message de 64 octets ou plus, chaque slot occupe déjà une ligne).
+Le slot `T` doit être copiable/assignable sans allocation ; `T` doit rester valide pendant la copie. Dans `main`, le producteur pousse `0..99999` et réessaie tant que l'anneau est plein ; le consommateur boucle jusqu'à `recu == 100000`, additionne les valeurs et `producer.join()`/`consumer.join()` ferment proprement. La capacité `1024` est largement inférieure au million de messages, donc le producteur et le consommateur se synchronisent en continu : le résultat est la somme `0 + 1 + ... + 99999 = 4 999 950 000`, affichée avec `recus=100000`. L'ordre FIFO est conservé par construction : le producteur incrémente `head` après chaque écriture, le consommateur ne lit qu'entre `tail` et `head`. Les membres `alignas(64) std::atomic<std::size_t> head_` et `tail_` sont sur des lignes différentes pour éviter la fausse répartition ; `slots_` est aussi aligné à 64 au début, mais chaque `T` n'est pas individuellement aligné sur une ligne, si `T` est un petit type et que producteur/consommateur travaillent sur des indices voisins, vérifiez le partage de ligne (pour un message de 64 octets ou plus, chaque slot occupe déjà une ligne).
 
 **Résultat attendu** (le producteur et le consommateur se synchronisent : la somme et le nombre sont déterministes) :
 
@@ -3411,7 +3411,7 @@ Agréger les compteurs par cœur ou par thread supprime la contention ; on peut 
 
 **Attente active** : `while (!ready)` consomme 100 % d'un cœur et empêche les C-states bas. Elle réduit la latence de réveil mais augmente la consommation et peut masquer un problème de disponibilité. Ajoutez une stratégie de repli (`pause`, `yield`, `sleep` court) selon la phase et mesurez la latence et l'usage CPU.
 
-## 5.5 TP 5 — File SPSC sans verrou et test de stress
+## 5.5 TP 5 : File SPSC sans verrou et test de stress
 
 **Objectif** : implémenter et tester le ring buffer SPSC du module, puis le comparer à une version protégée par mutex.
 
@@ -3440,7 +3440,7 @@ Agréger les compteurs par cœur ou par thread supprime la contention ; on peut 
 4. Chaque incrément exclusif invalide la ligne chez les autres cœurs, forçant des transferts de cache et une sérialisation de la ligne.
 5. Quand la section critique peut être longue, bloquer, ou quand le nombre de threads dépasse le nombre de cœurs disponibles ; le mutex évite de brûler du CPU et laisse l'ordonnanceur travailler.
 
-# Module 6 — Réseau, sockets et I/O faible latence
+# Module 6 : Réseau, sockets et I/O faible latence
 
 > **Objectifs**
 >
@@ -3626,7 +3626,7 @@ Ne prenez pas un timestamp avec `gettimeofday` pour des durées ; il peut recule
 4. Quand il faut surveiller plusieurs flux ou gérer des connexions nombreuses et hétérogènes ; pour un flux unique très critique, une boucle non bloquante dédiée peut être plus déterministe.
 5. L'écriture disque, le formatage, les verrous et les allocations ajoutent une latence et une variance imprévisibles sur chaque message, et peuvent bloquer le thread producteur/consommateur.
 
-# Module 7 — Décodage binaire, carnet et risque
+# Module 7 : Décodage binaire, carnet et risque
 
 > **Objectifs**
 >
@@ -3852,7 +3852,7 @@ int main() {
 
 Le kill switch doit être testé périodiquement et en conditions réelles : il doit bloquer les nouveaux ordres tout en permettant les annulations et la réconciliation. Un ordre déjà envoyé peut être en vol : le risque doit être idempotent et l'état réconcilié auprès de la bourse. Les erreurs de risque doivent être journalisées de manière bornée (compteurs, échantillonnage) sans jamais bloquer le hot path.
 
-## 7.5 TP 6 — Parseur, carnet et portail de risque
+## 7.5 TP 6 : Parseur, carnet et portail de risque
 
 **Objectif** : construire un pipeline complet, sans allocation pendant le traitement, qui lit un flux binaire synthétique, met à jour un carnet et vérifie les ordres.
 
@@ -3881,7 +3881,7 @@ Le kill switch doit être testé périodiquement et en conditions réelles : il 
 4. L'allocateur peut prendre un verrou, provoquer un défaut de page ou une compaction ; son coût est variable et non borné, donc incompatible avec un budget de latence déterministe.
 5. Bloquer les annulations empêcherait de réduire le risque et laisserait des ordres ouverts ; la réconciliation est nécessaire pour connaître l'état réel après incident.
 
-# Module 8 — Mesure, benchmark et performance en CI
+# Module 8 : Mesure, benchmark et performance en CI
 
 > **Objectifs**
 >
@@ -4069,11 +4069,11 @@ Les gates doivent être révisables : une régression volontaire (changement d'a
 
 1. Le p99.9 correspond alors au maximum ou à l'avant-dernier maximum ; un seul événement déplace arbitrairement la valeur. Il faut nettement plus d'échantillons.
 2. Un générateur en boucle fermée n'émet pas les événements pendant une pause et sous-estime la queue. Corrigez en mesurant l'écart entre échéance planifiée et traitement réel, ou en utilisant une boucle ouverte.
-3. L'horloge elle-même coûte des dizaines de ns et peut dominer une opération courte ; de plus, l'appel crée une dépendance et empêche certaines optimisations. Mesurez un lot ou utilisez une instrumentation adaptée.
+3. L'horloge elle-même coûte des dizaines de ns et peut dominer une opération courte ; l'appel crée une dépendance et empêche certaines optimisations. Mesurez un lot ou utilisez une instrumentation adaptée.
 4. ASan/UBSan/TSan ajoutent des contrôles, de la mémoire et des instrumentations qui changent radicalement le temps et le comportement du cache.
 5. Un runner dédié et stable, une baseline versionnée, la variabilité mesurée, des seuils tolérants, des jobs séparés et la conservation des résultats et de l'environnement.
 
-# Module 9 — Architecture HFT et exploitation DevOps
+# Module 9 : Architecture HFT et exploitation DevOps
 
 > **Objectifs**
 >
@@ -4258,7 +4258,7 @@ Un test de défaillance réussi ne doit jamais produire d'ordre non contrôlé, 
 4. On peut reproduire exactement l'artefact, vérifier son origine et sa conformité, comparer le binaire en incident et revenir à une version connue en confiance.
 5. Par exemple : perte/gap de flux market data, file pleine ou saturation, kill switch et reprise avec réconciliation, épuisement mémoire, redémarrage avec snapshot/rejeu. Toute réponse cohérente avec trois scénarios réels est acceptée.
 
-# Module 10 — Projet final guidé : mini moteur HFT
+# Module 10 : Projet final guidé : mini moteur HFT
 
 > **Objectifs**
 >
@@ -4401,27 +4401,27 @@ Le build doit produire une cible Release et une cible de tests ; utilisez les pr
 
 ## 10.4 Étapes conseillées
 
-### Étape 1 — Cadrage et configuration (1 h)
+### Étape 1 : Cadrage et configuration (1 h)
 
 Rédigez une page de périmètre, le format binaire, les paramètres de stratégie et de risque, et les invariants. Validez la configuration au démarrage : types, bornes, cohérence, hash. Refusez de démarrer si la configuration est invalide.
 
-### Étape 2 — Flux, parseur et carnet (2 à 3 h)
+### Étape 2 : Flux, parseur et carnet (2 à 3 h)
 
 Réutilisez ou améliorez les briques des TP 2, 4 et 6. Écrivez des tests unitaires et un test de robustesse avec des messages tronqués, des longueurs incohérentes, des prix négatifs, des séquences dupliquées et des gaps. Exécutez sous ASan/UBSan.
 
-### Étape 3 — Décision, risque et exécution simulée (2 h)
+### Étape 3 : Décision, risque et exécution simulée (2 h)
 
 Implémentez une stratégie déterministe (par exemple : si `bid_qty / (bid_qty + ask_qty) > seuil`, acheter ; si `< 1 - seuil`, vendre ; sinon ne rien faire). Toute décision porte un identifiant, une séquence, un horodatage et la version de configuration. Le risque vérifie chaque ordre ; l'exécuteur simulé tient position et ordres ouverts.
 
-### Étape 4 — Concurrence, files et arrêt propre (1 à 2 h)
+### Étape 4 : Concurrence, files et arrêt propre (1 à 2 h)
 
 Reliez les étages par des files SPSC bornées avec des politiques explicites. Le kill switch et les commandes admin doivent être traités par le propriétaire de l'état concerné. Assurez un arrêt propre : signal, drainage des files, arrêt des threads, flush des compteurs et sortie avec code 0.
 
-### Étape 5 — Mesure, tests et CI (2 h)
+### Étape 5 : Mesure, tests et CI (2 h)
 
 Ajoutez un harnais de benchmark qui mesure chaque étage et la latence de bout en bout sur un flux représentatif, avec warm-up, nombre d'échantillons et percentiles. Ajoutez une CI : format/lint, build Release, tests, ASan/UBSan, TSan, et un job de benchmark avec comparaison à une baseline ou au moins publication des résultats.
 
-### Étape 6 — Documentation et démonstration (1 h)
+### Étape 6 : Documentation et démonstration (1 h)
 
 Rédigez le README, l'architecture, l'ADR et le runbook. Préparez une démonstration reproductible : lancement du flux, état nominal, perte de flux/gap, kill switch, reprise après snapshot ou rejeu, arrêt propre. La démonstration doit afficher les métriques et les décisions, sans jamais envoyer d'ordre réel.
 
@@ -4472,13 +4472,13 @@ Une implémentation simple mais correcte, mesurée et bien testée vaut mieux qu
 4. Que les nouveaux ordres sont refusés, que les annulations et la réconciliation restent possibles, que l'état est visible/alerté, et que la reprise exige une action explicite.
 5. Pour éviter tout risque financier, toute obligation réglementaire et toute ambiguïté sur la sécurité ; le projet doit rester en simulation et être clairement étiqueté comme pédagogique.
 
-# Examen final — C/C++ pour le HFT en pratique
+# Examen final : C/C++ pour le HFT
 
 **Durée** : 2 heures · **Matériel autorisé** : notes personnelles d'une page, documentation officielle en cas d'examen ouvert · **Total** : 100 points.
 
 **Consignes** : répondez de manière concise mais justifiée. Pour le code, la lisibilité, la sécurité mémoire et le déterminisme priment sur la longueur. Pour les calculs, indiquez la formule et l'unité. Les corrigés se trouvent en **annexe E**.
 
-## Partie 1 — QCM (20 questions, 1 point chacune)
+## Partie 1 : QCM (20 questions, 1 point chacune)
 
 Pour chaque question, une seule réponse est correcte.
 
@@ -4602,7 +4602,7 @@ Pour chaque question, une seule réponse est correcte.
     - C. Parce que le noyau interdit les logs
     - D. Parce que `std::cout` est plus lent que `printf` uniquement sur Windows
 
-## Partie 2 — Questions courtes (5 questions, 4 points chacune)
+## Partie 2 : Questions courtes (5 questions, 4 points chacune)
 
 21. Expliquez la différence entre latence moyenne et queue de latence (p99/p99.9) dans un moteur HFT, et pourquoi la queue est souvent plus importante.
 22. Expliquez le rôle de `memory_order_acquire` et `memory_order_release` dans une file SPSC entre deux threads. Donnez un exemple de paire producteur/consommateur correcte.
@@ -4610,7 +4610,7 @@ Pour chaque question, une seule réponse est correcte.
 24. Décrivez trois mécanismes de défense contre un message réseau malformé et une dépendance compromise.
 25. Expliquez pourquoi un snapshot et un rejeu sont complémentaires pour reprendre après un incident, et comment vous vérifieriez leur cohérence.
 
-## Partie 3 — Décodage et validation (20 points)
+## Partie 3 : Décodage et validation (20 points)
 
 On considère un message binaire big-endian de 20 octets :
 
@@ -4629,12 +4629,12 @@ offset  taille  champ
 27. (6 pts) Listez les valeurs invalides à vérifier (type, longueur, prix, quantité) et justifiez chaque règle.
 28. (6 pts) Écrivez trois cas de test (un valide, un tronqué, un avec longueur incohérente) et indiquez le résultat attendu.
 
-## Partie 4 — Risque et concurrence (20 points)
+## Partie 4 : Risque et concurrence (20 points)
 
 29. (10 pts) Concevez, en pseudo-code ou en C++, un portail de risque pré-trade avec position courante, limite de position, limite de notionnel, limite de quantité par ordre et kill switch. Expliquez comment le rendre idempotent et comment gérer un ordre « en vol ».
 30. (10 pts) Vous devez transmettre les mises à jour du carnet au thread de stratégie dans un moteur à faible latence. Comparez trois options : verrou mutex, file SPSC lock-free et double buffering avec publication atomique. Recommandez une option et décrivez les garanties mémoire nécessaires.
 
-## Partie 5 — DevOps, build et diagnostic (20 points)
+## Partie 5 : DevOps, build et diagnostic (20 points)
 
 31. (8 pts) Proposez un pipeline CI/CD pour un binaire C++ HFT : étapes, jobs, artefacts, contrôles de sécurité et critères de blocage. Justifiez la séparation entre tests fonctionnels et benchmark.
 32. (6 pts) Un benchmark montre que p50 est stable mais que p99.9 se dégrade de 50 µs à 2 ms depuis une version. Proposez une démarche de diagnostic en cinq étapes, avec les outils et les métriques à examiner.
@@ -4642,7 +4642,7 @@ offset  taille  champ
 
 La qualité de la rédaction, la clarté des hypothèses et la justification des compromis sont prises en compte dans toutes les parties.
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 ## A.1 Langage C et C++
 
@@ -4749,7 +4749,7 @@ La qualité de la rédaction, la clarté des hypothèses et la justification des
 - **Staging** : environnement de préproduction aussi proche que possible de la production.
 - **Static analysis** : analyse du code sans exécution (clang-tidy, analyzers, vérificateurs de règles).
 
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 ## B.1 Nouveau projet C/C++ HFT
 
@@ -4873,19 +4873,19 @@ Limites et menaces sur la validité :
 Conclusion et décision :
 ```
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Les sources ci-dessous sont les documentations officielles et ouvrages de référence à privilégier. Les versions, API et bonnes pratiques évoluent : vérifiez toujours la documentation de la version utilisée par votre projet.
 
 ## C.1 Langage C et C++
 
-- ISO/IEC 9899, *Programming languages — C* : norme de référence du C (versions C11/C17/C23 selon le compilateur).
-- ISO/IEC 14882, *Programming languages — C++* : norme de référence (C++17, C++20, C++23).
+- ISO/IEC 9899, *Programming languages : C* : norme de référence du C (versions C11/C17/C23 selon le compilateur).
+- ISO/IEC 14882, *Programming languages : C++* : norme de référence (C++17, C++20, C++23).
 - cppreference.com : référence en ligne des bibliothèques et du langage C/C++ ; pratique pour vérifier les signatures, les complexités et les règles de mémoire.
 - isocpp.org : FAQ, Core Guidelines et ressources du comité C++.
 - Bjarne Stroustrup, *The C++ Programming Language* et *A Tour of C++* : ouvrages de référence pour le langage et les idioms.
 - Scott Meyers, *Effective Modern C++* : mouvement, smart pointers, lambdas, `auto`, concurrence ; à compléter par les règles modernes.
-- Nicolai Josuttis, *C++17 — The Complete Guide* : référence détaillée sur les fonctionnalités C++17.
+- Nicolai Josuttis, *C++17 : The Complete Guide* : référence détaillée sur les fonctionnalités C++17.
 - Anthony Williams, *C++ Concurrency in Action* : threads, atomics, memory model et structures lock-free.
 - Herb Sutter, *Effective Concurrency* et articles sur le modèle mémoire : bonnes pratiques de synchronisation.
 - Documentation GCC et Clang : `-fsanitize=address,undefined,thread`, optimisations, warnings, attributs de cible.
@@ -4943,7 +4943,7 @@ Pour chaque sujet, privilégiez dans cet ordre :
 
 Ne copiez jamais un extrait de code trouvé en ligne sans vérifier sa licence, sa portabilité, ses hypothèses et son comportement face aux erreurs.
 
-# Annexe D — Aide-mémoire commandes, code et configuration
+# Annexe D : Aide-mémoire commandes, code et configuration
 
 ## D.1 Compilation C/C++ au quotidien
 
@@ -5116,7 +5116,7 @@ journalctl -k --since "10 min ago"
 
 Pour un thread chaud, vérifiez les migrations (`psr` change), les IRQ sur le même cœur, la fréquence, les défauts de page et la pression mémoire. Un problème de queue de latence vient souvent d'un mécanisme asynchrone (IRQ, ordonnanceur, disque, GC/allocateur) plutôt que de la boucle principale.
 
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
 Les corrigés donnent les résultats attendus et les points clés d'analyse.
 
@@ -5126,42 +5126,42 @@ Les corrigés donnent les résultats attendus et les points clés d'analyse.
 
 ## E.1 Repères pour les TP
 
-### TP 1 — Atelier build et DevOps (module 1)
+### TP 1 : Atelier build et DevOps (module 1)
 
 - Un build reproductible fixe les versions du compilateur, de CMake et des dépendances, utilise des options explicites et un répertoire de build propre.
 - Le preset Release active `-O2`/`-O3` et `-DNDEBUG` ; le preset ASan/UBSan utilise `-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer`.
 - La CI doit échouer sur warnings du projet, tests en échec, sanitizer en erreur et défaut de format ; le benchmark tourne sur un runner dédié avec baseline.
 - Un artefact est identifié par commit, version, hash et SBOM ; les secrets ne sont jamais dans le dépôt ni dans les logs.
 
-### TP 2 — Arène et structures compactes (module 2)
+### TP 2 : Arène et structures compactes (module 2)
 
 - L'arène pré-alloue une zone (par exemple `std::vector<std::byte>` ou `std::unique_ptr<std::byte[]>`) et distribue l'espace par `allocate<T>` avec alignement correct.
 - Vérifiez la taille, l'alignement et le débordement (`n > capacity - used`), et ne construisez que des types triviaux ou gérez explicitement la durée de vie (`std::construct_at`/`std::destroy_at`).
 - Comparez avec un `std::vector` classique : allocations, localité, temps de mise à jour, taille mémoire ; testez sous ASan/UBSan.
 - Une table plate par identifiant ou par prix évite les pointeurs et les allocations par entrée ; mesurez avant de conclure.
 
-### TP 3 — Optimisation et SIMD (module 3)
+### TP 3 : Optimisation et SIMD (module 3)
 
 - Mesurez d'abord la version scalaire, puis les variantes (cache, alignement, préchargement, SIMD) une à une.
 - La version AVX2 doit être isolée derrière une détection de support (`__builtin_cpu_supports("avx2")`) et un fallback portable ; ne compilez pas l'instruction sans cible compatible.
 - Vérifiez les résultats numériques contre la version scalaire (tolérance adaptée), testez les longueurs non multiples de la largeur SIMD et les cas vides.
 - Un `perf stat` avant/après doit montrer l'effet (instructions, branches, cache) ; un gain non reproductible n'est pas un gain.
 
-### TP 4 — Mémoire, caches et NUMA (module 4)
+### TP 4 : Mémoire, caches et NUMA (module 4)
 
 - Comparez accès contigus, accès aléatoires, structures alignées et non alignées sur une charge représentative.
 - Vérifiez la topologie avec `lscpu`/`numactl --hardware`, fixez le thread et la mémoire (`numactl --cpunodebind`, `--membind`) et mesurez les accès locaux et distants.
 - Pour le false sharing, faites varier l'espacement entre compteurs (8, 16, 64, 128 octets) et observez le temps et les compteurs `perf c2c`.
 - Expliquez les résultats par les lignes de cache, le TLB, la bande passante et les défauts de page ; ne vous limitez pas à un seul chiffre.
 
-### TP 5 — Concurrence et SPSC (module 5)
+### TP 5 : Concurrence et SPSC (module 5)
 
 - La file SPSC correcte utilise `tail`/`head` atomiques, un ordre `release` à l'écriture de l'indice et `acquire` à sa lecture, et une Capacite puissance de 2 pour l'indexation masquée.
 - Testez avec un producteur et un consommateur, vérifiez l'ordre et l'absence de perte, exécutez sous TSan et avec des charges variables.
 - Comparez mutex, SPSC et file MPMC ; mesurez latence de bout en bout, occupation et politique de saturation.
 - Ne concluez pas « lock-free = plus rapide » : sur un flux faible ou très chargé, un mutex bien conçu peut suffire.
 
-### TP 6 — Parseur, carnet et risque (module 7)
+### TP 6 : Parseur, carnet et risque (module 7)
 
 - Le parseur valide la taille minimale, la longueur déclarée, les types, les plages et l'endianness avant toute lecture ; il ne fait aucune allocation.
 - Le carnet traite doublons, gaps et snapshots ; il expose un indicateur de complétude et vérifie les invariants (prix positifs, quantités non négatives, croisement).
@@ -5205,7 +5205,7 @@ Le producteur écrit la donnée puis met à jour l'indice `tail` avec `release` 
 
 ### 23. `std::map` et allocations dans un parseur
 
-Chaque insertion dans `std::map` alloue un nœud, et les pointeurs entre nœuds rendent les accès dépendants et dispersés en mémoire. Dans un parseur de flux, cela ajoute un coût non borné, de la fragmentation et des pics de latence ; de plus, une allocation peut échouer ou prendre un verrou. Alternative : table plate pré-allouée (par exemple open addressing indexée par identifiant ou par prix), buffers et arènes, parseur en lecture seule sur `std::span`, et zéro allocation après démarrage. Justification : accès contigus, coût prévisible, meilleure localité et facilité de mesure.
+Chaque insertion dans `std::map` alloue un nœud, et les pointeurs entre nœuds rendent les accès dépendants et dispersés en mémoire. Dans un parseur de flux, cela ajoute un coût non borné, de la fragmentation et des pics de latence ; une allocation peut échouer ou prendre un verrou. Alternative : table plate pré-allouée (par exemple open addressing indexée par identifiant ou par prix), buffers et arènes, parseur en lecture seule sur `std::span`, et zéro allocation après démarrage. Justification : accès contigus, coût prévisible, meilleure localité et facilité de mesure.
 
 ### 24. Défenses réseaux et dépendances
 
@@ -5217,7 +5217,7 @@ Chaque insertion dans `std::map` alloue un nœud, et les pointeurs entre nœuds 
 
 Le snapshot donne un état de départ compact à une séquence connue et permet un redémarrage rapide ; le rejeu réapplique les événements après cette séquence pour vérifier la cohérence et compléter les données manquantes. On vérifie en comparant l'état reconstruit par rejeu au snapshot suivant (carnets, positions, ordres, séquences), en testant qu'un même flux produit le même état et en alertant sur toute divergence. Le snapshot seul peut être obsolète ou corrompu ; le rejeu seul peut être long. Les deux se contrôlent mutuellement.
 
-## E.4 Partie 3 — Décodage et validation
+## E.4 Partie 3 : Décodage et validation
 
 ### 26. Fonction `parse_update`
 
@@ -5285,7 +5285,7 @@ Justification : ces règles empêchent les accès hors bornes, les divisions ou 
 2. **Tronqué** : tableau de 19 octets → `TropCourt`, aucune lecture des champs.
 3. **Longueur incohérente** : 20 octets avec longueur déclarée 13 → `LongueurInvalide`. On peut ajouter un test type inconnu et un test prix négatif → `TypeInconnu`/`ValeurInvalide`.
 
-## E.5 Partie 4 — Risque et concurrence
+## E.5 Partie 4 : Risque et concurrence
 
 ### 29. Portail de risque
 
@@ -5308,7 +5308,7 @@ Un exemple minimal figure au module 7.4 (`check_order`). Points attendus :
 
 Recommandation : **SPSC pour transmettre les événements** entre étages (market data → stratégie → risque), car chaque étage a un propriétaire et le débit est borné ; éventuellement double buffering pour publier un snapshot agrégé (carnet) à un consommateur secondaire. Garanties nécessaires : indices atomiques, `release` à la publication, `acquire` à la lecture, un seul producteur et un seul consommateur, capacité bornée, alignement pour éviter le false sharing, tests TSan et scénarios de saturation. Un mutex peut rester acceptable hors du hot path ou pour des commandes rares.
 
-## E.6 Partie 5 — DevOps, build et diagnostic
+## E.6 Partie 5 : DevOps, build et diagnostic
 
 ### 31. Pipeline CI/CD
 

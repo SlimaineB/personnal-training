@@ -1,4 +1,4 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse aux **SRE, platform engineers, administrateurs Linux et ingénieurs Kubernetes** qui veulent comprendre où va la mémoire d'un serveur, pourquoi un conteneur est tué, pourquoi le page cache « mange » la RAM affichée par `free`, et comment dimensionner et isoler des charges multi-tenant sans mauvaise surprise.
 
@@ -25,15 +25,15 @@ Ce cours se lit dans l'ordre, mais il est conçu pour être repris à plusieurs 
 
 | Module | Contenu | TP |
 |---|---|---|
-| **0 — Préliminaires : les bases indispensables** | Bits/octets/Kio/Mio/Gio, adresse virtuelle/physique/bus, MMU/TLB, page, VMA, tables de pages PGD→PTE, page fault (mineur, majeur, COW), types de pages, page cache, swap, RSS/PSS/USS, processus/threads, noyau vs utilisateur, cgroup v2, lecture de `free`, `/proc/meminfo`, `smaps_rollup`, `memory.current/stat` | Lecture active, schémas personnels et expérimentations simples sur machine de test |
-| **1 — Modèle mémoire et comptabilité** | Espace virtuel, VMA, page faults, RSS/PSS/USS, anon/file/shmem, page cache, overcommit, OOM score | TP 1 : mesurer et attribuer la mémoire d'un processus |
-| **2 — Page cache, mmap, writeback et swap** | Cycle de vie des pages, dirty pages, writeback, reclaim, mmap, `madvise`, readahead, swap, PSI | TP 2 : mmap, page cache, `madvise` et pression |
-| **3 — Allocateurs, fragmentation et grandes pages** | malloc/arènes, jemalloc/tcmalloc/mimalloc, slab, fragmentation, THP, hugetlb, compaction, `mlock` | TP 3 : fragmentation, THP et hugetlbfs |
-| **4 — cgroups v2 : architecture et délégation** | Hiérarchie, contrôleurs, no internal process, threaded, `subtree_control`, systemd, runtimes | TP 4 : créer et déléguer un cgroup v2 |
-| **5 — Limites, reclaim et OOM** | `memory.max/high/low/min`, `swap.max`, PSI, reclaim proactif, `memory.reclaim`, OOM killer et `oom.group` | TP 5 : provoquer et analyser pression et OOM |
-| **6 — Mémoire partagée, tmpfs et secrets** | tmpfs, `/dev/shm`, POSIX shm, `memfd`, `memfd_secret`, KSM, page cache partagé, fuites, core dumps | — |
-| **7 — Conteneurs et Kubernetes** | Comptabilité, limites requests/limits, QoS, `OOMKilled`, eviction, page cache, dimensions, sidecars | — |
-| **8 — Dimensionner, exploiter, sécuriser et auditer** | Capacité, marges, alertes, PSI, audit, politique multi-tenant, checklist, exercices de résilience | TP 6 : audit mémoire et dimensionnement multi-tenant |
+| **0 : Préliminaires : les bases indispensables** | Bits/octets/Kio/Mio/Gio, adresse virtuelle/physique/bus, MMU/TLB, page, VMA, tables de pages PGD→PTE, page fault (mineur, majeur, COW), types de pages, page cache, swap, RSS/PSS/USS, processus/threads, noyau vs utilisateur, cgroup v2, lecture de `free`, `/proc/meminfo`, `smaps_rollup`, `memory.current/stat` | Lecture active, schémas personnels et expérimentations simples sur machine de test |
+| **1 : Modèle mémoire et comptabilité** | Espace virtuel, VMA, page faults, RSS/PSS/USS, anon/file/shmem, page cache, overcommit, OOM score | TP 1 : mesurer et attribuer la mémoire d'un processus |
+| **2 : Page cache, mmap, writeback et swap** | Cycle de vie des pages, dirty pages, writeback, reclaim, mmap, `madvise`, readahead, swap, PSI | TP 2 : mmap, page cache, `madvise` et pression |
+| **3 : Allocateurs, fragmentation et grandes pages** | malloc/arènes, jemalloc/tcmalloc/mimalloc, slab, fragmentation, THP, hugetlb, compaction, `mlock` | TP 3 : fragmentation, THP et hugetlbfs |
+| **4 : cgroups v2 : architecture et délégation** | Hiérarchie, contrôleurs, no internal process, threaded, `subtree_control`, systemd, runtimes | TP 4 : créer et déléguer un cgroup v2 |
+| **5 : Limites, reclaim et OOM** | `memory.max/high/low/min`, `swap.max`, PSI, reclaim proactif, `memory.reclaim`, OOM killer et `oom.group` | TP 5 : provoquer et analyser pression et OOM |
+| **6 : Mémoire partagée, tmpfs et secrets** | tmpfs, `/dev/shm`, POSIX shm, `memfd`, `memfd_secret`, KSM, page cache partagé, fuites, core dumps | — |
+| **7 : Conteneurs et Kubernetes** | Comptabilité, limites requests/limits, QoS, `OOMKilled`, eviction, page cache, dimensions, sidecars | — |
+| **8 : Dimensionner, exploiter, sécuriser et auditer** | Capacité, marges, alertes, PSI, audit, politique multi-tenant, checklist, exercices de résilience | TP 6 : audit mémoire et dimensionnement multi-tenant |
 
 Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie (C) et un formulaire d'aide-mémoire (D).
 
@@ -47,7 +47,7 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 6. **Le noyau et les contrôleurs de cgroups partagent la RAM.** Slab, piles réseau, buffers, dentry/inode cache, comptabilité et structures de pages consomment aussi ; un conteneur n'est pas une VM.
 7. **Mesurez avant de dimensionner, et testez la pression.** Un service ne se juge pas à vide mais sous charge, avec ses fichiers, ses caches froids et ses rafales.
 
-# Préliminaires — Les bases indispensables de la mémoire Linux
+# Préliminaires : Les bases indispensables de la mémoire Linux
 
 > **Objectifs**
 >
@@ -198,7 +198,7 @@ La **table de pages** est la structure de données qui associe une adresse virtu
                                               la page (frame) de 4 Kio
 ```
 
-Chaque niveau est une **table de 512 entrées de 8 octets**, soit exactement 4 Kio — une page. Chaque entrée contient l'adresse physique de la table suivante (ou de la page finale au dernier niveau) et des bits de contrôle.
+Chaque niveau est une **table de 512 entrées de 8 octets**, soit exactement 4 Kio, une page. Chaque entrée contient l'adresse physique de la table suivante (ou de la page finale au dernier niveau) et des bits de contrôle.
 
 **Exemple de lecture d'une adresse, bit par bit.** Prenons l'adresse virtuelle `0x00007f3a2c001234` dans un espace 48 bits. Le processeur la découpe en cinq champs : les bits 47 à 39 donnent l'index dans la table PGD, 38 à 30 l'index dans la PUD, 29 à 21 celui dans la PMD, 20 à 12 celui dans la PTE, et les 12 derniers bits (0 à 11) l'offset dans la page. Les 12 bits d'offset suffisent parce que 2¹² = 4 096, soit une page de 4 Kio. Le parcours est alors mécanique :
 
@@ -539,7 +539,7 @@ Dans un conteneur, `/proc/<pid>/cgroup` peut afficher `0::/` si un **namespace d
 > - **`free` : regarder `available` et la composition**, pas `free` seul ; **PSI** dit si les tâches souffrent.
 > - **cgroup v2** : hiérarchie unique, contrôleurs distribués via `subtree_control`, pas de processus internes, `max` plafonne, `high` ralentit, `low/min` protègent, `swap.max` borne le swap.
 
-# Module 1 — Modèle mémoire Linux et comptabilité
+# Module 1 : Modèle mémoire Linux et comptabilité
 
 > **Objectifs**
 >
@@ -779,7 +779,7 @@ Un `free -h` affichera `used` élevé et `free` faible alors que `MemAvailable` 
 
 **OOM score** : chaque processus a un `oom_score` (0-1000) calculé par le noyau à partir de la mémoire utilisée, de l'âge, du `oom_score_adj` (-1000 à 1000) et d'autres facteurs. Le noyau choisit en priorité les processus au score élevé dans le cgroup ou le nœud qui subit l'OOM. `oom_score_adj=-1000` protège un processus de l'OOM global (pas des OOM de cgroup où la hiérarchie et `memory.oom.group` s'appliquent, et pas d'un `SIGKILL` explicite) ; à réserver à des processus réellement critiques, car un service protégé qui consomme trop peut faire tuer les autres. `choom -p <pid> -n <adj>`, `/proc/<pid>/oom_score`.
 
-## 1.4 TP 1 — Mesurer et attribuer la mémoire d'un processus
+## 1.4 TP 1 : Mesurer et attribuer la mémoire d'un processus
 
 **Objectif** : observer l'évolution de la mémoire d'un programme, distinguer les types de pages, et comparer RSS, PSS, USS et la vue cgroup.
 
@@ -972,7 +972,7 @@ Pour mesurer les défauts de page, relancez avec `perf stat -e page-faults,minor
 > - **Le page cache est récupérable ; tmpfs/shmem et anon suivent des chemins différents.**
 > - **Overcommit et OOM score sont des politiques, pas des pouvoirs magiques.**
 
-# Module 2 — Page cache, mmap, writeback et swap
+# Module 2 : Page cache, mmap, writeback et swap
 
 > **Objectifs**
 >
@@ -1122,7 +1122,7 @@ pgsteal       524288        # pages effectivement récupérées
 | `io_uring` | Soumission/complétion asynchrones | Nombreuses I/O sans threads, polling possible | Complexité, version noyau, sécurité (`io_uring_disabled`), débogage |
 | `splice`/`sendfile` | Zéro copie entre fichiers/sockets | Efficace pour proxy/fichiers | Cas d'usage spécifiques |
 
-**Lecture pas à pas du tableau — ce que chaque ligne implique en mémoire.**
+**Lecture pas à pas du tableau : ce que chaque ligne implique en mémoire.**
 
 - `read`/`write` : le noyau lit/écrit dans le **page cache** puis copie entre la page du cache et votre buffer utilisateur. Vous payez donc une copie mémoire (souvent ~2 Gio de copies pour lire 1 Gio) et des appels système, mais vous gardez le contrôle du rythme et du buffer, et vous ne créez pas de VMA persistante. C'est le choix par défaut pour un flux séquentiel ponctuel.
 - `mmap` fichier : au premier accès à chaque page, un **page fault** installe la PTE ; si la page est déjà dans le page cache, le coût est celui d'un défaut mineur ; sinon, I/O et défaut majeur. Vous supprimez la copie noyau→utilisateur, mais vous multipliez les défauts de page et vous devez gérer le cycle de vie du mapping (`munmap`, `msync`, `SIGBUS` si le fichier est tronqué). Le partage entre processus est naturel : tous mappent les mêmes pages physiques du page cache.
@@ -1224,7 +1224,7 @@ full avg10=3.10  avg60=1.20 avg300=0.30 total=41200000
 
 **Ce que `drop_caches` fait exactement.** Écrire `1` parcourt les superblocs et appelle `invalidate_mapping_pages()` sur le page cache : seules les pages propres, non mappées et non épinglées sont libérées. Les pages sales restent, les pages mappées restent, les pages de shmem ne sont pas concernées de la même façon (et peuvent avoir des mappeurs). Écrire `2` demande au slab de libérer ses objets récupérables (dentries, inodes, certains caches), pas les objets actifs. L'écriture `3` combine les deux. Conséquence contre-intuitive : sur un système avec beaucoup de `Dirty` ou de `mlock`, `drop_caches` rend très peu de mémoire et donne l'illusion que « le noyau refuse de libérer ». En production, il vide le cache chaud, provoque une salve de défauts majeurs et de lectures disque, et peut aggraver une tempête d'I/O. Pour un test de dimensionnement, partez d'une VM ou d'un conteneur neuf, ou utilisez `posix_fadvise(POSIX_FADV_DONTNEED)` sur les seuls fichiers du scénario.
 
-## 2.4 TP 2 — `mmap`, page cache, `madvise` et pression
+## 2.4 TP 2 : `mmap`, page cache, `madvise` et pression
 
 **Objectif** : comparer les comportements mémoire de `read` et `mmap`, observer le page cache, et voir l'effet du reclaim sous pression.
 
@@ -1428,7 +1428,7 @@ Puis lisez `file`, `anon`, `inactive_file`, `active_file` dans `memory.stat` pen
 > - **`madvise`/`fadvise` sont des indices** ; ne bouclez pas sur des opérations coûteuses dans le hot path.
 > - **PSI, `memory.current` et `memory.stat`** racontent la pression mieux que le seul `free`.
 
-# Module 3 — Allocateurs, fragmentation et grandes pages
+# Module 3 : Allocateurs, fragmentation et grandes pages
 
 > **Objectifs**
 >
@@ -1611,17 +1611,17 @@ cat /proc/meminfo | grep -E 'MemFree|MemAvailable|HugePages|AnonHugePages|ShmemH
 
 **Mécanique du verrouillage.** `mlock()` ne fait pas une copie : il parcourt les VMA concernées, peuple les pages si nécessaire (`populate`), positionne le drapeau `VM_LOCKED` et déplace les folios sur la liste LRU **unevictable**. Le reclaim ne les examine plus, et le swap ne peut pas les sortir ; `mlock` échoue si la quantité dépasse `RLIMIT_MEMLOCK`, sauf capacité `CAP_IPC_LOCK`. `mlockall(MCL_FUTURE)` étend ce drapeau aux futurs mappings, ce qui transforme chaque allocation en mémoire non récupérable : une fuite ou une croissance inattendue devient beaucoup plus dangereuse. `mlock2(MLOCK_ONFAULT)` marque la VMA sans peupler immédiatement, ce qui évite un coût de démarrage mais laisse les pages entrer en mémoire au premier accès. Dans `smaps_rollup`, `Locked` indique la quantité verrouillée et `memory.stat` la retrouve dans `unevictable` ; un `unevictable` élevé est un palliatif à surveiller car il réduit d'autant la marge de reclaim sous pression.
 
-## 3.4 TP 3 — Fragmentation, THP et hugetlbfs
+## 3.4 TP 3 : Fragmentation, THP et hugetlbfs
 
 **Objectif** : observer l'effet de la fragmentation et des grandes pages sur un programme, et vérifier le comportement de THP vs hugetlbfs dans un cgroup limité.
 
-**Étape 1 — Fragmentation**. Écrivez un programme qui alloue un grand nombre de blocs de 4 Ko, puis libère un bloc sur deux, puis tente d'allouer des blocs de 2 Mo (ou utilise des tableaux). Observez `/proc/buddyinfo`, `compact_stall`, le temps d'allocation et les échecs. Refaites avec des blocs de tailles variées et avec `malloc` vs `mmap`.
+**Étape 1 : Fragmentation**. Écrivez un programme qui alloue un grand nombre de blocs de 4 Ko, puis libère un bloc sur deux, puis tente d'allouer des blocs de 2 Mo (ou utilise des tableaux). Observez `/proc/buddyinfo`, `compact_stall`, le temps d'allocation et les échecs. Refaites avec des blocs de tailles variées et avec `malloc` vs `mmap`.
 
-**Étape 2 — THP**. Allouez 1 Go anonyme, touchez-le page par page, lisez `AnonHugePages` dans `smaps_rollup` et `thp_fault_alloc` dans `vmstat`. Testez `enabled=madvise` + `MADV_HUGEPAGE` + `MADV_COLLAPSE`, puis `MADV_NOHUGEPAGE`. Mesurez les défauts de page et le temps total d'initialisation.
+**Étape 2 : THP**. Allouez 1 Go anonyme, touchez-le page par page, lisez `AnonHugePages` dans `smaps_rollup` et `thp_fault_alloc` dans `vmstat`. Testez `enabled=madvise` + `MADV_HUGEPAGE` + `MADV_COLLAPSE`, puis `MADV_NOHUGEPAGE`. Mesurez les défauts de page et le temps total d'initialisation.
 
-**Étape 3 — Hugetlbfs**. Sur une machine de test avec deux nœuds si possible, réservez des pages 2 Mo par nœud, mappez avec `MAP_HUGETLB|MAP_HUGE_2MB`, pré-touchez, vérifiez `HugetlbPages` dans `smaps_rollup`, `numastat -m`. Comparez la latence d'accès aléatoire avec THP (Module 4 du cours HFT si vous l'avez suivi).
+**Étape 3 : Hugetlbfs**. Sur une machine de test avec deux nœuds si possible, réservez des pages 2 Mo par nœud, mappez avec `MAP_HUGETLB|MAP_HUGE_2MB`, pré-touchez, vérifiez `HugetlbPages` dans `smaps_rollup`, `numastat -m`. Comparez la latence d'accès aléatoire avec THP (Module 4 du cours HFT si vous l'avez suivi).
 
-**Étape 4 — Cgroup**. Dans un cgroup v2 avec `memory.max` = 512 Mo et `memory.swap.max=0`, essayez d'allouer 400 Mo avec THP activé vs désactivé, puis un pool hugetlbfs. Que se passe-t-il en cas de dépassement ? Quels compteurs (`memory.events`, `memory.stat`, `memory.pressure`) le montrent ?
+**Étape 4 : Cgroup**. Dans un cgroup v2 avec `memory.max` = 512 Mo et `memory.swap.max=0`, essayez d'allouer 400 Mo avec THP activé vs désactivé, puis un pool hugetlbfs. Que se passe-t-il en cas de dépassement ? Quels compteurs (`memory.events`, `memory.stat`, `memory.pressure`) le montrent ?
 
 **But de chaque étape et résultat à comprendre.**
 
@@ -1735,7 +1735,7 @@ sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 /tmp/frag_thp huge
 
 - `gcc ... -o /tmp/frag_thp /tmp/frag_thp.c` : compile le programme ; `/usr/bin/time -v /tmp/frag_thp` exécute le premier mode (sans `huge`) et affiche le pic RSS, les défauts mineurs/majeurs et les fautes de contexte. Le programme dure 60 s : interrompez-le avec `Ctrl-C` si l'inspection est finie, ou lancez-le en arrière-plan comme ci-dessous.
 - `/tmp/frag_thp huge &` lance le mode annoté en arrière-plan ; `PID=$!` récupère son PID. `sleep 2` laisse le temps aux allocations et aux `memset` (si la machine est lente, attendez davantage ou vérifiez que `/proc/$PID` existe).
-- `grep -E 'Rss|AnonHugePages|HugetlbPages' /proc/$PID/smaps_rollup` : `Rss` donne le total résident (qui peut dépasser ~768 Mio si les deux phases ont réussi) ; `AnonHugePages` dit quelle part du RSS anonyme est en THP (0 si le mode global l'interdit ou si la compaction a échoué) ; `HugetlbPages` reste à 0 ici car le programme n'utilise pas `MAP_HUGETLB` — il mappe de l'anonyme avec THP. Ne confondez pas ces deux compteurs.
+- `grep -E 'Rss|AnonHugePages|HugetlbPages' /proc/$PID/smaps_rollup` : `Rss` donne le total résident (qui peut dépasser ~768 Mio si les deux phases ont réussi) ; `AnonHugePages` dit quelle part du RSS anonyme est en THP (0 si le mode global l'interdit ou si la compaction a échoué) ; `HugetlbPages` reste à 0 ici car le programme n'utilise pas `MAP_HUGETLB`, il mappe de l'anonyme avec THP. Ne confondez pas ces deux compteurs.
 - `grep -E 'thp_fault_alloc|thp_collapse_alloc|compact_stall|pgmajfault' /proc/vmstat` : comparez avant/après. Si `thp_fault_alloc` a augmenté, THP a été allouée au défaut ; si `thp_fault_fallback` augmente à la place, les tentatives ont échoué. `compact_stall` qui croît indique une compaction synchrone dans le chemin des défauts ; `pgmajfault` doit rester bas si la mémoire est suffisante (pas de swap).
 - `cat /proc/buddyinfo` : observez la colonne d'ordre 9 avant/après. Après avoir mangé 512 Mio en blocs de 2 Mio + 256 Mio, le nombre de blocs contigus d'ordre 9 chute ; c'est la preuve que l'allocation de grandes pages consomme une ressource différente des pages isolées.
 - `echo 128 | sudo tee /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages` : réserve 128 × 2 Mio = 256 Mio dans le pool hugetlb global. `grep -i huge /proc/meminfo` doit montrer `HugePages_Total: 128` et `HugePages_Free` proche de 128 (moins ce qui est déjà utilisé). Piège : si le pool ne monte pas, la mémoire est trop fragmentée (réservez tôt au boot) ou la valeur dépasse ce que le noyau peut allouer ; lisez `dmesg` et `nr_overcommit_hugepages`.
@@ -1785,7 +1785,7 @@ sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 /tmp/frag_thp huge
 > - **THP** : pratique mais variable ; **hugetlbfs** : prévisible mais à réserver et dimensionner.
 > - **`mlock` verrouille, ne protège pas de l'OOM.**
 
-# Module 4 — cgroups v2 : architecture, délégation et contrôleurs
+# Module 4 : cgroups v2 : architecture, délégation et contrôleurs
 
 > **Objectifs**
 >
@@ -1888,7 +1888,7 @@ Les contrôleurs listés dans `cgroup.controllers` d'un cgroup sont **disponible
 3. Remontez la chaîne des ancêtres depuis `/sys/fs/cgroup` jusqu'au cgroup cible. À chaque niveau, lisez `cgroup.controllers` (ce qui est disponible) et `cgroup.subtree_control` (ce qui est distribué aux enfants). Pour que `memory.max` existe dans le cgroup enfant, il faut que `memory` soit disponible **et** distribué par son parent ; s'il manque à un niveau, le contrôleur n'apparaît pas dans les enfants.
 4. Si `memory.max` existe mais que l'écriture dans `cgroup.procs` échoue avec `EBUSY`, le cgroup contient déjà des processus et distribue des contrôleurs à ses enfants : violez la règle no internal processes. Créez un enfant feuille et déplacez-y le processus.
 5. Si l'écriture échoue avec `EACCES`, vérifiez les droits du fichier et la délégation ; avec `ENOENT`, le fichier n'existe pas (contrôleur non activé ou mauvais chemin) ; avec `EINVAL`, la valeur ou l'unité est invalide (par exemple `-1` n'est pas accepté partout pour `memory.max` ; la valeur `max` signifie illimité).
-6. Si le cgroup est en mode `threaded`, `memory` — contrôleur de domaine — n'est pas disponible ; revenez à une hiérarchie de domaine pour la mémoire.
+6. Si le cgroup est en mode `threaded`, `memory`, contrôleur de domaine, n'est pas disponible ; revenez à une hiérarchie de domaine pour la mémoire.
 
 **Lien avec le diagnostic réel** : avant de conclure qu'une limite « ne fonctionne pas », vérifiez que le processus est bien dans le cgroup que vous lisez (`cat /proc/<pid>/cgroup`), que le contrôleur est distribué à chaque niveau et que vous n'avez pas écrit dans un parent alors que le processus vit dans un enfant. Les trois quarts des « limites ignorées » viennent d'un mauvais cgroup ou d'un `memory.max` écrit dans un autre chemin que celui du processus.
 
@@ -2015,7 +2015,7 @@ cat demo/memory.current demo/memory.stat | head
 
 **Attention** : écrire `$$` dans `cgroup.procs` déplace le shell courant (et ses futurs enfants) dans `demo` ; pour un test, utilisez un sous-shell ou `systemd-run --scope -p MemoryMax=256M` et nettoyez ensuite (`rmdir demo` après avoir déplacé les processus). `systemd-run --user` ou `--scope` simplifie la création et la suppression.
 
-**Nettoyage et `cgroup.kill`** : supprimer un cgroup vide (`rmdir`), ou écrire `1` dans `cgroup.kill` pour tuer tous les processus du sous-arbre (noyau 5.14+) — utile pour un runtime, mais brutal. `cgroup.freeze` (1/0) gèle les tâches du cgroup (utilisé pour le checkpoint/restore et la gestion d'incidents).
+**Nettoyage et `cgroup.kill`** : supprimer un cgroup vide (`rmdir`), ou écrire `1` dans `cgroup.kill` pour tuer tous les processus du sous-arbre (noyau 5.14+), utile pour un runtime, mais brutal. `cgroup.freeze` (1/0) gèle les tâches du cgroup (utilisé pour le checkpoint/restore et la gestion d'incidents).
 
 ## 4.3 Délégation, runtimes et conteneurs
 
@@ -2031,13 +2031,13 @@ Les runtimes de conteneurs s'appuient sur ce contrat. Avec le driver systemd de 
 
 **Pourquoi cgroups v2** : hiérarchie unique, règles cohérentes, contrôleurs modernes (PSI, `memory.high`, `memory.reclaim`, PSI par cgroup, Zoom), meilleure délégation, `cgroup.kill`, `memory.oom.group`. Les distributions modernes utilisent v2 par défaut ; en mode hybride, certaines fonctions manquent. Vérifiez `stat -fc %T /sys/fs/cgroup` (`cgroup2fs`) et `mount`.
 
-## 4.4 TP 4 — Créer, déléguer et limiter un cgroup v2
+## 4.4 TP 4 : Créer, déléguer et limiter un cgroup v2
 
 **Objectif** : manipuler un cgroup v2 en toute sécurité sur une machine de test, lire ses compteurs et comprendre la délégation.
 
-**Étape 1 — Inspection**. Relevez `cat /proc/self/cgroup`, `systemd-cgls`, `cat /sys/fs/cgroup/cgroup.controllers`, `cat /sys/fs/cgroup/cgroup.subtree_control`, `cat /sys/fs/cgroup/cgroup.type`. Vérifiez que c'est bien cgroup v2 (`stat -fc %T /sys/fs/cgroup`).
+**Étape 1 : Inspection**. Relevez `cat /proc/self/cgroup`, `systemd-cgls`, `cat /sys/fs/cgroup/cgroup.controllers`, `cat /sys/fs/cgroup/cgroup.subtree_control`, `cat /sys/fs/cgroup/cgroup.type`. Vérifiez que c'est bien cgroup v2 (`stat -fc %T /sys/fs/cgroup`).
 
-**Étape 2 — Création simple avec systemd-run** (plus sûr que manipuler le cgroup racine) :
+**Étape 2 : Création simple avec systemd-run** (plus sûr que manipuler le cgroup racine) :
 
 ```bash
 systemd-run --scope --unit=memdemo -p MemoryMax=256M -p MemoryHigh=200M -p MemorySwapMax=0 \
@@ -2047,11 +2047,11 @@ systemctl show memdemo.scope -p ControlGroup -p MemoryMax -p MemoryHigh -p Memor
 
 Dans un autre terminal pendant le `sleep`, trouvez le cgroup (`systemd-cgls` ou `systemctl show -p ControlGroup memdemo.scope`) et lisez `memory.current`, `memory.stat`, `memory.events`, `memory.pressure`. Créez un sous-cgroup si vous le souhaitez (avec `Delegate=yes` ou en root) et activez `+memory` dans `subtree_control`.
 
-**Étape 3 — Limites en action**. Dans un sous-cgroup avec `memory.max=256M`, lancez un programme qui alloue 128 Mo puis 256 Mo, observez `memory.current`, `memory.events` (`high`/`max`), `memory.pressure`, `memory.peak`. Testez `memory.high` plus bas que `max` pour voir le throttling. Testez `memory.oom.group=1` et plusieurs processus dans le cgroup.
+**Étape 3 : Limites en action**. Dans un sous-cgroup avec `memory.max=256M`, lancez un programme qui alloue 128 Mo puis 256 Mo, observez `memory.current`, `memory.events` (`high`/`max`), `memory.pressure`, `memory.peak`. Testez `memory.high` plus bas que `max` pour voir le throttling. Testez `memory.oom.group=1` et plusieurs processus dans le cgroup.
 
-**Étape 4 — Délégation**. Créez un utilisateur de test ou utilisez un utilisateur non privilégié, configurez un cgroup parent avec `Delegate=yes` (ou `chown` manuel), vérifiez que l'utilisateur peut créer un enfant et écrire `memory.max` dans cet enfant, mais pas dans le parent non délégué. Notez les erreurs (`EACCES`, `EBUSY` si processus internes).
+**Étape 4 : Délégation**. Créez un utilisateur de test ou utilisez un utilisateur non privilégié, configurez un cgroup parent avec `Delegate=yes` (ou `chown` manuel), vérifiez que l'utilisateur peut créer un enfant et écrire `memory.max` dans cet enfant, mais pas dans le parent non délégué. Notez les erreurs (`EACCES`, `EBUSY` si processus internes).
 
-**Étape 5 — Nettoyage**. Quittez le scope, vérifiez que le cgroup est vide, supprimez-le (`rmdir` ou `systemctl stop memdemo.scope`). Ne laissez pas de limites ou de processus orphelins.
+**Étape 5 : Nettoyage**. Quittez le scope, vérifiez que le cgroup est vide, supprimez-le (`rmdir` ou `systemctl stop memdemo.scope`). Ne laissez pas de limites ou de processus orphelins.
 
 **But de chaque étape et résultat à comprendre.**
 
@@ -2198,7 +2198,7 @@ sudo sh -c 'echo $$ > /sys/fs/cgroup/cgdemo/cgroup.procs; exec /tmp/cgalloc 220 
 > - **`high` throttlé, `max` tue, `low/min` protègent, `swap.max` borne le swap, `oom.group` tue le groupe.**
 > - **Déléguez proprement** ; ne donnez pas accès à la hiérarchie de l'hôte depuis un conteneur non privilégié.
 
-# Module 5 — Limites mémoire, reclaim, pression et OOM
+# Module 5 : Limites mémoire, reclaim, pression et OOM
 
 > **Objectifs**
 >
@@ -2379,7 +2379,7 @@ Enfin, le noyau possède un **`oom_reaper`** : après avoir envoyé `SIGKILL`, u
 
 **Prévention** : dimensionner avec des profils de charge, `memory.high` avec marge, `memory.max` au-dessus du pic réel + marge, `memory.oom.group=1` pour les pods, `memory.min/low` pour les charges garanties, surveiller PSI et `memory.events`, limiter le page cache sale et les shmem, préférer un stockage non mémoire pour les gros fichiers, tester les scénarios de saturation, et prévoir un redémarrage/éviction contrôlés plutôt qu'un OOM au hasard.
 
-## 5.5 TP 5 — Pression et OOM dans un cgroup
+## 5.5 TP 5 : Pression et OOM dans un cgroup
 
 **Objectif** : provoquer une pression contrôlée et un OOM dans un cgroup de test, lire les compteurs et expliquer la chronologie.
 
@@ -2531,7 +2531,7 @@ Le compteur `oom_kill` de `memory.events` augmente et le service finit en échec
 > - **L'OOM n'est pas seulement une question de RSS** : page cache, shmem, slab, hiérarchie et nœud comptent.
 > - **Dimensionnez avec les pics, testez la saturation, surveillez les événements.**
 
-# Module 6 — Mémoire partagée, tmpfs, shmem et secrets
+# Module 6 : Mémoire partagée, tmpfs, shmem et secrets
 
 > **Objectifs**
 >
@@ -2638,7 +2638,7 @@ Un secret (clé, mot de passe, jeton, certificat privé) peut fuiter par :
 
 **Zswap/zram** déduisent/compressent aussi, mais au niveau du swap ; voir Module 2.
 
-## 6.5 Atelier pratique — segment partagé et inspection
+## 6.5 Atelier pratique : segment partagé et inspection
 
 Le programme suivant crée un segment POSIX de 1 MiB, l'écrit, le verrouille partiellement avec `mlock`, puis un processus fils relit et modifie la même zone. Les deux processus restent vivants 20 secondes pour permettre d'inspecter `/proc` et `/dev/shm`.
 
@@ -2732,7 +2732,7 @@ rm -f /dev/shm/demo_secret
 > - **Secrets** : minimiser la durée de vie, `mlock`, pas de core dump, pas de logs, swap chiffré, KSM maîtrisé.
 > - **Diagnostiquer avec `memory.stat`, `smaps`, `lsof`, `ipcs`, `/dev/shm`**, pas seulement avec `free`.
 
-# Module 7 — Conteneurs, Kubernetes et isolation mémoire
+# Module 7 : Conteneurs, Kubernetes et isolation mémoire
 
 > **Objectifs**
 >
@@ -3043,7 +3043,7 @@ Puis écrivez dedans avec `kubectl exec mem-oom-demo -- dd if=/dev/zero of=/data
 > - **`/dev/shm`, `emptyDir` Memory, sidecars et init containers comptent** dans la mémoire.
 > - **Le page cache et la mémoire noyau** ne se lisent pas dans le seul RSS ; dimensionnez avec le working set et les pics.
 
-# Module 8 — Dimensionner, exploiter, sécuriser et auditer
+# Module 8 : Dimensionner, exploiter, sécuriser et auditer
 
 > **Objectifs**
 >
@@ -3150,23 +3150,23 @@ Un audit concret part de trois scénarios d'attaque et remonte les contrôles qu
 
 Un audit reproductible collecte des **preuves** : manifestes YAML des pods et des sidecars, sortie de `kubectl get pod -o yaml`, configuration du runtime, paramètres noyau et cgroup, droits des volumes, résultats de tests négatifs (un pod non privilégié doit échouer à monter `/dev/shm` de l'hôte). Horodatez, calculez le hash ou conservez les fichiers, et limitez la collecte aux métadonnées : ne copiez jamais de secrets ni de contenu de `/proc` dans le rapport. Classez les écarts par risque (accès direct à la mémoire de l'hôte, secret exposé, absence d'isolation) et proposez une remédiation réversible : supprimer le privilège, restreindre le volume, activer seccomp, déplacer la charge sur un nœud dédié. Un audit qui se contente de cocher « non-root : oui » sans tester les montages et les capacités manque l'essentiel.
 
-## 8.4 TP 6 — Audit mémoire et dimensionnement multi-tenant
+## 8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant
 
 **Objectif** : produire un rapport d'audit reproductible d'un serveur ou d'un cluster de test, et un dimensionnement argumenté pour 2-3 services.
 
-**Étape 1 — Inventaire**. Relevez : version du noyau et de Kubernetes/Docker/containerd, cgroup v2, swappiness, overcommit, THP (mode, defrag), KSM, zram/zswap, HugePages (total/libre/par nœud), `vm.dirty_*`, `vm.min_free_kbytes`, `vm.vfs_cache_pressure`, limites de nœud (`kube-reserved`, `system-reserved`, `evictionHard`), QoS des pods, DaemonSets, volumes mémoire, `/dev/shm`.
+**Étape 1 : Inventaire**. Relevez : version du noyau et de Kubernetes/Docker/containerd, cgroup v2, swappiness, overcommit, THP (mode, defrag), KSM, zram/zswap, HugePages (total/libre/par nœud), `vm.dirty_*`, `vm.min_free_kbytes`, `vm.vfs_cache_pressure`, limites de nœud (`kube-reserved`, `system-reserved`, `evictionHard`), QoS des pods, DaemonSets, volumes mémoire, `/dev/shm`.
 
-**Étape 2 — Mesure**. Sur une fenêtre représentative (par exemple 24 h ou un test de charge) :
+**Étape 2 : Mesure**. Sur une fenêtre représentative (par exemple 24 h ou un test de charge) :
 
 - par service : working set (p50/p95/p99), pic, `memory.stat` (anon/file/shmem/slab), `memory.events`, `memory.pressure`, limites, OOM/redémarrages ;
 - par nœud : `MemAvailable`, PSI, `Slab`, `SUnreclaim`, `PageTables`, `Dirty/Writeback`, swap, compaction, évictions ;
 - applicatif : latence, erreurs, débit, GC, logs d'OOM.
 
-**Étape 3 — Analyse**. Identifiez les services à risque (working set proche de la limite, croissance monotone, OOM, pression), les gaspillages (limites surdimensionnées sans usage, caches inutiles), les risques de sécurité (secrets, KSM, `/dev/shm` partagé, privilèges), les nœuds surchargés ou sous-utilisés.
+**Étape 3 : Analyse**. Identifiez les services à risque (working set proche de la limite, croissance monotone, OOM, pression), les gaspillages (limites surdimensionnées sans usage, caches inutiles), les risques de sécurité (secrets, KSM, `/dev/shm` partagé, privilèges), les nœuds surchargés ou sous-utilisés.
 
-**Étape 4 — Dimensionnement**. Pour chaque service, proposer `requests`, `limits` (et `high`/`low`/`min` si pertinent), `swap.max`, `/dev/shm` et volumes, avec justification chiffrée et marge. Pour un service type : working set 400 Mo en régime, pic 700 Mo en rafale, page cache utile 200 Mo, sidecar 80 Mo, traitement batch en streaming. Justifiez la limite du conteneur principal, la limite du pod, les requests, la marge de nœud.
+**Étape 4 : Dimensionnement**. Pour chaque service, proposer `requests`, `limits` (et `high`/`low`/`min` si pertinent), `swap.max`, `/dev/shm` et volumes, avec justification chiffrée et marge. Pour un service type : working set 400 Mo en régime, pic 700 Mo en rafale, page cache utile 200 Mo, sidecar 80 Mo, traitement batch en streaming. Justifiez la limite du conteneur principal, la limite du pod, les requests, la marge de nœud.
 
-**Étape 5 — Test et rapport**. Testez au moins un scénario de saturation (sur un environnement de test) : montée en charge jusqu'à l'OOM ou la pression, vérification des alertes, du comportement de redémarrage et des runbooks. Rédigez un rapport de 3 à 5 pages : résumé, inventaire, mesures, analyse, dimensionnement, risques, plan d'action priorisé, limites de l'audit.
+**Étape 5 : Test et rapport**. Testez au moins un scénario de saturation (sur un environnement de test) : montée en charge jusqu'à l'OOM ou la pression, vérification des alertes, du comportement de redémarrage et des runbooks. Rédigez un rapport de 3 à 5 pages : résumé, inventaire, mesures, analyse, dimensionnement, risques, plan d'action priorisé, limites de l'audit.
 
 **Critères de réussite** : le rapport permet à un tiers de reproduire les mesures et de comprendre chaque chiffre ; aucune limite n'est proposée sans justification ni marge ; les risques de sécurité et les pièges (cache, shmem, noyau, sidecars) sont traités.
 
@@ -3333,11 +3333,11 @@ EOF
 > - **L'audit mémoire inclut la sécurité** : secrets, cgroups, KSM, swap, core dumps, privilèges, /dev/shm.
 > - **Un rapport reproductible** vaut plus qu'une capture d'écran : commandes, périodes, définitions, limites.
 
-# Examen final — Mémoire Linux & cgroups en pratique
+# Examen final : Mémoire Linux & cgroups
 
 **Durée conseillée** : 1 h 30 · Parties 1 sans documents, parties 2 et 3 avec documents et accès à une machine de test si possible. Corrigés en **annexe E**. **Barème indicatif** : partie 1 : 30 pts ; partie 2 : 30 pts ; partie 3 : 40 pts. Seuil suggéré : 70/100.
 
-## Partie 1 — Questions de compréhension (30 points)
+## Partie 1 : Questions de compréhension (30 points)
 
 Répondez en 3 à 6 lignes, en justifiant.
 
@@ -3352,9 +3352,9 @@ Répondez en 3 à 6 lignes, en justifiant.
 9. **(3 pts)** Pourquoi les requests Kubernetes ne protègent-elles pas toujours de l'éviction ou de l'OOM ?
 10. **(3 pts)** Pourquoi la fragmentation physique peut-elle empêcher l'allocation d'une huge page alors que `MemAvailable` est élevé ?
 
-## Partie 2 — Analyse et calcul (30 points)
+## Partie 2 : Analyse et calcul (30 points)
 
-### Exercice 2.1 — Lecture de compteurs (12 points)
+### Exercice 2.1 : Lecture de compteurs (12 points)
 
 Un conteneur a `memory.max=512M`, `memory.swap.max=0`. `memory.current=510M`. `memory.stat` (extrait, en octets) : `anon=260M`, `file=220M`, `file_dirty=40M`, `file_writeback=20M`, `shmem=30M`, `slab=12M`, `kernel_stack=2M`, `pagetables=4M`, `unevictable=8M`. `memory.events` : `high=0`, `max=120`, `oom=0`, `oom_kill=0`. Le service traite des fichiers volumineux et alloue des buffers en mémoire.
 
@@ -3362,7 +3362,7 @@ Un conteneur a `memory.max=512M`, `memory.swap.max=0`. `memory.current=510M`. `m
 2. **(4 pts)** Quelles pages le noyau peut-il récupérer en priorité ? Quelles pages la récupération peut-elle bloquer ou ne pas libérer ? Que se passe-t-il si le service lit en continu des fichiers tout en allouant de l'anonyme ?
 3. **(4 pts)** Proposez deux actions pour réduire le risque d'OOM sans changer la limite, et une action de dimensionnement si la charge doit augmenter.
 
-### Exercice 2.2 — Hiérarchie de cgroups (10 points)
+### Exercice 2.2 : Hiérarchie de cgroups (10 points)
 
 Un nœud Kubernetes a un pod `P` avec deux conteneurs `A` (limite 300M) et `B` (limite 200M), un cgroup de pod `P` avec une limite calculée de 500M, et des parents (Burstable/QoS) avec des limites. `A` utilise 280M d'anonyme non swappable ; `B` utilise 60M. Soudain, `A` et `B` sont tués, avec `oom_kill` dans `memory.events` du pod.
 
@@ -3370,16 +3370,16 @@ Un nœud Kubernetes a un pod `P` avec deux conteneurs `A` (limite 300M) et `B` (
 2. **(3 pts)** Si `memory.oom.group=1` est activé sur le pod, quel est le comportement attendu ? Et sans cette option ?
 3. **(3 pts)** Comment le dimensionnement des requests/limits et `memory.min/low` pourrait-il éviter que `B` soit tué à cause de `A` ?
 
-### Exercice 2.3 — PSI et alertes (8 points)
+### Exercice 2.3 : PSI et alertes (8 points)
 
 Deux services sur un même nœud : `S1` a un working set de 2 Go, une limite de 2,2 Go, un page cache de 3 Go ; `S2` a un working set de 1 Go, une limite de 1,1 Go, un page cache de 0,5 Go. Le nœud affiche `MemAvailable` à 5 %, `memory.pressure` global `some=40`, `full=10`. `S1` et `S2` ont `memory.pressure` `full=0` (cgroup).
 
 1. **(4 pts)** Interprétez ces chiffres : où est la pression ? Pourquoi les cgroups peuvent-ils afficher `full=0` ?
 2. **(4 pts)** Quelles alertes et quelles actions recommandez-vous ? Pourquoi une alerte `usage > 80 %` serait-elle insuffisante ici ?
 
-## Partie 3 — Études de cas (40 points)
+## Partie 3 : Études de cas (40 points)
 
-### Cas 1 — Le conteneur tué chaque nuit (20 points)
+### Cas 1 : Le conteneur tué chaque nuit (20 points)
 
 Un service de traitement par lots lit chaque nuit des fichiers CSV de 5 Go, construit un index en mémoire (working set 600 Mo en fin de traitement, jusqu'à 1,8 Go les jours de forte volumétrie) et écrit des résultats. Il tourne dans un pod avec une limite conteneur de 1,5 Go, aucune request, un sidecar de logs de 50 Mo, et un volume `emptyDir` mémoire de 256 Mo. Le pod est en QoS Burstable. Chaque nuit, autour de 3 h, le conteneur est `OOMKilled` avec le code 137 ; le sidecar survit parfois. Le nœud héberge d'autres pods et affiche de la pression mémoire.
 
@@ -3390,7 +3390,7 @@ Un service de traitement par lots lit chaque nuit des fichiers CSV de 5 Go, cons
 3. **(5 pts)** Proposez des correctifs à court terme (sans refonte) et une refonte ciblée pour le traitement (index, streaming, batch).
 4. **(4 pts)** Comment vérifier après correction que le problème est réglé, et quels tests de non-régression mettre en place ?
 
-### Cas 2 — « La mémoire n'est pas utilisée mais le service s'arrête » (20 points)
+### Cas 2 : « La mémoire n'est pas utilisée mais le service s'arrête » (20 points)
 
 Un service Python en conteneur a une limite de 1 Go et un working set RSS de 700 Mo. Le page cache du conteneur est à 250 Mo (fichiers de configuration et de données lus régulièrement). Le service est lent à répondre, parfois tué, alors que `kubectl top pod` affiche environ 700-800 Mo. Le nœud a un `MemoryPressure` intermittent, plusieurs pods et un DaemonSet de logs. `memory.events` du conteneur montre `high=...`, `max=...`, `oom_kill=2`. Le service utilise un cache applicatif en mémoire non borné et un `multiprocessing` avec plusieurs workers.
 
@@ -3413,7 +3413,7 @@ Un service Python en conteneur a une limite de 1 Go et un working set RSS de 700
 
 > **Consigne** : toute réponse qui propose de supprimer le swap ou les limites sans mesure, ou qui considère que « supprimer le cache » règle la pression, ne peut pas obtenir la note maximale.
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 | Terme | Définition |
 |---|---|
@@ -3471,7 +3471,7 @@ Un service Python en conteneur a une limite de 1 Go et un working set RSS de 700
 | **Swappiness** | Tendance relative du noyau à swapper l'anonyme plutôt qu'à évincer le page cache. |
 | **Working set (K8s)** | Mémoire de travail estimée (usage moins page cache inactif), utilisée pour les métriques et l'éviction. |
 
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 ## B.1 Audit mémoire d'un hôte
 
@@ -3541,7 +3541,7 @@ Actions
 
 Règles : le total des limites n'est pas une garantie de capacité simultanée ; les requests servent la planification et la protection ; testez les scénarios de rafale et de pression avant de généraliser.
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 - **Documentation du noyau Linux** (`docs.kernel.org`) : `admin-guide/mm/`, `vm/`, `cgroup-v2`, `admin-guide/cgroup-v2.rst`, `mm/` (reclaim, shmem, hugetlbfs, KSM, `memfd_secret`, PSI), `admin-guide/hw-vuln/`.
 - **Pages de manuel** : `cgroups(7)`, `systemd.resource-control(7)`, `systemd.exec(7)`, `mmap(2)`, `madvise(2)`, `mlock(2)`, `mlock2(2)`, `memfd_create(2)`, `memfd_secret(2)`, `shm_open(3)`, `posix_fadvise(2)`, `prctl(2)`, `proc(5)`, `proc_pid_smaps(5)`, `perf(1)`, `numactl(8)`, `numastat(8)`, `choom(1)`, `sysctl(8)`, `cgroup(7)` (selon version).
@@ -3559,7 +3559,7 @@ Règles : le total des limites n'est pas une garantie de capacité simultanée ;
 
 > **Méthode** : les fichiers de configuration et les comportements varient selon la version du noyau et la distribution ; vérifiez la documentation correspondant à votre version (`man` local, documentation du paquet noyau) et testez sur une machine de test. Les valeurs par défaut de Kubernetes et des runtimes évoluent également : consultez les release notes.
 
-# Annexe D — Formulaire et aide-mémoire
+# Annexe D : Formulaire et aide-mémoire
 
 ## D.1 Formules et ordres de grandeur
 
@@ -3699,11 +3699,11 @@ node_pressure_memory_waiting_seconds_total  (selon exportateur)
 - **Secrets** → swap chiffré, `mlock`/`memfd_secret`, pas de core dump, pas de logs, KSM maîtrisé, `dev/shm` limité.
 - **Multi-tenant** → `memory.low/min` pour les charges garanties, `high/max` pour les autres, `oom.group` pour les pods, limites de nœud et éviction, isolation des namespaces.
 
-# Annexe E — Corrigés des TP et de l'examen
+# Annexe E : Corrigés des TP et de l'examen
 
 > Les valeurs dépendent du noyau, de la distribution et de la machine. Les corrigés donnent la démarche et les raisonnements attendus.
 
-## E.1 TP 1 — Attribuer la mémoire d'un processus
+## E.1 TP 1 : Attribuer la mémoire d'un processus
 
 - Le tableau anonyme privé (256 Mo) doit apparaître en `RssAnon`/`Anonymous` (RSS, PSS ≈ RSS si non partagé, USS ≈ RSS) et dans `smaps_rollup` ; avant le toucher, `VmRSS` reste bas (allocation virtuelle).
 - Le fichier mappé (`MAP_SHARED`) apparaît dans `RssFile`/`Shared_Clean` (ou `Shared_Dirty` si modifié) et dans le page cache ; il n'est pas dans USS. Le RSS le compte dans le processus, mais PSS le divise si d'autres le mappent.
@@ -3719,7 +3719,7 @@ node_pressure_memory_waiting_seconds_total  (selon exportateur)
 - Le compilateur qui supprime les écritures.
 
 
-## E.2 TP 2 — `mmap`, page cache et reclaim
+## E.2 TP 2 : `mmap`, page cache et reclaim
 
 **Lecture**
 
@@ -3759,7 +3759,7 @@ node_pressure_memory_waiting_seconds_total  (selon exportateur)
 - Oublier que tmpfs/shmem est swappable.
 
 
-## E.3 TP 3 — Fragmentation, THP, hugetlbfs
+## E.3 TP 3 : Fragmentation, THP, hugetlbfs
 
 **Fragmentation**
 
@@ -3797,7 +3797,7 @@ node_pressure_memory_waiting_seconds_total  (selon exportateur)
 - `mlockall` peut échouer sur `RLIMIT_MEMLOCK`.
 
 
-## E.4 TP 4 — cgroups v2
+## E.4 TP 4 : cgroups v2
 
 **Création**
 
@@ -3826,7 +3826,7 @@ node_pressure_memory_waiting_seconds_total  (selon exportateur)
 - Ne pas oublier `memory.swap.max`.
 
 
-## E.5 TP 5 — Pression et OOM
+## E.5 TP 5 : Pression et OOM
 
 **Chronologie attendue**
 
@@ -3862,7 +3862,7 @@ Avec du page cache, `memory.stat` `file` monte et le reclaim peut l'évincer san
 - Surveiller `file_dirty`/`file_writeback` et PSI.
 
 
-## E.6 TP 6 — Audit et dimensionnement
+## E.6 TP 6 : Audit et dimensionnement
 
 Un bon rapport contient :
 - L'inventaire : noyau, cgroup v2, swap, overcommit, THP, KSM, huge pages, dirty ratios, réservations Kubernetes.
@@ -3881,7 +3881,7 @@ Erreurs fréquentes à corriger :
 
 ---
 
-## E.7 Corrigé de l'examen — Partie 1
+## E.7 Corrigé de l'examen : Partie 1
 
 1. **Somme des RSS > mémoire physique** : les pages partagées (page cache mappé, shmem, bibliothèques) sont comptées dans le RSS de chaque processus
     - Le RSS inclut aussi des pages récupérables.
@@ -3926,7 +3926,7 @@ Erreurs fréquentes à corriger :
     - Une huge page exige un bloc physiquement contigu (ordre 9 pour 2 Mo), que la fragmentation peut empêcher, déclenchant compaction ou échec malgré une mémoire libre abondante.
 
 
-## E.8 Corrigé de l'examen — Partie 2
+## E.8 Corrigé de l'examen : Partie 2
 
 ### Exercice 2.1
 
@@ -3987,9 +3987,9 @@ Erreurs fréquentes à corriger :
     - Une alerte `usage > 80 %` serait trop bruyante avec le page cache et ne dirait pas si le service souffre (PSI), tout en pouvant manquer une pression réelle à 70 % avec beaucoup de non-récupérable.
 
 
-## E.9 Corrigé de l'examen — Partie 3
+## E.9 Corrigé de l'examen : Partie 3
 
-### Cas 1 — Conteneur tué chaque nuit
+### Cas 1 : Conteneur tué chaque nuit
 
 1. Causes : (a) **limite conteneur trop basse** : working set jusqu'à 1,8 Go > limite 1,5 Go les jours de forte volumétrie (cause principale) :
     - (b) **volume `emptyDir` mémoire 256 Mo** compté dans le pod/conteneur et consommant le budget
@@ -4013,7 +4013,7 @@ Erreurs fréquentes à corriger :
     - Test de non-régression : test de charge avec volumétrie max, seuil d'alerte sur working set/limite, revue de code sur les allocations, test de reprise après crash, monitoring du sidecar et du volume.
 
 
-### Cas 2 — « La mémoire n'est pas utilisée mais le service s'arrête »
+### Cas 2 : « La mémoire n'est pas utilisée mais le service s'arrête »
 
 1. Le service peut être tué parce que : (a) la limite conteneur de 1 Go est atteinte en comptant le page cache (250 Mo) et la mémoire noyau, même si le RSS du processus principal est 700 Mo
     - (b) le **pod** a une limite agrégée (workers, sidecar)

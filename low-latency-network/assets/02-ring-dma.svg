@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7c86"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/>
+    </marker>
+  </defs>
+  <rect x="4" y="4" width="892" height="412" rx="18" fill="#fbfdff" stroke="#d9e0ea"/>
+
+  <rect x="24" y="130" width="120" height="92" rx="12" fill="#e8f0fb" stroke="#a8c2e6"/>
+  <text x="84" y="168" text-anchor="middle" font-size="16" font-weight="700" fill="#12304f">NIC</text>
+  <text x="84" y="189" text-anchor="middle" font-size="11" fill="#596579">écrit par DMA</text>
+
+  <rect x="180" y="34" width="540" height="336" rx="14" fill="#f7fbfd" stroke="#9fb3c8" stroke-dasharray="6 5"/>
+  <text x="200" y="60" font-size="13" font-weight="700" fill="#1f3a5f">RAM</text>
+  <text x="200" y="96" font-size="12.5" font-weight="700" fill="#12304f">Ring Rx — tableau circulaire de descripteurs</text>
+
+  <g font-size="9.5" font-weight="700" text-anchor="middle">
+    <text x="268" y="112" fill="#596579">queue (pilote)</text>
+    <text x="484" y="112" fill="#8a5a00">tête (NIC)</text>
+  </g>
+  <g>
+    <rect x="206" y="120" width="56" height="48" rx="8" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="269" y="120" width="56" height="48" rx="8" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="332" y="120" width="56" height="48" rx="8" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="395" y="120" width="56" height="48" rx="8" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="458" y="120" width="56" height="48" rx="8" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="521" y="120" width="56" height="48" rx="8" fill="#f1f4f8" stroke="#c3ccd8"/>
+    <rect x="584" y="120" width="56" height="48" rx="8" fill="#f1f4f8" stroke="#c3ccd8"/>
+    <rect x="647" y="120" width="56" height="48" rx="8" fill="#f1f4f8" stroke="#c3ccd8"/>
+  </g>
+  <g font-size="9" text-anchor="middle" fill="#1f3a5f">
+    <text x="234" y="141">prêt</text><text x="234" y="155">buffer 0</text>
+    <text x="297" y="141">prêt</text><text x="297" y="155">buffer 1</text>
+    <text x="360" y="141">prêt</text><text x="360" y="155">buffer 2</text>
+    <text x="423" y="141">prêt</text><text x="423" y="155">buffer 3</text>
+    <text x="486" y="141">prêt</text><text x="486" y="155">buffer 4</text>
+    <text x="549" y="141">libre</text><text x="549" y="155">—</text>
+    <text x="612" y="141">libre</text><text x="612" y="155">—</text>
+    <text x="675" y="141">libre</text><text x="675" y="155">—</text>
+  </g>
+
+  <g stroke="#9fb3c8" stroke-width="1.4" stroke-dasharray="3 3">
+    <line x1="234" y1="168" x2="234" y2="222"/>
+    <line x1="297" y1="168" x2="297" y2="222"/>
+    <line x1="360" y1="168" x2="360" y2="222"/>
+    <line x1="423" y1="168" x2="423" y2="222"/>
+    <line x1="486" y1="168" x2="486" y2="222"/>
+    <line x1="549" y1="168" x2="549" y2="222"/>
+    <line x1="612" y1="168" x2="612" y2="222"/>
+    <line x1="675" y1="168" x2="675" y2="222"/>
+  </g>
+  <g>
+    <rect x="206" y="222" width="56" height="44" rx="8" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="269" y="222" width="56" height="44" rx="8" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="332" y="222" width="56" height="44" rx="8" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="395" y="222" width="56" height="44" rx="8" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="458" y="222" width="56" height="44" rx="8" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="521" y="222" width="56" height="44" rx="8" fill="#f1f4f8" stroke="#c3ccd8"/>
+    <rect x="584" y="222" width="56" height="44" rx="8" fill="#f1f4f8" stroke="#c3ccd8"/>
+    <rect x="647" y="222" width="56" height="44" rx="8" fill="#f1f4f8" stroke="#c3ccd8"/>
+  </g>
+  <g font-size="10" text-anchor="middle" fill="#12304f">
+    <text x="234" y="248">trame</text>
+    <text x="297" y="248">trame</text>
+    <text x="360" y="248">trame</text>
+    <text x="423" y="248">trame</text>
+    <text x="486" y="248">trame</text>
+  </g>
+  <text x="200" y="304" font-size="11.5" fill="#596579">buffers de trames (un descripteur pointe vers un buffer)</text>
+  <text x="200" y="340" font-size="11.5" fill="#596579">Le ring se remplit côté NIC ; le pilote le vide côté CPU.</text>
+
+  <path d="M144,150 C173,148 178,205 203,232" fill="none" stroke="#0e7c86" stroke-width="2" marker-end="url(#a)"/>
+  <text x="150" y="122" font-size="10.5" fill="#0e7c86">DMA : écrit la trame</text>
+  <path d="M144,198 C173,200 178,168 203,150" fill="none" stroke="#0e7c86" stroke-width="2" marker-end="url(#a)"/>
+  <text x="150" y="276" font-size="10.5" fill="#0e7c86">écrit le descripteur</text>
+
+  <rect x="744" y="146" width="132" height="104" rx="12" fill="#eef8f2" stroke="#1f7a4d"/>
+  <text x="810" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#145c39">CPU / pilote</text>
+  <text x="810" y="198" text-anchor="middle" font-size="10.5" fill="#2f5a45">lit les descripteurs</text>
+  <text x="810" y="216" text-anchor="middle" font-size="10.5" fill="#2f5a45">consomme les trames</text>
+  <text x="810" y="234" text-anchor="middle" font-size="10.5" fill="#2f5a45">rend les buffers</text>
+
+  <path d="M706,136 C730,134 735,158 742,172" fill="none" stroke="#1f7a4d" stroke-width="2" marker-end="url(#ag)"/>
+  <path d="M742,226 C730,232 715,240 706,242" fill="none" stroke="#1f7a4d" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="742" y="128" font-size="10" fill="#1f7a4d">lit</text>
+  <text x="738" y="270" font-size="10" fill="#1f7a4d">refill</text>
+
+  <rect x="110" y="380" width="680" height="28" rx="8" fill="#fff7e8" stroke="#e2b264"/>
+  <text x="450" y="399" text-anchor="middle" font-size="11.5" fill="#8a5a00">Si le pilote ne rend pas les buffers assez vite, le ring se remplit et la NIC jette les trames.</text>
+</svg>

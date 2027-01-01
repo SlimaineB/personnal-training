@@ -1,4 +1,4 @@
-# Annexe D — Aide-mémoire des commandes
+# Annexe D : Aide-mémoire des commandes
 
 ## Contexte et inspection
 

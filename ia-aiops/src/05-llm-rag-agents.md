@@ -1,4 +1,4 @@
-# Module 5 — LLM, RAG et agents pour l'exploitation
+# Module 5 : LLM, RAG et agents pour l'exploitation
 
 > **Objectifs**
 >
@@ -180,7 +180,7 @@ Les erreurs d'outils se traitent selon la nature de l'opération. Une lecture (`
 > **À savoir expliquer**
 > « Pourquoi un agent ne doit-il pas boucler sans limite ? » Répondez avec trois mécanismes : un compteur d'étapes et de tokens, un budget de temps/coût, et une détection d'action répétée. Ajoutez la séparation lecture/écriture : une lecture peut être retentée avec backoff, une écriture exige idempotence, vérification d'état et often approbation. Terminez par le journal d'appels qui permet de reconstituer la décision trois semaines plus tard.
 
-## 5.4 TP 4 — RAG local évaluable avec citations
+## 5.4 TP 4 : RAG local évaluable avec citations
 
 **Objectif** : construire un retriever local sans API externe, mesurer le recall@k sur un jeu de questions et produire un prompt de génération qui exige des citations.
 

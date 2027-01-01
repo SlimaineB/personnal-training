@@ -1,4 +1,4 @@
-# Examen final — Sécurité runtime & observabilité eBPF
+# Examen final : Sécurité runtime & observabilité eBPF
 
 **Durée : 2 heures. Barème : 100 points. Seuil de réussite : 67/100.**
 
@@ -15,7 +15,7 @@ Cet examen blanc couvre l'ensemble du cours : fondations eBPF et observabilité,
 
 **Matériel du lab.** Un cluster kind nommé `exam` (un nœud de contrôle, noyau Linux avec BTF), `kubectl`, `helm`, `cilium`/`hubble`, `bpftool`, `bpftrace`, `jq`, `sha256sum` et un dépôt local contenant les charts et exemples du cours. Les espaces de travail sont sous `/exam/rendu/` ; créez-le au début de l'épreuve. Les noms de métriques et les versions varient : documentez la version que vous utilisez. Sauf mention contraire, chaque exercice demande un manifeste, une commande ou une preuve, pas seulement une réponse orale.
 
-## Partie 1 — Questions courtes (20 points)
+## Partie 1 : Questions courtes (20 points)
 
 Chaque question vaut 2 points. Répondez en 3 à 5 lignes maximum, de manière précise et justifiée. Les réponses sans justification concise ne sont pas créditées.
 
@@ -30,7 +30,7 @@ Chaque question vaut 2 points. Répondez en 3 à 5 lignes maximum, de manière p
 9. Un flux de 4 000 événements/s de 900 octets part vers un SIEM. Donnez la formule de volume journalier, estimez l'ordre de grandeur et proposez deux leviers de maîtrise des coûts qui ne suppriment pas la couverture des sources critiques.
 10. Citez trois limites d'une plateforme multi-tenant fondée sur des DaemonSets eBPF partagés et une mesure d'architecture pour chacune.
 
-## Partie 2 — Exercices pratiques sur cluster/lab (60 points)
+## Partie 2 : Exercices pratiques sur cluster/lab (60 points)
 
 Les cinq exercices sont indépendants sur le plan fonctionnel mais partagent le cluster `exam`. Créez un namespace ou un préfixe par exercice, conservez vos manifests et preuves sous `/exam/rendu/exA` à `/exam/rendu/exE`, et nettoyez vos ressources à la fin de chaque exercice sauf si l'énoncé demande de les conserver pour une preuve. Pour chacun, joignez un court fichier `rapport.md` donnant les commandes clés, les résultats observés et les limites constatées. Les points sont attribués selon les critères indiqués ; le détail de correction figure en annexe E.
 
@@ -44,7 +44,7 @@ test -r /sys/kernel/btf/vmlinux && echo "BTF_OK"
 mkdir -p /exam/rendu
 ```
 
-### Exercice A — eBPF et observabilité runtime (12 points)
+### Exercice A : eBPF et observabilité runtime (12 points)
 
 **Contexte.** Vous devez instrumenter l'exécution de processus et l'ouverture de fichiers dans un pod de test, mesurer le coût de la sonde et distinguer ce qui est filtré dans le noyau de ce qui est transporté.
 
@@ -57,7 +57,7 @@ mkdir -p /exam/rendu
 
 **Rendus attendus.** Le manifeste du pod, la commande ou le script de collecte, les compteurs obtenus (avec et sans filtre), une estimation du coût, et un paragraphe sur la limite de votre mesure (charge synthétique, machine partagée, échantillonnage). **Critères (12 pts).** Filtrage et portée maîtrisés (4), comptage et preuve du volume (3), mesure ou estimation de coût et de pertes (3), analyse des limites et test négatif ou comparatif (2).
 
-### Exercice B — Falco : règle, exception et preuve de non-blocage (12 points)
+### Exercice B : Falco : règle, exception et preuve de non-blocage (12 points)
 
 **Contexte.** Falco doit détecter la lecture d'un fichier sensible dans un conteneur, sans bloquer l'action et sans alerter sur une commande d'exploitation légitime autorisée.
 
@@ -70,7 +70,7 @@ mkdir -p /exam/rendu
 
 **Rendus attendus.** Les fichiers de règles/valeurs, extraits de logs avant/après exception, test négatif, code de sortie de la commande et méthode de vérification des drops. **Critères (12 pts).** Driver et déploiement vérifiés (3), règle positive fonctionnelle (3), exception étroite et test négatif (3), preuve de non-blocage et vérification des pertes/erreurs (3).
 
-### Exercice C — Tetragon : observation puis enforcement ciblé (12 points)
+### Exercice C : Tetragon : observation puis enforcement ciblé (12 points)
 
 **Contexte.** Vous devez détecter l'exécution d'un binaire de test puis empêcher son exécution, en démontrant que les processus légitimes ne sont pas affectés.
 
@@ -83,7 +83,7 @@ mkdir -p /exam/rendu
 
 **Rendus attendus.** Les deux politiques, la commande de test, les événements, les codes de sortie, la preuve de non-impact et la preuve de rollback. **Critères (12 pts).** Politique d'observation correctement ciblée (3), test positif et négatif (3), enforcement ciblé prouvé et non destructif pour le reste du namespace (3), rollback et analyse de risque (3).
 
-### Exercice D — Cilium et Hubble : isolement et preuve réseau (12 points)
+### Exercice D : Cilium et Hubble : isolement et preuve réseau (12 points)
 
 **Contexte.** Deux applications `app-a` et `app-b` doivent communiquer uniquement selon une règle explicite : `app-a` peut joindre `app-b` sur le port HTTP, mais `app-b` ne peut pas initier de flux vers un service tiers ou vers `app-a`.
 
@@ -96,7 +96,7 @@ mkdir -p /exam/rendu
 
 **Rendus attendus.** Les manifests, les commandes `hubble observe` et leurs sorties, les codes de retour des tests, la preuve du retrait de la politique et une note de risque. **Critères (12 pts).** Connectivité initiale prouvée (2), politique allow-list fonctionnelle (4), refus prouvé et test négatif (3), retrait/rollback et analyse de risque (3).
 
-### Exercice E — Détection, corrélation et réponse (12 points)
+### Exercice E : Détection, corrélation et réponse (12 points)
 
 **Contexte.** Dans le namespace `exam-net`, créez un pod `victim` avec un ServiceAccount et un pod `attacker` qui lit le jeton du ServiceAccount, exécute un outil réseau et tente une sortie vers un service de test local. Vous devez détecter, corréler, confiner et préserver les preuves.
 
@@ -109,7 +109,7 @@ mkdir -p /exam/rendu
 
 **Rendus attendus.** Les manifests du scénario, les événements bruts, le tableau de corrélation, l'alerte enrichie, le manifeste de quarantaine, le verdict Hubble, la preuve de pod toujours actif, les hashes et le journal de décision. **Critères (12 pts).** Scénario reproductible (2), corrélation UTC sans double comptage (3), alerte priorisée et dédupliquée (2), confinement sans destruction et preuve réseau (3), collecte hashée et chronologie (2).
 
-## Partie 3 — Cas d'incident (20 points)
+## Partie 3 : Cas d'incident (20 points)
 
 **Contexte.** La société fictive **Meridian Quant** exploite un cluster `prod-eu` avec les tenants `trading-a` et `research-b`. Le lundi 15 juin 2026, pendant l'ouverture des marchés, le SOC reçoit plusieurs signaux. Le pod `risk-worker-7c9` du namespace `trading-a` traite des calculs de risque ; il utilise le ServiceAccount `risk-worker`. Un ingénieur a déployé la veille une mise à jour de cette application sans revue de sécurité. Le SOC dispose de Falco, Tetragon, Hubble, de l'audit Kubernetes et d'un SIEM corrélé. Les horloges des nœuds sont synchronisées par NTP, mais un contrôle a montré un écart de +3 secondes sur le nœud `prod-node-2` qui héberge le pod ; les événements de ce nœud sont horodatés localement en UTC+02 dans une partie des exports, selon une anomalie de collecte connue mais non corrigée.
 
@@ -144,13 +144,13 @@ mkdir -p /exam/rendu
            Falco drops=0, Tetragon ringbuf drops=14 (cumul depuis 09:00)
 ```
 
-**Question 1 — Triage et chronologie (6 points).** Reconstruisez une chronologie en UTC des événements pertinents, en corrigeant l'écart horaire et en signalant les incertitudes. Classez les événements selon une matrice ou des tactiques ATT&CK pertinentes. Identifiez les confirmations, les doublons probables, les faits manquants et l'impact potentiel sur le trading ou les secrets. Précisez les hypothèses que vous ne pouvez pas confirmer avec ces seuls extraits.
+**Question 1 : Triage et chronologie (6 points).** Reconstruisez une chronologie en UTC des événements pertinents, en corrigeant l'écart horaire et en signalant les incertitudes. Classez les événements selon une matrice ou des tactiques ATT&CK pertinentes. Identifiez les confirmations, les doublons probables, les faits manquants et l'impact potentiel sur le trading ou les secrets. Précisez les hypothèses que vous ne pouvez pas confirmer avec ces seuls extraits.
 
-**Question 2 — Collecte, confinement et décision (6 points).** L'ingénieur vous appelle à 09:36 pour savoir s'il faut supprimer immédiatement le pod. Rédigez la conduite à tenir : ordre des actions, éléments à collecter avant toute suppression, mesures de confinement graduées, traitement du jeton du ServiceAccount et des flux sortants, conditions pour tuer un processus ou préserver le pod, et journal de décision attendu. Justifiez ce que vous ne faites pas et pourquoi.
+**Question 2 : Collecte, confinement et décision (6 points).** L'ingénieur vous appelle à 09:36 pour savoir s'il faut supprimer immédiatement le pod. Rédigez la conduite à tenir : ordre des actions, éléments à collecter avant toute suppression, mesures de confinement graduées, traitement du jeton du ServiceAccount et des flux sortants, conditions pour tuer un processus ou préserver le pod, et journal de décision attendu. Justifiez ce que vous ne faites pas et pourquoi.
 
-**Question 3 — Détection, corrélation et limites (4 points).** Proposez une règle ou une logique de corrélation qui regroupe ces signaux en une alerte de haute confiance sans compter deux fois la même action. Expliquez comment vous détecteriez le même comportement si le binaire réseau était renommé ou si le chiffrement empêchait l'inspection L7. Identifiez au moins trois angles morts ou limites révélés par l'épisode (horloges, pipeline, buffer, rétention, etc.) et une mitigation pour chacun.
+**Question 3 : Détection, corrélation et limites (4 points).** Proposez une règle ou une logique de corrélation qui regroupe ces signaux en une alerte de haute confiance sans compter deux fois la même action. Expliquez comment vous détecteriez le même comportement si le binaire réseau était renommé ou si le chiffrement empêchait l'inspection L7. Identifiez au moins trois angles morts ou limites révélés par l'épisode (horloges, pipeline, buffer, rétention, etc.) et une mitigation pour chacun.
 
-**Question 4 — Audit, communication et amélioration (4 points).** Listez le dossier de preuves minimal à conserver pour un audit DORA/NIS2 et pour la direction des risques, avec source, horodatage UTC et intégrité. Rédigez le plan de communication (qui, quand, quoi) et deux actions correctives prioritaires avec indicateur de succès. Indiquez ce que vous diriez de la fiabilité de la détection et des pertes d'événements, sans surinterpréter les métriques.
+**Question 4 : Audit, communication et amélioration (4 points).** Listez le dossier de preuves minimal à conserver pour un audit DORA/NIS2 et pour la direction des risques, avec source, horodatage UTC et intégrité. Rédigez le plan de communication (qui, quand, quoi) et deux actions correctives prioritaires avec indicateur de succès. Indiquez ce que vous diriez de la fiabilité de la détection et des pertes d'événements, sans surinterpréter les métriques.
 
 **Rendus attendus.** Un rapport structuré de 3 à 5 pages maximum sous `/exam/rendu/incident/rapport.md`, avec chronologie, décisions, preuves et limites. Les réponses purement descriptives sans priorisation ni preuve sont peu créditées. Le corrigé détaillé, les attendus par question et les pièges de notation sont dans l'**annexe E**.
 

@@ -4,312 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Version condensée de C/C++ pour le HFT en pratique, édition décembre 2026.">
-<title>Version condensée — C/C++ pour le HFT en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>C/C++ pour le HFT : version condensée (2 à 4 h)</title>
+<meta name="description" content="Version condensée de C/C++ pour le HFT : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/cpp-hft/condense.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="C/C++ pour le HFT : version condensée (2 à 4 h)">
+<meta property="og:description" content="Version condensée de C/C++ pour le HFT : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/cpp-hft/condense.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="C/C++ pour le HFT : version condensée (2 à 4 h)">
+<meta name="twitter:description" content="Version condensée de C/C++ pour le HFT : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=50585b1eb0">
+<script src="../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "C/C++ pour le HFT : version condensée", "description": "Version condensée de C/C++ pour le HFT : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/condense.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/condense.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "C/C++ pour le HFT", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/"}, {"@type": "ListItem", "position": 3, "name": "Version condensée", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/condense.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
-  <a class="topbar-brand" href="../index.html">C/C++ &amp; HFT en pratique <small>édition 2026</small></a>
+  <a class="topbar-brand" href="../index.html">C/C++ &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <a class="btn" href="../index.html">Tous les cours</a>
     <a class="btn" href="index.html">Par chapitre</a>
@@ -319,9 +35,9 @@ body.drawer-open{overflow:hidden}
 </nav>
 <div class="page">
   <main class="content chapter-page">
-<h1 id="version-condensee-cc-pour-le-hft">Version condensée — C/C++ pour le HFT</h1>
+<h1 id="version-condensee-cc-pour-le-hft">Version condensée : C/C++ pour le HFT</h1>
 <p>Ce condensé propose un parcours essentiel de 2 à 4 heures pour acquérir le socle C/C++, la méthode de mesure et les réflexes d'architecture d'un moteur de trading à faible latence. Chaque chapitre résume un module du cours complet, conserve les définitions, exemples chiffrés et pièges indispensables, et renvoie aux sections détaillées pour approfondir. Lisez-le dans l'ordre une première fois, puis servez-vous des liens et du parcours de révision pour revenir cibler un point précis.</p>
-<h2 id="1-les-bases-de-c-le-socle-memoire">1. Les bases de C — le socle mémoire</h2>
+<h2 id="1-les-bases-de-c-le-socle-memoire">1. Les bases de C : le socle mémoire</h2>
 <p>Le C reste la langue commune de la basse couche : appels système, sockets, manuscrits binaires, allocation, interaction avec le matériel. Même en C++ moderne, comprendre comment un programme C devient des octets, comment un pointeur désigne une adresse et ce que signifie « comportement indéfini » évite les erreurs les plus coûteuses en latence comme en correction.</p>
 <h3 id="de-la-source-au-processus-les-quatre-etapes">De la source au processus : les quatre étapes</h3>
 <p>Un fichier <code>.c</code> n'est pas exécuté directement. Il traverse d'abord le <strong>préprocesseur</strong>, qui inclut les en-têtes, remplace les macros et évalue les conditions <code>#if</code> ; puis le <strong>compilateur</strong> traduit le texte en assembleur ; l'<strong>assembleur</strong> produit un fichier objet <code>.o</code> contenant du code machine et une table de symboles ; enfin l'<strong>éditeur de liens</strong> résout les symboles entre objets et avec la bibliothèque C pour fabriquer l'exécutable. Une <strong>unité de compilation</strong> est le couple formé par un <code>.c</code> et tous les en-têtes qu'il inclut. Un <strong>symbole</strong> est le nom d'une fonction ou d'une variable globale tel que le voit l'éditeur de liens : défini (<code>T</code>) dans un objet, ou référencé mais non résolu (<code>U</code>) en attendant qu'un autre objet le fournisse.</p>
@@ -334,7 +50,7 @@ gcc bonjour.o -o bonjour
 <p>Un piège fréquent est de croire qu'un fichier qui compile est un fichier correct. La compilation séparée vérifie les déclarations, pas les contrats d'exécution : une signature déclarée dans un en-tête mais définie avec un autre type ailleurs peut produire un comportement imprévisible. D'où la règle : toute unité inclut l'en-tête qu'elle implémente, et les options d'avertissement sont identiques partout.</p>
 <p>La <strong>liaison</strong> (<code>static</code> au niveau fichier) mérite une attention particulière. Une fonction ou une variable globale <code>static</code> n'est visible que dans son unité de compilation : c'est idéal pour un utilitaire privé, mais si vous mettez une fonction <code>static</code> dans un en-tête, chaque fichier qui l'inclut en obtient une copie privée. À l'inverse, définir une variable globale dans un en-tête sans <code>extern</code> produit un symbole dans chaque unité et une erreur <code>multiple definition</code> à l'édition de liens ; la convention C est de déclarer <code>extern int compteur;</code> dans l'en-tête et de définir <code>int compteur = 0;</code> dans un seul <code>.c</code>. En C++, <code>inline</code> autorise une définition dans un en-tête sans conflit, et <code>extern "C"</code> désactive le <em>name mangling</em> pour exposer une interface C. <code>nm -C</code> montre les symboles définis (<code>T</code>) et non résolus (<code>U</code>) d'un objet : c'est l'outil de diagnostic quand la liaison échoue.</p>
 <h3 id="types-entiers-et-conversions-ce-que-voit-la-machine">Types, entiers et conversions : ce que voit la machine</h3>
-<p>Les types de base du C (<code>char</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>) ont des tailles qui dépendent de la plateforme. Dès que la taille ou la plage compte — prix en centimes, identifiants, numéros de séquence, horodatage — on utilise les types de largeur fixe de <code>&lt;stdint.h&gt;</code> : <code>int32_t</code>, <code>uint32_t</code>, <code>int64_t</code>, <code>uint64_t</code>. Un entier non signé de N bits obéit à l'arithmétique modulo <code>2^N</code> : <code>UINT32_MAX + 1</code> revient à zéro sans comportement indéfini. Un entier signé est représenté en pratique en complément à deux sur x86-64 (<code>-1</code> s'écrit <code>0xFFFFFFFF</code> sur 32 bits), mais son débordement, lui, est <strong>indéfini</strong> : le compilateur est autorisé à supposer qu'il ne se produit jamais.</p>
+<p>Les types de base du C (<code>char</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>) ont des tailles qui dépendent de la plateforme. Dès que la taille ou la plage compte (prix en centimes, identifiants, numéros de séquence, horodatage) on utilise les types de largeur fixe de <code>&lt;stdint.h&gt;</code> : <code>int32_t</code>, <code>uint32_t</code>, <code>int64_t</code>, <code>uint64_t</code>. Un entier non signé de N bits obéit à l'arithmétique modulo <code>2^N</code> : <code>UINT32_MAX + 1</code> revient à zéro sans comportement indéfini. Un entier signé est représenté en pratique en complément à deux sur x86-64 (<code>-1</code> s'écrit <code>0xFFFFFFFF</code> sur 32 bits), mais son débordement, lui, est <strong>indéfini</strong> : le compilateur est autorisé à supposer qu'il ne se produit jamais.</p>
 <p>Les opérateurs bitwise (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>) servent à découper les messages binaires, composer des masques et calculer des alignements. Deux règles évitent les surprises : travailler sur des types non signés pour les décalages, et convertir explicitement avant les décalages ou les multiplications pour que le calcul se fasse dans la bonne largeur. Par exemple, lire quatre octets big-endian consiste à placer le premier octet en poids fort, puis à décaler et combiner ; si l'on oublie de promouvoir un <code>uint8_t</code> vers <code>uint32_t</code>, le décalage peut se faire sur un type trop étroit.</p>
 <pre><code class="language-text">uint8_t p[4] = {0x00, 0x01, 0xE2, 0x40};
 valeur big-endian = 0x0001E240 = 123456
@@ -376,7 +92,7 @@ valeur big-endian = 0x0001E240 = 123456
 </tr>
 </tbody>
 </table></div>
-<p>Définir tôt les unités du domaine — centimes, nanosecondes, quantités entières — évite de mélanger des flottants et des entiers dans les calculs critiques. Un <code>double</code> peut sembler commode pour un prix, mais il ne représente pas exactement <code>0,10</code> et rend les tests d'égalité fragiles.</p>
+<p>Définir tôt les unités du domaine (centimes, nanosecondes, quantités entières) évite de mélanger des flottants et des entiers dans les calculs critiques. Un <code>double</code> peut sembler commode pour un prix, mais il ne représente pas exactement <code>0,10</code> et rend les tests d'égalité fragiles.</p>
 <h3 id="pointeurs-tableaux-structures-et-disposition-en-memoire">Pointeurs, tableaux, structures et disposition en mémoire</h3>
 <p>Un <strong>pointeur</strong> contient une adresse ; <code>&amp;x</code> prend l'adresse d'un objet, <code>*p</code> lit ou écrit l'objet pointé. Un tableau passé à une fonction se convertit en pointeur vers son premier élément : la taille disparaît de la signature, d'où l'intérêt de la transmettre séparément et de préférer <code>size_t</code> pour les indices. Un pointeur non initialisé, nul déréférencé, ou utilisé après libération constitue un comportement indéfini. Les <strong>pointeurs de fonction</strong> (<code>int (*f)(int, int)</code>) permettent les callbacks et les tables de dispatch ; leur syntaxe se lit de l'intérieur vers l'extérieur, et un <code>typedef</code> rend la signature lisible.</p>
 <p>Une <code>struct</code> regroupe des champs, mais le compilateur insère du <strong>padding</strong> pour que chaque champ soit aligné sur une puissance de deux : un <code>uint64_t</code> sur 8 octets, un <code>uint32_t</code> sur 4, un <code>uint8_t</code> sur 1, et la taille totale doit être un multiple de l'alignement maximal. L'ordre des champs change donc la taille réelle. Dans l'exemple pédagogique d'un ordre contenant identifiant 64 bits, instrument 32 bits, quantité 32 bits, prix 64 bits et côté, le layout bien ordonné tient en 32 octets, tandis qu'un petit champ placé avant un grand crée des trous. <code>offsetof(Type, champ)</code> donne le décalage d'un champ, <code>sizeof</code> la taille, et <code>_Static_assert</code> (C11) ou <code>static_assert</code> (C++) figent le contrat à la compilation.</p>
@@ -386,24 +102,24 @@ struct { uint64_t id; uint32_t qty; uint8_t side; uint8_t venue; } -&gt; 16 octe
 <p>Cette différence de 8 octets par élément peut sembler anecdotique ; sur un million d'ordres, elle représente 8 Mo et des lignes de cache supplémentaires. Le layout n'est pas un détail d'esthétique : c'est une décision de performance et, pour les formats réseau, un contrat binaire qu'il faut documenter, vérifier et ne jamais supposer identique à celui d'une structure C. Le lien suivant détaille pointeurs, tableaux et structures.</p>
 <p><a href="cours-complet.html#c6-pointeurs-et-references-indirectes">Approfondir : pointeurs, tableaux et structures →</a></p>
 <h3 id="pile-tas-propriete-et-comportement-indefini">Pile, tas, propriété et comportement indéfini</h3>
-<p>La <strong>pile</strong> (<em>stack</em>) stocke les variables locales et les arguments ; son allocation est quasi gratuite (un déplacement de pointeur), mais sa taille est limitée — souvent 8 Mo par thread sous Linux — et un grand tableau local peut provoquer un débordement de pile. Le <strong>tas</strong> (<em>heap</em>) est la mémoire dynamique : <code>malloc</code> réserve un bloc, <code>calloc</code> le zéro-initialise, <code>realloc</code> redimensionne (et peut déplacer), <code>free</code> libère. Chaque allocation doit avoir un <strong>propriétaire</strong> clair et un unique chemin de libération, y compris en cas d'erreur. Trois fautes classiques structurent la revue de code : la <strong>fuite</strong> (bloc jamais libéré), l'<strong>usage après libération</strong> (<em>use-after-free</em>) et le <strong>double free</strong>.</p>
+<p>La <strong>pile</strong> (<em>stack</em>) stocke les variables locales et les arguments ; son allocation est quasi gratuite (un déplacement de pointeur), mais sa taille est limitée (souvent 8 Mo par thread sous Linux) et un grand tableau local peut provoquer un débordement de pile. Le <strong>tas</strong> (<em>heap</em>) est la mémoire dynamique : <code>malloc</code> réserve un bloc, <code>calloc</code> le zéro-initialise, <code>realloc</code> redimensionne (et peut déplacer), <code>free</code> libère. Chaque allocation doit avoir un <strong>propriétaire</strong> clair et un unique chemin de libération, y compris en cas d'erreur. Trois fautes classiques structurent la revue de code : la <strong>fuite</strong> (bloc jamais libéré), l'<strong>usage après libération</strong> (<em>use-after-free</em>) et le <strong>double free</strong>.</p>
 <p>L'allocateur du tas n'est pas gratuit : il gère des listes, parfois des verrous et des appels système (<code>brk</code>, <code>mmap</code>). Dans un moteur HFT, <code>malloc</code> est banni du chemin critique non par dogme mais parce qu'il introduit une latence non bornée, des défauts de page et une fragmentation. On réserve au démarrage des arènes et des pools, puis on découpe sans appeler l'allocateur. Le chapitre 5 revient sur ces techniques ; retenez ici que la durée de vie et la propriété se décident avant d'écrire la première ligne.</p>
 <p>Le <strong>comportement indéfini</strong> (UB, <em>undefined behavior</em>) regroupe les cas que le standard ne définit pas : débordement signé, accès hors bornes, déréférencement d'un pointeur nul ou libéré, lecture d'une variable non initialisée, violation de l'<em>aliasing</em> strict, mauvais format <code>printf</code>, data race. Le compilateur peut alors optimiser en supposant que ces cas n'arrivent jamais : un programme « qui marche » en <code>-O0</code> peut changer de comportement en <code>-O3</code>. La parade est méthodique : compiler avec <code>-Wall -Wextra -Werror</code>, initialiser les variables et les structures, vérifier les tailles et les retours, utiliser les sanitizers en test (<code>-fsanitize=address,undefined</code>), préférer les API bornées (<code>snprintf</code>, <code>memcpy</code> avec taille vérifiée) et tester les limites : taille nulle, doublon, saturation, entrée tronquée.</p>
 <p>Un exemple concret : <code>int prix = 15000; ajouter_cents(&amp;prix, 25);</code> modifie la variable de l'appelant via l'adresse, et le résultat vaut <code>15025</code>. Si <code>ajouter_cents</code> oublie de vérifier <code>prix == NULL</code>, un appel depuis une entrée invalide ou une allocation échouée plante. Le C ne vous protège pas ; il vous donne le contrôle, à condition de le prendre sérieusement. Le langage ne gère pas non plus la mémoire automatiquement : <code>free</code> après <code>printf</code> est une obligation, pas une option, et relire le pointeur après <code>free</code> est une faute.</p>
 <p><a href="cours-complet.html#c7-allocation-dynamique-malloc-calloc-realloc-free">Approfondir : allocation dynamique et propriété →</a></p>
 <p><a href="cours-complet.html#c10-pieges-et-comportement-indefini">Approfondir : pièges et comportement indéfini →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : en C, la taille des types se fixe explicitement, le layout se vérifie à la compilation, la mémoire a un propriétaire unique et tout cas non défini doit être éliminé avant de parler de performance. Les sanitizers et les warnings ne sont pas des options de confort : ils sont le filet de sécurité du hot path.</p>
 </blockquote>
-<h2 id="2-les-bases-de-c-propriete-abstraction-et-mouvement">2. Les bases de C++ — propriété, abstraction et mouvement</h2>
+<h2 id="2-les-bases-de-c-propriete-abstraction-et-mouvement">2. Les bases de C++ : propriété, abstraction et mouvement</h2>
 <p>Le C++ n'est pas « du C avec des classes ». Il ajoute des références, des constructeurs et destructeurs, la propriété exprimée par les types, des conteneurs, des templates et un modèle d'erreurs plus riche. Pour le HFT, l'objectif est double : écrire du code sûr, où les ressources se libèrent seules, et garder un contrôle fin sur ce qui est copié, alloué ou déplacé. Ce chapitre pose les fondations que les modules suivants supposent acquises.</p>
 <h3 id="references-const-auto-et-portees">Références, const, auto et portées</h3>
 <p>Une <strong>référence</strong> est un alias obligatoire vers un objet existant : elle ne peut pas être nulle et ne se réassigne pas. Le paramètre <code>const T&amp;</code> transmet un alias en lecture seule, sans copie : passer un <code>std::vector</code> de 100 000 éléments par <code>const&amp;</code> coûte un pointeur, le passer par valeur copie un mégaoctet. Une référence qui survit à l'objet référencé est <strong>pendante</strong> et tout accès est indéfini : ne retournez jamais une référence vers une variable locale, ni vers un élément d'un <code>std::vector</code> susceptible d'être réalloué.</p>
-<p><code>auto</code> déduit le type de l'initialiseur en retirant les <code>const</code> de premier niveau et les références, comme la déduction de template. Il faut donc écrire la forme voulue : <code>auto x = prix;</code> copie, <code>const auto&amp; r = prix;</code> observe sans copier, <code>auto&amp; r = prix;</code> permet de modifier. Pour les types du domaine — prix, quantités, identifiants — préférez les types explicites de largeur fixe : un <code>auto</code> sur un <code>uint32_t</code> reste correct, mais cache l'unité et la largeur à la lecture. <code>constexpr</code> va plus loin que <code>const</code> : la valeur ou la fonction est calculable à la compilation, ce qui permet de l'utiliser comme taille de tableau ou dans un <code>static_assert</code>. Les quatre conversions nommées remplacent les casts C : <code>static_cast</code> pour une conversion vérifiée, <code>reinterpret_cast</code> pour réinterpréter des bits (à éviter), <code>const_cast</code> pour retirer <code>const</code> (rare et suspect), <code>dynamic_cast</code> pour le polymorphisme à l'exécution (coûteux).</p>
+<p><code>auto</code> déduit le type de l'initialiseur en retirant les <code>const</code> de premier niveau et les références, comme la déduction de template. Il faut donc écrire la forme voulue : <code>auto x = prix;</code> copie, <code>const auto&amp; r = prix;</code> observe sans copier, <code>auto&amp; r = prix;</code> permet de modifier. Pour les types du domaine (prix, quantités, identifiants) préférez les types explicites de largeur fixe : un <code>auto</code> sur un <code>uint32_t</code> reste correct, mais cache l'unité et la largeur à la lecture. <code>constexpr</code> va plus loin que <code>const</code> : la valeur ou la fonction est calculable à la compilation, ce qui permet de l'utiliser comme taille de tableau ou dans un <code>static_assert</code>. Les quatre conversions nommées remplacent les casts C : <code>static_cast</code> pour une conversion vérifiée, <code>reinterpret_cast</code> pour réinterpréter des bits (à éviter), <code>const_cast</code> pour retirer <code>const</code> (rare et suspect), <code>dynamic_cast</code> pour le polymorphisme à l'exécution (coûteux).</p>
 <p>Les <strong>portées</strong> suivent les accolades. Un nom interne masque un nom externe, qui redevient visible à la sortie du bloc. Les paramètres et les variables locales sont détruits en fin de portée dans l'ordre inverse de leur construction. Comprendre cet ordre évite deux erreurs fréquentes : utiliser un objet après sa destruction et dépendre de l'ordre d'initialisation de variables globales réparties entre fichiers.</p>
 <h3 id="classes-raii-et-propriete">Classes, RAII et propriété</h3>
-<p>Une <strong>classe</strong> regroupe des données et des invariants. Le <strong>constructeur</strong> établit ces invariants à la création — une quantité non négative, un prix strictement positif, une taille de buffer valide — et le <strong>destructeur</strong> libère les ressources à la destruction. C'est le <strong>RAII</strong> (<em>Resource Acquisition Is Initialization</em>) : la ressource est acquise dans le constructeur et rendue dans le destructeur, y compris si une exception est levée plus tard. Un fichier, une socket, un verrou ou un bloc mémoire deviennent ainsi des objets dont la durée de vie est garantie par le compilateur. Pour libérer un descripteur POSIX, on enveloppe le <code>int</code> dans un <code>std::unique_ptr</code> avec un deleter personnalisé appelant <code>close</code> ; pour un verrou, on utilise <code>std::lock_guard</code> ou <code>std::unique_lock</code>.</p>
-<p>La <strong>règle de zéro</strong> dit : si vos membres gèrent déjà leur propriété (<code>std::string</code>, <code>std::vector</code>, <code>std::unique_ptr</code>), n'écrivez ni destructeur, ni copie, ni affectation manuels. Si vous devez écrire un destructeur, il faut aussi traiter copie et déplacement — règle de trois ou de cinq — ou les supprimer avec <code>= delete</code>. Un constructeur à un argument qui pourrait être appelé implicitement mérite <code>explicit</code> : <code>Position p = 100;</code> doit être une erreur, pas une conversion silencieuse. Si une classe sert de base polymorphe et que des objets dérivés sont détruits via un pointeur de base, le destructeur doit être <code>virtual</code>, sinon la partie dérivée n'est pas détruite : fuite et comportement indéfini.</p>
+<p>Une <strong>classe</strong> regroupe des données et des invariants. Le <strong>constructeur</strong> établit ces invariants à la création : une quantité non négative, un prix strictement positif, une taille de buffer valide : et le <strong>destructeur</strong> libère les ressources à la destruction. C'est le <strong>RAII</strong> (<em>Resource Acquisition Is Initialization</em>) : la ressource est acquise dans le constructeur et rendue dans le destructeur, y compris si une exception est levée plus tard. Un fichier, une socket, un verrou ou un bloc mémoire deviennent ainsi des objets dont la durée de vie est garantie par le compilateur. Pour libérer un descripteur POSIX, on enveloppe le <code>int</code> dans un <code>std::unique_ptr</code> avec un deleter personnalisé appelant <code>close</code> ; pour un verrou, on utilise <code>std::lock_guard</code> ou <code>std::unique_lock</code>.</p>
+<p>La <strong>règle de zéro</strong> dit : si vos membres gèrent déjà leur propriété (<code>std::string</code>, <code>std::vector</code>, <code>std::unique_ptr</code>), n'écrivez ni destructeur, ni copie, ni affectation manuels. Si vous devez écrire un destructeur, il faut aussi traiter copie et déplacement (règle de trois ou de cinq) ou les supprimer avec <code>= delete</code>. Un constructeur à un argument qui pourrait être appelé implicitement mérite <code>explicit</code> : <code>Position p = 100;</code> doit être une erreur, pas une conversion silencieuse. Si une classe sert de base polymorphe et que des objets dérivés sont détruits via un pointeur de base, le destructeur doit être <code>virtual</code>, sinon la partie dérivée n'est pas détruite : fuite et comportement indéfini.</p>
 <p>Côté propriété, trois pointeurs intelligents suffisent au quotidien : <code>std::unique_ptr&lt;T&gt;</code> possède seul et se déplace, <code>std::shared_ptr&lt;T&gt;</code> partage la propriété par comptage de références (coûteux, atomique, à réserver aux cas où la durée de vie est réellement partagée), <code>std::weak_ptr&lt;T&gt;</code> observe un <code>shared_ptr</code> sans le maintenir en vie. En HFT, <code>unique_ptr</code> est le choix par défaut pour les ressources hors hot path ; <code>shared_ptr</code> est suspect dans une boucle chaude à cause de son comptage atomique et de son allocation de contrôle. <code>new</code> et <code>delete</code> nus disparaissent presque toujours au profit de ces types ou de conteneurs.</p>
 <p><a href="cours-complet.html#cpp3-classes-constructeurs-et-raii">Approfondir : classes, constructeurs et RAII →</a></p>
 <h3 id="conteneurs-vues-iterateurs-et-move">Conteneurs, vues, itérateurs et move</h3>
@@ -451,24 +167,24 @@ struct { uint64_t id; uint32_t qty; uint8_t side; uint8_t venue; } -&gt; 16 octe
 <p><a href="cours-complet.html#cpp6-move-semantics-et-copies">Approfondir : move semantics et copies →</a></p>
 <h3 id="templates-erreurs-et-premiers-pas-concurrents">Templates, erreurs et premiers pas concurrents</h3>
 <p>Un <strong>template</strong> produit du code pour plusieurs types sans indirection à l'exécution : <code>template &lt;typename T&gt; T max(T a, T b)</code> est instancié à la compilation pour chaque type utilisé. Les <strong>concepts</strong> C++20 (<code>std::integral</code>, <code>std::copyable</code>, <code>requires</code>) expriment les prérequis et améliorent les messages d'erreur. Un template n'existe pas comme code compilé avant son instanciation : sa définition complète doit être visible, ce qui explique qu'ils vivent dans les en-têtes. Le coût est la taille du binaire et le temps de compilation si les instanciations se multiplient. En HFT, les templates servent surtout au dispatch statique de politiques (codec, stratégie, allocateur) pour éviter les appels virtuels dans les boucles chaudes.</p>
-<p>Pour les erreurs, trois mécanismes coexistent. L'<strong>exception</strong> est réservée aux cas rares ou impossibles dans le cours normal (configuration invalide au démarrage, allocation échouée, invariant cassé) ; elle a un coût nul tant qu'elle n'est pas lancée, mais son lancement déroule la pile et peut allouer. Ne la laissez jamais traverser une frontière <code>extern "C"</code>, et ne lancez jamais depuis un destructeur, implicitement <code>noexcept</code> : une exception qui en sort appelle <code>std::terminate</code>. <code>std::optional&lt;T&gt;</code> représente « une valeur ou rien » sans détail d'erreur, utile pour une recherche ou une lecture facultative. Le <strong>code d'erreur typé</strong> — une <code>enum class ParseError</code> ou un <code>Result</code> — est le choix des parseurs, des appels système et des frontières réseau : le coût est borné et l'appelant doit décider. À la frontière POSIX, la convention est un retour <code>-1</code> (ou <code>NULL</code>) avec <code>errno</code> positionné, testé immédiatement.</p>
+<p>Pour les erreurs, trois mécanismes coexistent. L'<strong>exception</strong> est réservée aux cas rares ou impossibles dans le cours normal (configuration invalide au démarrage, allocation échouée, invariant cassé) ; elle a un coût nul tant qu'elle n'est pas lancée, mais son lancement déroule la pile et peut allouer. Ne la laissez jamais traverser une frontière <code>extern "C"</code>, et ne lancez jamais depuis un destructeur, implicitement <code>noexcept</code> : une exception qui en sort appelle <code>std::terminate</code>. <code>std::optional&lt;T&gt;</code> représente « une valeur ou rien » sans détail d'erreur, utile pour une recherche ou une lecture facultative. Le <strong>code d'erreur typé</strong>, une <code>enum class ParseError</code> ou un <code>Result</code>, est le choix des parseurs, des appels système et des frontières réseau : le coût est borné et l'appelant doit décider. À la frontière POSIX, la convention est un retour <code>-1</code> (ou <code>NULL</code>) avec <code>errno</code> positionné, testé immédiatement.</p>
 <p>Enfin, le premier contact avec la concurrence tient en trois objets : <code>std::thread</code> lance un thread, <code>std::atomic</code> rend une opération indivisible, <code>std::mutex</code> protège une section critique via un verrou RAII. Un thread doit toujours être relié : <code>join()</code> attend sa fin, un thread détaché qui touche des objets locaux crée une référence pendante ou une data race. <code>std::jthread</code> (C++20) se joint automatiquement et accepte un jeton d'arrêt. Un compteur atomique partagé par quatre threads incrémentant chacun 1 000 fois rend exactement <code>4000</code> ; un <code>int</code> ordinaire donnerait une data race, donc un comportement indéfini même si le résultat semble parfois correct. Le module 8 détaille les ordres mémoire et les files sans verrou.</p>
 <p><a href="cours-complet.html#cpp8-erreurs-exceptions-optional-et-codes-de-retour">Approfondir : erreurs, exceptions, optional et codes de retour →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : en C++, la propriété se lit dans le type (RAII, <code>unique_ptr</code>, conteneurs), les copies se suppriment ou se déplacent explicitement, les vues ne possèdent rien et les erreurs se choisissent selon leur fréquence. Écrivez peu de destructeurs, beaucoup de types qui s'auto-libèrent, et gardez <code>new</code>/<code>delete</code> hors du code métier.</p>
 </blockquote>
-<h2 id="3-lire-du-code-cc-methode-et-syntaxe">3. Lire du code C/C++ — méthode et syntaxe</h2>
+<h2 id="3-lire-du-code-cc-methode-et-syntaxe">3. Lire du code C/C++ : méthode et syntaxe</h2>
 <p>Dans un moteur HFT, on passe plus de temps à lire qu'à écrire : code d'un collègue, sortie de générateur, extrait de bibliothèque, diff de production. Ce chapitre donne une méthode reproductible pour aborder un fichier inconnu sans sauter de ligne, et les repères syntaxiques qui font gagner du temps. L'objectif n'est pas de réécrire le langage, mais de savoir répondre à sept questions sur n'importe quel bloc.</p>
 <h3 id="la-grille-de-lecture-en-sept-etapes">La grille de lecture en sept étapes</h3>
 <p>Face à un extrait, déroulez toujours la même séquence, même mentalement :</p>
 <ol>
 <li><strong>Point d'entrée</strong> : où commence l'exécution ? <code>main</code>, un test, un callback enregistré, le corps d'un thread ou un constructeur de thread ? Quelles fonctions sont appelées en premier ?</li>
 <li><strong>Types</strong> : quels types dominent (entiers de largeur fixe, pointeurs, références, classes, <code>std::span</code>, <code>std::atomic</code>) ? Quelles tailles et quelles plages ? Y a-t-il des conversions implicites ?</li>
-<li><strong>Propriétaire</strong> : qui possède chaque ressource — objet de pile, <code>unique_ptr</code>, <code>vector</code>, arène, descripteur de fichier, socket ? Qui la libère, et quand ?</li>
+<li><strong>Propriétaire</strong> : qui possède chaque ressource, objet de pile, <code>unique_ptr</code>, <code>vector</code>, arène, descripteur de fichier, socket ? Qui la libère, et quand ?</li>
 <li><strong>Flux de données</strong> : d'où viennent les octets ou les valeurs, par quelles transformations passent-ils, où sont-ils écrits ? Repérez copies, vues et buffers.</li>
-<li><strong>Invariants</strong> : que doit toujours vérifier l'état — quantité positive, séquence croissante, prix non nul, taille suffisante, alignement ? Où sont-ils vérifiés, et que se passe-t-il s'ils sont violés ?</li>
+<li><strong>Invariants</strong> : que doit toujours vérifier l'état, quantité positive, séquence croissante, prix non nul, taille suffisante, alignement ? Où sont-ils vérifiés, et que se passe-t-il s'ils sont violés ?</li>
 <li><strong>Erreurs</strong> : comment le code signale-t-il une entrée invalide, un échec d'allocation, une erreur système ? Les erreurs sont-elles propagées ou avalées silencieusement ?</li>
-<li><strong>Tests</strong> : quels cas limites sont couverts — vide, nul, négatif, trop grand, tronqué, doublon, concurrence ? Le composant est-il testable isolément ?</li>
+<li><strong>Tests</strong> : quels cas limites sont couverts, vide, nul, négatif, trop grand, tronqué, doublon, concurrence ? Le composant est-il testable isolément ?</li>
 </ol>
 <p>Appliquée à une fonction qui somme le notionnel d'une liste de transactions, la grille révèle vite ce qui manque : si <code>qty</code> est un <code>uint32_t</code> et le prix un <code>int64_t</code>, la multiplication doit convertir la quantité en 64 bits <strong>avant</strong> de multiplier. La grille signale aussi que rien ne vérifie un prix négatif ni un débordement, que le vecteur est emprunté par référence const et donc non copié, et que les cas utiles de test sont le vecteur vide, la quantité nulle et le produit proche de la limite. Une lecture qui répond aux sept questions prend quelques minutes et évite trois heures de débogage.</p>
 <p><a href="cours-complet.html#l11-methode-de-lecture-en-7-etapes">Approfondir : méthode de lecture en 7 étapes →</a></p>
@@ -479,7 +195,7 @@ struct { uint64_t id; uint32_t qty; uint8_t side; uint8_t venue; } -&gt; 16 octe
 <p><a href="cours-complet.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">Approfondir : portée et durée de vie →</a></p>
 <h3 id="tableaux-pointeurs-vues-et-syntaxe-des-declarations">Tableaux, pointeurs, vues et syntaxe des déclarations</h3>
 <p>En C et C++, un tableau local <code>int t[10];</code> est un bloc contigu de 10 entiers ; l'expression <code>t</code> se convertit en <code>int*</code> vers son premier élément, et <code>sizeof(t)</code> ne fonctionne que dans la portée où le tableau est déclaré. Dans une fonction, <code>int t[]</code> dans un paramètre est en réalité un pointeur : la taille est perdue. C'est pourquoi les API modernes transmettent une <strong>vue</strong> (<code>std::span&lt;const T&gt;</code>) qui porte pointeur et taille ensemble, interdit les dépassements involontaires et documente le contrat. <code>std::span</code> ne possède rien : sa validité est liée à celle du buffer sous-jacent.</p>
-<p>Les déclarations C++ se lisent en respectant la priorité : <code>const T&amp;</code> est une référence vers un <code>T</code> constant ; <code>T const*</code> et <code>const T*</code> sont équivalents (pointeur modifiable vers <code>T</code> constant) ; <code>T* const</code> est un pointeur constant vers <code>T</code> modifiable ; <code>int (*f)(int)</code> est un pointeur de fonction. Le C++ ajoute <code>::</code> pour la résolution de portée et les namespaces (<code>std::uint64_t</code>, <code>hft::Book::apply</code>), <code>.</code> pour un objet, <code>-&gt;</code> pour un pointeur, <code>&amp;</code> et <code>*</code> pour l'adresse et le déréférencement, <code>[]</code> pour l'indexation. Un <code>reinterpret_cast&lt;const std::uint64_t*&gt;(buf + 4)</code> se lit : « prendre l'adresse de l'octet 4 du buffer, la réinterpréter comme un pointeur vers un entier 64 bits non signé constant, puis lire les 8 octets à cette adresse » — opération à ne faire que si l'alignement et l'aliasing sont garantis, ce qui n'est presque jamais le cas sur un buffer réseau.</p>
+<p>Les déclarations C++ se lisent en respectant la priorité : <code>const T&amp;</code> est une référence vers un <code>T</code> constant ; <code>T const*</code> et <code>const T*</code> sont équivalents (pointeur modifiable vers <code>T</code> constant) ; <code>T* const</code> est un pointeur constant vers <code>T</code> modifiable ; <code>int (*f)(int)</code> est un pointeur de fonction. Le C++ ajoute <code>::</code> pour la résolution de portée et les namespaces (<code>std::uint64_t</code>, <code>hft::Book::apply</code>), <code>.</code> pour un objet, <code>-&gt;</code> pour un pointeur, <code>&amp;</code> et <code>*</code> pour l'adresse et le déréférencement, <code>[]</code> pour l'indexation. Un <code>reinterpret_cast&lt;const std::uint64_t*&gt;(buf + 4)</code> se lit : « prendre l'adresse de l'octet 4 du buffer, la réinterpréter comme un pointeur vers un entier 64 bits non signé constant, puis lire les 8 octets à cette adresse », opération à ne faire que si l'alignement et l'aliasing sont garantis, ce qui n'est presque jamais le cas sur un buffer réseau.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -523,13 +239,13 @@ struct { uint64_t id; uint32_t qty; uint8_t side; uint8_t venue; } -&gt; 16 octe
 <p>Les erreurs de compilation les plus fréquentes ont des signatures reconnaissables. <code>undefined reference to ...</code> signale un symbole déclaré mais jamais défini ou une bibliothèque non liée ; <code>multiple definition</code> un symbole global défini dans deux unités ou dans un en-tête sans <code>inline</code> ; <code>was not declared in this scope</code> un en-tête manquant ou un nom hors portée ; <code>invalid conversion from const T* to T*</code> une tentative de retirer <code>const</code> ; <code>no matching function</code> une signature ou un type de paramètre incompatible. Lire l'erreur de haut en bas et à la ligne citée dans votre code, pas dans les en-têtes système, règle la majorité des cas.</p>
 <p>Un exemple utile : la fonction récursive ou itérative qui calcule la somme de 1 à n. L'hypothèse « après la boucle, <code>total</code> vaut 15 pour n = 5 » se vérifie avec un point d'arrêt sur la ligne de retour et <code>print total</code>. Si le débogueur affiche 15, le code est correct pour ce cas ; il faut ensuite tester n = 0, n = 1 et un grand n pour vérifier les bornes et l'absence de débordement. La même démarche s'applique à un parseur : injecter un buffer tronqué, observer le retour d'erreur et vérifier qu'aucune lecture hors bornes n'a eu lieu sous ASan.</p>
 <p><a href="cours-complet.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">Approfondir : vérifier une hypothèse avec le compilateur et le débogueur →</a></p>
-<blockquote>
-<p><strong>À retenir</strong> : sept questions — entrée, types, propriétaire, flux, invariants, erreurs, tests — donnent une lecture fiable de n'importe quel bloc. Pour chaque vue ou pointeur, sachez qui possède la cible et jusqu'à quand. Et ne spéculez jamais sur un comportement : reproduisez-le avec le compilateur, les sanitizers et le débogueur.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : sept questions (entrée, types, propriétaire, flux, invariants, erreurs, tests) donnent une lecture fiable de n'importe quel bloc. Pour chaque vue ou pointeur, sachez qui possède la cible et jusqu'à quand. Et ne spéculez jamais sur un comportement : reproduisez-le avec le compilateur, les sanitizers et le débogueur.</p>
 </blockquote>
 <h2 id="4-outillage-build-reproductible-et-devops">4. Outillage, build reproductible et DevOps</h2>
 <p>Un binaire HFT n'est pas seulement du code source : c'est le produit d'un compilateur, d'options, d'en-têtes système, d'une bibliothèque C, d'un éditeur de liens et de règles de packaging. Deux builds du même commit peuvent différer en taille, en sûreté et en latence si l'un change de compilateur, de flags ou de bibliothèque. Le DevOps C/C++ consiste à rendre cette transformation déterministe, observable et vérifiable, et à automatiser les contrôles avant la production.</p>
 <h3 id="anatomie-dun-build-et-projet-cmake">Anatomie d'un build et projet CMake</h3>
-<p>Le build se lit en quatre étapes : préprocesseur (en-têtes, macros, conditions), compilation (chaque unité vers un objet avec optimisation et génération de code), liaison (résolution des symboles, choix des bibliothèques statiques ou dynamiques), post-traitement (suppression des symboles de debug en production, LTO, PGO, packaging, signature). Un projet lisible sépare les <strong>cibles</strong> — une bibliothèque statique <code>hft_core</code> et un exécutable <code>hft_demo</code> par exemple — et attache les options à la cible, pas dans une variable globale. CMake fournit <code>target_compile_options</code>, les dépendances <code>PUBLIC</code>/<code>PRIVATE</code> et les générateurs d'expressions pour appliquer <code>-O3 -DNDEBUG -flto</code> uniquement en <code>Release</code>.</p>
+<p>Le build se lit en quatre étapes : préprocesseur (en-têtes, macros, conditions), compilation (chaque unité vers un objet avec optimisation et génération de code), liaison (résolution des symboles, choix des bibliothèques statiques ou dynamiques), post-traitement (suppression des symboles de debug en production, LTO, PGO, packaging, signature). Un projet lisible sépare les <strong>cibles</strong>, une bibliothèque statique <code>hft_core</code> et un exécutable <code>hft_demo</code> par exemple, et attache les options à la cible, pas dans une variable globale. CMake fournit <code>target_compile_options</code>, les dépendances <code>PUBLIC</code>/<code>PRIVATE</code> et les générateurs d'expressions pour appliquer <code>-O3 -DNDEBUG -flto</code> uniquement en <code>Release</code>.</p>
 <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.24)
 project(cpp_hft LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
@@ -657,17 +373,17 @@ ctest --test-dir build --output-on-failure
 </tr>
 </tbody>
 </table></div>
-<p>Les <strong>caches</strong> accélèrent les builds mais sont une surface d'attaque : une clé de cache doit être liée au hash du lockfile, et un cache en écriture ne doit pas être alimenté par une contribution non fiable. Un <strong>artefact</strong> se référence par son hash, jamais par un tag mutable. La reproductibilité et la signature se complètent : la première permet de reconstruire, la seconde prouve l'origine. Enfin, séparez les tests fonctionnels (bloquants, rapides, sans bruit) des tests de performance (sur machine contrôlée), sous peine de rendre la CI instable et de finir par la désactiver — le module 11 y revient en détail.</p>
+<p>Les <strong>caches</strong> accélèrent les builds mais sont une surface d'attaque : une clé de cache doit être liée au hash du lockfile, et un cache en écriture ne doit pas être alimenté par une contribution non fiable. Un <strong>artefact</strong> se référence par son hash, jamais par un tag mutable. La reproductibilité et la signature se complètent : la première permet de reconstruire, la seconde prouve l'origine. Enfin, séparez les tests fonctionnels (bloquants, rapides, sans bruit) des tests de performance (sur machine contrôlée), sous peine de rendre la CI instable et de finir par la désactiver, le module 11 y revient en détail.</p>
 <p><a href="cours-complet.html#15-cicd-cache-et-artefacts">Approfondir : CI/CD, cache et artefacts →</a></p>
 <h3 id="pieges-transverses-et-checklist-de-build">Pièges transverses et checklist de build</h3>
 <p>Quelques pièges relient toutes les couches du build. Un warning ignoré aujourd'hui devient un débordement demain : traitez <code>-Werror</code> comme un contrat, mais isolez les en-têtes tiers pour ne pas dépendre de leurs warnings. Un <code>-DNDEBUG</code> qui désactive un <code>assert</code> contenant un appel métier supprime le calcul en Release et laisse passer un bug invisible en Debug : jamais d'effet de bord dans un <code>assert</code>, jamais de test de sécurité reposant sur <code>assert</code>. Un binaire compilé avec <code>-march=native</code> fonctionne sur la machine de build et peut lever <code>SIGILL</code> sur un CPU de production plus ancien : choisissez une architecture cible explicite (<code>-march=x86-64-v3</code>, par exemple) et testez-la sur le parc cible.</p>
 <p>La <strong>reproductibilité</strong> se vérifie concrètement : deux répertoires de build propres, mêmes sources, mêmes flags, puis <code>sha256sum build-release/hft_demo build-release-2/hft_demo</code>. Si les hashes diffèrent, cherchez les causes habituelles : chemin absolu dans les symboles de debug (<code>-ffile-prefix-map</code>), date d'inclusion (<code>SOURCE_DATE_EPOCH</code>), ordre de liaison non déterministe, version de compilateur ou de bibliothèque différente. Un build reproductible ne signifie pas qu'il est identique à un build Debug+ASan : chaque configuration est un contrat distinct, documenté et nommé.</p>
 <p>Pour les dépendances, <code>ldd build/hft_demo</code> montre les bibliothèques dynamiques effectivement liées et leurs chemins, <code>readelf -d</code> détaille les entrées dynamiques et les protections (<code>RELRO</code>, <code>BIND_NOW</code>), <code>nm -C</code> liste les symboles, <code>objdump -T</code> les symboles dynamiques. Un <code>rpath</code> pointant vers un répertoire de build local est un piège de déploiement fréquent. Enfin, un artefact ne se référence jamais par un tag mutable mais par un hash et un manifeste : c'est ce qui permet de répondre à « quelle version tourne en production ? » sans se fier à une étiquette.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : un build se conçoit comme un produit versionné, pas comme une commande tapée de mémoire. Cibles CMake séparées, options par cible, configurations de diagnostic distinctes, sanitizers et fuzzing en test, artefacts hashés et signés : la performance ne commence qu'une fois cette chaîne de confiance en place.</p>
 </blockquote>
 <h2 id="5-types-layout-et-zero-allocation">5. Types, layout et zéro allocation</h2>
-<p>En HFT, le coût d'un accès mémoire dépasse souvent celui de l'instruction elle-même : quelques cycles pour L1, des dizaines pour L2, des centaines pour la DRAM, des milliers pour un défaut de page ou un appel à l'allocateur. Le <strong>layout</strong> — la disposition des octets d'un objet — et la politique d'allocation décident donc directement de la latence et de son déterminisme. Le <strong>zéro allocation</strong> ne veut pas dire « ne jamais allouer » : il signifie qu'aucune allocation dynamique non bornée n'a lieu pendant le traitement d'un événement critique. On réserve au démarrage, puis on recycle.</p>
+<p>En HFT, le coût d'un accès mémoire dépasse souvent celui de l'instruction elle-même : quelques cycles pour L1, des dizaines pour L2, des centaines pour la DRAM, des milliers pour un défaut de page ou un appel à l'allocateur. Le <strong>layout</strong> : la disposition des octets d'un objet : et la politique d'allocation décident donc directement de la latence et de son déterminisme. Le <strong>zéro allocation</strong> ne veut pas dire « ne jamais allouer » : il signifie qu'aucune allocation dynamique non bornée n'a lieu pendant le traitement d'un événement critique. On réserve au démarrage, puis on recycle.</p>
 <h3 id="types-de-largeur-fixe-endianness-et-contrats-binaires">Types de largeur fixe, endianness et contrats binaires</h3>
 <p>Pour tout ce qui touche au réseau, au stockage binaire ou aux horodatages, les types <code>int</code>, <code>long</code> et <code>unsigned</code> sont inadaptés car leur taille dépend de la plateforme. On utilise <code>&lt;cstdint&gt;</code> : <code>std::uint8_t</code>, <code>std::uint16_t</code>, <code>std::uint32_t</code>, <code>std::uint64_t</code>, <code>std::int64_t</code>. On nomme et documente les unités : centimes, nanosecondes, quantités entières, identifiants d'instrument. Un type <code>Price</code> qui encapsule un <code>int64_t</code> en centimes évite de mélanger un prix en euros et un prix en ticks. Un type <code>trivially copyable</code> peut être copié octet par octet et relu après <code>memcpy</code> ; <code>std::is_trivially_copyable_v&lt;T&gt;</code> le vérifie à la compilation.</p>
 <p>L'<strong>endianness</strong> est l'ordre des octets d'un entier en mémoire. Sur x86-64, les entiers sont <strong>little-endian</strong> (octet de poids faible en premier) ; la plupart des protocoles réseau sont <strong>big-endian</strong> (poids fort en premier). Un fichier ou un datagramme définit un <strong>format filaire</strong> (<em>wire format</em>) documenté : largeurs, offsets, ordre des octets, valeurs autorisées. On ne lit jamais un entier réseau par un cast direct du buffer vers une structure : on découpe octet par octet, on décale explicitement et on compose. Pour quatre octets <code>{0x00, 0x01, 0xE2, 0x40}</code>, la lecture big-endian donne <code>0x0001E240</code>, soit <code>123456</code>. Chaque octet est d'abord promu en <code>uint32_t</code> pour que les décalages se fassent dans la bonne largeur, puis combinés avec <code>|</code>.</p>
@@ -675,10 +391,10 @@ ctest --test-dir build --output-on-failure
 <pre><code class="language-text">MarketUpdate : sequence 8 o (offset 0), instrument 4 o (8), quantity 4 o (12),
                price 8 o (16), timestamp 8 o (24) -&gt; 32 octets, sans padding
 </code></pre>
-<p>Attention à l'<strong>aliasing strict</strong> : lire un objet par un pointeur d'un type incompatible est un comportement indéfini. Le cast d'un <code>char*</code> réseau vers une <code>struct</code> n'est sûr que si l'alignement est garanti et si le type est trivialement copiable au sens de la règle d'aliasing — dans la pratique, on passe par <code>memcpy</code> ou par une lecture champ par champ. Le module 10 applique cette discipline au parseur.</p>
+<p>Attention à l'<strong>aliasing strict</strong> : lire un objet par un pointeur d'un type incompatible est un comportement indéfini. Le cast d'un <code>char*</code> réseau vers une <code>struct</code> n'est sûr que si l'alignement est garanti et si le type est trivialement copiable au sens de la règle d'aliasing, dans la pratique, on passe par <code>memcpy</code> ou par une lecture champ par champ. Le module 10 applique cette discipline au parseur.</p>
 <p><a href="cours-complet.html#21-types-endianness-et-contrats-binaires">Approfondir : types, endianness et contrats binaires →</a></p>
 <h3 id="padding-alignement-et-ordre-des-champs">Padding, alignement et ordre des champs</h3>
-<p>Chaque type a un <strong>alignement</strong> : l'adresse d'un objet doit être un multiple de cette valeur, généralement égale à sa taille pour les entiers (8 pour <code>uint64_t</code>, 4 pour <code>uint32_t</code>, 1 pour <code>uint8_t</code>, souvent 4 pour un <code>enum</code>). Le compilateur insère du <strong>padding</strong> — des octets inutilisés — entre les champs et après le dernier, pour que chaque champ et chaque élément d'un tableau de structures respectent sa contrainte. La taille totale est un multiple de l'alignement maximal de la structure.</p>
+<p>Chaque type a un <strong>alignement</strong> : l'adresse d'un objet doit être un multiple de cette valeur, généralement égale à sa taille pour les entiers (8 pour <code>uint64_t</code>, 4 pour <code>uint32_t</code>, 1 pour <code>uint8_t</code>, souvent 4 pour un <code>enum</code>). Le compilateur insère du <strong>padding</strong> (des octets inutilisés) entre les champs et après le dernier, pour que chaque champ et chaque élément d'un tableau de structures respectent sa contrainte. La taille totale est un multiple de l'alignement maximal de la structure.</p>
 <p>L'ordre des champs change donc la taille. Un enregistrement <code>{uint8_t side; uint64_t id; uint8_t venue; uint32_t qty;}</code> occupe 24 octets : 7 octets de padding après <code>side</code>, 3 après <code>venue</code>, puis 4 octets de queue pour atteindre un multiple de 8. Le même contenu trié du plus aligné au moins aligné <code>{uint64_t id; uint32_t qty; uint8_t side; uint8_t venue;}</code> tient en 16 octets. Sur un million d'objets, l'écart est de 8 Mo et se traduit par moins de lignes de cache traversées, moins de bande passante mémoire et des parcours plus rapides. On vérifie toujours avec <code>sizeof</code>, <code>offsetof</code> et <code>static_assert</code> plutôt qu'en comptant de tête.</p>
 <p><code>alignas(64)</code> force l'alignement d'une structure sur une ligne de cache entière et arrondit sa taille à 64 octets. C'est utile pour un compteur par cœur ou un objet partagé entre threads (chapitre 7), mais coûteux si on l'applique à chaque élément d'un tableau chaud : un tableau de 10 000 éléments de 8 octets alignés sur 64 consomme 640 Ko au lieu de 80 Ko. L'alignement est un outil ciblé, pas un défaut global. De même, <code>#pragma pack</code> ou <code>__attribute__((packed))</code> réduisent le padding mais créent des accès non alignés, plus lents sur certaines architectures et interdits par certaines instructions SIMD ; à n'envisager que pour un format filaire documenté, pas pour des structures chaudes en mémoire.</p>
 <p><a href="cours-complet.html#22-padding-alignement-et-ordre-des-champs">Approfondir : padding, alignement et ordre des champs →</a></p>
@@ -727,7 +443,7 @@ reset() -&gt; position = 0, réutilisation immédiate sans free()
 <p>Un <strong>pool intrusif</strong> illustre bien le gain : au lieu de maintenir un <code>std::vector&lt;void*&gt;</code> de blocs libres (qui alloue lui-même), on réutilise les premiers octets de chaque bloc libre pour stocker le pointeur suivant. La liste libre tient dans la mémoire réservée et ne coûte aucune allocation. Pour une arène, le suivi de l'occupation (<code>position / capacité</code>) et un seuil d'alerte à 80 % évitent une saturation silencieuse en pleine session ; un compteur de gaspillage (octets consommés par le padding d'alignement) aide à choisir entre arène et pool. Enfin, un <code>reset()</code> n'est valide que si tous les objets construits dans l'arène sont soit triviaux, soit détruits explicitement : mélanger les deux dans une même arène est une source classique de fuite de ressources non triviales.</p>
 <p>Pour observer sans copier, <code>std::array</code> stocke ses éléments dans l'objet (aucune allocation), <code>std::span</code> est une vue pointeur + taille sur une zone contiguë, <code>std::string_view</code> une vue sur des caractères. Ces vues ne possèdent rien et ne prolongent pas la durée de vie du buffer : une vue retournée hors de la portée de son tableau ou d'un <code>vector</code> réalloué devient pendante. <code>std::span</code> est idéal pour les API de décodage : il porte la taille avec le pointeur, se sous-découpe avec <code>subspan</code> et empêche d'oublier une borne. Enfin, l'arène ne dispense pas de pré-toucher les pages ni de surveiller les défauts de page : réserver 64 Mo ne coûte rien tant qu'on n'y écrit pas, et le premier message paiera sinon la facture.</p>
 <p><a href="cours-complet.html#24-arenes-pools-et-allocation-deterministe">Approfondir : arènes, pools et allocation déterministe →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : le layout est une décision de performance et un contrat binaire. Types de largeur fixe, unités explicites, champs triés par alignement, <code>static_assert</code> sur taille et offsets, AoS ou SoA selon la boucle chaude, arènes pré-allouées et vues non propriétaires : tout se vérifie à la compilation et se mesure à l'exécution.</p>
 </blockquote>
 <h2 id="6-optimisation-compilateur-et-microarchitecture">6. Optimisation, compilateur et microarchitecture</h2>
@@ -740,7 +456,7 @@ reset() -&gt; position = 0, réutilisation immédiate sans free()
 <p><a href="cours-complet.html#31-ce-que-fait-le-compilateur">Approfondir : ce que fait le compilateur →</a></p>
 <h3 id="branches-prediction-et-code-sans-branche">Branches, prédiction et code sans branche</h3>
 <p>Une <strong>branche</strong> est un saut conditionnel (<code>if</code>, boucle, <code>switch</code>). Le processeur prédit son résultat ; une prédiction correcte est quasi gratuite, une <strong>mauvaise prédiction</strong> coûte typiquement 15 à 30 cycles, car le pipeline doit être vidé et rechargé. Les motifs réguliers (une condition presque toujours vraie, des messages majoritairement du même type) sont bien prédits ; les décisions aléatoires (risque, filtrage sur des valeurs uniformes) sont mal prédites. La parade locale consiste à supprimer la branche par du <strong>code sans branche</strong> (<em>branchless</em>) : calculer un masque entier et l'appliquer.</p>
-<p>Le motif classique : pour additionner <code>v</code> si <code>v &gt; 100</code>, la version branchée utilise <code>if (v &gt; 100) total += v;</code>. La version sans branche calcule <code>masque = -(v &gt; 100)</code> (0 ou <code>0xFFFFFFFF</code> en 32 bits non signés), puis <code>total += v &amp; masque;</code>. Le résultat est identique — sur <code>{50, 150, 20, 300, 80}</code>, les deux donnent <code>450</code> — mais la seconde exécute toujours le masquage sans saut. Elle n'est pas toujours plus rapide : elle calcule les deux côtés, consomme des instructions et peut être moins lisible. Mesurez sur une distribution représentative avant de l'adopter.</p>
+<p>Le motif classique : pour additionner <code>v</code> si <code>v &gt; 100</code>, la version branchée utilise <code>if (v &gt; 100) total += v;</code>. La version sans branche calcule <code>masque = -(v &gt; 100)</code> (0 ou <code>0xFFFFFFFF</code> en 32 bits non signés), puis <code>total += v &amp; masque;</code>. Le résultat est identique, sur <code>{50, 150, 20, 300, 80}</code>, les deux donnent <code>450</code>, mais la seconde exécute toujours le masquage sans saut. Elle n'est pas toujours plus rapide : elle calcule les deux côtés, consomme des instructions et peut être moins lisible. Mesurez sur une distribution représentative avant de l'adopter.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -831,7 +547,7 @@ reset() -&gt; position = 0, réutilisation immédiate sans free()
 <p>Pour écrire des intrinsics explicites (<code>_mm256_loadu_si256</code>, <code>_mm256_add_epi32</code>, <code>_mm256_store_si256</code>), isolez-les dans une fonction dédiée et prévoyez un repli scalaire. Une fonction <code>target("avx2")</code> ne doit être appelée qu'après vérification <code>__builtin_cpu_supports("avx2")</code>, sinon <code>SIGILL</code> sur un CPU plus ancien. Attention à l'alignement : <code>loadu</code> accepte des adresses non alignées, les variantes alignées exigent 32 octets ; un <code>store</code> aligné sur un tampon non aligné est un comportement indéfini. Préférez <code>alignas(32)</code> local ou des charges non alignées. N'utilisez AVX-512 que si la fréquence, le downclocking et le parc matériel sont vérifiés.</p>
 <p>Avant de vectoriser, réduisez les accès mémoire : parcours séquentiel, <strong>tuilage</strong> (<em>blocking</em>) pour rester dans le cache, suppression des dépendances de données, évitement des écritures dans des tableaux lointains. Le <strong>préchargement</strong> logiciel (<code>__builtin_prefetch</code>) peut masquer une latence quand l'adresse future est connue d'avance, mais peut aussi polluer le cache ou coûter des instructions inutiles ; mesurez. Le désassemblage (<code>objdump -d -M intel</code>, <code>perf annotate</code>) et <code>perf stat</code> avec <code>cycles</code>, <code>instructions</code>, <code>branches</code>, <code>branch-misses</code>, <code>cache-misses</code> montrent ce qui a réellement été généré. Un microbenchmark doit fixer le CPU (<code>taskset -c</code>), chauffer les caches, répéter et empêcher l'élimination du travail ; un <code>perf stat</code> sur 1 ms mesure surtout le démarrage.</p>
 <p><a href="cours-complet.html#34-simd-et-vectorisation">Approfondir : SIMD et vectorisation →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : le compilateur optimise ce qu'il peut prouver ; l'UB et l'aliasing limitent son travail. Mesurez d'abord, supprimez branches imprévisibles, indirections et copies, puis envisagez SIMD ou PGO avec un désassemblage et des compteurs matériels à l'appui. Un gain non mesuré et non vérifié n'existe pas.</p>
 </blockquote>
 <h2 id="7-memoire-caches-tlb-et-numa">7. Mémoire, caches, TLB et NUMA</h2>
@@ -929,7 +645,7 @@ numastat -p &lt;pid&gt;
 </code></pre>
 <p>Le piège symétrique est de croire que <code>numactl --interleave</code> ou une répartition uniforme est toujours meilleure : l'entrelacement répartit les pages mais dégrade la localité des buffers chauds. À l'inverse, tout forcer sur un nœud surcharge son contrôleur mémoire et son LLC. Mesurez la latence locale et distante, puis choisissez par buffer : les structures chaudes près de leur thread, les données partagées selon leur motif d'accès. Un rapport de mesure doit mentionner la topologie, le placement et le pré-touch, sinon les chiffres ne sont pas reproductibles.</p>
 <p><a href="cours-complet.html#45-numa-et-first-touch">Approfondir : NUMA et first-touch →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : les caches, le TLB et la topologie NUMA dominent la latence réelle. Séparez les données chaudes, alignez les objets contentieux sur 64 octets, pré-touchez les pages dans le thread et sur le nœud qui les utiliseront, et documentez la topologie de chaque mesure. Une allocation bien placée vaut souvent mieux qu'une optimisation d'instruction.</p>
 </blockquote>
 <h2 id="8-concurrence-atomics-et-lock-free">8. Concurrence, atomics et lock-free</h2>
@@ -998,7 +714,7 @@ numastat -p &lt;pid&gt;
 <p>Pour tester un composant concurrent, la démarche est toujours la même : un test mono-thread vérifie la logique (remplissage complet, refus du push suivant, vidage, ordre FIFO) ; un test producteur/consommateur pousse 10 millions de messages et vérifie somme, ordre et absence de perte ; on mesure la latence par message (p50, p99, maximum) avec <code>steady_clock</code> ; on compare à une variante protégée par mutex ; on compile avec <code>-fsanitize=thread</code> et on exécute les tests ; enfin on fait varier la capacité (64, 1024, 65536) et le backoff pour comprendre l'effet sur la latence et les rejets. Les critères de réussite : TSan propre, aucun message perdu, ordre conservé, mesures sur plusieurs runs et explication honnête des limites (backoff, préemption, topologie).</p>
 <p>TSan détecte les data races et les synchronisations incorrectes, mais il ne prouve pas la correction d'un protocole mémoire : une exécution sans alerte ne couvre pas tous les entrelacements. Complétez par des tests de stress (producteur et consommateur à des vitesses variables, pauses aléatoires), des tests de remplissage/vidage aux bornes et une revue du protocole <code>release</code>/<code>acquire</code>. TSan ne signale pas non plus le false sharing ni les performances : c'est le rôle de <code>perf c2c</code> et des mesures de latence. Enfin, TSan et ASan ne se combinent pas dans un même binaire et ralentissent l'exécution ; gardez des configurations séparées et des tests dédiés.</p>
 <p><a href="cours-complet.html#54-affinite-polling-et-ordonnancement">Approfondir : affinité, polling et ordonnancement →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : un état mutable a un seul écrivain ; les échanges passent par des files SPSC bornées, alignées et sans allocation, avec <code>release</code>/<code>acquire</code> autour des données. <code>relaxed</code> pour les statistiques, <code>seq_cst</code> en cas de doute, <code>volatile</code> jamais pour synchroniser. Testez avec TSan et mesurez la contention : un atomic partagé est un goulot d'étranglement déguisé.</p>
 </blockquote>
 <h2 id="9-reseau-sockets-et-io-faible-latence">9. Réseau, sockets et I/O faible latence</h2>
@@ -1115,14 +831,14 @@ n = epoll_wait(ep, events, 8, timeout_ms)
 <p>Les pièges de sécurité et de robustesse ferment le chapitre : ne jamais interpréter un datagramme sans vérifier taille, bornes et valeurs ; rejeter explicitement un message trop grand plutôt que de le tronquer ; traiter <code>EINTR</code> ; fermer les descripteurs par RAII ; ne pas désactiver les protections du compilateur ou de la pile pour « gagner quelques nanosecondes » sans analyse de risque et mesure. Un parseur réseau est une surface hostile : le chapitre 10 en fait un principe de conception.</p>
 <p><a href="cours-complet.html#63-epoll-io_uring-et-boucles-devenements">Approfondir : epoll, io_uring et boucles d'événements →</a></p>
 <p><a href="cours-complet.html#64-busy-polling-et-kernel-bypass">Approfondir : busy polling et kernel bypass →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : le réseau apporte coût, variance et pertes. UDP multicast pour le marché, TCP ou protocole séquencé pour l'ordre, buffers dimensionnés, vérification de taille avant lecture, détection des gaps et des doublons, politique bornée de réordonnancement. Choisissez l'interface d'I/O en fonction du budget de latence mesuré, pas de la mode ; horodatez au plus tôt avec une horloge monotone.</p>
 </blockquote>
 <h2 id="10-decodage-binaire-carnet-et-risque">10. Décodage binaire, carnet et risque</h2>
 <p>Le réseau fournit des octets ; ce module les transforme en <strong>état métier</strong> : messages validés, carnet d'ordres cohérent, décisions et contrôles de risque. Trois idées gouvernent l'ensemble : ne jamais faire confiance à l'entrée, ne rien allouer pendant le traitement d'un message, et rendre chaque décision traçable, bornée et reproductible. Les formats réels (SBE, ITCH, OUCH, FIX binaire, protocoles propriétaires) varient, mais les principes sont stables.</p>
 <h3 id="format-filaire-parseur-zero-copie-et-validation">Format filaire, parseur zéro-copie et validation</h3>
 <p>Un message filaire est une suite d'octets décrite par un format documenté : en-tête (type, drapeaux, longueur, séquence) puis charge utile (instrument, prix, quantités, côté, horodatage). Exemple pédagogique : en-tête de 12 octets <code>[type:u8][flags:u8][len:u16 BE][seq:u64 BE]</code>, suivi d'une charge de <code>len</code> octets. Pour un message de marché de type 1, la charge fait 28 octets : <code>symbol:u32</code>, <code>bid:i64</code>, <code>bid_qty:u32</code>, <code>ask:i64</code>, <code>ask_qty:u32</code>, tous en big-endian, prix en centimes. La séquence est dans l'en-tête, à l'offset 4.</p>
-<p>Le parseur <strong>zéro-copie</strong> lit les champs directement dans le buffer reçu via une vue <code>std::span&lt;const std::uint8_t&gt;</code> et écrit le résultat dans une structure de sortie passée par référence ; il ne construit ni <code>std::string</code>, ni <code>std::vector</code>, ni objet alloué. La validation suit un ordre strict : d'abord la taille minimale de l'en-tête (12 octets), puis la longueur annoncée (<code>bytes.size() &lt; 12 + len</code>), puis le type et la longueur attendue (<code>type == 1 &amp;&amp; len == 28</code>), puis les valeurs métier (prix strictement positifs, <code>bid &lt; ask</code>, quantités dans les bornes). Chaque échec rend une erreur typée — <code>enum class ParseError { Ok, TooShort, BadLength, UnknownType, InvalidValue }</code> — sans exception ni allocation.</p>
+<p>Le parseur <strong>zéro-copie</strong> lit les champs directement dans le buffer reçu via une vue <code>std::span&lt;const std::uint8_t&gt;</code> et écrit le résultat dans une structure de sortie passée par référence ; il ne construit ni <code>std::string</code>, ni <code>std::vector</code>, ni objet alloué. La validation suit un ordre strict : d'abord la taille minimale de l'en-tête (12 octets), puis la longueur annoncée (<code>bytes.size() &lt; 12 + len</code>), puis le type et la longueur attendue (<code>type == 1 &amp;&amp; len == 28</code>), puis les valeurs métier (prix strictement positifs, <code>bid &lt; ask</code>, quantités dans les bornes). Chaque échec rend une erreur typée, <code>enum class ParseError { Ok, TooShort, BadLength, UnknownType, InvalidValue }</code>, sans exception ni allocation.</p>
 <pre><code class="language-text">en-tête : type=1, flags=0, len=28, seq=7
 charge  : symbol=42, bid=0x2710=10000, bid_qty=100, ask=0x2711=10001, ask_qty=200
 résultat: Ok, seq=7, bid=10000, ask=10001
@@ -1131,26 +847,26 @@ résultat: Ok, seq=7, bid=10000, ask=10001
 <p>Le piège du « ça marche pour le message nominal » est le plus courant : un exemple bien formé passe, mais un <code>len</code> de 65 535 ou un buffer de 5 octets provoque une lecture hors bornes. Le parseur doit être conçu pour l'adversaire, pas pour le flux heureux. Autre piège : les tailles en octets et les offsets se comptent en octets, pas en champs ; une erreur de 4 octets entre <code>bid_qty</code> et <code>ask</code> décale tous les prix et produit un carnet absurde sans plantage. Les <code>static_assert</code> sur les tailles et des tests de valeurs coincent ces décalages tôt.</p>
 <p><a href="cours-complet.html#71-decodage-zero-copie-et-validation">Approfondir : décodage zéro-copie et validation →</a></p>
 <h3 id="sequences-gaps-doublons-et-etats-du-carnet">Séquences, gaps, doublons et états du carnet</h3>
-<p>Chaque flux possède un numéro de séquence attendu. Les cas à traiter sont peu nombreux mais leurs conséquences sont majeures : un <strong>doublon</strong> (séquence déjà traitée) doit être ignoré sans réappliquer son effet ; un <strong>gap</strong> (séquence reçue supérieure à l'attendue) impose une décision — mettre de côté dans un buffer borné, demander une retransmission ou un snapshot, ou marquer le carnet <strong>incomplet</strong> ; un message <strong>hors ordre</strong> (séquence inférieure mais nouvelle) est le plus souvent ignoré ou bufferisé selon le protocole ; un <strong>saut de session</strong> réinitialise les séquences et exige un rechargement de snapshot ; une <strong>perte prolongée</strong> ne doit jamais bloquer le moteur et fait passer en mode dégradé avec alerte.</p>
+<p>Chaque flux possède un numéro de séquence attendu. Les cas à traiter sont peu nombreux mais leurs conséquences sont majeures : un <strong>doublon</strong> (séquence déjà traitée) doit être ignoré sans réappliquer son effet ; un <strong>gap</strong> (séquence reçue supérieure à l'attendue) impose une décision : mettre de côté dans un buffer borné, demander une retransmission ou un snapshot, ou marquer le carnet <strong>incomplet</strong> ; un message <strong>hors ordre</strong> (séquence inférieure mais nouvelle) est le plus souvent ignoré ou bufferisé selon le protocole ; un <strong>saut de session</strong> réinitialise les séquences et exige un rechargement de snapshot ; une <strong>perte prolongée</strong> ne doit jamais bloquer le moteur et fait passer en mode dégradé avec alerte.</p>
 <p>Le carnet expose un indicateur <code>complete</code>/<code>incomplete</code> et une raison lisible (gap non résolu, snapshot en cours, flux absent). Les décisions de stratégie et de risque consultent cet indicateur : trader sur un carnet incomplet produit des ordres faux, même si le code ne plante pas. Le buffer de réordonnancement a une capacité maximale, une politique de rejet explicite et une borne temporelle : au-delà, on resynchronise. Le nombre de gaps, de doublons et de messages invalides est compté par flux et par instrument, sans jamais allouer de log dans le hot path.</p>
 <p>Un test de rejeu déterministe est la preuve de correction : le même flux et le même snapshot doivent produire le même état final et les mêmes décisions. Un test qui échoue aléatoirement selon l'ordre d'arrivée signale une dépendance cachée à l'ordonnancement ou à une allocation. Le chapitre 13 reprend ces exigences pour le projet final.</p>
 <p><a href="cours-complet.html#72-sequences-gaps-et-reordonnancement">Approfondir : séquences, gaps et réordonnancement →</a></p>
 <h3 id="carnet-compact-et-tables-plates">Carnet compact et tables plates</h3>
 <p>Le <strong>carnet d'ordres</strong> (<em>order book</em>) est l'état dérivé du flux : pour chaque instrument, les niveaux d'achat et de vente triés par prix, avec quantités agrégées. Le <strong>top-of-book</strong> est le meilleur bid et le meilleur ask ; un <strong>croisement</strong> se produit quand <code>bid &gt;= ask</code>, ce qui est anormal sur un marché sain et doit déclencher une alerte ou un mode dégradé. Les opérations chaudes sont la mise à jour d'un niveau, l'ajout ou la suppression d'un ordre, le calcul du meilleur prix et la détection de croisement : chacune doit rester à budget constant.</p>
-<p>Une structure mal choisie — <code>std::map</code> avec une allocation par niveau, <code>unordered_map</code> avec des nœuds épars — introduit des allocations, des pointeurs et des sauts mémoire incompatibles avec le déterminisme. On préfère des <strong>tables plates</strong> : un tableau contigu de niveaux <code>{prix, quantité, nombre d'ordres}</code> pour les meilleurs niveaux ou un petit instrument, une table ouverte (adressage ouvert) indexée par identifiant d'ordre pour le suivi complet, et des indices ou identifiants plutôt que des pointeurs. Le carnet travaille sur des indices stables : une table qui grandit ou réordonne ne doit pas invalider les références utilisées par les autres niveaux.</p>
+<p>Une structure mal choisie, <code>std::map</code> avec une allocation par niveau, <code>unordered_map</code> avec des nœuds épars, introduit des allocations, des pointeurs et des sauts mémoire incompatibles avec le déterminisme. On préfère des <strong>tables plates</strong> : un tableau contigu de niveaux <code>{prix, quantité, nombre d'ordres}</code> pour les meilleurs niveaux ou un petit instrument, une table ouverte (adressage ouvert) indexée par identifiant d'ordre pour le suivi complet, et des indices ou identifiants plutôt que des pointeurs. Le carnet travaille sur des indices stables : une table qui grandit ou réordonne ne doit pas invalider les références utilisées par les autres niveaux.</p>
 <pre><code class="language-text">Level { int64_t price; uint32_t qty; } -&gt; 16 octets (padding final de 4)
 TopBook { Level bid; Level ask; } -&gt; 32 octets, aucune allocation
 </code></pre>
-<p>Un <code>TopBook</code> minimal stocke deux <code>Level</code> (32 octets) et vérifie <code>price &gt; 0</code> à l'écriture ; il n'a ni profondeur, ni suppression, ni plusieurs instruments, mais il illustre le principe : tout tient dans l'objet, l'accès est direct, l'état est trivialement copiable pour un snapshot. Un carnet réel ajoute la profondeur (au moins 5 niveaux par instrument dans le projet), les mises à jour de quantité, les suppressions, les niveaux vides, les additions d'ordres au même prix et les snapshots. Les invariants — quantités non négatives, prix strictement positifs, cohérence du nombre d'ordres — sont vérifiés en test et, pour les moins coûteux, en debug.</p>
+<p>Un <code>TopBook</code> minimal stocke deux <code>Level</code> (32 octets) et vérifie <code>price &gt; 0</code> à l'écriture ; il n'a ni profondeur, ni suppression, ni plusieurs instruments, mais il illustre le principe : tout tient dans l'objet, l'accès est direct, l'état est trivialement copiable pour un snapshot. Un carnet réel ajoute la profondeur (au moins 5 niveaux par instrument dans le projet), les mises à jour de quantité, les suppressions, les niveaux vides, les additions d'ordres au même prix et les snapshots. Les invariants (quantités non négatives, prix strictement positifs, cohérence du nombre d'ordres) sont vérifiés en test et, pour les moins coûteux, en debug.</p>
 <p>Le compromis à connaître : une table plate indexée par prix suppose un pas de prix borné (un tick) et un nombre de niveaux fini ; un carnet sans limite de profondeur ou avec des prix très dispersés demande une structure plus riche (piles de niveaux, arbre compact dans une arène). Dans tous les cas, la mémoire est pré-allouée par instrument et par session, et le nombre de niveaux actifs est borné. La bonne question n'est pas « quelle structure est la plus élégante » mais « combien d'allocations, de lignes de cache et de sauts mémoire par message, et quel est le pire cas ».</p>
 <p><a href="cours-complet.html#73-carnet-compact-et-tables-plates">Approfondir : carnet compact et tables plates →</a></p>
 <h3 id="risque-pre-trade-kill-switch-et-reconciliation">Risque pré-trade, kill switch et réconciliation</h3>
 <p>Le <strong>risque pré-trade</strong> vérifie chaque ordre avant émission. La liste minimale : instrument autorisé et côté valide ; quantité strictement positive et inférieure à la limite par ordre ; prix dans une plage plausible (limite de variation) ; position courante plus ordre dans la limite ; notionnel sous le plafond ; débit d'ordres sous la limite par seconde ; <strong>kill switch</strong> inactif ; carnet complet et à jour (pas de gap non résolu). Chaque contrôle est local, borné et ne dépend ni d'une allocation ni d'un verrou non borné. L'ordre des contrôles va du plus simple au plus coûteux pour rejeter tôt.</p>
 <p>Un exemple chiffré : quantité 100, prix 15 025 centimes, notionnel <code>100 × 15 025 = 1 502 500</code> centimes, sous un plafond de <code>1 000 000 000</code> (10 millions d'euros en centimes) ; position résultante <code>100 &lt;= 10 000</code> ; la décision est <code>Accept</code>. Avec une quantité nulle, <code>Reject</code>. Le calcul doit convertir la quantité en <code>int64_t</code> <strong>avant</strong> de multiplier : sinon le mélange non signé 32 bits et signé 64 bits peut déborder ou convertir de façon surprenante. La vérification de position traite les deux côtés et les positions négatives ; un ordre de vente qui réduit une position n'est pas contrôlé comme un achat. Un vrai portail borne aussi la somme <code>position + quantité</code> contre le débordement.</p>
-<p>Le <strong>kill switch</strong> n'est pas un arrêt brutal du thread : il bloque les nouveaux ordres, autorise les annulations et la réconciliation, et exige une action explicite pour reprendre. Il doit être testé en conditions réelles, y compris avec des ordres en vol. Les erreurs de risque sont journalisées de manière bornée — compteurs, échantillonnage, structuration — sans jamais écrire ni bloquer dans le hot path. La <strong>réconciliation</strong> compare l'état local (positions, ordres ouverts, séquences) à l'état de la bourse ou du broker ; elle est idempotente et reproductible après incident. Un snapshot et un rejeu permettent de reconstruire l'état local et de vérifier qu'il converge vers l'état de référence.</p>
+<p>Le <strong>kill switch</strong> n'est pas un arrêt brutal du thread : il bloque les nouveaux ordres, autorise les annulations et la réconciliation, et exige une action explicite pour reprendre. Il doit être testé en conditions réelles, y compris avec des ordres en vol. Les erreurs de risque sont journalisées de manière bornée : compteurs, échantillonnage, structuration : sans jamais écrire ni bloquer dans le hot path. La <strong>réconciliation</strong> compare l'état local (positions, ordres ouverts, séquences) à l'état de la bourse ou du broker ; elle est idempotente et reproductible après incident. Un snapshot et un rejeu permettent de reconstruire l'état local et de vérifier qu'il converge vers l'état de référence.</p>
 <p>Le piège de conception le plus dangereux est de traiter le risque comme une fonction purement locale alors qu'il dépend d'un état partagé (position, ordres ouverts, kill switch) : cet état doit avoir un propriétaire unique, généralement le thread d'exécution ou de risque, et recevoir des commandes par file bornée. Un second piège est d'oublier les annulations dans le kill switch ou de rendre la reprise automatique après un incident : la reprise doit être explicite, journalisée et testée. Enfin, une décision de risque doit porter un identifiant, une séquence, un horodatage et la version de configuration, sinon l'audit après incident est impossible.</p>
 <p><a href="cours-complet.html#74-risque-pre-trade-kill-switch-et-reconciliation">Approfondir : risque pré-trade, kill switch et réconciliation →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : un parseur ne fait jamais confiance à l'entrée : taille, longueur, bornes et valeurs sont vérifiées avant toute lecture, sans allocation ni exception. Un carnet se conçoit comme une structure plate et bornée, avec un état <code>incomplete</code> explicite en cas de gap. Le risque est un portail local, idempotent et testé, dont le kill switch bloque les nouveaux ordres mais laisse passer les annulations.</p>
 </blockquote>
 <h2 id="11-mesure-benchmark-et-performance-en-ci">11. Mesure, benchmark et performance en CI</h2>
@@ -1165,9 +881,9 @@ TopBook { Level bid; Level ask; } -&gt; 32 octets, aucune allocation
 <p>N'oubliez pas que l'instrumentation modifie le système observé. Un compteur global incrémenté à chaque message, un histogramme non borné ou un log synchrone peuvent ajouter plus de latence que l'optimisation recherchée. En production, on utilise des compteurs par cœur et des histogrammes en mémoire, agrégés hors hot path par un thread de télémétrie.</p>
 <p><a href="cours-complet.html#81-horloges-et-cout-de-linstrumentation">Approfondir : horloges et coût de l'instrumentation →</a></p>
 <h3 id="histogrammes-percentiles-et-coordinated-omission">Histogrammes, percentiles et coordinated omission</h3>
-<p>Un <strong>percentile</strong> p (p50, p99, p99.9) est la valeur en dessous de laquelle se trouve p % des observations. Définissez précisément la convention : « plus petite valeur telle que p % des observations soient inférieures ou égales », ou interpolation entre deux rangs voisins. Un tri de 10 millions de valeurs coûte cher et consomme 80 Mo ; un <strong>histogramme</strong> — logarithmique ou à classes fixes — stocke la distribution en quelques centaines de cases avec une précision relative bornée, et se fusionne facilement entre threads. Pour des percentiles exacts sur un échantillon, triez ou utilisez un algorithme de sélection ; pour un service en production, l'histogramme par thread agrégé hors hot path est le bon compromis.</p>
+<p>Un <strong>percentile</strong> p (p50, p99, p99.9) est la valeur en dessous de laquelle se trouve p % des observations. Définissez précisément la convention : « plus petite valeur telle que p % des observations soient inférieures ou égales », ou interpolation entre deux rangs voisins. Un tri de 10 millions de valeurs coûte cher et consomme 80 Mo ; un <strong>histogramme</strong> (logarithmique ou à classes fixes) stocke la distribution en quelques centaines de cases avec une précision relative bornée, et se fusionne facilement entre threads. Pour des percentiles exacts sur un échantillon, triez ou utilisez un algorithme de sélection ; pour un service en production, l'histogramme par thread agrégé hors hot path est le bon compromis.</p>
 <p>La stabilité statistique dépend du nombre d'échantillons. Un p99.9 calculé sur 1 000 mesures est en pratique le maximum ou presque : il n'est pas reproductible. Pour un p99.9 raisonnable, visez plusieurs dizaines de milliers d'observations ; pour un p99.99, des centaines de milliers. Publiez toujours le nombre d'échantillons, la période, la charge et les seuils. Un percentile sans débit ni durée ne veut rien dire : traitez 20 000 messages en 10 ms ou en 10 s donne le même p99 en microsecondes mais pas le même système.</p>
-<p>Le <strong>coordinated omission</strong> est le biais le plus important des benchmarks de latence. Il survient quand le générateur en boucle fermée attend la réponse avant d'envoyer l'événement suivant : si le système marque une pause de 10 ms, les événements qui auraient dû arriver pendant cette pause ne sont jamais émis et la latence observée reste petite. Le benchmark « omet » les événements qu'il aurait dû coordonner. Pour le détecter, comparez une <strong>boucle ouverte</strong> — les échéances sont planifiées à l'avance et l'écart entre heure prévue et heure réelle est enregistré — à une boucle fermée. Un exemple : un générateur doit envoyer un message toutes les 100 µs ; s'il attend la réponse et que celle-ci prend 5 ms, il envoie 50 fois moins de messages et ne voit qu'une latence de 5 ms, alors que la vraie file d'attente aurait été de plusieurs dizaines de millisecondes.</p>
+<p>Le <strong>coordinated omission</strong> est le biais le plus important des benchmarks de latence. Il survient quand le générateur en boucle fermée attend la réponse avant d'envoyer l'événement suivant : si le système marque une pause de 10 ms, les événements qui auraient dû arriver pendant cette pause ne sont jamais émis et la latence observée reste petite. Le benchmark « omet » les événements qu'il aurait dû coordonner. Pour le détecter, comparez une <strong>boucle ouverte</strong> (les échéances sont planifiées à l'avance et l'écart entre heure prévue et heure réelle est enregistré) à une boucle fermée. Un exemple : un générateur doit envoyer un message toutes les 100 µs ; s'il attend la réponse et que celle-ci prend 5 ms, il envoie 50 fois moins de messages et ne voit qu'une latence de 5 ms, alors que la vraie file d'attente aurait été de plusieurs dizaines de millisecondes.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1221,7 +937,7 @@ perf c2c report --stdio
 <p>Les <strong>tests de performance en CI</strong> ne sont utiles que si l'environnement est contrôlé ; sinon ils produisent des échecs aléatoires et finissent désactivés. Recommandations : exécuter les benchmarks sur un <strong>runner dédié</strong> (même CPU, même image, même governor si possible) ; comparer à une <strong>baseline</strong> versionnée ; mesurer la variabilité et fixer des seuils tolérants (par exemple régression de plus de 10 % sur le p50 avec un test statistique) plutôt qu'un écart absolu ; séparer les tests fonctionnels bloquants des tests de performance ; conserver résultats, environnement et hash du binaire ; ne jamais comparer un build Debug ou ASan à un build Release. Un job type construit en Release, exécute le benchmark en JSON, puis un script compare au fichier de baseline avec <code>--max-regression 0.10</code>. Le seuil doit être justifié par la variabilité observée, et une régression volontaire (nouvel algorithme, fonctionnalité) doit pouvoir être acceptée par une mise à jour explicite de la baseline en revue.</p>
 <p>Les benchmarks ne tournent pas dans le même job que les sanitizers, qui faussent les temps, ni sur le runner mutualisé qui compile les tests. Un rapport de benchmark minimum contient : CPU, nombre de cœurs et topologie, compilateur et flags, version du système, charge, nombre d'échantillons, durée, p50/p99/p99.9/max, débit et limites connues. Sans ces éléments, un chiffre n'est pas reproductible et ne doit pas servir à décider d'une optimisation.</p>
 <p><a href="cours-complet.html#85-tests-de-performance-en-ci">Approfondir : tests de performance en CI →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : une latence se juge sur une distribution (p50, p99, p99.9, max) après warm-up, avec le bon nombre d'échantillons et sans coordinated omission. <code>perf</code> et les PMU expliquent un écart, un microbenchmark reproductible le prouve, et une baseline en CI le protège. Publiez toujours les conditions de mesure : sans elles, le chiffre est du bruit.</p>
 </blockquote>
 <h2 id="12-architecture-hft-et-exploitation-devops">12. Architecture HFT et exploitation DevOps</h2>
@@ -1258,10 +974,10 @@ perf c2c report --stdio
 <p>Les menaces principales sont les entrées réseau malformées, les dépendances compromises, les binaires non signés, les secrets exposés, les accès administrateur trop larges, les logs contenant des données sensibles et la configuration erronée. Les mesures correspondantes : valider toutes les entrées et fuzzer les parseurs ; compiler avec les protections adaptées et exécuter ASan/UBSan/TSan en CI ; limiter les privilèges du processus, isoler les cœurs et les interfaces, utiliser seccomp ou les capabilities si le contexte le permet ; vérifier les dépendances (hash, licences, vulnérabilités) ; signer et vérifier les artefacts ; tester les défaillances (perte de flux, gap, dérive d'horloge, disque plein, mémoire épuisée, file pleine, kill switch, redémarrage avec snapshot, rejeu). Un test de défaillance réussi ne produit jamais d'ordre non contrôlé, de fuite mémoire, de blocage définitif ou de corruption d'état : le système entre dans un mode connu, alerte et permet une reprise explicite.</p>
 <p><a href="cours-complet.html#93-build-cicd-et-chaine-dapprovisionnement">Approfondir : chaîne d'approvisionnement et livraison →</a></p>
 <p><a href="cours-complet.html#94-observabilite-logs-et-exploitation">Approfondir : observabilité, logs et exploitation →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : un état, un propriétaire ; une file, une borne et une politique ; un mode dégradé, une cause et un chemin de retour. Le build et la configuration sont versionnés, signés et reproductibles, les logs sont hors du hot path, et chaque défaillance a un runbook testé. L'exploitabilité fait partie de la performance : un moteur rapide qu'on ne peut ni diagnostiquer ni arrêter proprement est un risque, pas un atout.</p>
 </blockquote>
-<h2 id="13-projet-final-mini-moteur-hft">13. Projet final — mini moteur HFT</h2>
+<h2 id="13-projet-final-mini-moteur-hft">13. Projet final : mini moteur HFT</h2>
 <p>Le projet final n'est pas un moteur de trading complet : c'est un système didactique crédible qui prouve que vous savez relier décodage, carnet, décision, risque, exécution simulée, mesure, tests et exploitation. Le périmètre est volontairement réduit pour que chaque exigence soit démontrable et évaluable. Un moteur réel ajoute des dizaines de contraintes (venues, protocoles, conformité, colocation, haute disponibilité) ; les principes, eux, sont les mêmes. Le moteur tourne en <strong>paper trading</strong> uniquement : aucune connexion à une bourse réelle, aucun ordre réel.</p>
 <h3 id="perimetre-fonctionnel-et-invariants">Périmètre fonctionnel et invariants</h3>
 <p>Le moteur reçoit un flux binaire synthétique de market data au format du chapitre 10, met à jour un carnet pour au moins deux instruments, calcule une décision simple (par exemple un signal de déséquilibre entre quantités bid et ask par rapport à un seuil), passe la décision au portail de risque, puis émet un ordre simulé vers un exécuteur en mémoire. Il expose un état de santé, un kill switch et un journal de décisions borné. Les exigences minimales se lisent comme une liste de contrats :</p>
@@ -1288,7 +1004,7 @@ perf c2c report --stdio
        +--&gt; [Journal / Compteurs] (hors hot path)
 [Admin] -&gt; commandes validées -&gt; kill switch, snapshot, rechargement config
 </code></pre>
-<p>Le document d'architecture doit justifier six points : pourquoi chaque état a un seul propriétaire ; pourquoi chaque file est bornée et quelle est sa politique quand elle est pleine ; quelles allocations existent au démarrage et pourquoi il n'y en a plus dans le hot path ; comment séquences, snapshots et redémarrages préservent la cohérence ; quel est le budget de latence par étage et comment il est mesuré ; quelles défaillances sont testées et quel mode dégradé est attendu. Un <strong>ADR</strong> (<em>Architecture Decision Record</em>) court par décision importante — par exemple les frontières de threads et les files — suffit pour tracer le « pourquoi » et les alternatives écartées.</p>
+<p>Le document d'architecture doit justifier six points : pourquoi chaque état a un seul propriétaire ; pourquoi chaque file est bornée et quelle est sa politique quand elle est pleine ; quelles allocations existent au démarrage et pourquoi il n'y en a plus dans le hot path ; comment séquences, snapshots et redémarrages préservent la cohérence ; quel est le budget de latence par étage et comment il est mesuré ; quelles défaillances sont testées et quel mode dégradé est attendu. Un <strong>ADR</strong> (<em>Architecture Decision Record</em>) court par décision importante (par exemple les frontières de threads et les files) suffit pour tracer le « pourquoi » et les alternatives écartées.</p>
 <p>L'organisation du dépôt sépare le cœur testable du point d'entrée :</p>
 <pre><code class="language-text">projet/
 ├── CMakeLists.txt, CMakePresets.json
@@ -1317,21 +1033,21 @@ perf c2c report --stdio
 <p>Le rendu est accepté si : un build propre depuis un clone fonctionne avec les commandes documentées et sans téléchargement non maîtrisé ; les tests unitaires et d'intégration passent, y compris sous ASan/UBSan et TSan pour la concurrence ; le parseur rejette proprement les entrées malformées sans crash ni lecture hors bornes ; le carnet reste cohérent après doublons, gaps et snapshots ; le risque rejette les ordres hors limites et le kill switch bloque les nouveaux ordres tout en permettant les annulations ; le hot path ne contient aucune allocation après démarrage, vérifié par revue de code et, si possible, par un compteur d'allocations ou un hook ; les métriques, logs et décisions permettent de reconstruire un incident ; la démonstration d'incident et de reprise est reproductible ; l'artefact est reproductible et son hash est publié avec la version et la configuration ; le rapport de benchmark documente CPU, compilateur, flags, charge, nombre d'échantillons, p50/p99/p99.9/max et limites.</p>
 <p>Le barème indicatif sur 100 points donne le poids relatif des dimensions : fonctionnel (parseur, carnet, stratégie, risque, exécution simulée) 25 points ; concurrence (propriété des états, SPSC bornées, absence de data race, arrêt propre) 15 ; performance (zéro allocation hot path, choix de structures, mesure et analyse) 15 ; tests (unitaires, intégration, entrées malformées, ASan/UBSan/TSan) 15 ; DevOps (build reproductible, CI, configuration, artefact, secrets, SBOM/signature si applicable) 15 ; exploitation (observabilité, kill switch, runbook, démonstration d'incident et reprise) 10 ; documentation (architecture, ADR, README, limites et extensions) 5. Une implémentation simple mais correcte, mesurée et bien testée vaut mieux qu'une architecture ambitieuse non vérifiée.</p>
 <p>La démonstration orale suit quelques questions clés. Pourquoi le projet sépare-t-il stratégie, risque et exécution ? Parce que chaque état a un propriétaire et que les responsabilités se testent isolément ; le risque peut refuser une décision sans que la stratégie connaisse les limites. Quelles preuves fournir pour affirmer que le hot path n'alloue pas ? Revue de code, compteur d'allocations ou hook sur <code>operator new</code>, et absence de conteneur allouant dans les chemins chauds. Pourquoi un snapshot et un rejeu sont-ils tous deux utiles ? Le snapshot restaure vite un état complet ; le rejeu reconstruit depuis les entrées et prouve le déterminisme ; l'un vérifie l'autre. Que doit démontrer la scène de kill switch ? Le blocage des nouveaux ordres, la possibilité d'annuler les ordres en vol, la réconciliation et une reprise explicite. Pourquoi ne jamais se connecter à une bourse réelle ? Parce que le projet est didactique : un bug d'implémentation ne doit jamais pouvoir engager de l'argent réel.</p>
-<blockquote>
-<p><strong>À retenir</strong> : le projet final prouve la chaîne complète — flux binaire validé, carnet cohérent, décision traçable, risque borné, exécution simulée, files SPSC, mesure, CI et runbook. Chaque exigence s'appuie sur un test ou un artefact observable. Restez dans le périmètre, documentez les limites, et préférez un système modeste qui se démontre à une architecture impressionnante qui ne se vérifie pas.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : le projet final prouve la chaîne complète, flux binaire validé, carnet cohérent, décision traçable, risque borné, exécution simulée, files SPSC, mesure, CI et runbook. Chaque exigence s'appuie sur un test ou un artefact observable. Restez dans le périmètre, documentez les limites, et préférez un système modeste qui se démontre à une architecture impressionnante qui ne se vérifie pas.</p>
 </blockquote>
 <h2 id="parcours-de-revision">Parcours de révision</h2>
 <p>Ce parcours tient en 2 à 4 heures et suppose une première lecture du condensé. Il alterne relecture active, questions et exercices courts. Écrivez vos réponses avant de relire le chapitre : la récupération en mémoire est ce qui fixe les connaissances.</p>
-<h3 id="seance-1-socle-et-outillage-60-a-75-minutes">Séance 1 — socle et outillage (60 à 75 minutes)</h3>
+<h3 id="seance-1-socle-et-outillage-60-a-75-minutes">Séance 1 : socle et outillage (60 à 75 minutes)</h3>
 <p>Relisez les chapitres 1 à 4 en vous posant les questions suivantes. Pour le C : quelles sont les quatre étapes de la compilation, et quel outil observe chacune ? Quelle est la différence entre un débordement non signé et un débordement signé ? Comment l'ordre des champs change-t-il <code>sizeof</code> ? Quels sont les trois bugs mémoire classiques et comment les sanitizers les détectent-ils ? Pour le C++ : qu'est-ce que le RAII, la règle de zéro, une référence pendante, le déplacement et l'élision de copie ? Pour la lecture de code : déroulez les sept étapes sur un petit extrait de parseur ou de calcul de notionnel. Pour le build : pourquoi ASan et TSan ne se combinent-ils pas, que fait <code>-DNDEBUG</code> à un <code>assert</code>, et pourquoi <code>-march=native</code> interdit-il la portabilité ?</p>
 <p>Exercice court : écrire un <code>struct</code> de 5 champs dont la taille passe de 24 à 16 octets par simple réordonnancement, avec <code>static_assert</code> sur <code>sizeof</code> et <code>offsetof</code>. Puis écrire un <code>CMakeLists.txt</code> minimal avec deux cibles et une option de sanitizer liée correctement en compilation et en liaison. Vérifiez de mémoire les commandes <code>cmake -S . -B build</code>, <code>cmake --build</code>, <code>ctest</code>.</p>
-<h3 id="seance-2-layout-microarchitecture-et-memoire-60-a-75-minutes">Séance 2 — layout, microarchitecture et mémoire (60 à 75 minutes)</h3>
+<h3 id="seance-2-layout-microarchitecture-et-memoire-60-a-75-minutes">Séance 2 : layout, microarchitecture et mémoire (60 à 75 minutes)</h3>
 <p>Relisez les chapitres 5 à 7. Questions : pourquoi <code>std::span</code> ne prolonge-t-il pas la durée de vie d'un buffer ? Quand choisir AoS plutôt que SoA ? Quels sont les coûts approximatifs de L1, L2, L3 et DRAM ? Qu'est-ce que le false sharing et comment le confirmer avec <code>perf c2c</code> ? Pourquoi le pré-touch doit-il être fait par le thread et sur le nœud qui utiliseront la mémoire ? Qu'explique un taux élevé de <code>branch-misses</code> ? Quelle différence entre <code>-O3</code>, LTO et PGO ?</p>
 <p>Exercices courts : calculer le nombre de pages de 4 Ko et de lignes de cache de 64 octets dans un buffer de 2 Mo, puis le nombre de défauts de page évités par le pré-touch. Comparer mentalement une boucle qui lit 8 octets par élément en AoS et en SoA sur 1 000 000 d'éléments : quels octets sont chargés ? Réécrire une condition imprévisible en version sans branche et expliquer dans quels cas elle est plus lente. Imaginer un compteur par cœur non aligné et décrire le symptôme observé quand on passe de 1 à 4 threads.</p>
-<h3 id="seance-3-concurrence-reseau-et-decodage-60-a-75-minutes">Séance 3 — concurrence, réseau et décodage (60 à 75 minutes)</h3>
+<h3 id="seance-3-concurrence-reseau-et-decodage-60-a-75-minutes">Séance 3 : concurrence, réseau et décodage (60 à 75 minutes)</h3>
 <p>Relisez les chapitres 8 à 10. Questions : définir data race, atomicité, relation synchronizes-with et les cinq ordres mémoire. Pourquoi les indices d'une file SPSC sont-ils monotones ? Quelles opérations entourent l'écriture du slot et sa lecture ? Pourquoi un spinlock peut-il être pire qu'un mutex ? Quels sont les niveaux de la pile réseau et leurs coûts respectifs ? Pourquoi <code>recvfrom</code> peut-il tronquer un datagramme sans erreur ? Quelles vérifications fait un parseur avant de lire chaque champ ? Comment traiter un doublon, un gap, un message hors ordre et un saut de session ? Que doit faire un kill switch aux ordres en vol ?</p>
 <p>Exercices courts : écrire de mémoire le protocole <code>push</code>/<code>pop</code> d'un SPSC avec <code>release</code>/<code>acquire</code>, puis le comparer au cours. À partir d'un en-tête de 12 octets et d'une charge de 28, calculer les offsets de <code>seq</code>, <code>symbol</code>, <code>bid</code>, <code>bid_qty</code>, <code>ask</code>, <code>ask_qty</code>. Calculer le notionnel d'un ordre de 300 unités à 12 345 centimes et dire s'il passe un plafond de 3 000 000 centimes. Décrire les états d'une machine à états et les transitions interdites.</p>
-<h3 id="seance-4-mesure-architecture-et-projet-45-a-60-minutes">Séance 4 — mesure, architecture et projet (45 à 60 minutes)</h3>
+<h3 id="seance-4-mesure-architecture-et-projet-45-a-60-minutes">Séance 4 : mesure, architecture et projet (45 à 60 minutes)</h3>
 <p>Relisez les chapitres 11 à 13. Questions : pourquoi la moyenne est-elle insuffisante et combien d'échantillons pour un p99.9 stable ? Qu'est-ce que le coordinated omission et comment le détecter ? Quels compteurs <code>perf</code> regarder pour un problème de cache, de TLB, de branche ou de planification ? Quelles sont les règles d'un microbenchmark reproductible ? Qu'est-ce qu'un test de performance en CI sain ? Pourquoi une file non bornée est-elle dangereuse ? Quels signaux d'observabilité sont minimaux ? Que contient un runbook ? Quelles preuves exigées pour le projet final ?</p>
 <p>Exercice synthèse : concevoir sur papier la topologie d'un mini moteur (générateur, gateway, market data, stratégie, risque, exécution, journal), nommer le propriétaire de chaque état, la capacité et la politique de chaque file, le budget de latence par étage et les trois tests de défaillance prioritaires. Si le temps le permet, coder le parseur et un test de fuzz court plutôt que de relire une troisième fois.</p>
 <h3 id="astuces-de-revision">Astuces de révision</h3>
@@ -1356,7 +1072,7 @@ perf c2c report --stdio
 <li><strong>L'exploitabilité fait partie du système</strong> : états explicites et modes dégradés avec cause et retour, logs et métriques hors hot path, configuration validée et hashée, runbook et tests de défaillance. Un moteur qui ne s'arrête ni ne se réconcilie proprement n'est pas plus sûr parce qu'il est rapide.</li>
 </ol>
   </main>
-  <p class="print-hint"><strong>C/C++ pour le HFT en pratique &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
+  <p class="print-hint"><strong>C/C++ pour le HFT &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

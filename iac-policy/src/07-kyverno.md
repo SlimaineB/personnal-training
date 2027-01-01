@@ -1,4 +1,4 @@
-# Module 7 — Kyverno : politiques Kubernetes natives
+# Module 7 : Kyverno : politiques Kubernetes natives
 
 > **Objectifs**
 >
@@ -283,13 +283,13 @@ summary:
 > **En production / hedge fund**
 > Activez les exceptions uniquement dans un namespace sécurité dédié, avec RBAC strict, contrôles compensatoires et revue datée. Testez chaque politique CEL avec le CLI Kyverno et un cluster de test avant de la passer en `Deny` ; commencez en `Audit` pour observer les impacts. Surveillez les webhooks (latence, erreurs, disponibilité), les rapports et les événements d'exception. Documentez la matrice politique / type / action / propriétaire : une politique sans propriétaire ni test devient une boîte noire que personne n'ose modifier.
 
-## 7.3 TP 6 — Kyverno : valider, muter, générer, exempter et observer
+## 7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer
 
 **Objectif** : dans un cluster kind, déployer Kyverno 1.20+, appliquer une politique de validation, une mutation, une génération et une exception avec contrôle compensatoire, vérifier les refus et les `PolicyReport`, puis comparer avec Gatekeeper.
 
 **Prérequis** : `kind`, `kubectl`, `helm`, accès Internet pour les images ; le CLI `kyverno` optionnel. Le TP utilise les types CEL ; n'utilisez pas d'anciens manifestes `ClusterPolicy`.
 
-### Étape 1 — Cluster, namespaces et installation
+### Étape 1 : Cluster, namespaces et installation
 
 ```bash
 kind create cluster --name tp6
@@ -309,7 +309,7 @@ kubectl get crd | grep policies.kyverno.io
 
 **Lecture pas à pas** : `helm search` affiche les versions disponibles ; adaptez `--version` à la version que vous avez vérifiée (le chart 3.10.0 correspond à Kyverno 1.20.0 au moment de la rédaction). Les valeurs `features.policyExceptions.*` activent les exceptions et limitent leur création au namespace `policy-exceptions`. Vérifiez que les CRD `validatingpolicies`, `mutatingpolicies`, `generatingpolicies`, `imagevalidatingpolicies` et `policyexceptions` du groupe `policies.kyverno.io` sont présentes ; si `kubectl get validatingpolicies` échoue, l'installation ou la version n'est pas la bonne.
 
-### Étape 2 — Appliquer validation, mutation, génération
+### Étape 2 : Appliquer validation, mutation, génération
 
 Créez `policies/` avec les trois politiques des sections 7.1.2, 7.1.3 et 7.1.4 :
 
@@ -322,7 +322,7 @@ kubectl get validatingpolicies,mutatingpolicies,generatingpolicies
 
 **Résultat attendu** : les politiques sont acceptées. Si l'API server signale un schéma inconnu, lisez `kubectl explain validatingpolicy.spec` pour votre version ; les noms de champs exacts peuvent évoluer entre versions mineures, et les exemples utilisent `policies.kyverno.io/v1`.
 
-### Étape 3 — Tester validation, mutation, génération et exception
+### Étape 3 : Tester validation, mutation, génération et exception
 
 ```bash
 # 1) Deployment sans label team : doit être refusé par require-team-label
@@ -436,7 +436,7 @@ EOF
 
 **Résultat attendu** : les deux premiers Deployments sont refusés avec un message Kyverno ; le troisième est créé et porte `managed=kyverno` en plus de `team` ; le namespace `team-alpha` contient le ConfigMap généré ; `legacy-batch` est admis grâce à l'exception et à l'annotation de ticket. Refaites le test avec un Deployment nommé `other-legacy` sans ticket ou avec `legacy-batch` sans annotation : le refus doit revenir, et le message doit mentionner le contrôle compensatoire.
 
-### Étape 4 — PolicyReport et observabilité
+### Étape 4 : PolicyReport et observabilité
 
 ```bash
 sleep 10
@@ -448,7 +448,7 @@ kubectl get validatingwebhookconfigurations | grep kyverno
 
 **Lecture pas à pas** : `PolicyReport` agrège les résultats des politiques pour chaque ressource ; cherchez les `fail` pour `bad-team`/`bad-image` (qui n'ont pas été admis, mais leur tentative peut apparaître selon la configuration) et les `skip` pour l'exception. Les objets refusés à l'admission ne sont pas persistés : selon les versions et les politiques, le rapport peut porter sur des ressources existantes ou sur des tentatives ; ne déduisez pas d'un rapport vide qu'aucune tentative n'a eu lieu. Inspectez les webhooks Kyverno pour relever la `failurePolicy` effective et vérifiez que le webhook de validation pointe vers le service Kyverno.
 
-### Étape 5 — Option image, CLI et comparaison
+### Étape 5 : Option image, CLI et comparaison
 
 Si vous disposez d'une image signée et de sa clé publique, ajoutez une `ImageValidatingPolicy` de 7.1.5 et testez un Pod avec l'image signée puis une image non signée ; sinon, lisez la politique, vérifiez `kubectl explain imagevalidatingpolicy.spec` et documentez le prérequis (clé, registre, racines de confiance). Avec le CLI Kyverno, testez hors cluster :
 
@@ -459,7 +459,7 @@ kyverno test tests/ 2>/dev/null || true
 
 **Lecture pas à pas** : `kyverno apply` évalue des manifestes contre des politiques sans cluster ; `kyverno test` exécute des cas de test déclaratifs (voir la documentation CLI pour le schéma `cli.kyverno.io/v1alpha1` de votre version). Utilisez le CLI dans la CI avant le déploiement, et le cluster pour tester l'admission réelle, les exceptions et les rapports.
 
-### Étape 6 — Comparaison Gatekeeper et nettoyage
+### Étape 6 : Comparaison Gatekeeper et nettoyage
 
 Rédigez un tableau comparatif à partir de vos observations : langage (Rego/OPA vs CEL), validation, mutation, génération, vérification d'images, exceptions, rapports, facilité de migration, dépendance à l'écosystème. Discutez le cas d'un fonds qui utilise déjà OPA/Conftest pour Terraform : Gatekeeper réutilise Rego et OPA, Kyverno excelle pour la mutation et la génération Kubernetes. Les deux peuvent coexister, mais imposez un ordre clair, des tests et une matrice de responsabilités pour éviter les conflits et les doubles refus.
 

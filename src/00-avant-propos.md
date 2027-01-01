@@ -1,6 +1,6 @@
 <!-- TOC -->
 
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Cette formation s'adresse à des **ingénieures et ingénieurs DevOps, SRE, platform et sécurité de niveau senior** qui connaissent déjà Git, la CI/CD, les conteneurs, Linux et le cloud, et qui veulent passer de « on lance des scanners dans la pipeline » à une **chaîne de valeur logicielle démontrablement sécurisée** : identités éphémères, builds isolés, artefacts signés et vérifiés, politiques exécutées à l'admission, détection à l'exécution, preuves pour l'audit et capacité de réponse à incident.
 
@@ -57,12 +57,12 @@ Les durées indiquées par module incluent le TP associé. Comptez 7 à 8 heures
 
 | Jour | Matin | Après-midi |
 |---|---|---|
-| **J1 — Socle, identités et code** | Module 1 : stratégie, risque, menace 2026, threat modeling, TP 1 (3 h 30) | Module 2 : identités, secrets, NHI, OIDC, TP 2 (3 h 30) |
-| **J2 — Code et pipeline** | Module 3 : code sécurisé, SAST/SCA, dépendances, TP 3 (4 h) | Module 4 : CI/CD, build security, release durcie, TP 4 (4 h) |
-| **J3 — Artefacts et plateformes** | Module 5 : SBOM, VEX, SLSA, Sigstore, TP 5 (4 h) | Module 6 : conteneurs, Kubernetes, politiques d'admission, TP 6 (4 h) |
-| **J4 — Cloud et réponse** | Module 7 : cloud, IaC, politiques, post-quantique, TP 7 (4 h) | Module 8 : runtime, détection, réponse à incident, TP 8 (4 h) |
-| **J5 — IA, gouvernance et conformité** | Module 9 : IA, LLM, agents, MCP, TP 9 (4 h) | Module 10 : gouvernance, CRA/NIS2/DORA, résilience, TP 10 (4 h) |
-| **J6 — Pilotage et examen** | Module 11 : métriques, maturité, feuille de route (3 h) | Révision et examen final (1 h 30) |
+| **J1 : Socle, identités et code** | Module 1 : stratégie, risque, menace 2026, threat modeling, TP 1 (3 h 30) | Module 2 : identités, secrets, NHI, OIDC, TP 2 (3 h 30) |
+| **J2 : Code et pipeline** | Module 3 : code sécurisé, SAST/SCA, dépendances, TP 3 (4 h) | Module 4 : CI/CD, build security, release durcie, TP 4 (4 h) |
+| **J3 : Artefacts et plateformes** | Module 5 : SBOM, VEX, SLSA, Sigstore, TP 5 (4 h) | Module 6 : conteneurs, Kubernetes, politiques d'admission, TP 6 (4 h) |
+| **J4 : Cloud et réponse** | Module 7 : cloud, IaC, politiques, post-quantique, TP 7 (4 h) | Module 8 : runtime, détection, réponse à incident, TP 8 (4 h) |
+| **J5 : IA, gouvernance et conformité** | Module 9 : IA, LLM, agents, MCP, TP 9 (4 h) | Module 10 : gouvernance, CRA/NIS2/DORA, résilience, TP 10 (4 h) |
+| **J6 : Pilotage et examen** | Module 11 : métriques, maturité, feuille de route (3 h) | Révision et examen final (1 h 30) |
 
 En format auto-rythmé, comptez 55 à 70 heures pour lire, faire les TP et préparer l'examen. Les corrigés et éléments de réponse commencent en annexe G.
 
@@ -77,7 +77,7 @@ En format auto-rythmé, comptez 55 à 70 heures pour lire, faire les TP et prép
 7. **Défense en profondeur et cloisonnement.** Séparer les fiducies (PR non fiables / release / production), les comptes cloud, les runners et les réseaux.
 8. **Détecter et répondre comme on déploie.** Journalisation, détection comportementale, playbooks et exercices font partie du produit.
 9. **La preuve avant l'opinion.** SBOM, attestations, journaux d'audit, politiques versionnées et exceptions tracées.
-10. **La sécurité est un produit interne.** Équipe plateforme, *security champions*, documentation, feedback, mesure de l'adoption — pas une police.
+10. **La sécurité est un produit interne.** Équipe plateforme, *security champions*, documentation, feedback, mesure de l'adoption, pas une police.
 
 ## Préparer son environnement de TP
 
@@ -94,7 +94,7 @@ En format auto-rythmé, comptez 55 à 70 heures pour lire, faire les TP et prép
 > **À retenir**
 > Le niveau attendu à l'issue de la formation n'est pas de connaître les options de chaque outil, mais de savoir **justifier une architecture**, **choisir les contrôles proportionnés au risque** et **prouver que ces contrôles fonctionnent** en cas d'audit ou d'incident.
 
-# Module 1 — Stratégie, risque et fondations DevSecOps
+# Module 1 : Stratégie, risque et fondations DevSecOps
 
 > **Objectifs**
 >
@@ -145,44 +145,44 @@ Un contrôle n'existe vraiment que s'il est **prouvé** : politique versionnée,
 
 Avant de parler d'outils, prenons le temps de comprendre **comment** les attaquants ont réellement gagné ces dernières années. Tout le programme de la formation découle de ces modes opératoires.
 
-### SolarWinds (2020) — quand le build lui-même est compromis
+### SolarWinds (2020) : quand le build lui-même est compromis
 
 Des opérateurs liés à un service de renseignement russe ont compromis la chaîne de construction de la plateforme Orion de SolarWinds. L'attaque n'a pas commencé par une faille dans le code d'Orion : l'attaquant a d'abord pénétré le réseau de SolarWinds, puis il a utilisé les droits et les outils du **build** pour injecter une porte dérobée (SUNBURST) dans une mise à jour légitime. Environ 18 000 clients ont téléchargé et installé la mise à jour ; une poignée d'entre eux, dont des agences gouvernementales américaines, a ensuite été ciblée. La leçon tient en une phrase : **si l'attaquant contrôle le build, toutes les revues de code, tous les tests et toutes les signatures apposées après coup perdent leur valeur**. Le code source était propre ; le binaire ne l'était pas.
 
-### xz-utils (2024) — la confiance sociale comme surface d'attaque
+### xz-utils (2024) : la confiance sociale comme surface d'attaque
 
 Pendant plus de deux ans, un attaquant a cultivé une réputation de contributeur utile sur le projet open source `xz`, jusqu'à devenir le mainteneur de fait de certaines parties. Il a ensuite poussé une modification dans les scripts de construction (liblzma 5.6.0 et 5.6.1) qui, lors de la fabrication de paquets, reprogrammait `sshd` sur les distributions Linux utilisant systemd. La porte dérobée a été découverte par hasard, peu avant la sortie de Debian unstable et Fedora rawhide, grâce au comportement anormal d'indicateurs de performance. Leçons : **les mainteneurs sont des identités critiques**, les attaques de type *social engineering* de longue durée sont réalistes, et une modification anodine du code de build peut être la charge utile.
 
-### tj-actions/changed-files (mars 2025) — l'action qui exécute du code hostile
+### tj-actions/changed-files (mars 2025) : l'action qui exécute du code hostile
 
 Un jeton compromis (via un `pull_request_target` mal configuré dans un dépôt lié) a permis à l'attaquant de réécrire des tags d'une GitHub Action très populaire, `tj-actions/changed-files`, pour qu'ils pointent vers un commit malveillant. Pendant des heures, les workflows qui référençaient `@v12` ont exécuté du code qui affichait dans les logs des secrets d'environnement. Leçons : **un tag est mutable**, une action tierce est une dépendance exécutée avec vos secrets, et les workflows de PR privilégiés sont une voie d'entrée.
 
-### TeamPCP, Mini Shai-Hulud, AsyncAPI (2026) — l'ère de la propagation automatisée
+### TeamPCP, Mini Shai-Hulud, AsyncAPI (2026) : l'ère de la propagation automatisée
 
-En mars 2026, la campagne **TeamPCP** a compromis un compte de service lié à l'éditeur de l'outil de scan Trivy (Aqua). Des dizaines de tags d'actions GitHub ont été réécrits, des images Docker Hub malveillantes poussées, puis les identifiants récoltés ont été réutilisés contre Checkmarx KICS, LiteLLM et le SDK Telnyx en quelques jours (CVE-2026-33634, CVSS 9.4). En mai 2026, **Mini Shai-Hulud** a touché TanStack (84 versions malveillantes sur 42 paquets), UiPath, Mistral et d'autres : les paquets volaient les jetons via le conteneur de CI (lecture de la mémoire du runner dans `/proc/<pid>/mem` pour y trouver des jetons OIDC), exploitaient l'empoisonnement de cache et se propageaient via les identités `npm` compromises, y compris avec des publications légitimes par *trusted publishing*. En juillet 2026, le paquet AsyncAPI a été publié avec une **provenance valide** — le workflow lui-même avait été détourné et chargeait sa charge utile à l'import depuis IPFS. En octobre 2026, LiteLLM a de nouveau été frappé (version 1.107.0) via un compte mainteneur détourné.
+En mars 2026, la campagne **TeamPCP** a compromis un compte de service lié à l'éditeur de l'outil de scan Trivy (Aqua). Des dizaines de tags d'actions GitHub ont été réécrits, des images Docker Hub malveillantes poussées, puis les identifiants récoltés ont été réutilisés contre Checkmarx KICS, LiteLLM et le SDK Telnyx en quelques jours (CVE-2026-33634, CVSS 9.4). En mai 2026, **Mini Shai-Hulud** a touché TanStack (84 versions malveillantes sur 42 paquets), UiPath, Mistral et d'autres : les paquets volaient les jetons via le conteneur de CI (lecture de la mémoire du runner dans `/proc/<pid>/mem` pour y trouver des jetons OIDC), exploitaient l'empoisonnement de cache et se propageaient via les identités `npm` compromises, y compris avec des publications légitimes par *trusted publishing*. En juillet 2026, le paquet AsyncAPI a été publié avec une **provenance valide**, le workflow lui-même avait été détourné et chargeait sa charge utile à l'import depuis IPFS. En octobre 2026, LiteLLM a de nouveau été frappé (version 1.107.0) via un compte mainteneur détourné.
 
 La leçon centrale de ces incidents : **une provenance valide prouve que l'artefact a été construit par le pipeline, pas que le pipeline exécutait du code sain**. La confiance doit être gagnée à chaque étape : source, build, registre, déploiement, exécution.
 
-> **Risque 2026 — ce que TeamPCP a changé**
+> **Risque 2026 : ce que TeamPCP a changé**
 > Les outils de sécurité eux-mêmes (scanners, actions, images d'analyse, SDK) sont devenus des vecteurs d'entrée. Un outil de sécurité « connu » n'a pas le droit à moins de rigueur qu'une dépendance métier : version épinglée, provenance vérifiée, identité bornée, exécution isolée. Et un runner qui exécute du code tiers ne doit jamais accéder, même temporairement, à des identifiants qui permettent de publier ou de déployer.
 
 ## 1.2 Pourquoi DevSecOps échoue souvent
 
 La plupart des programmes DevSecOps échouent pour trois raisons qui n'ont rien à voir avec la technique.
 
-### Raison 1 — La sécurité arrive comme une porte, pas comme un service
+### Raison 1 : La sécurité arrive comme une porte, pas comme un service
 
 Les scanners bloquent la pipeline sans contexte. Les équipes apprennent à contourner : exceptions permanentes, désactivation, `continue-on-error: true`, jobs « non bloquants » que personne ne lit, ou pire, saut de la CI pour livrer plus vite. Le problème n'est pas que les équipes ne veulent pas de sécurité : c'est que le contrôle arrive **trop tard, sans priorisation et sans voie de sortie**. Un scanner qui remonte 400 résultats bloquants la veille d'une démo ne produit pas de la sécurité ; il produit du mépris pour la sécurité.
 
 Comparez les deux approches. Dans un programme « gates », la sécurité dit *non* au moment où l'équipe a le plus d'investissement dans sa livraison. Dans un programme « guardrails », la sécurité rend le chemin par défaut **sûr**, fournit un moyen simple de corriger, et n'utilise le blocage que pour un petit ensemble de risques maîtrisés (secret détecté, vulnérabilité critique exploitable, image non signée en production).
 
-### Raison 2 — On mesure l'activité, pas le risque
+### Raison 2 : On mesure l'activité, pas le risque
 
 Le nombre de vulnérabilités trouvées, de scans exécutés ou de formations suivies ne dit rien sur la réduction du risque. Un scanner peut produire 10 000 alertes que personne ne traite : le chiffre est impressionnant et le risque inchangé. Les métriques utiles mesurent le **temps jusqu'à la remédiation des risques exploitables**, la **couverture de la provenance et de la vérification**, le **temps de détection et de confinement**, et la **réduction de la surface d'identités sur-privilégiées**. Nous détaillons ces métriques au Module 11.
 
-### Raison 3 — On sécurise le code, pas la chaîne qui le transforme en production
+### Raison 3 : On sécurise le code, pas la chaîne qui le transforme en production
 
-Une application sans faille construite par un pipeline compromis reste compromise. Les attaques de 2024-2026 (xz, tj-actions, Shai-Hulud, TeamPCP, TanStack, AsyncAPI) ont toutes exploité le build, les mainteneurs, les actions, les caches ou les registres — pas une ligne de logique métier.
+Une application sans faille construite par un pipeline compromis reste compromise. Les attaques de 2024-2026 (xz, tj-actions, Shai-Hulud, TeamPCP, TanStack, AsyncAPI) ont toutes exploité le build, les mainteneurs, les actions, les caches ou les registres, pas une ligne de logique métier.
 
 Le DevSecOps mature ne supprime pas les contrôles : il les **déplace au bon endroit**. La bonne question n'est pas « où mettre le scanner ? » mais : **quelle propriété de sécurité doit être garantie, à quel endroit, avec quelle preuve, pour quel coût de faux positif ?**
 
@@ -253,7 +253,7 @@ La quasi-totalité des incidents majeurs suit le même schéma : **un code non f
 
 Chaque fois, la contre-mesure est la même : **réduire les privilèges au niveau du job, isoler l'exécution, vérifier ce qui entre et ce qui sort, et détecter ce qui se passe**. Les modules suivants déclinent ce principe dans chaque zone.
 
-## 1.4 Atelier de threat modeling : STRIDE en pratique
+## 1.4 Atelier de threat modeling : STRIDE
 
 ### Pourquoi un modèle de menace ?
 
@@ -359,9 +359,9 @@ Le score **CVSS** mesure la gravité intrinsèque d'une vulnérabilité, pas le 
 - **CVSS 4.0** : vecteur de base (exploitabilité, impact), vecteur de menace (état d'exploitation, niveau de maturité de l'exploit), vecteur environnemental (exigences de sécurité, facteurs atténuants). Utile pour la communication et la comparaison, insuffisant pour décider seul.
 - **EPSS** : probabilité d'exploitation dans les 30 jours (score 0-1, avec percentile). Utile pour hiérarchiser, à croiser avec l'exposition réelle.
 - **CISA KEV** (ou équivalents locaux) : exploitation active connue. Une vulnérabilité KEV est traitée comme une urgence, surtout si elle est joignable.
-- **SSVC** (Stakeholder-Specific Vulnerability Categorization, CISA) : arbre de décision en quatre points — exploitation, automatisable, impact technique, impact sur la mission — qui produit *Act / Attend / Track / Track\**.
+- **SSVC** (Stakeholder-Specific Vulnerability Categorization, CISA) : arbre de décision en quatre points (exploitation, automatisable, impact technique, impact sur la mission) qui produit *Act / Attend / Track / Track\**.
 - **Atteignabilité et exposition** : la fonction vulnérable est-elle appelée ? le service est-il exposé ? l'exécution de code à distance est-elle réellement possible ? Les analyseurs d'atteignabilité et le contexte de déploiement répondent à ces questions.
-- **VEX** : statut *not affected*, *affected*, *fixed*, *under investigation* — pour éviter de courir après des CVE non exploitables et documenter la décision.
+- **VEX** : statut *not affected*, *affected*, *fixed*, *under investigation*, pour éviter de courir après des CVE non exploitables et documenter la décision.
 
 ### Mettre en œuvre SSVC en dix minutes
 
@@ -378,10 +378,10 @@ La combinaison donne une décision : **Act** (traiter immédiatement), **Attend*
 
 | CVE | Contexte | CVSS | EPSS | KEV | Atteignable ? | Décision | Délai |
 |---|---|---|---|---|---|---|---|
-| CVE-A | Bibliothèque de parsing d'images sur l'API publique | 9.8 | 0,72 | Oui | Oui | Act — urgence | 24-72 h |
-| CVE-B | Bibliothèque de test unitaire, non déployée | 9.8 | 0,10 | Non | Non | Track — mettre à jour au prochain cycle | 30 jours |
-| CVE-C | Composant de rendu PDF, exploit PoC public, fonction non appelée | 8.1 | 0,35 | Non | Non (VEX documenté) | Track\* — surveillance, réévaluation si exposition change | 90 jours / revue |
-| CVE-D | Composant interne, KEV, mais service non exposé et accès authentifié | 7.5 | 0,60 | Oui | Difficilement | Act — mitigation compensatoire + correctif | 72 h |
+| CVE-A | Bibliothèque de parsing d'images sur l'API publique | 9.8 | 0,72 | Oui | Oui | Act, urgence | 24-72 h |
+| CVE-B | Bibliothèque de test unitaire, non déployée | 9.8 | 0,10 | Non | Non | Track, mettre à jour au prochain cycle | 30 jours |
+| CVE-C | Composant de rendu PDF, exploit PoC public, fonction non appelée | 8.1 | 0,35 | Non | Non (VEX documenté) | Track\*, surveillance, réévaluation si exposition change | 90 jours / revue |
+| CVE-D | Composant interne, KEV, mais service non exposé et accès authentifié | 7.5 | 0,60 | Oui | Difficilement | Act, mitigation compensatoire + correctif | 72 h |
 | CVE-E | Bibliothèque utilitaire, CVSS 5.3, non exploitable (fallback) | 5.3 | 0,02 | Non | Non | Prochaine fenêtre de maintenance | 180 jours |
 
 ### Politique de SLA et exceptions
@@ -427,16 +427,16 @@ Le DevSecOps à l'échelle est un problème de **produit interne**. Le modèle q
 - **60 jours** : golden path disponible avec CI sécurisée, SBOM et provenance ; premier tableau de bord par équipe ; premier exercice de réponse à incident sur table ; registre d'exceptions en place.
 - **90 jours** : généralisation aux dépôts critiques ; vérification à l'admission en production ; revue de menace de la plateforme ; rapport à la direction avec trois indicateurs et une décision demandée.
 
-> **Piège — la sécurité sans budget de temps**
+> **Piège : la sécurité sans budget de temps**
 > Un programme qui exige des équipes un nouvel outil chaque mois sans réduire leur charge produit du contournement. Chaque nouveau contrôle doit être livré avec : un golden path, une explication de ce qu'il détecte, une procédure de faux positifs, et si possible une automatisation qui **réduit** le travail manuel.
 
-## 1.8 TP 1 — Modèle de menace d'une plateforme CI/CD
+## 1.8 TP 1 : Modèle de menace d'une plateforme CI/CD
 
 **Objectif** : produire un modèle de menace exploitable en 60 à 90 minutes.
 
 **Contexte** : une application SaaS (API + front + base PostgreSQL) hébergée sur un cloud majeur, 40 développeurs, GitHub Enterprise, GitHub Actions, images poussées vers GHCR, déploiement Kubernetes via Argo CD. Trois environnements (dev, staging, prod). Les releases sont déclenchées par des tags `v*`. Une équipe sécurité de 3 personnes. Un scanner SAST et un scanner d'images sont déjà dans la CI. Aucune signature d'image, aucun SBOM, secrets cloud stockés en secrets GitHub, workflows de PR avec `pull_request_target` pour les commentaires de preview.
 
-### Étape 1 — Dessiner le flux et les frontières (15 min)
+### Étape 1 : Dessiner le flux et les frontières (15 min)
 
 Sur un tableau blanc ou un fichier texte, placez : développeur → dépôt → PR → workflow → runner → registre → Argo CD → cluster → cloud. Pour chaque flèche, notez :
 
@@ -447,11 +447,11 @@ Sur un tableau blanc ou un fichier texte, placez : développeur → dépôt → 
 
 Livrable attendu : un diagramme comme celui de la section 1.4, avec au moins quatre frontières identifiées : *fork → runner privilégié*, *action tierce → runner*, *registre → cluster*, *cluster → cloud*.
 
-### Étape 2 — Identifier actifs et acteurs (10 min)
+### Étape 2 : Identifier actifs et acteurs (10 min)
 
 Listez les actifs dans un tableau : code source, jetons de publication, secrets cloud, images, SBOM, credentials de base de données, comptes Argo CD. Ajoutez les acteurs du contexte : développeurs, plateforme, sécurité, fournisseur cloud, mainteneur d'action, mainteneur npm, agent IA de revue de code.
 
-### Étape 3 — Appliquer STRIDE et prioriser (30 min)
+### Étape 3 : Appliquer STRIDE et prioriser (30 min)
 
 Pour chaque frontière, posez les six questions STRIDE. Limitez-vous à **10 risques maximum** en fusionnant les doublons. Pour chaque risque, remplissez :
 
@@ -468,7 +468,7 @@ Pour chaque frontière, posez les six questions STRIDE. Limitez-vous à **10 ris
 | Effort | S / M / L |
 | Décision | Agir (30 j) / Planifier (90 j) / Surveiller |
 
-### Étape 4 — Choisir les trois actions à 30 jours (10 min)
+### Étape 4 : Choisir les trois actions à 30 jours (10 min)
 
 Votre rendu est recevable si :
 
@@ -478,7 +478,7 @@ Votre rendu est recevable si :
 - une action cible concerne la **provenance et la signature des images** avec vérification à l'admission ;
 - chaque action a un propriétaire, un effort, une preuve et une date.
 
-### Étape 5 — Débriefing (10 min)
+### Étape 5 : Débriefing (10 min)
 
 Répondez à l'oral :
 

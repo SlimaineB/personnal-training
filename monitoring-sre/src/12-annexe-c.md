@@ -1,4 +1,4 @@
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Les sources ci-dessous sont les documentations officielles et ouvrages de référence à privilégier. Les fonctionnalités, les prix et les versions évoluent : vérifiez toujours la documentation de la version déployée.
 

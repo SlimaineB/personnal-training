@@ -1,4 +1,4 @@
-# Annexe D — Aide-mémoire messages et commandes
+# Annexe D : Aide-mémoire messages et commandes
 
 ## D.1 Champs FIX fréquents
 

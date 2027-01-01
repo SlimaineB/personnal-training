@@ -1,4 +1,4 @@
-# Module 1 — Fichiers, permissions, processus et systemd
+# Module 1 : Fichiers, permissions, processus et systemd
 
 > **Objectifs**
 >
@@ -92,7 +92,7 @@ rm /tmp/a && stat -c 'inode=%i liens=%h nom=%n' /tmp/b
 
 ## 1.2 Permissions POSIX, ACL, umask et bits spéciaux
 
-Les neuf bits `rwx` s'appliquent à l'utilisateur propriétaire (`u`), au groupe propriétaire (`g`) et aux autres (`o`). Un répertoire a besoin de `x` pour être traversé, de `r` pour lister les noms et de `w` pour créer/supprimer des entrées — supprimer un fichier dépend des droits sur le répertoire, pas du fichier lui-même.
+Les neuf bits `rwx` s'appliquent à l'utilisateur propriétaire (`u`), au groupe propriétaire (`g`) et aux autres (`o`). Un répertoire a besoin de `x` pour être traversé, de `r` pour lister les noms et de `w` pour créer/supprimer des entrées, supprimer un fichier dépend des droits sur le répertoire, pas du fichier lui-même.
 
 ```bash
 umask 027
@@ -213,7 +213,7 @@ Pour un override local, utilisez `systemctl edit <unité>` qui crée `/etc/syste
 
 Journald indexe les entrées par champs (`_PID`, `_COMM`, `_SYSTEMD_UNIT`, `_BOOT_ID`, `PRIORITY`, `SYSLOG_IDENTIFIER`) : `_PID=1234` retrouve un processus même après redémarrage de l'unité, `-b` filtre le boot courant. Sans `Storage=persistent`, le journal volatil dans `/run/log/journal` disparaît au reboot. Les directives de durcissement ont des effets précis : `PrivateTmp=yes` monte un `/tmp` privé par namespace, `ProtectSystem=strict` remonte le système en lecture seule, `NoNewPrivileges=yes` pose `PR_SET_NO_NEW_PRIVS`, `MemoryDenyWriteExecute=yes` interdit via seccomp les pages écrites et exécutées.
 
-## 1.5 TP 1 — Service durci, permissions et diagnostic d'un processus
+## 1.5 TP 1 : Service durci, permissions et diagnostic d'un processus
 
 **Objectif** : créer un service non privilégié, lui donner juste les droits nécessaires, le lancer avec `systemd`, puis diagnostiquer un échec volontaire.
 
@@ -251,11 +251,11 @@ while not stop:
 
 Installez-le avec `sudo install -o root -g root -m 0755 script.py /usr/local/lib/mon-app/app.py`, puis créez `/etc/systemd/system/mon-app.service` avec la configuration de la section 1.4 adaptée à `ExecStart=/usr/bin/python3 /usr/local/lib/mon-app/app.py`. Vérifiez avec `systemd-analyze verify`, démarrez, consultez `status` et `journalctl`. Prouvez que le processus tourne en `app`, que `/var/lib/mon-app/etat.txt` est mis à jour et que `kill -TERM <MainPID>` arrête proprement le service.
 
-3. **Panne 1 — permissions**. Retirez le droit d'écriture sur `/var/lib/mon-app` (`sudo chmod 0550 /var/lib/mon-app`) et redémarrez. Relevez le message dans `journalctl`, corrigez avec `chmod 0750`, redémarrez. Expliquez pourquoi le service a échoué côté application et non côté systemd.
+3. **Panne 1 : permissions**. Retirez le droit d'écriture sur `/var/lib/mon-app` (`sudo chmod 0550 /var/lib/mon-app`) et redémarrez. Relevez le message dans `journalctl`, corrigez avec `chmod 0750`, redémarrez. Expliquez pourquoi le service a échoué côté application et non côté systemd.
 
-4. **Panne 2 — chemin protégé**. Ajoutez `ProtectSystem=strict` et essayez d'écrire dans `/etc/mon-app/etat.txt` ; observez `Read-only file system`. Déplacez la donnée dans `/var/lib/mon-app` ou ajoutez `ReadWritePaths=/etc/mon-app` en justifiant le risque. Comparez `systemd-analyze security mon-app.service` avant/après.
+4. **Panne 2 : chemin protégé**. Ajoutez `ProtectSystem=strict` et essayez d'écrire dans `/etc/mon-app/etat.txt` ; observez `Read-only file system`. Déplacez la donnée dans `/var/lib/mon-app` ou ajoutez `ReadWritePaths=/etc/mon-app` en justifiant le risque. Comparez `systemd-analyze security mon-app.service` avant/après.
 
-5. **Panne 3 — descripteurs**. Ajoutez temporairement un `ulimit -n 16` via `LimitNOFILE=16` et faites ouvrir 32 fichiers au service ; observez l'erreur. Revenez à une valeur raisonnable et expliquez pourquoi augmenter la limite sans corriger la fuite est une mauvaise réponse.
+5. **Panne 3 : descripteurs**. Ajoutez temporairement un `ulimit -n 16` via `LimitNOFILE=16` et faites ouvrir 32 fichiers au service ; observez l'erreur. Revenez à une valeur raisonnable et expliquez pourquoi augmenter la limite sans corriger la fuite est une mauvaise réponse.
 
 6. **Observation**. Pendant que le service tourne, relevez son cgroup, ses descripteurs, ses limites et ses threads :
 

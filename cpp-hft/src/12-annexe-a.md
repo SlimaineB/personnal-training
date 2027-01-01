@@ -1,4 +1,4 @@
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 ## A.1 Langage C et C++
 

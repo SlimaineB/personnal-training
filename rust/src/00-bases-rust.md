@@ -1,4 +1,4 @@
-# Les bases de Rust — premiers pas
+# Les bases de Rust : premiers pas
 
 > **Objectifs**
 >
@@ -438,25 +438,25 @@ mod tests {
 
 ## R.11 Exercices guidés
 
-### Exercice 1 — Prix TTC et conversion
+### Exercice 1 : Prix TTC et conversion
 
 Écrivez une fonction `prix_ttc(prix_ht: f64, tva: f64) -> f64` qui arrondit au centime. Écrivez ensuite `lire_montant(texte: &str) -> Result<f64, String>` qui accepte un nombre positif ou nul et renvoie une erreur lisible sinon. Affichez le prix TTC pour plusieurs entrées, y compris une entrée invalide.
 
-### Exercice 2 — Commande et statut
+### Exercice 2 : Commande et statut
 
 Définissez une structure `Commande` avec `id: String`, `client: String` et `total_cents: u32`, ainsi qu'une énumération `Statut` avec `EnAttente`, `Payee` et `Refusee(String)`. Écrivez une fonction `afficher_statut(statut: &Statut)` qui utilise `match` et affiche une phrase pour chaque variante. Testez les trois variantes.
 
-### Exercice 3 — Compter les mots
+### Exercice 3 : Compter les mots
 
 Écrivez `compter_mots(texte: &str) -> Vec<(String, usize)>` qui compte les mots en minuscules, sans ponctuation simple, puis renvoie les paires triées par fréquence décroissante et ordre alphabétique. Testez avec `"Bonjour, le monde ! Le monde est grand."`.
 
-### Exercice 4 — Validation avec `Result`
+### Exercice 4 : Validation avec `Result`
 
 Définissez une fonction `valider_commande(id: &str, montant_cents: i64) -> Result<(), String>` qui refuse un identifiant vide ou un montant négatif. Utilisez `?` dans une fonction `traiter(id: &str, montant: &str) -> Result<i64, String>` qui parse puis valide le montant. Testez un cas valide, un identifiant vide et un montant invalide.
 
 ## R.12 Corrigés des exercices
 
-### Corrigé 1 — Prix TTC et conversion
+### Corrigé 1 : Prix TTC et conversion
 
 ```rust
 fn prix_ttc(prix_ht: f64, tva: f64) -> f64 {
@@ -488,7 +488,7 @@ fn main() {
 - `is_finite()` écarte `NaN` et l'infini ; `NaN` n'est pas inférieur à zéro, donc sans ce test il passerait la validation.
 - Le calcul en `f64` est acceptable ici pour un exercice d'affichage ; pour de la facturation réelle, travaillez en centimes entiers ou avec une bibliothèque décimale.
 
-### Corrigé 2 — Commande et statut
+### Corrigé 2 : Commande et statut
 
 ```rust
 #[derive(Debug)]
@@ -531,7 +531,7 @@ fn main() {
 - Le motif `Statut::Refusee(raison)` lie la chaîne contenue dans la variante ; on peut la lire sans la cloner.
 - `match` est exhaustif : ajouter une variante au `enum` produira une erreur de compilation ici, ce qui force la mise à jour.
 
-### Corrigé 3 — Compter les mots
+### Corrigé 3 : Compter les mots
 
 ```rust
 use std::collections::HashMap;
@@ -571,7 +571,7 @@ fn main() {
 - `entry(...).or_insert(0)` évite un double accès au dictionnaire.
 - Le tri utilise une comparaison en deux temps : fréquence décroissante, puis mot croissant. `sort_by` prend une fermeture qui compare deux références.
 
-### Corrigé 4 — Validation avec `Result`
+### Corrigé 4 : Validation avec `Result`
 
 ```rust
 fn valider_commande(id: &str, montant_cents: i64) -> Result<(), String> {

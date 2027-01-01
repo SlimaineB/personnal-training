@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://slimaineb.github.io/personnal-training/sitemap.xml

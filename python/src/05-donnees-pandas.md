@@ -1,4 +1,4 @@
-# Module 5 — Données avec pandas (et alternatives)
+# Module 5 : Données avec pandas (et alternatives)
 
 > **Objectifs**
 >
@@ -233,7 +233,7 @@ print(f"date_utc={instant.date()} date_locale={local.date()} heure_locale={local
 
 > **À savoir expliquer** : la différence entre vue et copie dans pandas, pourquoi un type nullable évite de transformer un entier en flottant, pourquoi un `groupby` change la granularité, pourquoi un `inner join` peut faire baisser les totaux sans erreur, et pourquoi une écriture atomique est nécessaire dans un pipeline relancé.
 
-## 5.3 TP 5 — ETL pandas, validation Pydantic et Parquet
+## 5.3 TP 5 : ETL pandas, validation Pydantic et Parquet
 
 **Objectif** : lire un CSV de commandes, valider chaque ligne, agréger le chiffre d'affaires en euros, écrire et relire un Parquet.
 

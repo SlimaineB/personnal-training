@@ -1,4 +1,4 @@
-# Module 2 — Identités, secrets et accès : le socle
+# Module 2 : Identités, secrets et accès : le socle
 
 > **Objectifs**
 >
@@ -78,7 +78,7 @@ Trois leviers réduisent le rayon d'impact : **la portée** (cette identité ne 
 
 ### Un JWT, trois parties, une signature
 
-Un jeton OIDC est un **JWT** (*JSON Web Token*) : `en-tête.payload.signature`. L'en-tête indique l'algorithme et l'identifiant de clé ; la charge utile est un ensemble de *claims* (revendications) en JSON ; la signature est produite par la plateforme émettrice (GitHub, GitLab, Google, Azure) avec sa clé privée. Le consommateur (AWS, GCP, Azure, Vault) télécharge les clés publiques de l'émetteur (JWKS), vérifie la signature, puis examine les claims. Rien n'est chiffré : le jeton est lisible par quiconque le possède — **ne le loguez pas, ne le passez pas à un modèle, ne le stockez pas**.
+Un jeton OIDC est un **JWT** (*JSON Web Token*) : `en-tête.payload.signature`. L'en-tête indique l'algorithme et l'identifiant de clé ; la charge utile est un ensemble de *claims* (revendications) en JSON ; la signature est produite par la plateforme émettrice (GitHub, GitLab, Google, Azure) avec sa clé privée. Le consommateur (AWS, GCP, Azure, Vault) télécharge les clés publiques de l'émetteur (JWKS), vérifie la signature, puis examine les claims. Rien n'est chiffré : le jeton est lisible par quiconque le possède, **ne le loguez pas, ne le passez pas à un modèle, ne le stockez pas**.
 
 Exemple de charge utile GitHub Actions (valeurs simplifiées) :
 
@@ -148,7 +148,7 @@ Le déroulé complet mérite d'être suivi mentalement, car chaque étape laisse
 
 L'environnement protégé joue un rôle à part : sa protection (relecteurs requis, branches autorisées, délai d'attente éventuel) est appliquée par GitHub **avant** de fournir le jeton, ce qui empêche un workflow de branche non approuvée d'obtenir le claim `environment: production` et donc d'assumer le rôle. Attention toutefois : l'approbation d'un relecteur humain n'est pas transportée dans le jeton. Le rôle ne voit qu'un `sub` et un contexte ; il ne sait pas qui a cliqué sur « approuver ». Si vous devez tracer la responsabilité humaine, conservez les journaux d'audit GitHub (qui contiennent l'approbation, le run et le SHA) et corrélez-les avec CloudTrail par `github.run_id`. Autre conséquence : un relecteur qui approuve un workflow modifié par un attaquant autorise son exécution avec les droits du rôle. La revue humaine ne remplace donc pas la revue des changements de workflow (CODEOWNERS, règles de branche) ni l'épinglage des actions.
 
-> **Piège — le jeton OIDC n'est pas magique**
+> **Piège : le jeton OIDC n'est pas magique**
 > Un travailleur malveillant qui exécute du code dans le runner (dépendance compromise, action détournée) peut lire le jeton OIDC dans les variables d'environnement ou la mémoire du processus, comme l'a montré Mini Shai-Hulud en mai 2026 via `/proc/<pid>/mem`. OIDC supprime le secret stocké, **pas le vol de jeton à chaud**. Limitez la durée de session, l'audience, les permissions du rôle, isolez les jobs qui exécutent du code tiers et ne donnez jamais `id-token: write` à un job qui exécute du code de PR.
 
 ### Mise en place complète côté AWS
@@ -523,7 +523,7 @@ Un scanner ne détecte que ce qu'il sait reconnaître. Les jetons au format prop
 
 Quand un secret a fuité, même brièvement (dans un commit, un log, un artefact, une capture d'écran) :
 
-1. **Révoquer et faire tourner** le secret immédiatement — seul remède efficace. Ne perdez pas de temps à nettoyer l'historique d'abord. Exemples de commandes :
+1. **Révoquer et faire tourner** le secret immédiatement, seul remède efficace. Ne perdez pas de temps à nettoyer l'historique d'abord. Exemples de commandes :
    ```bash
    # AWS : désactiver puis supprimer une clé d'accès
    aws iam update-access-key --access-key-id AKIA... --status Inactive --user-name deploy
@@ -561,7 +561,7 @@ Quand un secret a fuité, même brièvement (dans un commit, un log, un artefact
 > - OIDC et secrets dynamiques suppriment la majeure partie du risque ; ils ne suppriment pas le risque de **vol de jeton en mémoire** sur un runner compromis (voir Module 4).
 > - Les identités non humaines ont un propriétaire, une date d'expiration et une revue ; sinon elles finissent en NHI1/NHI7.
 
-## 2.7 TP 2 — De la clé statique à l'identité éphémère
+## 2.7 TP 2 : De la clé statique à l'identité éphémère
 
 **Objectif** : transformer un workflow « classique » en workflow sans secret cloud, mettre en place la détection de secrets et manipuler des secrets dynamiques. Ce TP peut être fait intégralement en local avec Vault et PostgreSQL ; les parties AWS/GCP sont optionnelles si vous avez un compte sandbox.
 
@@ -569,7 +569,7 @@ Quand un secret a fuité, même brièvement (dans un commit, un log, un artefact
 
 **Prérequis** : `git`, `gitleaks`, `vault` (ou OpenBao), `docker`, `curl`, `jq`, un compte GitHub de test avec un dépôt. Vérifiez que vous n'utilisez aucun secret réel : toutes les valeurs de ce TP sont factices.
 
-### Partie A — Détecter et bloquer un secret (30 min)
+### Partie A : Détecter et bloquer un secret (30 min)
 
 1. Créez un dépôt de test et installez le hook :
 
@@ -614,7 +614,7 @@ jq '.runs[0].results | length' gitleaks.sarif
 
 5. Dans la CI GitHub Actions, ajoutez un job qui exécute gitleaks sur l'historique (`fetch-depth: 0`) et publie le SARIF ; expliquez pourquoi `fetch-depth: 0` est nécessaire (sans lui, seul le dernier commit est présent).
 
-### Partie B — OIDC minimal avec Vault local (45 min)
+### Partie B : OIDC minimal avec Vault local (45 min)
 
 1. Lancez PostgreSQL et Vault en mode développement :
 
@@ -712,13 +712,13 @@ vault lease revoke -prefix database/creds/app-ro
 
 6. (Optionnel cloud) Si vous avez un compte AWS sandbox, créez le fournisseur OIDC et le rôle avec la trust policy `repo:VOTRE_COMPTE/tp2-secrets:environment:production`, remplacez dans le workflow le job `deploy` par `aws-actions/configure-aws-credentials` épinglé, et exécutez `aws sts get-caller-identity`. Vérifiez qu'une branche non protégée ou un environnement non approuvé ne peut pas assumer le rôle.
 
-### Partie C — Protéger le dépôt et le workflow (15 min)
+### Partie C : Protéger le dépôt et le workflow (15 min)
 
 1. Créez un ruleset ou une protection de branche sur `main` : PR obligatoire, une approbation minimum, revue par CODEOWNERS, historique linéaire, interdiction de force-push, suppression de branche interdite.
 2. Ajoutez un fichier `CODEOWNERS` et vérifiez qu'une modification de `.github/workflows/**` requiert l'approbation de l'équipe plateforme.
 3. Activez la protection push des secrets et la politique d'organisation interdisant les PAT classiques ; vérifiez que les secrets de production ne sont pas accessibles aux environnements de test.
 
-### Partie D — Playbook de fuite (15 min)
+### Partie D : Playbook de fuite (15 min)
 
 Simulez une fuite : un jeton de test est poussé dans une branche. Rédigez un playbook d'une page avec les sections : déclencheur, rôles, actions ordonnées (révoquer, enquêter, propager, nettoyer, détecter, communiquer), journaux à consulter, critères de notification, critères de clôture. Testez-le à deux : une personne joue l'astreinte, l'autre l'incident commander, chronomètre en main.
 

@@ -4,312 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Version condensée de Linux &amp; réseau en pratique, édition décembre 2026.">
-<title>Version condensée — Linux &amp; réseau en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>Linux &amp; réseau : version condensée (2 à 4 h)</title>
+<meta name="description" content="Version condensée de Linux &amp; réseau : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/linux-reseau/condense.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Linux &amp; réseau : version condensée (2 à 4 h)">
+<meta property="og:description" content="Version condensée de Linux &amp; réseau : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/linux-reseau/condense.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Linux &amp; réseau : version condensée (2 à 4 h)">
+<meta name="twitter:description" content="Version condensée de Linux &amp; réseau : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=50585b1eb0">
+<script src="../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux & réseau : version condensée", "description": "Version condensée de Linux & réseau : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/condense.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/condense.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Linux & réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/"}, {"@type": "ListItem", "position": 3, "name": "Version condensée", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/condense.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
-  <a class="topbar-brand" href="../index.html">Linux &amp; réseau en pratique <small>édition 2026</small></a>
+  <a class="topbar-brand" href="../index.html">Linux &amp; réseau <small>édition 2026</small></a>
   <div class="topbar-actions">
     <a class="btn" href="../index.html">Tous les cours</a>
     <a class="btn" href="index.html">Par chapitre</a>
@@ -319,7 +35,7 @@ body.drawer-open{overflow:hidden}
 </nav>
 <div class="page">
   <main class="content chapter-page">
-<h1 id="version-condensee-linux-reseau-en-pratique">Version condensée — Linux &amp; réseau en pratique</h1>
+<h1 id="version-condensee-linux-reseau">Version condensée : Linux &amp; réseau</h1>
 <p>Ce parcours essentiel se lit en 2 à 4 heures : chaque chapitre condense un module du cours, va à l'essentiel et renvoie vers les sections détaillées pour les démonstrations, les travaux pratiques et les quiz. L'objectif est de construire un modèle mental solide du système et du réseau Linux, puis de savoir le vérifier par des commandes et des mesures plutôt que par des suppositions.</p>
 <h2 id="1-fichiers-permissions-processus-et-systemd">1. Fichiers, permissions, processus et systemd</h2>
 <p>Un serveur Linux se comprend d'abord comme un ensemble d'objets nommés, de droits et de processus qui survivent parfois à leurs noms. Ce chapitre relie trois questions que l'on croit séparées : où vivent réellement les fichiers, qui a le droit d'y accéder, et comment un service est lancé, arrêté et observé. La plupart des incidents « mystérieux » de disque plein, d'accès refusé ou de service qui redémarre en boucle trouvent leur explication dans ces mécanismes de base.</p>
@@ -382,7 +98,7 @@ body.drawer-open{overflow:hidden}
 <h3 id="15-methode-de-diagnostic-et-pieges-du-module">1.5 Méthode de diagnostic et pièges du module</h3>
 <p>Face à un fichier introuvable, un disque plein ou un service en échec, procédez du plus volatile au plus stable. Pour un service : lisez d'abord <code>systemctl status</code> et <code>journalctl -u</code> avant de redémarrer ; relevez le code de sortie et le dernier signal ; vérifiez <code>systemctl cat</code> et les overrides ; inspectez le processus principal (<code>ps</code>, <code>/proc/&lt;pid&gt;/fd</code>, <code>cgroup</code>) ; seulement ensuite modifiez la configuration et relancez. Pour un problème de fichier : <code>namei -l</code> montre les droits de chaque répertoire parent, <code>stat</code> montre l'inode et les dates, <code>lsof</code> montre qui tient le fichier ouvert, <code>findmnt --target</code> montre le montage effectif.</p>
 <p>Les pièges fréquents sont de croire qu'un <code>rm</code> libère toujours l'espace, de raisonner sur les droits du fichier sans regarder ceux du répertoire, de tuer un service sans lire ses journaux, de considérer <code>SIGTERM</code> comme un échec alors qu'il s'agit d'un arrêt normal, et d'oublier que <code>ProtectSystem</code> ou <code>PrivateTmp</code> change la vue du service. Un autre piège est de modifier <code>/etc/systemd/system</code> sans <code>daemon-reload</code>, ou de déboguer un service via un shell interactif alors que systemd lance le processus dans un cgroup, avec un environnement et des limites différents.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : un nom pointe vers un inode, un processus tient un descripteur, et supprimer le nom ne libère les blocs qu'à la fermeture du dernier descripteur. Les droits se lisent sur tout le chemin, pas seulement sur le fichier final. Un signal demande, un <code>kill -9</code> impose, et systemd reste la meilleure source de vérité sur le cycle de vie d'un service.</p>
 </blockquote>
 <h2 id="2-privileges-capabilities-namespaces-et-cgroups">2. Privilèges, capabilities, namespaces et cgroups</h2>
@@ -391,22 +107,22 @@ body.drawer-open{overflow:hidden}
 <p>L'UID 0 contourne de nombreuses vérifications de permissions, mais les opérations sensibles sont contrôlées par des <strong>capabilities</strong>, unités de privilège attachées à un processus ou à un binaire. <code>CAP_NET_BIND_SERVICE</code> autorise l'écoute sous le port 1024, <code>CAP_NET_RAW</code> ouvre les sockets brutes nécessaires à <code>ping</code> ou <code>tcpdump</code>, <code>CAP_SYS_PTRACE</code> permet d'inspecter d'autres processus, et <code>CAP_SYS_ADMIN</code> regroupe tant de pouvoirs qu'il équivaut presque à root. Un processus root possède normalement toutes les capabilities de son espace de noms ; un processus non root n'en a aucune par défaut, sauf via <code>setcap</code> sur son binaire ou héritage.</p>
 <p>Un processus manipule plusieurs ensembles : <strong>permitted</strong> (ce qu'il peut activer), <strong>effective</strong> (ce qui est vérifié à chaque appel), <strong>inheritable</strong> (ce qui traverse <code>execve</code>), <strong>bounding</strong> (plafond jamais regagné) et <strong>ambient</strong> (conservé par un exécutable non privilégié). <code>capsh --print</code>, <code>getpcaps $$</code> et <code>/proc/&lt;pid&gt;/status</code> montrent ces ensembles. Donner <code>CAP_NET_BIND_SERVICE</code> à un serveur qui écoute sur 443 évite de le lancer en root ou de le marquer setuid. À l'inverse, un binaire setuid-root qui n'a besoin que d'une capability doit être converti.</p>
 <p>Les <strong>LSM</strong> (Linux Security Modules), comme SELinux ou AppArmor, ajoutent une politique obligatoire au-dessus des permissions POSIX : un fichier en <code>rwx</code> correct peut être refusé si le profil ou le contexte l'interdit. <strong>seccomp</strong> filtre les appels système avant leur exécution : il peut renvoyer <code>EPERM</code>, <code>ENOSYS</code> ou tuer le processus. Un échec sans message applicatif clair vient parfois d'un filtre seccomp ou d'un LSM ; <code>dmesg</code>, les journaux d'audit et <code>strace</code> permettent de le confirmer. Vérifiez l'état des LSM (<code>/sys/kernel/security/lsm</code>, <code>getenforce</code>, <code>aa-status</code>) avant d'accuser les permissions.</p>
-<p><a href="cours-complet.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">Approfondir : root n'est plus un booléen — UID, capabilities et LSM →</a></p>
+<p><a href="cours-complet.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">Approfondir : root n'est plus un booléen : UID, capabilities et LSM →</a></p>
 <h3 id="22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu'il faut</h3>
 <p><code>/etc/sudoers</code> et <code>/etc/sudoers.d/*</code> définissent qui peut exécuter quoi, en tant que qui. Une règle <code>NOPASSWD: ALL</code> est une clé root permanente ; une règle ciblée comme l'autorisation de redémarrer un service précis est un contrat vérifiable. <code>visudo -c</code> contrôle la syntaxe, <code>sudo -l -U &lt;utilisateur&gt;</code> affiche les droits effectifs, et <code>journalctl -u sudo</code> ou les journaux d'audit montrent les usages. Les fichiers inclus doivent être en mode <code>0440</code>, appartenir à root et ne pas contenir de point dans leur nom.</p>
 <p>Les pièges de correspondance sont nombreux. sudo retient la première règle qui correspond ; un joker trop large (<code>/usr/bin/systemctl *</code>) autorise aussi des sous-commandes qui écrivent des fichiers ou modifient des propriétés, ce qui peut revenir à root. Un éditeur ou un pager autorisé permet souvent de s'échapper vers un shell (<code>:!sh</code>), et <code>find -exec</code> réexécute une commande arbitraire. <code>Defaults env_reset</code> et <code>secure_path</code> limitent l'influence d'un <code>PATH</code> contrôlé par l'appelant. Pour un droit réseau ciblé, une capability sur un binaire dédié est parfois plus sûre qu'une règle sudo sur un outil polyvalent.</p>
 <p>La délégation doit aussi couvrir les comptes de service, les clés SSH et les fichiers de configuration. <code>authorized_keys</code> avec <code>command=</code> et <code>from=</code> restreint l'usage d'une clé ; les comptes sans mot de passe mais avec des clés doivent être inventoriés ; les droits d'écriture sur un fichier lu par un service privilégié sont équivalents à un privilège. Cartographier les privilèges consiste à lister les règles sudo, les binaires setuid, les capabilities, les unités systemd privilégiées, les tâches cron et les timers, puis à demander pour chacun : est-ce nécessaire, et qui peut modifier la cible ?</p>
-<p><a href="cours-complet.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">Approfondir : sudo et délégation — donner juste ce qu'il faut →</a></p>
+<p><a href="cours-complet.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">Approfondir : sudo et délégation, donner juste ce qu'il faut →</a></p>
 <h3 id="23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</h3>
 <p>Un <strong>namespace</strong> isole une ressource globale : montages (<code>mnt</code>), identifiants de processus (<code>pid</code>), réseau (<code>net</code>), utilisateurs (<code>user</code>), IPC, nom d'hôte (<code>uts</code>), vue des cgroups ou horloges. Un processus dans un namespace PID voit son premier processus comme PID 1 et ne voit pas les autres ; dans un namespace réseau, il possède ses interfaces, routes, ports et règles. Les commandes <code>unshare</code> créent ces vues, <code>nsenter</code> entre dans celles d'un processus existant, et <code>ip netns</code> gère les namespaces réseau nommés. Un conteneur n'est rien d'autre qu'un ou quelques processus avec des namespaces, des cgroups, des capabilities réduites et un système de fichiers racine.</p>
 <p>Le <strong>namespace utilisateur</strong> est particulièrement utile : il permet à un utilisateur non privilégié d'être root à l'intérieur de sa vue, avec une table de correspondance <code>/proc/&lt;pid&gt;/uid_map</code> du type <code>0 1000 1</code> (UID 0 interne mappé sur UID 1000 hôte). Les capabilities obtenues ne valent que dans ce namespace et ne permettent pas de monter n'importe quoi sur l'hôte. Un namespace réseau neuf n'a qu'une interface <code>lo</code> désactivée : sans <code>ip link set lo up</code>, même <code>127.0.0.1</code> ne répond pas. Un conteneur <code>--privileged</code>, <code>--pid=host</code> ou <code>--network=host</code> supprime une partie de ces barrières et doit être justifié.</p>
 <p>Les namespaces isolent <strong>ce que le processus voit</strong>, pas ce qu'il consomme. Deux pièges fréquents : croire qu'un namespace réseau isole aussi les fichiers ou les droits, et oublier que les montages peuvent se propager entre namespaces en mode <code>shared</code>. <code>nsenter -t &lt;pid&gt; -n -m -u -i -p</code> est l'outil de diagnostic idéal pour entrer dans la vue d'un conteneur ou d'un service et comparer avec l'hôte. <code>readlink /proc/&lt;pid&gt;/ns/net</code> et les inodes associés permettent d'identifier deux processus qui partagent le même namespace réseau.</p>
-<p><a href="cours-complet.html#23-namespaces-une-vue-privee-du-systeme">Approfondir : namespaces — une vue privée du système →</a></p>
+<p><a href="cours-complet.html#23-namespaces-une-vue-privee-du-systeme">Approfondir : namespaces, une vue privée du système →</a></p>
 <h3 id="24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</h3>
 <p>Les <strong>cgroups</strong> (control groups) organisent les processus en hiérarchie et appliquent des contrôleurs : CPU, mémoire, E/S, nombre de tâches, hugetlb, périphériques. Là où le namespace décrit une vue, le cgroup décrit un budget. systemd place chaque service dans un cgroup sous <code>/sys/fs/cgroup/system.slice/</code>, ce qui rend <code>MemoryMax=</code>, <code>MemoryHigh=</code>, <code>CPUQuota=</code>, <code>TasksMax=</code> et <code>IOWeight=</code> directement observables. En cgroup v2, <code>memory.max</code> et <code>memory.current</code> sont en octets, <code>cpu.max</code> s'écrit <code>quota période</code> (<code>50000 100000</code> donne 0,5 cœur), et <code>memory.events</code> compte les dépassements et les tués par OOM.</p>
 <p>Un cgroup ne peut pas contenir de processus internes tout en servant de parent avec contrôleurs : c'est la règle du « no internal processes ». Vérifiez <code>cgroup.controllers</code> et <code>cgroup.subtree_control</code> avant de créer des sous-cgroupes. La comptabilité est aussi précieuse que la limite : <code>systemd-cgls</code>, <code>systemd-cgtop</code>, <code>memory.current</code>, <code>memory.pressure</code> et <code>cpu.pressure</code> montrent la consommation et la contention. Une pression <code>some</code> élevée signale qu'un processus attend une ressource, même si la limite n'est pas encore atteinte ; <code>memory.pressure</code> expose <code>some</code> et <code>full</code> sur plusieurs fenêtres.</p>
 <p>Les pièges sont de confondre isolation et limitation, de fixer <code>MemoryMax</code> trop bas et de provoquer des <code>OOMKill</code> avant l'épuisement de l'hôte, ou de croire qu'un processus qui double-forke sort du cgroup. <code>KillMode=</code>, les scopes transitoires (<code>systemd-run --scope</code>) et la surveillance de <code>memory.events</code> permettent de garder le contrôle. Pour dimensionner une limite mémoire, mesurez le RSS sous charge représentative, ajoutez le cache et les tampons, puis laissez une marge ; <code>MemoryHigh</code> déclenche la réclamation avant que <code>MemoryMax</code> ne tue brutalement.</p>
-<p><a href="cours-complet.html#24-cgroups-v2-compter-et-limiter-les-ressources">Approfondir : cgroups v2 — compter et limiter les ressources →</a></p>
+<p><a href="cours-complet.html#24-cgroups-v2-compter-et-limiter-les-ressources">Approfondir : cgroups v2, compter et limiter les ressources →</a></p>
 <h3 id="25-cartographier-puis-reduire-les-privileges">2.5 Cartographier puis réduire les privilèges</h3>
 <p>La méthode tient en cinq questions pour un processus donné : quels UID et GID voit-il, quelles capabilities exerce-t-il, dans quels namespaces vit-il, à quel cgroup appartient-il, et quels contrôles LSM ou seccomp peuvent encore le bloquer ? Les commandes <code>id</code>, <code>capsh --print</code>, <code>getpcaps</code>, <code>ls -l /proc/&lt;pid&gt;/ns</code>, <code>cat /proc/&lt;pid&gt;/cgroup</code>, <code>systemctl status</code> et les journaux d'audit répondent à ces questions. On découvre souvent qu'un service tourne en root avec des capabilities inutiles, un namespace réseau partagé et aucune limite de mémoire.</p>
 <p>Réduire consiste ensuite à appliquer le moindre privilège par étapes : créer un utilisateur dédié, retirer les capabilities, poser <code>NoNewPrivileges=yes</code>, restreindre les appels système via seccomp, ajouter un profil AppArmor ou SELinux, isoler les namespaces nécessaires et plafonner les ressources. Chaque changement doit être testé et mesuré, car un filtre trop strict casse le service sans toujours produire un message clair. Gardez une trace de l'état initial et de l'état final pour pouvoir comparer et revenir en arrière.</p>
@@ -446,7 +162,7 @@ body.drawer-open{overflow:hidden}
 </tr>
 </tbody>
 </table></div>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : le privilège se mesure sur trois axes complémentaires : ce que le processus peut faire (UID, capabilities, LSM, seccomp), ce qu'il voit (namespaces) et ce qu'il consomme (cgroups). Un conteneur n'est pas une machine virtuelle : c'est un processus isolé, et son isolation vaut ce que valent ses réglages.</p>
 </blockquote>
 <h2 id="3-stockage-systemes-de-fichiers-et-io">3. Stockage, systèmes de fichiers et I/O</h2>
@@ -465,7 +181,7 @@ body.drawer-open{overflow:hidden}
 <p>Par défaut, <code>write()</code> ne copie pas directement sur le disque : il dépose les données dans le <strong>page cache</strong>, la copie mémoire des fichiers tenue par le noyau, et rend la main rapidement. Les pages modifiées deviennent <strong>dirty</strong> ; le <strong>writeback</strong> les écrit plus tard vers le stockage, selon des seuils comme <code>vm.dirty_background_ratio</code>, <code>vm.dirty_ratio</code> et <code>vm.dirty_expire_centisecs</code>. Un crash entre <code>write()</code> et le writeback peut donc perdre des données que l'application croyait écrites. Seul <code>fsync()</code> (ou <code>fdatasync()</code> selon les métadonnées nécessaires) force l'écriture sur le support et attend le résultat.</p>
 <p>L'analogie est celle de la lettre déposée dans un bac de sortie : <code>write()</code> la met dans le bac et vous rend la main ; le facteur passera plus tard. <code>fsync()</code> correspond à attendre que le facteur ait pris la lettre et confirmé. <code>sync</code> vide les caches du noyau mais n'ordonne pas une transaction applicative et ne remplace pas <code>fsync</code> dans un journal d'écriture (WAL), où il faut synchroniser données et journal dans le bon ordre. <code>O_DIRECT</code> contourne le page cache, mais exige des tailles et des offsets alignés et ne dispense pas de raisonner la durabilité.</p>
 <p>Les calculs aident à voir l'ordre de grandeur : sur une machine à 8 Gio de RAM, <code>dirty_background_ratio=10</code> déclenche le writeback de fond vers 800 Mio de pages sales, et <code>dirty_ratio=20</code> freine les écrivains vers 1,6 Gio. Une panne dans cette fenêtre peut perdre jusqu'à ces volumes. En diagnostic, lisez <code>Dirty</code> et <code>Writeback</code> dans <code>/proc/meminfo</code> et ne videz jamais <code>drop_caches</code> en production : cela dégrade les performances sans simuler correctement une panne.</p>
-<p><a href="cours-complet.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">Approfondir : le chemin d'une écriture — page cache, writeback, sync →</a></p>
+<p><a href="cours-complet.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">Approfondir : le chemin d'une écriture, page cache, writeback, sync →</a></p>
 <h3 id="34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</h3>
 <p>Une entrée <code>/etc/fstab</code> fiable utilise un UUID et des options explicites : <code>defaults,noatime,nofail</code> pour un volume de données, avec <code>nosuid</code>, <code>nodev</code> et <code>noexec</code> quand le volume ne porte ni binaires ni fichiers spéciaux. <code>noatime</code> évite de mettre à jour l'heure d'accès à chaque lecture ; <code>nofail</code> évite qu'un disque absent bloque le démarrage, mais doit être réservé aux volumes non critiques. Testez toujours avec <code>mount -a</code> et <code>findmnt</code> avant de redémarrer, et contrôlez les unités <code>.mount</code> si le volume est géré par systemd.</p>
 <p>Les I/O se lisent avec plusieurs dimensions : débit (Mio/s), IOPS, taille des requêtes, latence moyenne (<code>await</code>), profondeur de file (<code>aqu-sz</code>) et taux d'occupation (<code>%util</code>). <code>iostat -xz 1</code> montre <code>r/s</code>, <code>w/s</code>, <code>rkB/s</code>, <code>wkB/s</code>, <code>await</code> et <code>aqu-sz</code>. Un exemple chiffré : 800 lectures et 1 200 écritures de 4 Kio par seconde donnent 2 000 IOPS et 8 Mio/s ; avec un <code>await</code> de 5 ms, la loi de Little donne <code>aqu-sz = débit × latence = 2000 × 0,005 = 10</code> requêtes en moyenne. Au même débit avec <code>await</code> de 20 ms, la file moyenne monte à 40 : la latence vient surtout de l'attente, pas du temps de service.</p>
@@ -474,7 +190,7 @@ body.drawer-open{overflow:hidden}
 <h3 id="35-methode-et-pieges-du-stockage">3.5 Méthode et pièges du stockage</h3>
 <p>La séquence de diagnostic est stable : topologie (<code>lsblk</code>, <code>findmnt</code>), espace et inodes (<code>df -h</code>, <code>df -i</code>), consommation visible (<code>du -xhd1</code>), fichiers supprimés ou tenus ouverts (<code>lsof +L1</code>), puis mesures (<code>iostat -xz</code>, <code>vmstat</code>, pression E/S). Ce n'est qu'après avoir identifié la cause qu'on envisage <code>logrotate</code>, une rétention, un quota, une extension de volume ou un changement de système de fichiers. Une augmentation de taille de disque sans correction de la cause (logs non bornés, snapshots accumulés) ne fait que repousser l'incident.</p>
 <p>Les pièges classiques : comparer <code>df</code> et <code>du</code> sans penser aux fichiers supprimés ouverts ; oublier <code>df -i</code> ; confondre taille logique et blocs alloués d'un fichier creux ; monter un volume sur un répertoire non vide et croire les données perdues ; croire qu'un <code>write()</code> réussi est durable ; ou interpréter un <code>%util</code> élevé comme une saturation certaine. Utilisez toujours les UUID dans <code>fstab</code>, gardez une sauvegarde avant toute manipulation de partition ou de système de fichiers, et vérifiez l'intégrité physique (<code>smartctl</code>, <code>dmesg</code>) quand les erreurs précèdent la lenteur.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : <code>df</code> et <code>du</code> ne parlent pas du même objet, et les inodes peuvent s'épuiser avant les blocs. Un fichier supprimé encore ouvert occupe toujours l'espace. <code>write()</code> copie dans le page cache, seul <code>fsync()</code> garantit la durabilité, et <code>iostat</code> se lit avec le débit, la latence et la profondeur de file ensemble.</p>
 </blockquote>
 <h2 id="4-le-reseau-linux-interfaces-veth-bridges-et-routes">4. Le réseau Linux : interfaces, veth, bridges et routes</h2>
@@ -546,11 +262,11 @@ body.drawer-open{overflow:hidden}
 </tr>
 </tbody>
 </table></div>
-<p><a href="cours-complet.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">Approfondir : TP 3 — construire un réseau virtuel avec namespaces, veth et bridge →</a></p>
+<p><a href="cours-complet.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">Approfondir : TP 3, construire un réseau virtuel avec namespaces, veth et bridge →</a></p>
 <h3 id="45-pieges-et-modele-mental-du-reseau-linux">4.5 Pièges et modèle mental du réseau Linux</h3>
 <p>Le premier piège est de confondre les couches : une interface <code>UP</code> ne dit rien sur la route, une route correcte ne dit rien sur le voisin, et un voisin résolu ne dit rien sur le forwarding. Le deuxième est de croire qu'une route par défaut gagne toujours : elle ne s'applique qu'en dernier recours, après toutes les routes plus spécifiques. Le troisième est d'activer le forwarding en oubliant le NAT ou la route de retour : dans un laboratoire, un namespace peut joindre l'hôte mais pas le réseau externe. Le quatrième est de modifier une interface ou une route à chaud sans noter l'état initial, ce qui rend toute marche arrière difficile.</p>
 <p>Pour progresser, adoptez un rituel : <code>ip -br link</code>, <code>ip -br addr</code>, <code>ip route get</code>, <code>ip neigh</code>, puis capture ciblée. À chaque étape, formulez une hypothèse et cherchez la commande qui la réfute. Un <code>ip route get</code> montre la décision pour une destination et une source données ; n'oubliez pas de tester le chemin retour depuis la destination. Un namespace ou un conteneur est un processus comme un autre : vérifiez dans quel namespace vous exécutez réellement la commande, car <code>ip addr</code> dans votre shell ne voit pas la pile d'un conteneur.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : le réseau Linux se diagnostique dans l'ordre lien, adresse, route, voisin, pont, forwarding, MTU. Un <code>veth</code> est un câble qui exige deux extrémités actives, un bridge commute au niveau 2 et ne route que s'il porte une adresse avec le forwarding actif. La table de routage choisit le préfixe le plus long, et le retour doit être vérifié autant que l'aller.</p>
 </blockquote>
 <h2 id="5-tcp-sockets-et-diagnostic-des-flux">5. TCP, sockets et diagnostic des flux</h2>
@@ -560,7 +276,7 @@ body.drawer-open{overflow:hidden}
 <p>Le chemin sortant traverse la socket, TCP (numéros de séquence, fenêtres, retransmissions), IP (route, TTL, fragmentation), le voisin ARP/ND, l'interface, la file <strong>qdisc</strong> et la carte réseau. Le chemin entrant fait l'inverse : carte, interruption ou polling, pile IP, TCP, file de réception, puis application. Chaque étage a ses compteurs et ses points de perte : ring buffer de la carte, <code>netdev_max_backlog</code>, files d'écoute, table de suivi de connexions, filtrage nftables, <code>rp_filter</code>. Un débit faible ou une latence anormale peut donc venir de n'importe lequel de ces étages.</p>
 <p><code>ss -lntp</code> liste les sockets en écoute (<code>-l</code>), sans résolution de noms (<code>-n</code>), avec le processus (<code>-p</code>). <code>ss -tnp</code> montre les connexions établies, et <code>ss -tin</code> ajoute les paramètres internes : <code>rtt</code>, <code>cwnd</code>, <code>snd_wnd</code>, <code>rcv_space</code>, <code>retrans</code>, <code>unacked</code>, <code>bytes_sent</code>, <code>bytes_acked</code>. Sur une socket en écoute, les colonnes <code>Recv-Q</code> et <code>Send-Q</code> indiquent plutôt le nombre de connexions en attente d'acceptation et la taille du backlog. Les ports éphémères proviennent de <code>/proc/sys/net/ipv4/ip_local_port_range</code>, souvent <code>32768–60999</code>, soit 28 232 ports ; l'épuisement est possible même si le serveur est disponible, car le tuple complet inclut adresse et port distants.</p>
 <p>L'analogie du comptoir postal aide : <code>send()</code> remplit un sac dans le bureau de poste local, TCP découpe le courrier en colis numérotés et attend les accusés de réception, la route choisit le camion, et le <code>qdisc</code> est la file d'attente au quai. Un sac plein ne prouve pas que le destinataire a lu, et un accusé de réception ne prouve pas que l'application a traité le message. <code>ss -tin</code> montre l'état du bureau de poste, pas celui du destinataire final.</p>
-<p><a href="cours-complet.html#51-du-socket-au-paquet-le-chemin-complet">Approfondir : du socket() au paquet — le chemin complet →</a></p>
+<p><a href="cours-complet.html#51-du-socket-au-paquet-le-chemin-complet">Approfondir : du socket() au paquet, le chemin complet →</a></p>
 <h3 id="52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</h3>
 <p>TCP établit une connexion par un <strong>three-way handshake</strong> : le client envoie <code>SYN</code> avec un numéro de séquence initial, le serveur répond <code>SYN-ACK</code> avec le sien et acquitte celui du client, puis le client envoie <code>ACK</code>. Chaque octet de données consomme ensuite un numéro de séquence ; les acquittements permettent de détecter les pertes et de libérer les buffers d'envoi. Les états observés avec <code>ss</code> racontent l'histoire de la connexion : <code>LISTEN</code> écoute, <code>SYN-SENT</code> attend la réponse à un <code>SYN</code>, <code>SYN-RECV</code> a reçu un <code>SYN</code> et attend le dernier <code>ACK</code>, <code>ESTABLISHED</code> autorise les données, puis viennent <code>FIN-WAIT-1/2</code>, <code>CLOSE-WAIT</code>, <code>LAST-ACK</code>, <code>TIME-WAIT</code> et <code>CLOSED</code>.</p>
 <p>Deux files d'écoute existent côté serveur : la file des connexions semi-ouvertes (<code>SYN-RECV</code>), bornée par <code>tcp_max_syn_backlog</code> et protégée par les SYN cookies, et la file d'acceptation des connexions établies en attente de <code>accept()</code>, bornée par le <code>backlog</code> passé à <code>listen()</code> et plafonnée par <code>net.core.somaxconn</code>. Un serveur lent à accepter remplit cette seconde file : <code>ss -lnt</code> montre un <code>Recv-Q</code> proche de <code>Send-Q</code>, les compteurs <code>ListenOverflows</code> et <code>ListenDrops</code> augmentent, et les clients voient des connexions retardées ou réinitialisées. Augmenter <code>somaxconn</code> ne corrige pas un <code>accept()</code> trop lent ; cela déplace seulement la limite.</p>
@@ -620,11 +336,11 @@ body.drawer-open{overflow:hidden}
 </table></div>
 <p>Un exemple concret : un serveur HTTP ralentit sous charge, <code>ss -lnt</code> montre <code>Recv-Q</code> à 512 et <code>Send-Q</code> à 512, <code>ListenOverflows</code> augmente, et la capture montre des <code>SYN</code> suivis de <code>SYN-ACK</code> mais des <code>ACK</code> retardés. Le serveur accepte trop lentement ou son backlog est insuffisant ; augmenter <code>somaxconn</code> peut absorber un pic, mais la correction durable est d'accepter plus vite ou de répartir la charge. À l'inverse, si <code>ss -tn</code> montre <code>Recv-Q</code> plein sur des connexions établies et <code>rwnd</code> faible, le réseau est sain et l'application est le goulot.</p>
 <p>La capture <code>tcpdump</code> sert à confirmer, pas à remplacer <code>ss</code>. Un <code>SYN</code> sans réponse peut être un pare-feu <code>drop</code>, une route absente ou un serveur saturé ; un <code>RST</code> peut venir d'un port fermé, d'un rejet ou d'une application qui coupe ; des <code>dup ACK</code> et des retransmissions indiquent une perte ou un réordonnancement. Les horodatages doivent être comparés avec la même base de temps, et une capture prise dans le mauvais namespace ou sur la mauvaise interface peut montrer un flux différent de celui vu par l'application.</p>
-<p><a href="cours-complet.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">Approfondir : TP 4 — serveur TCP, saturation contrôlée et capture →</a></p>
+<p><a href="cours-complet.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">Approfondir : TP 4, serveur TCP, saturation contrôlée et capture →</a></p>
 <h3 id="55-pieges-et-bonnes-pratiques-tcp">5.5 Pièges et bonnes pratiques TCP</h3>
 <p>Le piège le plus courant est de régler les <code>sysctl</code> avant d'avoir observé : augmenter tous les buffers crée du bufferbloat, et augmenter <code>somaxconn</code> sans corriger l'application ne fait que déplacer la file. Un autre piège est de supprimer <code>TIME-WAIT</code> par des réglages agressifs : il est normal et protège la fiabilité ; le vrai problème est souvent un client qui ouvre une connexion par requête au lieu de réutiliser un pool. Confondre <code>Recv-Q</code> d'une socket en écoute et celui d'une socket établie mène à une mauvaise conclusion. Enfin, lire un <code>retrans</code> absolu sans le rapporter au nombre de segments envoyés ou sans regarder <code>bytes_acked</code> donne une vision fausse.</p>
 <p>Pour progresser, mesurez toujours avant et après un changement unique. Notez le RTT, le nombre de flux, le débit, les retransmissions et l'occupation CPU. Si un flux unique plafonne alors que le lien est libre, calculez le BDP et vérifiez la fenêtre ; si plusieurs flux partagent un goulot, regardez le <code>qdisc</code> et la carte. Un test sur loopback ou <code>veth</code> valide la logique applicative et la pile TCP, mais pas la performance de la carte, des IRQ ou du PCIe. Gardez cette distinction présente à l'esprit avant de conclure sur une optimisation réseau.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : un <code>send()</code> réussi n'est qu'une copie dans le noyau, et un <code>Recv-Q</code> plein peut venir de l'application comme du réseau. <code>CLOSE-WAIT</code> accumulé est un bug applicatif, <code>SYN-RECV</code> massif un problème de backlog ou de handshake, <code>TIME-WAIT</code> une fermeture active normale. Le débit est borné par <code>min(rwnd, cwnd) / RTT</code>, et une MTU mal découverte crée un trou noir après le handshake.</p>
 </blockquote>
 <h2 id="6-dns-tls-et-http-de-bout-en-bout">6. DNS, TLS et HTTP de bout en bout</h2>
@@ -640,13 +356,13 @@ body.drawer-open{overflow:hidden}
 <p>Le serveur présente un <strong>certificat</strong> qui contient sa clé publique, son nom et les usages autorisés, signé par une autorité de certification (CA). Le client vérifie quatre choses : la chaîne de certification remonte à une racine de confiance présente dans son magasin (<code>/etc/ssl/certs</code>), le nom demandé figure dans le <strong>SAN</strong> (Subject Alternative Name), les dates de validité encadrent l'instant présent, et l'usage étendu autorise l'authentification serveur. Le <strong>SNI</strong> (Server Name Indication) permet au client d'indiquer le nom souhaité avant le certificat, ce qui autorise plusieurs sites sur une même adresse IP ; l'<strong>ALPN</strong> négocie le protocole applicatif (<code>h2</code>, <code>http/1.1</code>).</p>
 <p>L'analogie est celle d'une carte d'identité vérifiée à l'entrée : la signature de l'émetteur, la photo (le nom) et la date de validité comptent autant que le chiffrement de la conversation. Un certificat peut être cryptographiquement valide mais refusé parce qu'un intermédiaire manque dans la chaîne envoyée par le serveur, parce que le SAN ne couvre pas <code>api.example.com</code> alors que le CN mentionne <code>www</code>, ou parce que l'horloge du client est décalée. <code>openssl s_client -connect example.com:443 -servername example.com -showcerts</code> montre la chaîne, la version, la suite et le code <code>Verify return code: 0 (ok)</code>.</p>
 <p>Le <strong>mTLS</strong> (mutual TLS) ajoute un certificat client : le serveur vérifie aussi l'identité du client, ce qui est courant entre services ou pour des accès sensibles. Il exige une gestion rigoureuse de la distribution, de la rotation et de la révocation. Les listes de révocation (CRL) et le protocole OCSP sont souvent en échec ouvert ; des certificats courts avec renouvellement automatisé réduisent le risque. Ne désactivez jamais la vérification TLS en production (<code>curl -k</code>) pour « faire passer » une requête : cela masque une attaque de l'homme du milieu et empêche de détecter une expiration.</p>
-<p><a href="cours-complet.html#62-tls-identite-chiffrement-et-verification">Approfondir : TLS — identité, chiffrement et vérification →</a></p>
-<h3 id="63-http-en-pratique-versions-proxy-et-timeouts">6.3 HTTP en pratique : versions, proxy et timeouts</h3>
+<p><a href="cours-complet.html#62-tls-identite-chiffrement-et-verification">Approfondir : TLS, identité, chiffrement et vérification →</a></p>
+<h3 id="63-http-versions-proxy-et-timeouts">6.3 HTTP : versions, proxy et timeouts</h3>
 <p>HTTP est un protocole requête-réponse avec méthodes (<code>GET</code>, <code>POST</code>, etc.), en-têtes, codes de statut et corps. HTTP/1.1 réutilise une connexion <strong>keep-alive</strong> mais traite une requête à la fois ; HTTP/2 multiplexe plusieurs flux sur une connexion TCP, compresse les en-têtes avec HPACK et applique un contrôle de flux par flux, mais peut souffrir du blocage en tête de file lorsque TCP perd un segment ; HTTP/3 déplace le multiplexage sur QUIC/UDP avec des flux indépendants et des handshakes plus courts. <code>curl --http2</code> et le champ <code>%{http_version}</code> de <code>curl -w</code> montrent la version réellement négociée.</p>
 <p>Un <strong>proxy</strong> ou un équilibreur de charge ajoute un saut, des timeouts et parfois du buffering. Un proxy HTTPS établit un tunnel <code>CONNECT hôte:443</code> : il voit la cible et le SNI, mais TLS reste de bout en bout. Les variables <code>http_proxy</code>, <code>https_proxy</code>, <code>no_proxy</code> et <code>ALL_PROXY</code> changent le chemin ; un proxy mal configuré produit des erreurs de connexion ou un <code>407 Proxy Authentication Required</code>. Les codes HTTP orientent le diagnostic : <code>401</code>/<code>403</code> concernent l'authentification ou l'autorisation, <code>404</code> la ressource, <code>429</code> une limite de débit, <code>502</code>/<code>503</code>/<code>504</code> un problème de proxy ou d'amont, et un timeout peut venir du réseau, du DNS, d'un pare-feu ou d'une application bloquée.</p>
 <p><code>curl -w</code> décompose le temps par phase : <code>time_namelookup</code> (DNS), <code>time_connect</code> (TCP), <code>time_appconnect</code> (TLS), <code>time_pretransfer</code> et <code>time_starttransfer</code> (premier octet). C'est l'outil le plus direct pour localiser la lenteur. Si <code>time_connect</code> domine, cherchez un routage, un SYN perdu ou un pare-feu ; si <code>time_appconnect</code> domine, inspectez TLS, la chaîne et les certificats ; si <code>time_starttransfer</code> domine, l'application ou une dépendance en amont est lente. Un exemple chiffré : avec un RTT de 20 ms, un handshake TCP coûte un RTT, TLS 1.3 un autre RTT, soit 40 ms avant la requête ; une API qui répond en 150 ms côté serveur perçoit donc environ 190 ms de latence totale si la connexion n'est pas réutilisée.</p>
 <p>Les timeouts doivent être bornés explicitement : <code>--connect-timeout</code> limite l'établissement, <code>--max-time</code> la requête complète. Un client sans timeout peut attendre indéfiniment sur un flux bloqué. <code>--resolve example.com:443:203.0.113.10</code> force une adresse IP sans modifier le DNS, ce qui permet d'isoler un cache ou une répartition. <code>-L</code> suit les redirections, <code>-D -</code> affiche les en-têtes, et <code>-o /dev/null</code> ne conserve pas le corps. Pour un diagnostic, activez <code>-v</code> ou <code>--trace-time</code> et comparez plusieurs résolutions ou plusieurs backends.</p>
-<p><a href="cours-complet.html#63-http-en-pratique-versions-proxy-et-timeouts">Approfondir : HTTP en pratique — versions, proxy et timeouts →</a></p>
+<p><a href="cours-complet.html#63-http-versions-proxy-et-timeouts">Approfondir : HTTP en pratique, versions, proxy et timeouts →</a></p>
 <h3 id="64-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Diagnostiquer DNS, TLS et HTTP dans l'ordre</h3>
 <p>La règle est de suivre les couches dans l'ordre : nom, TCP, TLS, HTTP. On vérifie d'abord ce que voit l'application avec <code>getent hosts &lt;nom&gt;</code> ou <code>resolvectl query &lt;nom&gt;</code>, puis on interroge un serveur précis avec <code>dig @&lt;serveur&gt; &lt;nom&gt;</code>. On teste ensuite le port avec <code>nc -vz &lt;ip&gt; &lt;port&gt;</code> ou <code>curl</code> avec un court <code>--connect-timeout</code>, puis TLS avec <code>openssl s_client</code>, et seulement ensuite la requête HTTP complète. Sauter une étape fait accuser TLS alors que le port est filtré, ou accuser le DNS alors que le certificat est expiré.</p>
 <p>Un scénario chiffré : <code>curl -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer} %{time_total}'</code> retourne <code>0.002 1.020 1.080 1.090 1.100</code>. Le DNS est rapide, le TCP prend environ une seconde : le SYN est probablement perdu ou filtré, ou le serveur met du temps à répondre. Si le résultat est plutôt <code>0.002 0.040 1.060 1.070 1.080</code>, le TCP est sain et le TLS est lent, ce qui oriente vers une chaîne de certificats, une révocation lente ou un algorithme coûteux. Si <code>time_starttransfer</code> domine, le réseau et TLS sont hors de cause et il faut regarder l'application, la base ou le proxy.</p>
@@ -687,12 +403,12 @@ body.drawer-open{overflow:hidden}
 </tr>
 </tbody>
 </table></div>
-<p><a href="cours-complet.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">Approfondir : atelier — diagnostiquer DNS, TLS et HTTP dans l'ordre →</a></p>
+<p><a href="cours-complet.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">Approfondir : atelier, diagnostiquer DNS, TLS et HTTP dans l'ordre →</a></p>
 <h3 id="65-pieges-et-bonnes-pratiques-applicatives">6.5 Pièges et bonnes pratiques applicatives</h3>
 <p>Le piège principal est de désactiver la vérification TLS ou de forcer un en-tête <code>Host</code> pour masquer une erreur de nom. Un autre est de conclure « DNS cassé » parce que <code>curl</code> échoue, sans distinguer les phases ; <code>dig</code> peut répondre parfaitement alors que le port est filtré. Les caches sont une source fréquente de confusion : un changement d'enregistrement reste invisible jusqu'à l'expiration du TTL, et un cache négatif peut prolonger une panne après correction. Les proxys ajoutent des variables d'environnement invisibles dans les scripts ; vérifiez le proxy effectif avant de déboguer une connexion directe.</p>
 <p>La performance se travaille aussi par couches : réutiliser les connexions et les sessions TLS réduit les RTT, un pool bien dimensionné évite les handshakes inutiles, et un cache DNS local bien configuré réduit les temps de résolution. Attention aux timeouts désynchronisés entre client, proxy et serveur : si le proxy ferme une connexion inactive au bout de 60 secondes alors que le client la garde plus longtemps, la réutilisation échoue en <code>RST</code> et les requêtes non idempotentes ne doivent pas être rejouées à l'aveugle.</p>
 <p>Enfin, distinguez ce que TLS protège de ce qu'il ne protège pas : il chiffre le transport et authentifie le serveur, mais ne remplace ni l'autorisation applicative, ni la validation des entrées, ni la rotation des secrets. Un certificat valide ne prouve pas que l'application est saine. De même, HTTP/2 et HTTP/3 améliorent le multiplexage mais ne suppriment pas les limites du serveur ni la latence applicative.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : diagnostiquez toujours DNS, TCP, TLS puis HTTP, avec une commande qui prouve chaque étape. <code>NXDOMAIN</code>, <code>SERVFAIL</code> et timeout sont trois échecs différents. TLS vérifie chaîne, SAN, dates et usages ; ne désactivez jamais la vérification en production. <code>curl -w</code> localise la phase lente mieux que n'importe quelle supposition.</p>
 </blockquote>
 <h2 id="7-pare-feu-conntrack-et-nftables">7. Pare-feu, conntrack et nftables</h2>
@@ -702,12 +418,12 @@ body.drawer-open{overflow:hidden}
 <p><strong>nftables</strong> remplace les anciens outils <code>iptables</code>, <code>ip6tables</code>, <code>arptables</code> et <code>ebtables</code> par une syntaxe unique. Une <strong>table</strong> regroupe des chaînes dans une famille (<code>ip</code>, <code>ip6</code>, <code>inet</code> pour les deux, <code>bridge</code>, <code>netdev</code>). Une <strong>chaîne</strong> possède un hook et une priorité, ou est appelée par une autre chaîne. Les règles sont évaluées dans l'ordre et se terminent par un <strong>verdict</strong> : <code>accept</code>, <code>drop</code>, <code>reject</code>, <code>jump</code>, <code>return</code> ou <code>goto</code>. Un point essentiel est souvent mal compris : un <code>accept</code> termine la chaîne courante mais n'arrête pas le parcours des autres chaînes du même hook ; seule une politique <code>drop</code> ou un <code>drop</code> explicite rejette définitivement.</p>
 <p>Les priorités numériques ordonnent les chaînes d'un même hook : <code>raw</code> (-300), <code>conntrack</code> (-200), <code>mangle</code> (-150), <code>dstnat</code> (-100), <code>filter</code> (0), <code>security</code> (50), <code>srcnat</code> (100). C'est pourquoi une règle de filtrage placée avant le DNAT voit l'adresse de destination d'origine, tandis qu'une règle placée après voit l'adresse traduite. <code>nft list ruleset</code> montre les règles réellement chargées, <code>nft list tables</code> la liste des tables, et <code>nft -a list chain inet filter input</code> affiche les handles utiles pour modifier une règle précise.</p>
 <p>L'<strong>atomicité</strong> est un atout majeur : <code>nft -f fichier.nft</code> charge tout le fichier comme une transaction unique. Si une ligne échoue, l'ancien ruleset reste actif, ce qui évite un état intermédiaire dangereux. En revanche, un <code>flush ruleset</code> placé dans le fichier peut tout effacer si la suite est incomplète. En production, préférez une table dédiée que vous remplacez entièrement, ou une transaction qui construit la nouvelle table avant de supprimer l'ancienne. Les <strong>sets</strong> (ensembles d'adresses ou de ports) sont indexés efficacement et se mettent à jour sans réécrire tout le ruleset ; les <strong>maps</strong> associent une clé à une valeur ou à un verdict, utiles pour les listes noires ou les décisions par source. Les compteurs et les journaux avec <code>limit rate</code> évitent de saturer les logs, et <code>meta nftrace set 1</code> avec <code>nft monitor trace</code> permet de suivre un paquet dans les règles.</p>
-<p><a href="cours-complet.html#71-netfilter-et-nftables-le-modele">Approfondir : Netfilter et nftables — le modèle →</a></p>
+<p><a href="cours-complet.html#71-netfilter-et-nftables-le-modele">Approfondir : Netfilter et nftables, le modèle →</a></p>
 <h3 id="72-conntrack-etats-timeouts-et-dimensionnement">7.2 Conntrack : états, timeouts et dimensionnement</h3>
 <p><strong>conntrack</strong> est la table du noyau qui suit les connexions : elle associe les paquets à un flux et mémorise les tuples original et traduit, l'état et des compteurs. Les états exposés par <code>ct state</code> sont <code>new</code> (premier paquet d'un flux), <code>established</code> (flux vu dans les deux sens), <code>related</code> (flux associé, comme une erreur ICMP ou une connexion de données FTP), <code>invalid</code> (paquet incohérent ou hors fenêtre) et <code>untracked</code> (paquet explicitement non suivi). Une règle qui autorise <code>established,related</code> laisse revenir les réponses d'un flux sortant sans ouvrir de port entrant, mais elle ne remplace pas une règle <code>new</code> explicite pour les flux initiés de l'extérieur.</p>
 <p>Les timeouts par défaut sont généreux et parfois surprenants : <code>nf_conntrack_tcp_timeout_established</code> vaut souvent 432 000 secondes, soit cinq jours, tandis que <code>close</code> est à 10 secondes, <code>syn_sent</code> à 120 secondes, UDP à 30 secondes (120 pour un flux bidirectionnel) et ICMP à 30 secondes. Un serveur qui reçoit beaucoup de connexions courtes ou de scans conserve donc des entrées longtemps après la fin applicative. La table a une capacité <code>nf_conntrack_max</code>, souvent 262 144 sur une machine récente, et chaque entrée coûte quelques centaines d'octets : un million d'entrées représente plusieurs centaines de mégaoctets.</p>
 <p>Quand la table est pleine, le noyau <strong>drop</strong> les nouveaux paquets avant même d'évaluer les règles nftables et journalise <code>table full, dropping packet</code>. Les compteurs <code>conntrack -S</code> (<code>insert_failed</code>, <code>early_drop</code>, <code>drop</code>) qui augmentent sont une alerte plus fiable que le débit. L'asymétrie est l'autre piège : si la réponse ne repasse pas par la machine qui a vu la connexion, conntrack ne peut pas appliquer la traduction inverse et le retour peut être rejeté. En multi-homing, utilisez des marques, des règles de routage cohérentes ou évitez le NAT asymétrique. Pour les flux sans état qui n'ont pas besoin de suivi (DNS récursif interne, load balancer transparent), <code>notrack</code> ou la famille <code>raw</code> réduisent le coût ; pour tout flux NAT, conntrack reste indispensable.</p>
-<p>L'analogie du standard téléphonique est utile : conntrack tient un registre des conversations en cours, avec les numéros d'origine et de sortie. Si un appel arrive par une autre ligne que celle enregistrée au retour, le standard ne reconnaît pas la conversation. <code>conntrack -L</code> affiche les entrées, <code>conntrack -S</code> les statistiques, et <code>conntrack -D</code> supprime des entrées — une opération qui casse les flux concernés et doit rester ciblée et planifiée.</p>
+<p>L'analogie du standard téléphonique est utile : conntrack tient un registre des conversations en cours, avec les numéros d'origine et de sortie. Si un appel arrive par une autre ligne que celle enregistrée au retour, le standard ne reconnaît pas la conversation. <code>conntrack -L</code> affiche les entrées, <code>conntrack -S</code> les statistiques, et <code>conntrack -D</code> supprime des entrées, une opération qui casse les flux concernés et doit rester ciblée et planifiée.</p>
 <p><a href="cours-complet.html#72-conntrack-et-etats">Approfondir : conntrack et états →</a></p>
 <h3 id="73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</h3>
 <p>Le <strong>NAT</strong> (Network Address Translation) réécrit des adresses, et parfois des ports, en s'appuyant sur conntrack. Le <strong>SNAT</strong> modifie l'adresse source à la sortie, dans <code>postrouting</code> ou <code>output</code> ; <strong>masquerade</strong> choisit dynamiquement l'adresse de l'interface de sortie, ce qui convient quand l'adresse publique change. Le <strong>DNAT</strong> modifie la destination à l'entrée, dans <code>prerouting</code>, et permet de publier un service interne ou de faire du port forwarding. Le suivi de connexion applique automatiquement la traduction inverse dans l'autre sens, si bien que le retour retrouve le client d'origine.</p>
@@ -768,11 +484,11 @@ body.drawer-open{overflow:hidden}
 </tr>
 </tbody>
 </table></div>
-<p><a href="cours-complet.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">Approfondir : TP 5 — filtrer et NATer un réseau de namespaces →</a></p>
+<p><a href="cours-complet.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">Approfondir : TP 5, filtrer et NATer un réseau de namespaces →</a></p>
 <h3 id="75-pieges-et-methode-du-pare-feu">7.5 Pièges et méthode du pare-feu</h3>
 <p>Le premier piège est de croire qu'un <code>accept</code> dans une chaîne annule un <code>drop</code> dans une autre chaîne du même hook : ce n'est pas le cas, seule la politique ou un verdict final décide. Le deuxième est d'oublier <code>ct state established,related</code> pour le retour, puis d'ouvrir trop de ports pour compenser. Le troisième est de confondre <code>masquerade</code>, <code>snat</code> et <code>dnat</code> : la première suit l'adresse de l'interface, la deuxième fige une adresse, et la troisième change la destination. Le quatrième est de modifier les règles sans tenir compte des flux déjà établis et des entrées conntrack. Enfin, un <code>flush ruleset</code> en production peut couper l'accès d'administration et effacer des compteurs utiles au diagnostic.</p>
 <p>Une méthode fiable consiste à partir d'un besoin écrit noir sur blanc : quelles sources, quelles destinations, quels ports, dans quel sens ? On traduit ce besoin en règles dans les bonnes chaînes, on teste avec un flux réel depuis une source autorisée et une source refusée, on vérifie les compteurs et on journalise seulement les rejets utiles. Les règles doivent être versionnées, relues et testées avant application. Un pare-feu n'est pas un objectif en soi : c'est une politique explicite qui doit rester compréhensible par la personne qui répondra à l'incident.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : Netfilter place des hooks, nftables exprime des tables, chaînes et verdicts, et conntrack suit les flux pour le retour et le NAT. Un <code>accept</code> n'arrête pas les autres chaînes, un DNAT exige le forwarding et une route de retour, et une table conntrack pleine bloque avant les règles. Ne videz jamais le ruleset en production : ajoutez, testez et remplacez atomiquement.</p>
 </blockquote>
 <h2 id="8-capture-tracage-et-analyse-reseau">8. Capture, traçage et analyse réseau</h2>
@@ -788,13 +504,13 @@ body.drawer-open{overflow:hidden}
 <p>Les signatures sont parlantes. Un port fermé répond souvent par un <code>RST</code> immédiat après le <code>SYN</code>. Un port filtré par un <code>drop</code> laisse des <code>SYN</code> répétés sans réponse, ce qui produit un timeout côté client. Une <strong>retransmission</strong> réémet le même numéro de séquence avec les mêmes données, souvent après un timeout ou trois <code>dup ACK</code> ; les <code>dup ACK</code> répètent le même acquittement et déclenchent une retransmission rapide, avec parfois des blocs SACK qui indiquent les plages reçues. Un segment hors séquence porte un numéro plus élevé et est tamponné avant réassemblage : ce n'est pas forcément une perte définitive.</p>
 <p>Une fenêtre annoncée à zéro (<code>win=0</code>, <strong>zero window</strong>) signifie que l'application réceptrice ne lit plus ; l'émetteur attend et sonde la fenêtre. C'est un symptôme applicatif, pas réseau. Un <code>RST</code> peut venir d'un port fermé, d'un <code>reject</code> ou d'une application qui coupe. Des <code>SYN</code> répétés sans réponse signalent un <code>drop</code>, une route absente ou une MTU impossible. Un message ICMP <code>Fragmentation Needed</code> indique qu'un routeur a rejeté un paquet trop grand avec <code>DF</code> : c'est la piste PMTU. Un ICMP <code>Destination Unreachable</code> peut venir d'un routeur ou d'un hôte, et son code précise la cause.</p>
 <p>Pour DNS et TLS, la capture montre les requêtes et réponses sans nécessairement le contenu chiffré. DNS apparaît en UDP ou TCP sur le port 53 : on peut lire le nom demandé, le type, le code de réponse (<code>NXDOMAIN</code>, <code>SERVFAIL</code>, <code>NOERROR</code>) et le TTL. Pour TLS, on voit le <code>ClientHello</code> avec le <strong>SNI</strong> et l'<strong>ALPN</strong>, puis le <code>ServerHello</code> et le certificat si le handshake n'est pas chiffré dans la version considérée ; le reste du trafic est chiffré. <code>tshark</code> lit les fichiers pcap avec des filtres d'affichage (<code>-Y</code>) différents des filtres de capture (<code>-f</code>) : <code>tcp.analysis.retransmission</code>, <code>tcp.flags.syn == 1 and tcp.flags.ack == 0</code>, <code>dns.flags.rcode</code>, <code>tls.handshake.extensions_server_name</code>. Le déchiffrement TLS n'est possible qu'avec les clés de session (<code>SSLKEYLOGFILE</code>), à manipuler avec un contrôle d'accès strict.</p>
-<p><a href="cours-complet.html#82-lire-une-capture-tcp-icmp-dns-tls">Approfondir : lire une capture — TCP, ICMP, DNS, TLS →</a></p>
+<p><a href="cours-complet.html#82-lire-une-capture-tcp-icmp-dns-tls">Approfondir : lire une capture : TCP, ICMP, DNS, TLS →</a></p>
 <h3 id="83-outils-complementaires-chemins-sockets-syscalls-et-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls et noyau</h3>
 <p>La capture ne dit pas tout : elle montre ce qui passe sur une interface, pas ce que voit l'application ni ce que décide le noyau. <code>ss -tinp</code> relie le flux à son processus et à ses files ; <code>ip route get</code>, <code>ip neigh</code> et <code>bridge fdb</code> expliquent le chemin ; <code>conntrack -L</code> montre l'état suivi ; <code>nft list ruleset</code> montre le filtrage. <code>mtr</code> combine <code>traceroute</code> et <code>ping</code> par saut, et <code>tracepath</code> tente de découvrir la PMTU. Attention : un routeur peut déprioriser les réponses ICMP, donc une perte affichée sur un saut intermédiaire n'est pas forcément une perte réelle du trafic applicatif ; la preuve se trouve sur la destination et dans les retransmissions.</p>
 <p><code>strace -f -e trace=network -p &lt;pid&gt;</code> montre les appels système réseau d'un processus et leurs codes d'erreur : <code>ECONNREFUSED</code> correspond à un <code>RST</code> (port fermé ou rejet), <code>ETIMEDOUT</code> à des <code>SYN</code> sans réponse (drop, route, MTU), <code>EAGAIN</code> sur une socket non bloquante à une file vide. <code>strace</code> ne voit ni les paquets perdus après émission ni le routage, et le <code>ptrace</code> a un coût en performance ; corrélez-le avec <code>ss</code>, <code>tcpdump</code> et <code>ip route get</code>. <code>socat -v TCP-LISTEN:9001,reuseaddr,fork TCP:127.0.0.1:9000</code> permet de relayer un flux et d'observer ce qui passe, utile pour isoler un problème applicatif.</p>
 <p><code>perf</code> et <code>bpftrace</code> observent le noyau sans copier tous les paquets. Par exemple, <code>bpftrace -e 'kprobe:tcp_retransmit_skb { @[comm] = count(); }'</code> compte les retransmissions par processus, et des kprobes sur <code>tcp_connect</code> ou <code>napi_poll</code> éclairent le chemin. Ces outils exigent des privilèges, un noyau avec BTF pour bpftrace, et une instrumentation bornée : une sonde trop large coûte du CPU et peut créer la panne qu'on cherche. Les horloges doivent être synchronisées (NTP/chrony) pour comparer deux machines ou deux captures ; à défaut, utilisez une trace monotone locale et documentez le décalage.</p>
 <p>L'analogie du diagnostic médical aide : la capture est une radio, <code>ss</code> est l'examen des organes internes, <code>strace</code> est une biopsie des appels, et les compteurs sont les analyses de sang. Aucun examen unique ne suffit ; c'est le croisement de plusieurs observations dans la même fenêtre temporelle qui produit une preuve solide.</p>
-<p><a href="cours-complet.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">Approfondir : outils complémentaires — chemins, sockets, syscalls, noyau →</a></p>
+<p><a href="cours-complet.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">Approfondir : outils complémentaires, chemins, sockets, syscalls, noyau →</a></p>
 <h3 id="84-reduire-une-panne-reseau-a-une-preuve">8.4 Réduire une panne réseau à une preuve</h3>
 <p>La méthode d'atelier consiste à partir d'un symptôme, formuler une hypothèse et choisir l'observation qui la réfute. Exemple : un service HTTP sur le port 8080 est inaccessible depuis un namespace. Première hypothèse, le service n'écoute pas : <code>ss -lntp</code> dans le bon namespace montre ou non l'écoute. Deuxième hypothèse, la route manque : <code>ip route get</code> depuis le client et depuis le serveur vérifie l'aller et le retour. Troisième hypothèse, un pare-feu bloque : une capture sur l'interface du client montre un <code>SYN</code> émis, et une capture côté serveur montre s'il arrive. Si le <code>SYN</code> arrive mais rien ne repart, le <code>drop</code> est local ; s'il n'arrive pas, le filtrage ou le routage est en amont.</p>
 <p>Un scénario classique oppose trois causes au même symptôme « connexion refusée ou bloquée ». Port fermé : <code>SYN</code> puis <code>RST</code> immédiat dans la capture, <code>ss</code> ne montre aucune écoute. Port filtré : <code>SYN</code> répétés sans réponse, timeout côté client. Application lente : le handshake aboutit, les données partent, puis la fenêtre tombe à zéro et <code>Recv-Q</code> est plein côté serveur. Un quatrième cas est le trou noir PMTU : handshake et petites requêtes réussissent, les gros transferts se figent, et une capture montre des segments de taille maximale sans acquittement tandis que l'ICMP <code>fragmentation needed</code> est absent.</p>
@@ -835,11 +551,11 @@ body.drawer-open{overflow:hidden}
 </tr>
 </tbody>
 </table></div>
-<p><a href="cours-complet.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">Approfondir : atelier — réduire une panne réseau à une preuve →</a></p>
+<p><a href="cours-complet.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">Approfondir : atelier, réduire une panne réseau à une preuve →</a></p>
 <h3 id="85-pieges-confidentialite-et-bonnes-pratiques">8.5 Pièges, confidentialité et bonnes pratiques</h3>
 <p>Le piège le plus fréquent est de capturer trop large, trop longtemps, sans rotation, puis de conclure à partir d'une capture incomplète. Un filtre trop étroit est l'erreur symétrique : il masque la cause. Lire la charge utile sans regarder les flags mène à des conclusions fausses ; comparer deux captures prises sur des interfaces ou des horloges différentes fabrique de fausses latences. Enfin, croire qu'une capture prise sur l'hôte voit le trafic d'un conteneur est une erreur de point d'observation : le namespace, le bridge et le tunnel changent ce qui est visible.</p>
 <p>La confidentialité est une exigence technique et légale : une capture peut contenir des données personnelles, des secrets ou des identifiants. Limitez la durée, tronquez avec <code>-s</code>, stockez dans un répertoire <code>0700</code>, chiffrez au repos, contrôlez l'accès et effacez selon une politique définie à l'avance. Ne laissez pas un <code>tcpdump</code> oublié tourner en production. Pour toute analyse, privilégiez des captures courtes et ciblées, complétées par des compteurs et des journaux.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : choisissez le bon point d'observation, filtrez avec BPF, bornez la durée et la taille. Lisez d'abord les couches et les flags : <code>RST</code> = refus, silence = <code>drop</code>, <code>win=0</code> = application lente, retransmissions = perte ou congestion. Croisez toujours la capture avec <code>ss</code>, les routes, conntrack et les journaux ; une capture seule n'est pas une preuve complète.</p>
 </blockquote>
 <h2 id="9-performance-reseau-files-et-buffers">9. Performance réseau, files et buffers</h2>
@@ -871,7 +587,7 @@ body.drawer-open{overflow:hidden}
 <p>La méthode compte plus que les réglages. Établissez une <strong>baseline</strong> documentée : version du noyau, pilote et firmware, modèle de carte, nombre de CPU, gouverneur de fréquence, affinité des IRQ, qdisc, buffers, MTU, nombre de flux et charge. Mesurez ensuite débit, latence médiane et p99, pertes, CPU (<code>%soft</code>, <code>%irq</code>, <code>%user</code>, <code>%sys</code>), retransmissions et erreurs. Changez <strong>une seule variable</strong>, mesurez le delta, puis décidez de conserver ou de revenir en arrière. Les moyennes sur un seul essai sont trompeuses : la queue de latence et la variance racontent souvent plus que la moyenne.</p>
 <p>Les tests de charge doivent être représentatifs : <code>iperf3</code> pour le débit TCP, <code>wrk</code> ou un générateur HTTP pour les requêtes, <code>fio</code> pour le stockage, <code>netem</code> pour simuler latence, gigue et perte. Attention aux limites : un test sur <code>lo</code> ou <code>veth</code> mesure la pile TCP et l'application, pas la carte, les IRQ matérielles ni le PCIe. Un test loopback peut donner 40 Gb/s sans rien dire de la performance réseau réelle. Avec <code>netem</code>, précisez le sens et la distribution : appliquer 50 ms de latence des deux côtés donne 100 ms de RTT. <code>tc qdisc replace</code> doit être testé avec un plan de retour et des compteurs avant/après.</p>
 <p>Les optimisations typiques se classent par goulot : CPU saturé sur un cœur pour les softirqs → RSS, files multiples, affinité, coalescence mesurée ; pertes dans l'anneau → ring buffer et vitesse de recouvrement ; débit plafonné sur un flux → BDP, buffers, algorithme de congestion ; latence sous charge → qdisc, bufferbloat, shaping ; handshakes coûteux → keep-alive, reprise TLS, HTTP/2 ou HTTP/3 ; table conntrack pleine → dimensionnement ou réduction du NAT. Aucune de ces actions n'est bonne dans l'absolu : chacune déplace un coût.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : lisez les compteurs en deltas et reliez chaque symptôme à un étage du chemin. Un buffer plus grand augmente le débit mais peut créer du bufferbloat et de la latence. Le BDP fixe la fenêtre nécessaire, les offloads et les IRQ déterminent le coût CPU, et le keep-alive TLS réduit souvent la latence plus sûrement qu'un réglage de socket. Mesurez une variable à la fois, sur une charge représentative.</p>
 </blockquote>
 <h2 id="10-audit-observabilite-et-reponse-a-incident">10. Audit, observabilité et réponse à incident</h2>
@@ -949,8 +665,8 @@ body.drawer-open{overflow:hidden}
 </tr>
 </tbody>
 </table></div>
-<p><a href="cours-complet.html#104-tp-6-audit-linuxreseau-et-incident-simule">Approfondir : TP 6 — audit Linux/réseau et incident simulé →</a></p>
-<blockquote>
+<p><a href="cours-complet.html#104-tp-6-audit-linuxreseau-et-incident-simule">Approfondir : TP 6, audit Linux/réseau et incident simulé →</a></p>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : collectez d'abord ce qui disparaît au redémarrage, avec une horloge synchronisée et une chaîne de conservation. <code>auditd</code> doit être ciblé et exporté hors de la machine ; les SLO et alertes doivent être liés à un symptôme et à une action. Confinement, éradication et rétablissement sont des étapes distinctes : ne nettoyez jamais avant d'avoir préservé la preuve.</p>
 </blockquote>
 <h2 id="parcours-de-revision">Parcours de révision</h2>
@@ -1007,7 +723,7 @@ body.drawer-open{overflow:hidden}
 <li>En incident, collectez selon l'ordre de volatilité, avec horloge synchronisée et chaîne de conservation. Confinement, éradication et rétablissement sont distincts : préservez la preuve avant de nettoyer, puis transformez l'incident en détection et en action vérifiable.</li>
 </ol>
   </main>
-  <p class="print-hint"><strong>Linux &amp; réseau en pratique &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
+  <p class="print-hint"><strong>Linux &amp; réseau &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

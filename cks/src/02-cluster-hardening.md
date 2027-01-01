@@ -1,4 +1,4 @@
-# Module 2 — Cluster Hardening
+# Module 2 : Cluster Hardening
 
 **Durée** : 5 h · **Objectif** : maîtriser RBAC, les ServiceAccounts, les accès à l'API et le cycle de mise à niveau.
 **Prérequis** : module 1, notions d'authentification et d'autorisation, TLS.
@@ -284,7 +284,7 @@ Les commandes de paquets varient selon la distribution ; ne recopiez pas une ver
 - Désactivez les fonctionnalités dangereuses inutiles : API dépréciées, `hostPath`, `hostNetwork`, `hostPID`, `privileged`, admission controllers non nécessaires, anonymous auth.
 - En cas de compromission : isolez le nœud/Pod (cordon, drain, NetworkPolicy, quarantine), révoquez les identités (jetons, certificats, secrets), conservez les preuves (logs, audit, images, processus), puis remédiez et reconstruisez.
 
-## 2.6 TP 2 — Durcir les identités et l'API
+## 2.6 TP 2 : Durcir les identités et l'API
 
 **Objectif** : réduire les droits et vérifier les accès.
 **Durée** : 2 h. **Lab** : cluster kind/k3s avec accès admin, `kubectl`, `jq`, `curl`, `openssl`, `docker` (pour les nœuds kind). Réutilisez le cluster du TP 1 ou créez-en un nouveau avec Calico.
@@ -334,7 +334,7 @@ EOF
 kubectl -n rbac-lab get sa,role,rolebinding
 ```
 
-### Étape 1 — Vérifier les droits avec `auth can-i`
+### Étape 1 : Vérifier les droits avec `auth can-i`
 
 Testez les permissions autorisées, les permissions refusées et l'absence de portée hors namespace :
 
@@ -362,7 +362,7 @@ Attendu : `yes` pour `list/get pods` et `get pods/log`, `no` pour les autres, et
 kubectl auth can-i --list -n rbac-lab --as="$AS"
 ```
 
-### Étape 2 — Prouver l'accès réel à un Secret, puis le retirer
+### Étape 2 : Prouver l'accès réel à un Secret, puis le retirer
 
 Créez un Secret et un Pod client qui utilise `serviceAccountName: reader` et son jeton monté :
 
@@ -423,7 +423,7 @@ kubectl -n rbac-lab exec api-client -- sh -c "$API_TEST"
 
 Attendu : `no` et `HTTP 403` immédiatement, sans recréer le jeton : RBAC est évalué à chaque requête. Expliquez pourquoi `list secrets` est plus dangereux que `get` sur un nom précis : lister renvoie tous les Secrets du namespace (donc tous leurs contenus), et `resourceNames` ne restreint pas `list`/`watch` de la même manière.
 
-### Étape 3 — Automount des jetons et précédence
+### Étape 3 : Automount des jetons et précédence
 
 Créez un Pod avec `automountServiceAccountToken: false` :
 
@@ -492,7 +492,7 @@ Attendu : `NO_TOKEN` pour `auto-from-sa` (le SA désactive), `TOKEN_PRESENT` pou
 kubectl -n rbac-lab patch sa reader --type=json -p='[{"op":"remove","path":"/automountServiceAccountToken"}]'
 ```
 
-### Étape 4 — Inventorier les `cluster-admin`
+### Étape 4 : Inventorier les `cluster-admin`
 
 Recherchez toutes les liaisons `cluster-admin`, puis isolez celles qui ne concernent pas les composants système :
 
@@ -532,7 +532,7 @@ EOF
 
 Ne supprimez pas les liaisons système tant que vous n'avez pas identifié leur rôle (elles peuvent maintenir le cluster opérationnel). Ne modifiez jamais la liaison `cluster-admin` du compte avec lequel vous travaillez sans avoir un compte de secours.
 
-### Étape 5 — Flags de l'apiserver, kubelet et accès anonyme
+### Étape 5 : Flags de l'apiserver, kubelet et accès anonyme
 
 Inspectez les flags de l'apiserver (cluster kind ; sur kubeadm, remplacez `docker exec` par `sudo` sur le nœud) :
 
@@ -606,7 +606,7 @@ authorization:
 
 Après redémarrage, refaites les tests `curl` ci-dessus. Si l'apiserver ne revient pas, restaurez le manifeste depuis `/root/kube-apiserver.yaml.bak` ; si le nœud ne revient pas `Ready`, inspectez `docker exec "$NODE" journalctl -u kubelet --no-pager | tail -80`.
 
-### Étape 6 — Simulation de montée de version et sauvegarde etcd
+### Étape 6 : Simulation de montée de version et sauvegarde etcd
 
 Sauvegardez etcd avant toute manipulation. Localisez le Pod etcd, puis exécutez le snapshot dans le conteneur etcd :
 

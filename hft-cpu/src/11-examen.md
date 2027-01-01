@@ -1,10 +1,10 @@
-# Examen final — CPU & HFT en pratique
+# Examen final : CPU & HFT
 
 **Durée conseillée** : 1 h 30 · **Sans documents** pour la partie 1, **avec documents et calculatrice** pour les parties 2 et 3. Les corrigés détaillés sont en **annexe E**.
 
 **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif n'est pas de mémoriser des commandes, mais de démontrer un raisonnement rigoureux : hypothèse, mesure, interprétation, décision, limites.
 
-## Partie 1 — Questions de compréhension (30 points)
+## Partie 1 : Questions de compréhension (30 points)
 
 Répondez en 3 à 6 lignes par question, en justifiant.
 
@@ -19,9 +19,9 @@ Répondez en 3 à 6 lignes par question, en justifiant.
 9. **(3 pts)** Pourquoi un TLB shootdown peut-il provoquer un pic de latence sur un cœur isolé ? Citez deux opérations applicatives qui peuvent en déclencher un sans que le développeur y pense.
 10. **(3 pts)** Un collègue propose de désactiver toutes les mitigations CPU pour « gagner 5 % » sur le serveur de production multi-clients. Rédigez une réponse argumentée en trois points.
 
-## Partie 2 — Analyse et calcul (30 points)
+## Partie 2 : Analyse et calcul (30 points)
 
-### Exercice 2.1 — Budget de latence (12 points)
+### Exercice 2.1 : Budget de latence (12 points)
 
 Vous disposez des mesures suivantes pour un flux unique, sur un serveur à deux sockets, en colocation avec le venue :
 
@@ -39,7 +39,7 @@ Vous disposez des mesures suivantes pour un flux unique, sur un serveur à deux 
 2. **(4 pts)** Le p99.9 de l'émission (20 µs) attire l'attention. Proposez une hypothèse et une expérience pour la vérifier. Quel indicateur système regarderiez-vous ?
 3. **(4 pts)** L'exigence métier est un p99.9 de 100 µs pour le tick-to-trade logiciel. Proposez deux actions prioritaires et estimez leur effet attendu, sans promettre de chiffre ferme.
 
-### Exercice 2.2 — Cache et cohérence (10 points)
+### Exercice 2.2 : Cache et cohérence (10 points)
 
 Deux threads, sur deux cœurs physiques, traitent chacun leurs messages entrants. Chaque thread incrémente un compteur de messages dans un tableau `uint64_t counters[2]`, et tous les 1 000 messages, il met à jour un compteur partagé `std::atomic<uint64_t> total` avec `fetch_add(1, relaxed)`.
 
@@ -47,16 +47,16 @@ Deux threads, sur deux cœurs physiques, traitent chacun leurs messages entrants
 2. **(4 pts)** Proposez une structure de données et une stratégie de mise à jour qui éliminent ou réduisent fortement ces contentions, sans changer la sémantique globale (`total` doit refléter exactement le nombre de mises à jour, `counters[i]` le nombre de messages du thread i).
 3. **(3 pts)** Comment vérifieriez-vous que votre correction a bien eu un effet, et quelles réserves auriez-vous sur la mesure ?
 
-### Exercice 2.3 — First-touch et NUMA (8 points)
+### Exercice 2.3 : First-touch et NUMA (8 points)
 
 Un service démarre, alloue un buffer de 4 Go dans le thread principal épinglé sur le nœud 0, l'initialise, puis crée 4 threads de traitement épinglés sur les nœuds 0 et 1. En production, les threads du nœud 1 ont une latence mémoire plus élevée que les autres.
 
 1. **(4 pts)** Expliquez le mécanisme et proposez trois corrections possibles avec leurs avantages et inconvénients.
 2. **(4 pts)** Comment vérifieriez-vous le placement réel des pages avant et après correction ? Quelles commandes utilisez-vous, et quel indicateur vous paraît le plus fiable ?
 
-## Partie 3 — Études de cas (40 points)
+## Partie 3 : Études de cas (40 points)
 
-### Cas 1 — Le carnet qui « rame le vendredi soir » (20 points)
+### Cas 1 : Le carnet qui « rame le vendredi soir » (20 points)
 
 Un service de tenue de carnet traite les mises à jour d'un instrument très liquide. La latence p99.9 passe de 80 µs en journée à 2 ms lors des pics d'activité du vendredi soir. Le débit de messages est multiplié par 4 pendant ces pics. Le CPU par cœur montre des migrations, des context switches, des IRQ réseau concentrées sur les cœurs de traitement, et `perf stat` indique une hausse des `LLC-load-misses`, des `dTLB-load-misses` et des `page-faults`. `turbostat` montre la fréquence qui passe de 3,6 à 3,0 GHz. `/proc/interrupts` montre que l'IRQ de la NIC tombe sur le cœur 6, qui exécute aussi un des threads de carnet. Les buffers sont alloués dynamiquement avec `std::vector` qui grandit pendant la journée.
 
@@ -66,7 +66,7 @@ Un service de tenue de carnet traite les mises à jour d'un instrument très liq
 2. **(7 pts)** Proposez un plan d'investigation ordonné, avec les commandes et les précautions pour ne pas perturber la production.
 3. **(7 pts)** Proposez un plan d'action priorisé (correctifs à court terme, changements structurels, prévention), en précisant pour chaque action le gain attendu, le coût et le risque.
 
-### Cas 2 — Le passage à 2 Mo qui ne tient pas ses promesses (20 points)
+### Cas 2 : Le passage à 2 Mo qui ne tient pas ses promesses (20 points)
 
 Une équipe active `MADV_HUGEPAGE` sur des buffers de 1 Go et observe une amélioration moyenne, mais des pics de latence imprévisibles de plusieurs millisecondes pendant les heures de forte activité. `khugepaged` tourne, `compact_stall` augmente, `/proc/vmstat` montre des `thp_fault_alloc` élevés et `numastat` montre des HugePages réparties inégalement entre les nœuds. Le système tourne dans un conteneur avec une limite mémoire, sur un nœud NUMA dont la mémoire est très fragmentée par d'autres services.
 

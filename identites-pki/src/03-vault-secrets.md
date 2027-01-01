@@ -1,4 +1,4 @@
-# Module 3 — Gestion des secrets avec Vault
+# Module 3 : Gestion des secrets avec Vault
 
 **Durée** : 4 h avec TP · **Objectif** : comprendre l'architecture de Vault/OpenBao, modéliser ses usages (KV, dynamique, Transit, PKI), écrire des politiques de moindre privilège, authentifier des charges, auditer et exploiter le scellement/déscellement.
 **Prérequis** : modules 1 et 2, Docker ou binaire Vault/OpenBao, `jq`, notions de base de données et de TLS.
@@ -350,13 +350,13 @@ vault operator raft snapshot restore /vault/data/tp2-YYYYMMDD-HHMM.snap
 > **À savoir expliquer**
 > Pourquoi le root token ne doit jamais être utilisé pour l'exploitation courante : il viole le moindre privilège, rend l'audit inattribuable (toutes les actions se ressemblent) et ne peut pas être révoqué sans perdre l'administration. Créez des jetons d'administration nominatifs à durée courte, une politique d'administration distincte, et conservez le root token scellé ou mieux, générez-le uniquement pour l'initialisation et révoquez-le immédiatement après création des admins.
 
-## 3.7 TP 2 — Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement
+## 3.7 TP 2 : Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement
 
 **Objectif** : déployer un Vault non-dev en conteneur, l'initialiser, le désceller avec Shamir, activer KV v2, créer une politique minimale, authentifier une charge par AppRole, émettre un secret via Transit et un certificat PKI, prouver un accès refusé, lire l'audit, sceller et désceller.
 
 **Prérequis** : Docker en fonctionnement, `jq`, `curl`, ports 8200 libres. Durée : 60 à 75 minutes. Les secrets créés sont factices. Adaptez `VAULT_VERSION` à la version que vous avez vérifiée (`docker run --rm hashicorp/vault:${VAULT_VERSION} version`).
 
-### Étape 1 — Démarrer Vault en mode serveur
+### Étape 1 : Démarrer Vault en mode serveur
 
 ```bash
 mkdir -p ~/lab-identites-pki/tp2/{config,data,logs}
@@ -405,7 +405,7 @@ vault_tp2 status
 - `vault_tp2 status` doit afficher `Initialized false` et `Sealed true` (le code de sortie peut être 2, ce n'est pas une erreur). Si la sortie est une erreur de connexion, inspectez `docker logs vault-tp2`.
 - **Piège** : ne réutilisez pas un volume `data` d'un TP précédent ; supprimez-le ou changez de répertoire.
 
-### Étape 2 — Initialiser et sceller/désceller (Shamir 2/3)
+### Étape 2 : Initialiser et sceller/désceller (Shamir 2/3)
 
 ```bash
 vault_tp2 operator init -format=json -key-shares=3 -key-threshold=2 > init.json
@@ -424,7 +424,7 @@ vault_tp2 token lookup
 - `token lookup` avec le root token confirme `policies: [root]` et un TTL. Ce jeton est à usage strictement administratif dans le lab.
 - **Piège** : si vous perdez les parts de déscellement, les données sont irrécupérables ; si vous les stockez ensemble, le seuil ne protège plus rien. Testez la perte d'une part (il reste 2 parts) et la perte de deux parts (irrécupérable) sur un lab jetable.
 
-### Étape 3 — KV v2, secrets, politique minimale
+### Étape 3 : KV v2, secrets, politique minimale
 
 ```bash
 vault_tp2 secrets enable -path=kv kv-v2
@@ -470,7 +470,7 @@ vault_tp2 policy list
 - Les politiques sont séparées : la lecture KV et les opérations Transit, toutes deux sans droit d'administration. `policy list` doit afficher `default` et vos deux politiques.
 - **Piège** : un `kv get` avec `-field=password` renvoie le secret dans le terminal et potentiellement dans l'historique ; pour le TP, c'est acceptable, en production utilisez un canal contrôlé.
 
-### Étape 4 — AppRole et preuve d'accès refusé
+### Étape 4 : AppRole et preuve d'accès refusé
 
 ```bash
 vault_tp2 auth enable approle
@@ -496,7 +496,7 @@ VAULT_TOKEN="$APP_TOKEN" vault_tp2 token lookup
 - **Test négatif 2** : rejouez le login avec le même `SECRET_ID` : il doit échouer (`invalid secret id`), prouvant l'usage unique.
 - **Piège** : si `ROLE_ID` ou `SECRET_ID` sont vides, la commande précédente a échoué ; inspectez la sortie avant de continuer. Le `role_id` n'est pas un secret, mais le `secret_id` en est un.
 
-### Étape 5 — Transit et PKI : secret éphémère et certificat court
+### Étape 5 : Transit et PKI : secret éphémère et certificat court
 
 ```bash
 vault_tp2 secrets enable transit
@@ -539,7 +539,7 @@ openssl verify -CAfile pki-root.crt issued.crt
 - La vérification par `openssl verify` doit retourner `issued.crt: OK` ; l'émetteur est `Lab Vault Root CA`.
 - **Piège** : `pki-issue.json` contient la clé privée en clair. Après le TP, supprimez-le ; en production, ne stockez jamais la réponse d'émission dans un fichier partagé ou un log.
 
-### Étape 6 — Audit et preuve de refus
+### Étape 6 : Audit et preuve de refus
 
 ```bash
 vault_tp2 audit enable file file_path=/vault/logs/audit.log || true
@@ -552,7 +552,7 @@ jq -c 'select(.request.path=="kv/data/treasury/fx") |
 
 Attendu : au moins une entrée de type `response` avec `"err":"permission denied"` et `policies` contenant `payments-read`/`payments-transit`. Les jetons dans les champs `client_token` sont des HMAC, pas les jetons en clair. Vérifiez aussi qu'une lecture autorisée apparaît avec `kv/data/payments/db` et `err` vide.
 
-### Étape 7 — Sceller, vérifier le refus, désceller
+### Étape 7 : Sceller, vérifier le refus, désceller
 
 ```bash
 vault_tp2 operator seal

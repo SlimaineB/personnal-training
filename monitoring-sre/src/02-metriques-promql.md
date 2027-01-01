@@ -1,4 +1,4 @@
-# Module 2 — Métriques et PromQL
+# Module 2 : Métriques et PromQL
 
 > **Objectifs**
 >
@@ -165,7 +165,7 @@ groups:
 
 Une alerte traverse un cycle de vie : l'expression devient vraie, l'alerte passe en `pending`, puis en `firing` si la condition reste vraie pendant `for`, et enfin en `resolved` quand l'expression redevient fausse (ou `inactive` si elle n'a jamais été firing). L'évaluation se fait à l'intervalle du groupe de règles, avec les données déjà ingérées, d'où un délai cumulé entre l'événement réel et la notification : scrape (15 s par exemple) + évaluation (30 s) + `for` (2 min) + `group_wait` Alertmanager (30 s) donnent un pire cas de l'ordre de 3 à 4 minutes. Un `for` trop court produit des allers-retours sur une métrique bruitée ; trop long, il retarde une panne franche. `keep_firing_for`, lorsqu'il est disponible, maintient l'état firing quelques minutes après la disparition de la condition pour éviter que l'alerte se referme et se rouvre pendant un incident instable. Enfin, la règle ne doit pas joindre Alertmanager par magie : vérifiez `alert_relabel_configs`, les labels de sévérité et de service, et le routage ; une alerte firing sans route ou avec un mauvais label est invisible.
 
-## 2.4 TP 2 — Requêtes PromQL et quantiles d'histogramme
+## 2.4 TP 2 : Requêtes PromQL et quantiles d'histogramme
 
 **Objectif** : écrire les requêtes PromQL d'un service et vérifier le calcul d'un p95 à partir de buckets cumulatifs.
 

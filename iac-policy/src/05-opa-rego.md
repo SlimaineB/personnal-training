@@ -1,4 +1,4 @@
-# Module 5 — OPA et Rego : politiques et tests
+# Module 5 : OPA et Rego : politiques et tests
 
 > **Objectifs**
 >
@@ -405,13 +405,13 @@ policy:
 
 **Lecture pas à pas** : l'image `latest` est un modèle à remplacer par un digest épinglé ; le job commence par tester les politiques (`verify`), puis vérifie que les fixtures valides passent et que le plan réel passe. En production, ajoutez un test de non-régression sur une fixture invalide (`insecure_plan.json`) avec un code de sortie attendu non nul, ou testez-la via `verify`, et publiez le résultat en artifact. Le job de politique doit être obligatoire dans la protection de branche ou l'environnement d'approbation. Ne mettez pas le plan JSON complet dans un artifact public : il peut contenir des valeurs sensibles.
 
-## 5.4 TP 4 — Politiques OPA/Rego pour Terraform et Kubernetes
+## 5.4 TP 4 : Politiques OPA/Rego pour Terraform et Kubernetes
 
 **Objectif** : écrire les politiques de tags, chiffrement, région et images, les tester avec `opa test` et `conftest verify`, puis les exécuter avec `conftest test` sur un plan Terraform simulé et des manifestes Kubernetes.
 
 **Prérequis** : OPA et Conftest récents ; `jq` pour lire les JSON. Aucun compte cloud n'est nécessaire.
 
-### Étape 1 — Créer l'arborescence et les politiques
+### Étape 1 : Créer l'arborescence et les politiques
 
 ```bash
 mkdir -p tp4-policy/{policy,fixtures,results}
@@ -447,7 +447,7 @@ conftest verify --policy policy/
 
 **Résultat attendu** : tous les tests passent. Si `opa check --strict` signale un import inutile ou une variable non utilisée, corrigez. Si `conftest verify` ne trouve aucun test, vérifiez que le paquet de test est bien chargé et que le dossier est passé avec `--policy`.
 
-### Étape 2 — Créer les fixtures
+### Étape 2 : Créer les fixtures
 
 Créez `fixtures/valid_plan.json` avec un volume EBS, un bucket S3 et une base, tous conformes :
 
@@ -523,7 +523,7 @@ Pour le mauvais manifeste, remplacez l'image par `docker.io/nginx:1.29` ou `regi
 
 **Lecture pas à pas** : les fixtures de plan sont simplifiées pour isoler la logique Rego ; un vrai plan Terraform contient beaucoup plus de champs (`before`, `after_unknown`, `module_address`, `provider_name`, etc.). Avant d'utiliser une politique sur un vrai plan, vérifiez la forme avec `tofu show -json plan | jq '.resource_changes[0]'` et adaptez les chemins et les types. Le manifeste Kubernetes, lui, est directement évalué par Conftest YAML.
 
-### Étape 3 — Exécuter OPA et Conftest
+### Étape 3 : Exécuter OPA et Conftest
 
 ```bash
 conftest test --policy policy fixtures/valid_plan.json
@@ -545,7 +545,7 @@ opa eval --format pretty --data policy/policy.rego \
 
 **Résultat attendu** : les deux bons fichiers passent avec un code 0. `insecure_plan.json` échoue avec un code non nul et affiche les messages de tags, chiffrement et région ; `deploy-bad.yaml` échoue sur l'image. `opa eval` affiche l'ensemble des messages et permet de vérifier le détail. Vérifiez aussi le cas `allow` sur le plan valide (`data.main.allow` doit valoir `true`) et sur le plan invalide (`false`).
 
-### Étape 4 — Test négatif de la politique elle-même
+### Étape 4 : Test négatif de la politique elle-même
 
 Modifiez temporairement une règle (par exemple, supprimez la condition de chiffrement dans une copie de la politique), relancez `opa test -v policy/` : les tests doivent échouer. Restaurez ensuite la règle. Ce test de mutation montre que vos tests détectent une politique affaiblie ; intégrez une variante en CI si votre outillage le permet.
 
@@ -560,7 +560,7 @@ opa test -v policy/
 
 **Lecture pas à pas** : ne modifiez jamais une politique de production pour tester ; faites-le dans une copie ou une branche. Le but est de vérifier que les tests échouent quand on retire un contrôle, pas seulement qu'ils passent quand tout est vert. Si vous utilisez `sed` sur le fichier, relisez le diff avant de restaurer ; la restauration doit être vérifiée par `opa test`.
 
-### Étape 5 — Intégration et nettoyage
+### Étape 5 : Intégration et nettoyage
 
 Ajoutez un script `check-policy.sh` qui exécute `opa fmt --fail` (vérifiez l'option de votre version), `opa check --strict`, `opa test`, `conftest verify` et les tests sur fixtures valides, avec un test explicite que les fixtures invalides échouent. Ajoutez ce script au job CI avant l'apply du TP 3.
 

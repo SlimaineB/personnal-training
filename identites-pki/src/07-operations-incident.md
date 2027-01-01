@@ -1,4 +1,4 @@
-# Module 7 — Exploitation, rotation, audit et réponse à incident
+# Module 7 : Exploitation, rotation, audit et réponse à incident
 
 ## 7.0 Comprendre les concepts
 
@@ -57,7 +57,7 @@ Un secret sans inventaire est un secret sans contrôle. Pour chaque actif, docum
 5. **Rotation des secrets de signature OIDC/JWT** : publier la nouvelle clé dans le JWKS avant de signer avec, accepter les anciennes clés pendant la durée de vie maximale des jetons, puis retirer les anciennes clés.
 6. **Rotation des accès humains** : mot de passe + MFA, clés SSH, tokens d'API personnels, sessions IdP. La rotation d'un mot de passe ne révoque pas toujours les sessions existantes : prévoir la révocation des sessions et des refresh tokens.
 
-### Runbook A — Rotation d'un certificat TLS serveur
+### Runbook A : Rotation d'un certificat TLS serveur
 
 ```text
 1. Vérifier l'échéance et l'empreinte du certificat en service :
@@ -76,7 +76,7 @@ Un secret sans inventaire est un secret sans contrôle. Pour chaque actif, docum
 
 `-verify_return_error` transforme une alerte de vérification en échec explicite : c'est le bon réflexe pour un test de reconnaissance. Ne testez pas seulement le numéro de série ou la date : vérifiez SAN, chaîne, usage et révocation.
 
-### Runbook B — Rotation d'un secret ou d'une clé dans un KMS/Vault
+### Runbook B : Rotation d'un secret ou d'une clé dans un KMS/Vault
 
 ```text
 1. Identifier le secret, ses versions, ses consommateurs et la politique d'accès.
@@ -202,7 +202,7 @@ Lecture pas à pas : le jeton est remplacé par un HMAC, pas exposé ; le chemin
 
 Les exercices suivants se font sur table, avec les équipes sécurité, plateforme, trading/back-office et conformité. Désignez un animateur, un garde-temps et un scribe ; notez les décisions et les écarts.
 
-### Scénario 1 — Fuite d'une clé API de paiement dans un dépôt public
+### Scénario 1 : Fuite d'une clé API de paiement dans un dépôt public
 
 **Contexte** : à 09:10, un scanner externe alerte qu'un fichier `.env` a été poussé sur un dépôt public il y a 40 minutes. Il contient une clé API de l'API de paiement, un jeton OIDC de service et l'URL interne du coffre.
 
@@ -210,7 +210,7 @@ Les exercices suivants se font sur table, avec les équipes sécurité, platefor
 
 **Points attendus** : révocation/rotation immédiate des deux secrets, recherche d'usage dans les logs API et du fournisseur, vérification des créations de bénéficiaires ou d'ordres, préservation des preuves, communication via canal hors bande, évaluation des obligations de notification, scan de secrets en CI, politique de propriété des dépôts. Erreur fréquente à discuter : se contenter de supprimer le commit.
 
-### Scénario 2 — Certificat serveur expiré pendant une séance de marché
+### Scénario 2 : Certificat serveur expiré pendant une séance de marché
 
 **Contexte** : le certificat d'un portail de reporting réglementaire expire à 08:30 ; le renouvellement automatique a échoué la veille à cause d'un quota ACME, mais personne n'a lu l'alerte.
 
@@ -218,7 +218,7 @@ Les exercices suivants se font sur table, avec les équipes sécurité, platefor
 
 **Points attendus** : bascule vers un certificat de secours pré-provisionné ou une CA de secours, validation TLS complète, surveillance des échéances à J-30/J-7/J-1, test synthétique de renouvellement, alerte avec propriétaire et runbook, post-mortem sans blâme individuel, correction du quota et de la capacité de secours. À discuter : l'urgence ne justifie pas de désactiver la vérification TLS ni de déployer une clé privée dans un canal non sécurisé.
 
-### Scénario 3 — Compromission suspectée du coffre de secrets
+### Scénario 3 : Compromission suspectée du coffre de secrets
 
 **Contexte** : à 02:20, une alerte SIEM montre un volume anormal de lectures de secrets par le compte de service `ci-runner`, et une création de token admin. Le compte de service utilise normalement un jeton courte durée depuis un pod ; le pod a été recréé avec une image non signée.
 

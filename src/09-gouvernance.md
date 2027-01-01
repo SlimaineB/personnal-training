@@ -1,4 +1,4 @@
-# Module 10 — Gouvernance, conformité et résilience
+# Module 10 : Gouvernance, conformité et résilience
 
 > **Objectifs**
 >
@@ -87,7 +87,7 @@ Le CRA s'applique aux produits matériels et logiciels mis sur le marché de l'U
 5. **Signalement** : vulnérabilités activement exploitées et incidents graves ayant un impact sur la sécurité du produit, via la plateforme unique d'ENISA, au CSIRT de l'État membre d'établissement principal et à ENISA : alerte précoce sous **24 h**, notification sous **72 h**, rapport final sous **14 jours** après la mise à disposition d'un correctif ou d'une mesure d'atténuation pour une vulnérabilité exploitée, ou sous **1 mois** pour un incident grave.
 6. **Évaluation de conformité et marquage CE** ; documentation technique conservée à disposition des autorités. Certains produits critiques relèvent d'une évaluation plus stricte.
 
-> **Conformité — par où commencer pour le CRA**
+> **Conformité : par où commencer pour le CRA**
 > 1. Inventorier les produits et composants vendus dans l'UE, identifier le fabricant et la période de support.
 > 2. Formaliser la politique de vulnérabilités (SBOM par release, CVD, SLA, mises à jour, PSIRT) et la procédure de signalement 24 h/72 h.
 > 3. Vérifier la sécurité dès la conception et par défaut (revue de conception, PSS/cloud, mots de passe, mises à jour signées).
@@ -214,7 +214,7 @@ Pensez chaque pipeline comme un producteur de preuves :
 
 Ce que fait un auditeur, concrètement, est un **échantillonnage** : il choisit quelques contrôles, demande la preuve d'opération sur une période, sélectionne un échantillon de changements ou de vulnérabilités et vérifie que le processus a été suivi. Préparez-vous à trois questions : « montrez-moi une release du mois dernier et toutes ses preuves » ; « montrez-moi un accès accordé puis révoqué et quand » ; « montrez-moi comment vous avez traité une vulnérabilité critique dans le délai annoncé ». Si vos preuves sont éparpillées dans des captures et des boîtes mail, l'audit devient une reconstruction coûteuse et peu fiable. Organisez un entrepôt de preuves indexé par contrôle, release, identifiant de vulnérabilité et date, avec un accès en lecture seule aux auditeurs et un journal des consultations. Pour chaque échantillon, la chaîne doit être lisible de bout en bout : ticket → commit → pipeline → rapport de scan → décision → release → preuve de déploiement. Limitez les données personnelles et les secrets dans les preuves : un journal d'audit peut être nécessaire sans contenir de mots de passe ou de jetons ; masquez à l'ingestion. Enfin, gardez la même définition de « corrigé » dans les preuves et dans les déclarations : un correctif publié mais non déployé n'est pas une remédiation fermée pour un client exposé, et un ticket clôturé sans vérification terrain sera relevé. La démonstration live d'un contrôle (refus d'une image non signée, alerte sur une modification de branche) complète utilement les journaux, à condition d'avoir un environnement de test et un scénario préparés.
 
-> **Risque 2026 — la conformité sans sécurité**
+> **Risque 2026 : la conformité sans sécurité**
 > Un fabricant qui publie un SBOM incomplet ou un VEX `not_affected` non étayé pour respecter une échéance CRA s'expose à une double peine : l'incident de sécurité et la perte de confiance des clients et des autorités. La conformité doit être **le sous-produit** d'une ingénierie saine, pas un habillage.
 
 ## 10.6 Résilience et gestion de crise
@@ -229,11 +229,11 @@ Ce que fait un auditeur, concrètement, est un **échantillonnage** : il choisit
 
 Deux indicateurs structurent cet exercice : le **RPO** (perte de données acceptable, exprimée en temps) et le **RTO** (durée maximale d'interruption acceptable). Ils ne se déduisent pas du discours mais du test : si votre sauvegarde de base a un RPO de 15 minutes mais que la restauration prend 6 heures alors que le RTO promis est de 2 heures, votre plan est faux. La restauration n'est pas un événement unique : il faut d'abord restaurer les dépendances de confiance (annuaires, DNS, PKI, secrets, dépôts d'artefacts), puis les données, puis les services, puis vérifier l'intégrité et la sécurité avant de rouvrir. Une sauvegarde « immuable » peut elle-même être inutilisable si la clé de déchiffrement est dans le même compte compromis ou si la procédure ne dit pas qui peut la récupérer en l'absence du propriétaire habituel. Placez la clé de récupération sous double contrôle, documentez la procédure de bris de glace et testez une restauration **sans** l'infrastructure de production. Pour la chaîne CI, vérifiez que les images de base, les dépendances, les actions et les configurations sont reconstructibles hors ligne ou depuis un miroir, et que les identités de secours existent pour signer et publier. Un plan qui suppose que le fournisseur SaaS et l'équipe d'astreinte sont tous les deux disponibles ne répond pas à un scénario de compromission ou de panne prolongée.
 
-## 10.7 TP 10 — Dossier de conformité et politique de vulnérabilités
+## 10.7 TP 10 : Dossier de conformité et politique de vulnérabilités
 
 **Objectif** : produire un dossier de conformité réutilisable, avec des preuves exactes, une politique de vulnérabilités opérationnelle et des modèles prêts à l'emploi.
 
-### Partie 1 — Matrice contrôle → preuve (45 min)
+### Partie 1 : Matrice contrôle → preuve (45 min)
 
 Choisissez 12 exigences réparties entre CRA, NIS2 et un référentiel volontaire (ISO 27001 ou SOC 2), et au moins une exigence DORA ou AI Act. Pour chacune, remplissez : identifiant, énoncé reformulé, contrôle technique ou processus, outil/source, preuve produite, fréquence, propriétaire, niveau de maturité (0-3), écart et action.
 
@@ -241,7 +241,7 @@ Exemples : « SBOM par release » → Syft + attestation cosign → référencé
 
 **Test de qualité** : un auditeur doit pouvoir, à partir de votre matrice, retrouver la preuve en moins de 5 minutes et vérifier sa date. Si ce n'est pas le cas, la ligne n'est pas terminée.
 
-### Partie 2 — Politique de gestion des vulnérabilités (45 min)
+### Partie 2 : Politique de gestion des vulnérabilités (45 min)
 
 Rédigez une politique d'une à deux pages pour une entreprise SaaS fictive vendant en UE. Incluez le périmètre, les rôles, les sources de détection, la priorisation (KEV/EPSS/atteignabilité), les SLA, les exceptions, la CVD, la communication et les métriques. Ajoutez une procédure de signalement CRA (qui décide, qui rédige, qui transmet, dans quel délai) et un modèle d'avis de sécurité client.
 
@@ -261,13 +261,13 @@ Rédigez une politique d'une à deux pages pour une entreprise SaaS fictive vend
 
 **Modèle d'avis de sécurité client** : identifiant (CVE ou avis), sévérité, produits/versions concernés, versions corrigées, description, impact, mitigation, échéance, crédit, contact.
 
-### Partie 3 — Registre des exceptions et due diligence tiers (30 min)
+### Partie 3 : Registre des exceptions et due diligence tiers (30 min)
 
 Créez un modèle de registre d'exceptions avec les colonnes suivantes : `ID`, `Vulnérabilité`, `Actif`, `Justification`, `Mitigation`, `Risque résiduel`, `Approbateur`, `Date d'expiration`, `Statut`. Remplissez deux exemples réalistes : (1) CVE élevée non corrigeable avant 30 jours car le correctif amont n'existe pas, mitigation WAF et désactivation de fonctionnalité ; (2) dépendance transitive vulnérable mais fonction non appelée, VEX `not_affected` avec preuve d'atteignabilité.
 
 Créez un modèle de fiche tiers avec les colonnes : `Service`, `Criticité`, `Données traitées`, `Accès`, `SBOM/attestations`, `Clauses`, `Réversibilité`, `Contact incident`, `Date de revue`. Remplissez une fiche pour un fournisseur critique (par exemple votre fournisseur CI ou cloud) : identifiez les données, les accès, les preuves disponibles, les clauses de notification et le plan de sortie. Décidez si des informations manquent pour le registre DORA ou pour votre due diligence NIS2.
 
-### Partie 4 — Test à froid de la CVD et de la notification (20 min)
+### Partie 4 : Test à froid de la CVD et de la notification (20 min)
 
 Simulez une divulgation : un chercheur envoie un e-mail à `security@acme.example` signalant une vulnérabilité critique dans une API. Chronométrez : accusé de réception, création du dossier, attribution d'un identifiant, première réponse technique, décision de notification CRA/NIS2. Rédigez ensuite un avis de sécurité client pour cet exemple (sans détails exploitables avant la publication du correctif).
 

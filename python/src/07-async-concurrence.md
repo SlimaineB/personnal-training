@@ -1,4 +1,4 @@
-# Module 7 — Async, I/O et concurrence
+# Module 7 : Async, I/O et concurrence
 
 > **Objectifs**
 >
@@ -275,7 +275,7 @@ Enfin, les processus utilisent `pickle` pour transporter fonctions, arguments et
 
 > **À savoir expliquer** : la différence entre concurrence et parallélisme, pourquoi une coroutine ne démarre pas sans `await` ou `Task`, comment `task.cancel()` se propage et pourquoi `CancelledError` doit être relancée, pourquoi `gather(return_exceptions=False)` n'annule pas automatiquement les autres tâches, et ce que dit la loi de Little sur la limite de concurrence.
 
-## 7.3 Atelier — Téléchargements concurrents bornés
+## 7.3 Atelier : Téléchargements concurrents bornés
 
 **Objectif** : simuler des appels réseau avec `asyncio`, limiter la concurrence, appliquer un timeout, réessayer une erreur transitoire et produire un rapport déterministe.
 

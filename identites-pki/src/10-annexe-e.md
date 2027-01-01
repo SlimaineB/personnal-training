@@ -1,8 +1,8 @@
-# Annexe E — Corrigés des TP et de l'examen
+# Annexe E : Corrigés des TP et de l'examen
 
 Cette annexe fournit les résultats attendus, les points de contrôle et les corrigés détaillés. Les sorties exactes peuvent varier selon les versions de logiciels et les noms d'utilisateurs ; ce qui compte est le comportement de sécurité démontré. Les corrigés d'examen proposent une réponse complète ; toute réponse équivalente correctement justifiée doit être acceptée.
 
-## E.1 TP 1 — CA locale, certificats, mTLS et révocation
+## E.1 TP 1 : CA locale, certificats, mTLS et révocation
 
 ### Résultats attendus par étape
 
@@ -28,7 +28,7 @@ Cette annexe fournit les résultats attendus, les points de contrôle et les cor
 
 `docker` n'est pas requis pour ce TP ; supprimez le répertoire de travail (`rm -rf ~/lab-identites-pki/tp1`) à la fin. Conservez éventuellement les sorties expurgées des tests négatifs pour votre portfolio, jamais les clés privées.
 
-## E.2 TP 2 — Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement
+## E.2 TP 2 : Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement
 
 ### Résultats attendus par étape
 
@@ -53,7 +53,7 @@ Cette annexe fournit les résultats attendus, les points de contrôle et les cor
 - Le device d'audit doit être activé avant les opérations à prouver ; un audit activé après coup ne contient pas le passé.
 - Erreurs fréquentes : `VAULT_TOKEN` root encore défini, `secret_id` rejoué, volume `data` réutilisé d'un ancien TP, ou attente d'un `404` au lieu d'un `403` pour un refus de politique.
 
-## E.3 TP 3 — SPIRE local : entrées, SVID, refus et rotation
+## E.3 TP 3 : SPIRE local : entrées, SVID, refus et rotation
 
 ### Résultats attendus par étape
 
@@ -80,7 +80,7 @@ Cette annexe fournit les résultats attendus, les points de contrôle et les cor
 
 Arrêter les processus SPIRE (`kill` des PID lancés en arrière-plan), supprimer `/tmp/spire-server` et `/tmp/spire-agent` ainsi que les répertoires de lab. Vérifier qu'aucun processus ne subsiste.
 
-## E.4 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2
+## E.4 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2
 
 ### Résultats attendus par étape
 
@@ -102,7 +102,7 @@ Arrêter les processus SPIRE (`kill` des PID lancés en arrière-plan), supprime
 - `shred` n'est pas une garantie absolue sur tous les supports (SSD, COW, snapshots) ; c'est une démonstration de bonne pratique. En production, la destruction doit couvrir les sauvegardes et répliques.
 - SoftHSM est un HSM logiciel de test ; il ne remplace pas un HSM matériel certifié pour les clés critiques.
 
-## E.5 TP 5 — OIDC Authorization Code + PKCE avec Keycloak
+## E.5 TP 5 : OIDC Authorization Code + PKCE avec Keycloak
 
 ### Résultats attendus par étape
 
@@ -125,7 +125,7 @@ Arrêter les processus SPIRE (`kill` des PID lancés en arrière-plan), supprime
 - Un jeton décodé sans vérification n'est pas validé ; `algorithms=["RS256"]` et la liste blanche d'algorithmes sont indispensables.
 - `PyJWT` peut lever des exceptions différentes selon la version pour `alg:none` ; l'important est que le résultat ne soit jamais `VALID`.
 
-## E.6 TP 6 — Projet final : plateforme de données de marché
+## E.6 TP 6 : Projet final : plateforme de données de marché
 
 ### Résultats attendus par étape
 
@@ -151,7 +151,7 @@ Arrêter les processus SPIRE (`kill` des PID lancés en arrière-plan), supprime
 
 ## E.7 Corrigé de l'examen final
 
-### Partie 1 — QCM (20 points)
+### Partie 1 : QCM (20 points)
 
 | Question | Réponse | Explication |
 |---:|---|---|
@@ -168,7 +168,7 @@ Arrêter les processus SPIRE (`kill` des PID lancés en arrière-plan), supprime
 
 Barème : 2 points par réponse correcte, 0 sinon. Pas de point négatif.
 
-### Partie 2 — Vrai/faux justifié (20 points)
+### Partie 2 : Vrai/faux justifié (20 points)
 
 1. **Faux.** Un certificat client valide prouve l'identité de la charge et éventuellement son droit d'appeler l'API, mais pas le droit de lire les positions d'un utilisateur donné. Il faut aussi un jeton utilisateur valide avec la bonne audience et des autorisations métier (rôles/scopes, tenant, contrôle d'accès). Un certificat partagé ou trop large ne doit pas donner accès aux données de tous les utilisateurs.
 2. **Faux.** PKCE protège l'échange du code d'autorisation ; il ne remplace ni la vérification de l'audience, ni de l'émetteur, ni de la signature. Un jeton émis par un autre émetteur ou destiné à une autre API doit être refusé par l'API.
@@ -178,7 +178,7 @@ Barème : 2 points par réponse correcte, 0 sinon. Pas de point négatif.
 
 Barème : 4 points par item (1 point pour le Vrai/Faux correct, 3 points pour une justification complète et exacte ; justification partielle : 1 à 2 points).
 
-### Partie 3 — Questions courtes (30 points)
+### Partie 3 : Questions courtes (30 points)
 
 **1. Chaîne de confiance et certificat TLS (6 points).**
 La racine est l'ancre de confiance auto-signée, protégée hors ligne/HSM, avec `basicConstraints: CA:TRUE` et `keyUsage: keyCertSign, cRLSign`. L'intermédiaire est signé par la racine, avec `CA:TRUE`, `pathlen` adapté (souvent 0) et les mêmes usages de signature ; il signe les certificats d'entité. Le certificat serveur a `CA:FALSE`, `keyUsage` (digitalSignature/keyEncipherment selon l'algorithme), `extendedKeyUsage=serverAuth` et un SAN contenant les noms DNS/IP réellement utilisés. Le client vérifie la chaîne jusqu'à une racine approuvée, les dates, les usages, le nom (SAN) et éventuellement la révocation. Mauvaise configuration : feuille avec `CA:TRUE` ou SAN absent ; impact : émission de certificats frauduleux ou refus de connexion/erreur de nom ; ou absence de contrôle CRL : un certificat volé reste accepté. (Barème : 4 points pour les rôles/contraintes, 2 pour l'exemple et l'impact.)
@@ -213,9 +213,9 @@ Le client génère un `code_verifier` aléatoire, calcule `code_challenge = BASE
 5. Notifier et documenter : sécurité, métier, conformité (DORA/NIS2 selon le cas), chronologie, actions correctives et surveillance renforcée.
 À ne pas faire : supprimer les journaux, révoquer avant d'avoir copié les preuves quand c'est possible, attendre l'expiration naturelle, se contenter de bloquer l'IP, ou communiquer sur le canal potentiellement compromis. (Barème : 1,2 point par action correctement ordonnée et justifiée, jusqu'à 6.)
 
-### Partie 4 — Cas pratiques (30 points)
+### Partie 4 : Cas pratiques (30 points)
 
-#### Cas 1 — Certificat expiré pendant la séance (15 points)
+#### Cas 1 : Certificat expiré pendant la séance (15 points)
 
 **a. Trois défauts (6 points).**
 1. **Supervision/alerte défaillante** : l'échec du renouvellement vendredi n'a pas été escaladé ni traité avant l'expiration ; pas de contrôle synthétique ni d'alerte avec propriétaire.
@@ -232,7 +232,7 @@ Ne pas désactiver TLS. 1) Qualifier l'échec 403 : corriger le rôle/politique 
 - Marge de renouvellement (par exemple 1/3 de la durée de vie) et rotation progressive/blue-green ; indicateur : temps restant minimal avant expiration.
 - Alerte sur les 403 de la PKI et revue post-incident ; indicateur : actions correctives soldées à échéance.
 
-#### Cas 2 — Fuite de configuration OIDC (15 points)
+#### Cas 2 : Fuite de configuration OIDC (15 points)
 
 **a. Classement des éléments (5 points).**
 - **Client secret `trading-api`** : risque critique. Secret confidentiel exposé 6 h → révoquer/faire tourner immédiatement, examiner les tokens et appels émis avec ce client, vérifier les logs d'audience et créations éventuelles.

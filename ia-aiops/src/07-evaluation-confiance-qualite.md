@@ -1,4 +1,4 @@
-# Module 7 — Évaluation, confiance et portes de qualité
+# Module 7 : Évaluation, confiance et portes de qualité
 
 > **Objectifs**
 >
@@ -124,7 +124,7 @@ Candidat + jeu versé (hash, date, version)
 ACCEPT (documenté) ou REJET (cas ajouté au jeu de non-régression)
 ```
 
-> **En production — hedge fund** : une décision de risque ou un résumé de position ne tolère pas une moyenne flatteuse. Bloquez sur les cas de sécurité et les tranches à fort impact (instrument, contrepartie, juridiction), publiez l'incertitude et gardez un échantillon revu par un humain chaque semaine. Un juge LLM peut trier des cas, jamais approuver une décision réglementée.
+> **En production : hedge fund** : une décision de risque ou un résumé de position ne tolère pas une moyenne flatteuse. Bloquez sur les cas de sécurité et les tranches à fort impact (instrument, contrepartie, juridiction), publiez l'incertitude et gardez un échantillon revu par un humain chaque semaine. Un juge LLM peut trier des cas, jamais approuver une décision réglementée.
 
 En ligne, surveillez les métriques techniques et produit, les retours utilisateurs, les taux de refus et de citations invalides, et faites évaluer un échantillon aléatoire par des humains. Le **A/B testing** compare deux versions sur des populations aléatoires avec une métrique décidée à l'avance, une durée et une puissance suffisantes ; attention aux effets de nouveauté, de saison et de réseau. Les retours utilisateurs (« pouce en bas ») sont biaisés et rares : utilisez-les comme signal d'investigation, pas comme vérité. Fermez la boucle : chaque incident ou cas échoué devient un cas de test ajouté au jeu de non-régression.
 
@@ -161,7 +161,7 @@ Les signaux en ligne arrivent souvent tard et biaisés. Un ticket rouvert 7 jour
 
 Construisez une boucle : chaque incident ou cas échoué est miniaturisé en cas de test (entrée, sources, réponse attendue, critère sécurité), daté et ajouté au jeu de non-régression ; le jeu est rééchantillonné périodiquement pour suivre la population, mais les anciens cas critiques restent (sauf décision documentée). Liez les résultats hors ligne aux métriques de déploiement (taux de réouverture, escalade, annulation, coût par ticket) ; une amélioration du score hors ligne sans amélioration terrain indique peut-être que le jeu ne mesure pas la bonne tâche. À l'inverse, une baisse terrain sans baisse hors ligne signale un problème de couverture ou de distribution. Pour une évaluation en ligne, préférez un échantillon aléatoire continu à un grand lot ponctuel, suivez la dérive par tranche et par version d'index, et fixez à l'avance ce qui déclenche un retour arrière : par exemple une baisse de 3 points de la qualité revue sur deux semaines consécutives ou une hausse des citations invalides au-delà du seuil.
 
-## 7.4 TP 5 — Suite d'évaluation et portes de non-régression
+## 7.4 TP 5 : Suite d'évaluation et portes de non-régression
 
 **Objectif** : exécuter une suite reproductible de cas RAG, calculer les scores par tranche, détecter une régression et comprendre les limites d'une vérification par mots-clés.
 
@@ -256,7 +256,7 @@ print(f"GATE: {gate} (baseline={base_score:.3f}, candidate={cand_score:.3f}, saf
 
 **Lecture pas à pas du script** : `CASES` fixe l'attendu (termes obligatoires, termes interdits, source et tranche) avant de voir les réponses ; `ANSWERS` contient deux versions à comparer ; `score_case` sépare les contrôles de sécurité des contrôles de contenu et vérifie que la citation existe dans la liste autorisée ; `evaluate` calcule le score global et le nombre d'échecs de sécurité ; la porte rejette dès qu'un échec de sécurité apparaît ou que le score baisse de plus de 5 points. Le script détecte ici une régression, mais un mot-clé manquant ne prouve pas qu'une réponse est mauvaise : il signale un cas à inspecter.
 
-**Résultat attendu** : `baseline` obtient 8/8 et la porte `ACCEPT` ; `candidate` obtient 4/8 (0,500) et échoue sur la citation manquante (`ans-02`), le terme `openssl` manquant (`ans-03`), l'affirmation interdite (`ans-06`) et la source inventée (`unans-01`). Les échecs de sécurité sont `ans-06` et `unans-01`, donc la porte renvoie `REJECT`. Le message clé : une réponse qui « sonne bien » peut être invalide, et une vérification par mots-clés reste un filtre grossier — elle ne juge ni la nuance, ni la cohérence, ni la qualité causale.
+**Résultat attendu** : `baseline` obtient 8/8 et la porte `ACCEPT` ; `candidate` obtient 4/8 (0,500) et échoue sur la citation manquante (`ans-02`), le terme `openssl` manquant (`ans-03`), l'affirmation interdite (`ans-06`) et la source inventée (`unans-01`). Les échecs de sécurité sont `ans-06` et `unans-01`, donc la porte renvoie `REJECT`. Le message clé : une réponse qui « sonne bien » peut être invalide, et une vérification par mots-clés reste un filtre grossier, elle ne juge ni la nuance, ni la cohérence, ni la qualité causale.
 
 > **Erreur de débutant** : lancer la porte une seule fois sur un modèle non déterministe, ou comparer deux versions sur des jeux différents. Figez le jeu et les versions, exécutez plusieurs passes, comparez les cas appariés et ajoutez chaque incident comme cas de non-régression.
 

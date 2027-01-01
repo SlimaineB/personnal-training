@@ -1,4 +1,4 @@
-# Avant-propos — IaC & Policy as Code en pratique
+# Avant-propos : IaC & Policy as Code
 
 Ce cours s'adresse aux **DevOps, platform engineers, SRE et futurs DevSecOps** qui veulent exploiter l'Infrastructure as Code (IaC) et les politiques as code en production, avec le niveau d'exigence d'un hedge fund : reproductibilité, preuve d'audit, séparation des devoirs et maîtrise du risque. Il ne se limite pas à écrire du HCL : il explique comment le plan devient une preuve, comment l'état devient un secret, comment les politiques deviennent un contrôle exécutable et comment la chaîne CI/CD résiste à la compromission d'un compte, d'un runner ou d'un module.
 
@@ -27,7 +27,7 @@ Le fil rouge tient en une phrase : **une infrastructure de production n'est fiab
 
 ## Avertissement lab : cloud, état et coûts
 
-> **Avertissement — lab uniquement**
+> **Avertissement : lab uniquement**
 > Les commandes de ce cours créent, modifient et suppriment des ressources. Travaillez dans un **compte ou un cluster de laboratoire**, jamais dans un environnement de production ou un compte de trading. Les exercices principaux utilisent les providers `local` et `random`, et des clusters kind/k3s : aucun cloud payant n'est requis. Les exemples AWS/Azure/GCP sont fournis comme modèles à adapter, pas comme des ordres d'exécution.
 
 Trois risques méritent une attention particulière :
@@ -56,14 +56,14 @@ Si un outil manque, les modules indiquent la commande d'installation ou une vari
 
 | Module | Contenu | Travail pratique |
 |---|---|---|
-| **1 — Fondations de l'Infrastructure as Code** | Déclaratif vs impératif, idempotence, état, drift, environnements, policy as code, modèle de menace, DORA/NIS2/CRA, maturité | Pas de TP : quiz de fondations |
-| **2 — OpenTofu/Terraform : HCL, état et cycle de vie** | HCL, variables, locals, outputs, data sources, providers, plan/apply/destroy, import/moved, état et verrouillage | **TP 1** : projet local `local`/`random`, cycle complet, plan lu, drift simple, état et verrouillage |
-| **3 — Modules, environnements et state avancé** | Modules réutilisables, environnements par répertoires vs workspaces, backend distant ou chiffré, versionnement, `moved`/`import`, `tofu test`/`terraform test` | **TP 2** : module réutilisable, deux environnements, état local chiffré ou backend verrouillé, tests |
-| **4 — Sécuriser la chaîne IaC** | Secrets et état, backend chiffré, OIDC CI court, artefact de plan, séparation plan/apply, approbation, analyse sécurité, drift, supply chain, provenance SLSA, audit et incident | **TP 3** : chaîne sécurisée simulée localement, gate de politique, plan signé par empreinte, approbation, preuve d'audit |
-| **5 — OPA et Rego : politiques et tests** | Architecture OPA, Rego v1, règles complètes/partielles, deny/allow, tests `opa test`, `opa eval`, Conftest, HCL2 et plans JSON, messages clairs | **TP 4** : politiques tags, chiffrement, régions et images sur plan Terraform et YAML Kubernetes |
-| **6 — OPA Gatekeeper pour Kubernetes** | Admission webhook, `ConstraintTemplate`, `Constraint`, audit, `deny`/`dryrun`/`warn`, exemptions, `Config`, `gator`, limites et performance | **TP 5** : Gatekeeper dans kind/k3s, refus d'admission, audit de ressources existantes, exemptions |
-| **7 — Kyverno : politiques Kubernetes natives** | `ClusterPolicy`, `validate`, `mutate`, `generate`, `verifyImages`, `PolicyReport`, `failurePolicy`, exceptions, CLI, CEL et comparaison Gatekeeper | **TP 6** : Kyverno dans kind/k3s ou CLI, validation, mutation, génération, signature d'image ou test CLI, rapports et exception |
-| **8 — Projet : plateforme IaC et politiques en production** | Architecture cible, séparation des rôles, dépôts et promotion, pipeline, gestion des secrets, politique comme produit, observabilité, drift, incident, conformité, feuille de route | **Projet** : dossier d'architecture et livrables (pas de TP supplémentaire) |
+| **1 : Fondations de l'Infrastructure as Code** | Déclaratif vs impératif, idempotence, état, drift, environnements, policy as code, modèle de menace, DORA/NIS2/CRA, maturité | Pas de TP : quiz de fondations |
+| **2 : OpenTofu/Terraform : HCL, état et cycle de vie** | HCL, variables, locals, outputs, data sources, providers, plan/apply/destroy, import/moved, état et verrouillage | **TP 1** : projet local `local`/`random`, cycle complet, plan lu, drift simple, état et verrouillage |
+| **3 : Modules, environnements et state avancé** | Modules réutilisables, environnements par répertoires vs workspaces, backend distant ou chiffré, versionnement, `moved`/`import`, `tofu test`/`terraform test` | **TP 2** : module réutilisable, deux environnements, état local chiffré ou backend verrouillé, tests |
+| **4 : Sécuriser la chaîne IaC** | Secrets et état, backend chiffré, OIDC CI court, artefact de plan, séparation plan/apply, approbation, analyse sécurité, drift, supply chain, provenance SLSA, audit et incident | **TP 3** : chaîne sécurisée simulée localement, gate de politique, plan signé par empreinte, approbation, preuve d'audit |
+| **5 : OPA et Rego : politiques et tests** | Architecture OPA, Rego v1, règles complètes/partielles, deny/allow, tests `opa test`, `opa eval`, Conftest, HCL2 et plans JSON, messages clairs | **TP 4** : politiques tags, chiffrement, régions et images sur plan Terraform et YAML Kubernetes |
+| **6 : OPA Gatekeeper pour Kubernetes** | Admission webhook, `ConstraintTemplate`, `Constraint`, audit, `deny`/`dryrun`/`warn`, exemptions, `Config`, `gator`, limites et performance | **TP 5** : Gatekeeper dans kind/k3s, refus d'admission, audit de ressources existantes, exemptions |
+| **7 : Kyverno : politiques Kubernetes natives** | `ClusterPolicy`, `validate`, `mutate`, `generate`, `verifyImages`, `PolicyReport`, `failurePolicy`, exceptions, CLI, CEL et comparaison Gatekeeper | **TP 6** : Kyverno dans kind/k3s ou CLI, validation, mutation, génération, signature d'image ou test CLI, rapports et exception |
+| **8 : Projet : plateforme IaC et politiques en production** | Architecture cible, séparation des rôles, dépôts et promotion, pipeline, gestion des secrets, politique comme produit, observabilité, drift, incident, conformité, feuille de route | **Projet** : dossier d'architecture et livrables (pas de TP supplémentaire) |
 
 **Répartition des TP** : TP 1 au module 2 (cycle local), TP 2 au module 3 (modules/environnements/état), TP 3 au module 4 (sécurisation de la chaîne), TP 4 au module 5 (OPA/Rego/Conftest), TP 5 au module 6 (Gatekeeper), TP 6 au module 7 (Kyverno). Les corrigés détaillés des six TP et de l'examen se trouvent en **annexe E**. L'annexe A est un glossaire, l'annexe B des checklists et modèles, l'annexe C la bibliographie de sources primaires et l'annexe D un aide-mémoire des commandes.
 
@@ -78,19 +78,19 @@ Chaque module commence par `N.0 Comprendre les concepts` avec le vocabulaire, un
 
 Les sources ci-dessous sont les références à privilégier ; les versions évoluent, consultez la documentation de la version installée dans votre organisation.
 
-- OpenTofu — documentation officielle : https://opentofu.org/docs/ (langage HCL, état, chiffrement d'état et de plan, backends, tests, CLI).
-- Terraform — documentation officielle : https://developer.hashicorp.com/terraform/docs (langage, état, backends, tests, CLI) ; licence BUSL 1.1 à partir de Terraform 1.6 : https://www.hashicorp.com/license-faq.
-- Open Policy Agent (OPA) — politique et Rego : https://www.openpolicyagent.org/docs/policy-language ; tests : https://www.openpolicyagent.org/docs/policy-testing ; CLI : https://www.openpolicyagent.org/docs/cli.
+- OpenTofu, documentation officielle : https://opentofu.org/docs/ (langage HCL, état, chiffrement d'état et de plan, backends, tests, CLI).
+- Terraform, documentation officielle : https://developer.hashicorp.com/terraform/docs (langage, état, backends, tests, CLI) ; licence BUSL 1.1 à partir de Terraform 1.6 : https://www.hashicorp.com/license-faq.
+- Open Policy Agent (OPA), politique et Rego : https://www.openpolicyagent.org/docs/policy-language ; tests : https://www.openpolicyagent.org/docs/policy-testing ; CLI : https://www.openpolicyagent.org/docs/cli.
 - Rego v1 et compatibilité : https://www.openpolicyagent.org/docs/v0-compatibility ; guide de style Regal : https://www.openpolicyagent.org/projects/regal.
-- Conftest — tests de configuration et HCL2 : https://www.conftest.dev/ et https://www.conftest.dev/options/.
-- OPA Gatekeeper — documentation : https://open-policy-agent.github.io/gatekeeper/website/docs/ ; bibliothèque de politiques : https://open-policy-agent.github.io/gatekeeper-library/ ; CLI `gator` : https://open-policy-agent.github.io/gatekeeper/website/docs/gator/.
-- Kyverno — documentation : https://kyverno.io/docs/ ; politiques `ClusterPolicy` : https://kyverno.io/docs/policy-types/cluster-policy/ ; rapports : https://kyverno.io/docs/guides/reports/ ; exceptions : https://kyverno.io/docs/guides/exceptions/ ; CLI : https://kyverno.io/docs/kyverno-cli/.
-- SLSA — spécification et niveaux : https://slsa.dev/spec/ ; provenance et in-toto : https://in-toto.io/ ; Sigstore/Cosign : https://docs.sigstore.dev/.
-- OIDC CI — GitHub Actions : https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect ; GitLab : https://docs.gitlab.com/ee/ci/cloud_services/ ; AWS IAM OIDC : https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html.
-- CIS Benchmarks — Kubernetes, Linux, cloud : https://www.cisecurity.org/cis-benchmarks ; CIS Controls : https://www.cisecurity.org/controls.
-- NIST — SSDF (SP 800-218) : https://csrc.nist.gov/pubs/sp/800/218/final ; SP 800-53 : https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final ; NIST Cybersecurity Framework 2.0 : https://www.nist.gov/cyberframework.
-- DORA — règlement (UE) 2022/2554 et normes techniques : https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en ; NIS2 — directive (UE) 2022/2555 : https://digital-strategy.ec.europa.eu/en/policies/nis2-directive ; CRA — règlement (UE) 2024/2847 : https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act.
-- Kubernetes — Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/ ; Validating Admission Policy : https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/.
+- Conftest, tests de configuration et HCL2 : https://www.conftest.dev/ et https://www.conftest.dev/options/.
+- OPA Gatekeeper, documentation : https://open-policy-agent.github.io/gatekeeper/website/docs/ ; bibliothèque de politiques : https://open-policy-agent.github.io/gatekeeper-library/ ; CLI `gator` : https://open-policy-agent.github.io/gatekeeper/website/docs/gator/.
+- Kyverno, documentation : https://kyverno.io/docs/ ; politiques `ClusterPolicy` : https://kyverno.io/docs/policy-types/cluster-policy/ ; rapports : https://kyverno.io/docs/guides/reports/ ; exceptions : https://kyverno.io/docs/guides/exceptions/ ; CLI : https://kyverno.io/docs/kyverno-cli/.
+- SLSA, spécification et niveaux : https://slsa.dev/spec/ ; provenance et in-toto : https://in-toto.io/ ; Sigstore/Cosign : https://docs.sigstore.dev/.
+- OIDC CI : GitHub Actions : https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect ; GitLab : https://docs.gitlab.com/ee/ci/cloud_services/ ; AWS IAM OIDC : https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html.
+- CIS Benchmarks : Kubernetes, Linux, cloud : https://www.cisecurity.org/cis-benchmarks ; CIS Controls : https://www.cisecurity.org/controls.
+- NIST : SSDF (SP 800-218) : https://csrc.nist.gov/pubs/sp/800/218/final ; SP 800-53 : https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final ; NIST Cybersecurity Framework 2.0 : https://www.nist.gov/cyberframework.
+- DORA, règlement (UE) 2022/2554 et normes techniques : https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en ; NIS2, directive (UE) 2022/2555 : https://digital-strategy.ec.europa.eu/en/policies/nis2-directive ; CRA, règlement (UE) 2024/2847 : https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act.
+- Kubernetes : Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/ ; Validating Admission Policy : https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/.
 
 > **En production / hedge fund**
 > Un hedge fund ne protège pas seulement son infrastructure : il protège sa capacité à prouver qui a changé quoi, quand, pourquoi et avec quelle autorisation. Les régulateurs et les équipes de risque ne demandent pas « avez-vous Terraform ? » mais « montrez-moi le changement, l'approbation, l'identité, le test et la trace ». Ce cours vous entraîne à répondre à cette question avec des mécanismes vérifiables, pas avec des captures d'écran.

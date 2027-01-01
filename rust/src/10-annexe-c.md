@@ -1,4 +1,4 @@
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Les sources primaires (documentation officielle, Rust Reference, manuels de sécurité) priment sur les tutoriels et articles de blog, souvent datés ou simplifiés. Vérifiez toujours la version et la date.
 

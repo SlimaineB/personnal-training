@@ -1,4 +1,4 @@
-# Module 10 — Projet réel et runbook
+# Module 10 : Projet réel et runbook
 
 > **Objectifs**
 >
@@ -45,11 +45,11 @@ rejeu déterministe -> preuves (p99, gaps, rejeu, rollback, sécurité)
 revue go/no-go -> cutover/canary -> exploitation -> runbook -> post-mortem
 ```
 
-> **En production / hedge fund** — Le dossier de conception et le runbook sont des livrables de première classe, versionnés avec le code. Chaque preuve est liée à une version de code, de configuration et de données ; les exercices de panne (perte de session, gap, position divergente, rollback) sont chronométrés. En revue finale, on demande moins « combien de tests passent ? » que « quelle preuve couvre ce risque et comment le sait-on ? ».
+> **En production / hedge fund** : Le dossier de conception et le runbook sont des livrables de première classe, versionnés avec le code. Chaque preuve est liée à une version de code, de configuration et de données ; les exercices de panne (perte de session, gap, position divergente, rollback) sont chronométrés. En revue finale, on demande moins « combien de tests passent ? » que « quelle preuve couvre ce risque et comment le sait-on ? ».
 >
-> **Erreur de débutant** — Livrer seulement du code, considérer qu'une démo vaut une preuve d'acceptation, ou rédiger un runbook que personne n'a exécuté. Un rejeu qui dépend d'un fichier modifié à la main ou d'une horloge locale n'est pas déterministe.
+> **Erreur de débutant** : Livrer seulement du code, considérer qu'une démo vaut une preuve d'acceptation, ou rédiger un runbook que personne n'a exécuté. Un rejeu qui dépend d'un fichier modifié à la main ou d'une horloge locale n'est pas déterministe.
 >
-> **À savoir expliquer** — Ce qui rend un rejeu déterministe, comment une exigence se relie à une preuve et à une version, ce que contient un runbook utile en incident, et comment se décide un go/no-go. Expliquez aussi pourquoi un cutover exige un plan de rollback et comment le TCO influence les choix de latence.
+> **À savoir expliquer** : Ce qui rend un rejeu déterministe, comment une exigence se relie à une preuve et à une version, ce que contient un runbook utile en incident, et comment se décide un go/no-go. Expliquez aussi pourquoi un cutover exige un plan de rollback et comment le TCO influence les choix de latence.
 
 Le projet final relie les flux : ingestion de market data, reconstruction de carnet, décision, contrôles pré-trade, envoi d'ordres, gestion des accusés et exécutions, stockage des ticks, supervision, sécurité et conformité. Le livrable n'est pas seulement du code : c'est un **système exploitable** avec une architecture, des contrats, des preuves et des procédures.
 
@@ -118,7 +118,7 @@ Une migration (nouvelle passerelle, nouveau format, nouveau stockage, nouvelle v
 
 La **migration de données** respecte expand/contract : ajouter le nouveau schéma ou champ sans casser les lecteurs, écrire dans les deux formats pendant une période, migrer par lots avec reprise et contrôle de comptage, basculer la lecture, puis retirer l'ancien format après vérification. Conservez les données sources jusqu'à validation et prévoyez un moyen de rejouer ou de restaurer. Le décommissionnement inclut la révocation des identifiants, la suppression ou l'archivage des données selon la rétention, la mise à jour de l'inventaire, des runbooks, des alertes et des tests. Un ancien système oublié avec une connexion active est une porte dérobée opérationnelle et un risque de sécurité.
 
-## 10.2 Atelier — Valider les preuves finales
+## 10.2 Atelier : Valider les preuves finales
 
 **Objectif** : vérifier les preuves minimales et rendre un verdict de mise en production.
 
@@ -164,7 +164,7 @@ print(f"verdict={'PRET' if all(checks.values()) else 'NON PRET'}")
 
 **Résultat attendu** : neuf `OK` et `verdict=PRET` pour le jeu de preuves fourni. En réalité, le verdict doit être confirmé par une revue humaine, un plan de communication et une fenêtre approuvée.
 
-### Extension de l'atelier — preuves pondérées, hypothèses et coût
+### Extension de l'atelier : preuves pondérées, hypothèses et coût
 
 Le verdict binaire `PRET/NON PRET` du code principal masque la qualité des preuves : une preuve déclarée « OK » sans mesure, sans fichier source ni sans version n'a pas la même valeur qu'une preuve chiffrée et reproductible. Le bloc suivant associe à chaque preuve un poids, une source et un statut, calcule le score d'acceptation, distingue les preuves manquantes des preuves insuffisantes, et estime le coût de stockage avec les hypothèses retenues.
 

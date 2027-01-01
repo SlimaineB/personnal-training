@@ -1,4 +1,4 @@
-# Avant-propos — Identités, secrets & PKI en pratique
+# Avant-propos : Identités, secrets & PKI
 
 Les incidents de sécurité récents ne commencent presque jamais par une faille cryptographique. Ils commencent par un secret copié dans un dépôt, un jeton de service trop durable, un certificat dont personne ne connaît l'expiration, un rôle d'administration partagé ou une clé d'API qui survit à son propriétaire. Dans un hedge fund, ces faiblesses deviennent rapidement systémiques : une vingtaine d'équipes, des centaines de services, des flux de marché et d'exécution soumis à des latences de quelques microsecondes, des prestataires et des risques réglementaires (DORA, NIS2, instructions de l'ACPR et de l'AMF). Une identité compromise peut toucher la valorisation, les ordres, la conformité et la réputation en quelques minutes.
 
@@ -29,7 +29,7 @@ Prérequis techniques minimaux :
 - comprendre le modèle de responsabilité d'un cloud et les bases IAM (rôles, politiques) ;
 - avoir déjà exploité un système en production et participé à un incident ou à un audit.
 
-> **Avertissement — lab uniquement**
+> **Avertissement : lab uniquement**
 > Tous les TP créent des autorités de certification, des clés, des jetons d'administration et des serveurs de secrets. Exécutez-les dans une machine virtuelle jetable ou un répertoire de travail dédié (`~/lab-identites-pki`), jamais sur un poste partagé, un cluster de production ou avec des identifiants réels de la salle de marché. Les clés privées générées ici ne doivent jamais quitter le lab. Les exemples de prix, de latences et de tailles de clé sont illustratifs et datés de décembre 2026 : vérifiez les sources primaires et les grilles tarifaires avant tout chiffrage.
 
 ## Parcours des 8 modules et 6 TP
@@ -38,14 +38,14 @@ Chaque module commence par un cadrage conceptuel (`N.0 Comprendre les concepts`)
 
 | Module | Contenu principal | TP | Durée indicative |
 |---|---|---|---|
-| **1 — Fondations** | Authentification, autorisation, identités humaines et non humaines, moindre privilège, cycle de vie, menaces | — | 3 h |
-| **2 — PKI, TLS et mTLS** | Chaîne de confiance, X.509, SAN/EKU, TLS 1.3, mTLS, révocation, certificats courts | **TP 1** : CA locale, certificats serveur/client, vérification, révocation | 4 h 30 |
-| **3 — Gestion des secrets avec Vault** | Architecture, ACL, auth, KV v2, secrets dynamiques, Transit/PKI, audit, seal/unseal | **TP 2** : Vault en lab, politique minimale, AppRole, Transit/PKI, preuve de refus | 4 h |
-| **4 — Identité de charge avec SPIFFE/SPIRE** | Trust domain, SVID, attestation, rotation, fédération, comparaison identités cloud | **TP 3** : SPIRE local, entrées, X.509-SVID/JWT-SVID, refus, rotation | 4 h |
-| **5 — KMS, HSM et chiffrement des clés** | Enveloppe KEK/DEK, AES-GCM, HSM/PKCS#11, FIPS, rotation, post-quantique | **TP 4** : enveloppe avec Transit/OpenBao et SoftHSM2, rotation, restauration | 4 h |
-| **6 — OIDC, OAuth 2.0 et JWT** | Flux OAuth 2.0/2.1, PKCE, OIDC, JWT/JWKS, validation, Kubernetes, proxys | **TP 5** : Keycloak, Code+PKCE, validation JWT, rotation JWKS | 4 h |
-| **7 — Opérations et incident** | Rotation, audit, détection, runbooks, réponse à incident, DORA/NIS2, tabletop | — (runbooks et tabletop) | 3 h |
-| **8 — Architecture et projet** | Plateforme multi-tenant, threat model, HA/DR, break-glass, conformité hedge fund | **TP 6** : architecture et preuves | 4 h |
+| **1 : Fondations** | Authentification, autorisation, identités humaines et non humaines, moindre privilège, cycle de vie, menaces | — | 3 h |
+| **2 : PKI, TLS et mTLS** | Chaîne de confiance, X.509, SAN/EKU, TLS 1.3, mTLS, révocation, certificats courts | **TP 1** : CA locale, certificats serveur/client, vérification, révocation | 4 h 30 |
+| **3 : Gestion des secrets avec Vault** | Architecture, ACL, auth, KV v2, secrets dynamiques, Transit/PKI, audit, seal/unseal | **TP 2** : Vault en lab, politique minimale, AppRole, Transit/PKI, preuve de refus | 4 h |
+| **4 : Identité de charge avec SPIFFE/SPIRE** | Trust domain, SVID, attestation, rotation, fédération, comparaison identités cloud | **TP 3** : SPIRE local, entrées, X.509-SVID/JWT-SVID, refus, rotation | 4 h |
+| **5 : KMS, HSM et chiffrement des clés** | Enveloppe KEK/DEK, AES-GCM, HSM/PKCS#11, FIPS, rotation, post-quantique | **TP 4** : enveloppe avec Transit/OpenBao et SoftHSM2, rotation, restauration | 4 h |
+| **6 : OIDC, OAuth 2.0 et JWT** | Flux OAuth 2.0/2.1, PKCE, OIDC, JWT/JWKS, validation, Kubernetes, proxys | **TP 5** : Keycloak, Code+PKCE, validation JWT, rotation JWKS | 4 h |
+| **7 : Opérations et incident** | Rotation, audit, détection, runbooks, réponse à incident, DORA/NIS2, tabletop | : (runbooks et tabletop) | 3 h |
+| **8 : Architecture et projet** | Plateforme multi-tenant, threat model, HA/DR, break-glass, conformité hedge fund | **TP 6** : architecture et preuves | 4 h |
 | **Examen** | 2 h, 100 points : questions, exercices pratiques, cas d'incident | — | 2 h |
 
 ## Compétences visées
@@ -88,9 +88,9 @@ Les sources primaires sont regroupées en annexe C. Les principales familles uti
 > **À savoir expliquer**
 > Le fil rouge du cours : **une identité n'est utile que si elle est vérifiable, limitée dans le temps, révocable, journalisée et restaurable**. Toute réponse qui omet la révocation, l'audit ou la restauration est incomplète, même si le chiffrement est parfait.
 
-# Module 1 — Fondations des identités et du contrôle d'accès
+# Module 1 : Fondations des identités et du contrôle d'accès
 
-**Durée** : 3 h · **Objectif** : poser un vocabulaire et des modèles solides — identité, authentification, autorisation, secrets, cycle de vie, menace — avant d'entrer dans PKI, Vault, SPIFFE et OIDC.
+**Durée** : 3 h · **Objectif** : poser un vocabulaire et des modèles solides (identité, authentification, autorisation, secrets, cycle de vie, menace) avant d'entrer dans PKI, Vault, SPIFFE et OIDC.
 **Prérequis** : Linux, réseau TCP/IP, notions de TLS, cloud IAM de base, lecture de JSON/YAML.
 
 ## 1.0 Comprendre les concepts
@@ -289,7 +289,7 @@ Les pratiques minimales attendues :
 <details>
 <summary>Réponses</summary>
 
-1. **Authentification** : prouver l'identité (mot de passe + WebAuthn). **Autorisation** : décider de l'action (le rôle `trader` peut lire les positions de son desk, pas celles d'un autre). **Audit** : enregistrer l'action (qui a modifié une limite de risque à quelle heure). Défaillances : AuthN — un compte partagé sans MFA permet l'usurpation ; AuthZ — une API vérifie le jeton mais pas le rôle, donc tout porteur lit les positions ; Audit — les actions d'administration ne sont pas journalisées, rendant l'enquête impossible.
+1. **Authentification** : prouver l'identité (mot de passe + WebAuthn). **Autorisation** : décider de l'action (le rôle `trader` peut lire les positions de son desk, pas celles d'un autre). **Audit** : enregistrer l'action (qui a modifié une limite de risque à quelle heure). Défaillances : AuthN (un compte partagé sans MFA permet l'usurpation ; AuthZ) une API vérifie le jeton mais pas le rôle, donc tout porteur lit les positions ; Audit, les actions d'administration ne sont pas journalisées, rendant l'enquête impossible.
 
 2. Un certificat prouve la détention d'une clé privée et son émission par une CA de confiance, ainsi que sa validité et ses usages. Il ne dit pas si le sujet est autorisé à appeler cette API, ni sur quelles données. Il faut en plus : vérifier la chaîne, la date, le SAN/hôte, l'EKU (clientAuth/serverAuth), la révocation ou la durée courte, puis appliquer une politique d'autorisation (rôle, scope, mTLS + ACL, politique applicative) et journaliser.
 
@@ -301,7 +301,7 @@ Les pratiques minimales attendues :
 
 </details>
 
-# Module 2 — PKI, X.509 et mTLS
+# Module 2 : PKI, X.509 et mTLS
 
 **Durée** : 4 h 30 avec TP · **Objectif** : maîtriser la chaîne de confiance, lire et vérifier un certificat sans magie, exploiter TLS 1.3 et mTLS, comprendre révocation et rotation, et construire une PKI de lab reproductible.
 **Prérequis** : module 1, ligne de commande Unix, notions de cryptographie asymétrique, OpenSSL 3.x installé.
@@ -386,7 +386,7 @@ Un certificat X.509 v3 contient un sujet, une clé publique, un émetteur, un nu
 **Taille et algorithme (repères 2026)** : RSA 2048 bits reste accepté pour la compatibilité, RSA 3072/4096 pour les racines et signatures longues ; ECDSA P-256 (environ 128 bits de sécurité), P-384 (environ 192 bits) ; Ed25519 pour les signatures modernes lorsque la chaîne d'outils le supporte. NIST SP 800-57 et les orientations de migration post-quantique déprécient RSA et ECC à horizon 2030-2035 pour les systèmes critiques : concevez l'agilité (inventaire des algorithmes, capacité à changer de CA et d'algorithme) dès maintenant.
 
 > **Erreur de débutant**
-> Générer un certificat avec `-x509` pour chaque service, sans CA intermédiaire, et le distribuer comme « certificat de confiance » à tous les clients. Vous créez des dizaines de racines impossibles à révoquer et à faire tourner. De plus, un certificat auto-signé avec `CN=localhost` et sans SAN sera rejeté par `curl`, Go, Java et les navigateurs modernes.
+> Générer un certificat avec `-x509` pour chaque service, sans CA intermédiaire, et le distribuer comme « certificat de confiance » à tous les clients. Vous créez des dizaines de racines impossibles à révoquer et à faire tourner. Un certificat auto-signé avec `CN=localhost` et sans SAN sera rejeté par `curl`, Go, Java et les navigateurs modernes.
 
 ## 2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve
 
@@ -520,13 +520,13 @@ openssl pkey -in server/server.key -pubout | sha256sum
 - Les deux empreintes `sha256sum` doivent être identiques : une clé ne correspondant pas au certificat est une erreur fréquente après un copier-coller de fichiers.
 - **Piège** : ne testez pas avec `-CAfile intermediate.crt` en production pour « faire passer » une chaîne cassée. Le client doit valider jusqu'à la racine ; l'erreur de chaîne est un défaut à corriger côté serveur.
 
-## 2.7 TP 1 — CA locale, certificats, mTLS et révocation
+## 2.7 TP 1 : CA locale, certificats, mTLS et révocation
 
 **Objectif** : construire une racine et une intermédiaire, émettre un certificat serveur et un certificat client avec SAN, vérifier chaîne/date/SAN, établir une session mTLS, refuser un client sans certificat ou révoqué, puis révoquer et vérifier.
 
 **Prérequis** : OpenSSL 3.x (`openssl version`), Bash, répertoire de lab dédié. Durée : 45 à 60 minutes. Aucun privilège root nécessaire.
 
-### Étape 1 — Préparer l'arborescence et la racine
+### Étape 1 : Préparer l'arborescence et la racine
 
 ```bash
 mkdir -p ~/lab-identites-pki/tp1/{root,intermediate/newcerts,server,client}
@@ -567,7 +567,7 @@ openssl x509 -in root/root.crt -noout -subject -dates -ext basicConstraints,keyU
 - La vérification attend `CA:TRUE, pathlen:1` et `Certificate Sign, CRL Sign`.
 - **Piège** : ne réutilisez jamais cette clé de lab en production ; une racine réelle doit être générée dans un HSM ou hors ligne avec cérémonie et sauvegardes chiffrées.
 
-### Étape 2 — Créer et signer l'intermédiaire
+### Étape 2 : Créer et signer l'intermédiaire
 
 `intermediate/intermediate.cnf` :
 
@@ -599,7 +599,7 @@ openssl verify -CAfile root/root.crt intermediate/intermediate.crt
 
 Le résultat attendu est `intermediate/intermediate.crt: OK`. L'intermédiaire a `pathlen:0` : il ne peut pas créer de sous-CA.
 
-### Étape 3 — Émettre le certificat serveur avec SAN
+### Étape 3 : Émettre le certificat serveur avec SAN
 
 `server/server.ext` :
 
@@ -630,7 +630,7 @@ openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt se
 - La vérification attend `server/server.crt: OK` ; la chaîne est feuille → intermédiaire → racine.
 - **Piège** : le CN `payments.lab.internal` ne dispense pas du SAN. Sans `subjectAltName`, la vérification de nom échoue.
 
-### Étape 4 — Émettre le certificat client via la base de la CA
+### Étape 4 : Émettre le certificat client via la base de la CA
 
 Pour pouvoir révoquer proprement, émettez le client avec `openssl ca` :
 
@@ -705,7 +705,7 @@ openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt cl
 - `-notext` produit un fichier PEM propre, sans texte explicatif, utilisable directement.
 - **Piège** : la base de données et la clé de l'intermédiaire sont sensibles ; en production, elles vivent dans un HSM ou un service d'émission, pas dans le répertoire d'un développeur.
 
-### Étape 5 — Vérifier chaîne, date, nom et usages (cas positifs et négatifs)
+### Étape 5 : Vérifier chaîne, date, nom et usages (cas positifs et négatifs)
 
 ```bash
 openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt \
@@ -721,7 +721,7 @@ openssl verify -attime $((END + 1)) -CAfile root/root.crt \
 
 Résultats attendus : `OK` pour les deux premiers, `Hostname mismatch` pour le nom erroné, `certificate has expired` pour la date simulée. `-attime` accepte un horodatage UNIX et permet de tester l'expiration sans changer l'horloge système.
 
-### Étape 6 — Session mTLS avec `s_server` et `s_client`
+### Étape 6 : Session mTLS avec `s_server` et `s_client`
 
 Terminal A :
 
@@ -749,7 +749,7 @@ echo | openssl s_client -connect 127.0.0.1:8443 -CAfile root/root.crt \
 - **Test négatif 1** : relancez `s_client` sans `-cert`/`-key`. Le handshake doit échouer côté serveur (`peer did not return a certificate` ou alerte).
 - **Test négatif 2** : générez un certificat client auto-signé par une autre CA (« rogue ») et présentez-le : le serveur doit refuser avec `certificate verify failed`.
 
-### Étape 7 — Révoquer le client et prouver le refus
+### Étape 7 : Révoquer le client et prouver le refus
 
 ```bash
 openssl ca -config intermediate/ca.cnf -revoke client/client.crt -batch
@@ -807,7 +807,7 @@ rm -rf ~/lab-identites-pki/tp1
 
 </details>
 
-# Module 3 — Gestion des secrets avec Vault
+# Module 3 : Gestion des secrets avec Vault
 
 **Durée** : 4 h avec TP · **Objectif** : comprendre l'architecture de Vault/OpenBao, modéliser ses usages (KV, dynamique, Transit, PKI), écrire des politiques de moindre privilège, authentifier des charges, auditer et exploiter le scellement/déscellement.
 **Prérequis** : modules 1 et 2, Docker ou binaire Vault/OpenBao, `jq`, notions de base de données et de TLS.
@@ -1159,13 +1159,13 @@ vault operator raft snapshot restore /vault/data/tp2-YYYYMMDD-HHMM.snap
 > **À savoir expliquer**
 > Pourquoi le root token ne doit jamais être utilisé pour l'exploitation courante : il viole le moindre privilège, rend l'audit inattribuable (toutes les actions se ressemblent) et ne peut pas être révoqué sans perdre l'administration. Créez des jetons d'administration nominatifs à durée courte, une politique d'administration distincte, et conservez le root token scellé ou mieux, générez-le uniquement pour l'initialisation et révoquez-le immédiatement après création des admins.
 
-## 3.7 TP 2 — Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement
+## 3.7 TP 2 : Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement
 
 **Objectif** : déployer un Vault non-dev en conteneur, l'initialiser, le désceller avec Shamir, activer KV v2, créer une politique minimale, authentifier une charge par AppRole, émettre un secret via Transit et un certificat PKI, prouver un accès refusé, lire l'audit, sceller et désceller.
 
 **Prérequis** : Docker en fonctionnement, `jq`, `curl`, ports 8200 libres. Durée : 60 à 75 minutes. Les secrets créés sont factices. Adaptez `VAULT_VERSION` à la version que vous avez vérifiée (`docker run --rm hashicorp/vault:${VAULT_VERSION} version`).
 
-### Étape 1 — Démarrer Vault en mode serveur
+### Étape 1 : Démarrer Vault en mode serveur
 
 ```bash
 mkdir -p ~/lab-identites-pki/tp2/{config,data,logs}
@@ -1214,7 +1214,7 @@ vault_tp2 status
 - `vault_tp2 status` doit afficher `Initialized false` et `Sealed true` (le code de sortie peut être 2, ce n'est pas une erreur). Si la sortie est une erreur de connexion, inspectez `docker logs vault-tp2`.
 - **Piège** : ne réutilisez pas un volume `data` d'un TP précédent ; supprimez-le ou changez de répertoire.
 
-### Étape 2 — Initialiser et sceller/désceller (Shamir 2/3)
+### Étape 2 : Initialiser et sceller/désceller (Shamir 2/3)
 
 ```bash
 vault_tp2 operator init -format=json -key-shares=3 -key-threshold=2 > init.json
@@ -1233,7 +1233,7 @@ vault_tp2 token lookup
 - `token lookup` avec le root token confirme `policies: [root]` et un TTL. Ce jeton est à usage strictement administratif dans le lab.
 - **Piège** : si vous perdez les parts de déscellement, les données sont irrécupérables ; si vous les stockez ensemble, le seuil ne protège plus rien. Testez la perte d'une part (il reste 2 parts) et la perte de deux parts (irrécupérable) sur un lab jetable.
 
-### Étape 3 — KV v2, secrets, politique minimale
+### Étape 3 : KV v2, secrets, politique minimale
 
 ```bash
 vault_tp2 secrets enable -path=kv kv-v2
@@ -1279,7 +1279,7 @@ vault_tp2 policy list
 - Les politiques sont séparées : la lecture KV et les opérations Transit, toutes deux sans droit d'administration. `policy list` doit afficher `default` et vos deux politiques.
 - **Piège** : un `kv get` avec `-field=password` renvoie le secret dans le terminal et potentiellement dans l'historique ; pour le TP, c'est acceptable, en production utilisez un canal contrôlé.
 
-### Étape 4 — AppRole et preuve d'accès refusé
+### Étape 4 : AppRole et preuve d'accès refusé
 
 ```bash
 vault_tp2 auth enable approle
@@ -1305,7 +1305,7 @@ VAULT_TOKEN="$APP_TOKEN" vault_tp2 token lookup
 - **Test négatif 2** : rejouez le login avec le même `SECRET_ID` : il doit échouer (`invalid secret id`), prouvant l'usage unique.
 - **Piège** : si `ROLE_ID` ou `SECRET_ID` sont vides, la commande précédente a échoué ; inspectez la sortie avant de continuer. Le `role_id` n'est pas un secret, mais le `secret_id` en est un.
 
-### Étape 5 — Transit et PKI : secret éphémère et certificat court
+### Étape 5 : Transit et PKI : secret éphémère et certificat court
 
 ```bash
 vault_tp2 secrets enable transit
@@ -1348,7 +1348,7 @@ openssl verify -CAfile pki-root.crt issued.crt
 - La vérification par `openssl verify` doit retourner `issued.crt: OK` ; l'émetteur est `Lab Vault Root CA`.
 - **Piège** : `pki-issue.json` contient la clé privée en clair. Après le TP, supprimez-le ; en production, ne stockez jamais la réponse d'émission dans un fichier partagé ou un log.
 
-### Étape 6 — Audit et preuve de refus
+### Étape 6 : Audit et preuve de refus
 
 ```bash
 vault_tp2 audit enable file file_path=/vault/logs/audit.log || true
@@ -1361,7 +1361,7 @@ jq -c 'select(.request.path=="kv/data/treasury/fx") |
 
 Attendu : au moins une entrée de type `response` avec `"err":"permission denied"` et `policies` contenant `payments-read`/`payments-transit`. Les jetons dans les champs `client_token` sont des HMAC, pas les jetons en clair. Vérifiez aussi qu'une lecture autorisée apparaît avec `kv/data/payments/db` et `err` vide.
 
-### Étape 7 — Sceller, vérifier le refus, désceller
+### Étape 7 : Sceller, vérifier le refus, désceller
 
 ```bash
 vault_tp2 operator seal
@@ -1428,7 +1428,7 @@ rm -rf ~/lab-identites-pki/tp2
 
 </details>
 
-# Module 4 — Identité de charge avec SPIFFE/SPIRE
+# Module 4 : Identité de charge avec SPIFFE/SPIRE
 
 **Durée** : 4 h avec TP · **Objectif** : donner à chaque charge une identité cryptographique vérifiable, émise à partir de l'attestation de la plateforme, renouvelée automatiquement, et utilisable en mTLS ou en JWT sans secret statique.
 **Prérequis** : modules 1 à 3, notions de TLS/mTLS, Linux, conteneurs ou Kubernetes, lecture de HCL.
@@ -1608,13 +1608,13 @@ server {
 - **Audit** : activez la journalisation d'audit SPIRE si votre version la propose (`audit_log_enabled = true` dans le bloc `server`, à vérifier) et exportez les journaux vers un collecteur. Corrélez les événements d'attestation, de création d'entrée et d'éviction.
 - **Sauvegarde/DR** : sauvegardez la base du serveur et les clés de CA ; sans elles, recréer un trust domain invalide tous les SVID et impose une rotation coordonnée. Testez la restauration et la reprise des agents.
 
-## 4.7 TP 3 — SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation
+## 4.7 TP 3 : SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation
 
 **Objectif** : lancer un serveur et un agent SPIRE en local, attester l'agent avec un join token, enregistrer une charge par UID, obtenir un X.509-SVID et un JWT-SVID, vérifier l'identité, prouver qu'une autre identité n'est pas délivrée, observer la rotation, et comparer avec une identité cloud.
 
 **Prérequis** : binaires `spire-server` et `spire-agent` installés et vérifiés (release GitHub, empreinte SHA-256 contrôlée), `openssl`, `jq`, `python3`, ports locaux libres. Durée : 45 à 60 minutes. Tout se passe sous votre UID, sans root.
 
-### Étape 1 — Préparer les binaires et les répertoires
+### Étape 1 : Préparer les binaires et les répertoires
 
 ```bash
 spire-server -version
@@ -1629,7 +1629,7 @@ cd ~/lab-identites-pki/tp3/spire
 - Les répertoires séparent les données du serveur, de l'agent, les configurations et les preuves (SVID, JWT).
 - **Piège** : ne lancez pas deux serveurs SPIRE sur la même machine avec les mêmes sockets par défaut (`/tmp/spire-server/private/api.sock` et `/tmp/spire-agent/public/api.sock`). Vérifiez qu'aucun processus SPIRE ne tourne (`pgrep -a spire`).
 
-### Étape 2 — Configurer et démarrer le serveur
+### Étape 2 : Configurer et démarrer le serveur
 
 Créez `config/server.conf` :
 
@@ -1682,7 +1682,7 @@ head -2 bundle.crt
 - `spire-server bundle show` doit afficher un certificat PEM ; c'est le bundle initial que l'agent utilisera pour vérifier le serveur.
 - **Piège** : si le socket n'apparaît pas, lisez `server.log`. Les causes fréquentes sont un répertoire de données non accessible, un port occupé ou une erreur de syntaxe HCL.
 
-### Étape 3 — Configurer, attester et démarrer l'agent
+### Étape 3 : Configurer, attester et démarrer l'agent
 
 Créez `config/agent.conf` :
 
@@ -1731,7 +1731,7 @@ test -n "$AGENT_ID" || { echo "Agent non attesté"; exit 1; }
 - `spire-server agent list` doit montrer l'agent attesté ; `AGENT_ID` récupère son SPIFFE ID réel, qui servira de `parentID` aux entrées de charge. Ne codez pas en dur l'identifiant du join token : le serveur en génère un.
 - **Piège** : un token déjà utilisé ou expiré fait échouer l'attestation. Consultez `agent.log` et `server.log`. En production, un join token ne doit jamais être réutilisé et l'attestation doit reposer sur la plateforme (IID cloud, TPM, PSAT Kubernetes).
 
-### Étape 4 — Enregistrer la charge et obtenir un X.509-SVID
+### Étape 4 : Enregistrer la charge et obtenir un X.509-SVID
 
 ```bash
 spire-server entry create \
@@ -1763,7 +1763,7 @@ openssl verify -CAfile x509/bundle.0.pem x509/svid.0.pem
 - `openssl x509` doit montrer `URI:spiffe://example.org/workload/payments` dans les SAN ; c'est l'identité à utiliser pour l'autorisation. La vérification avec le bundle doit renvoyer `OK`.
 - **Piège** : l'identité est dans l'URI SAN, pas dans le CN. Si votre application extrait le CN pour autoriser, elle n'utilise pas SPIFFE correctement. Vérifiez aussi que la clé privée `x509/svid.0.key` a des permissions restrictives (`chmod 600` si nécessaire ; SPIRE les crée normalement en 0600).
 
-### Étape 5 — JWT-SVID, validation et test négatif
+### Étape 5 : JWT-SVID, validation et test négatif
 
 ```bash
 spire-agent api fetch jwt -audience payments.lab.internal > jwt/jwt.txt
@@ -1790,7 +1790,7 @@ spire-agent api fetch jwt -spiffeID spiffe://example.org/workload/other \
 - La dernière commande demande un JWT pour l'identité `other` que votre processus n'est pas autorisé à obtenir : elle doit échouer (`no identity issued` ou refus équivalent). C'est la preuve que l'attestation et les entrées limitent l'émission.
 - **Piège** : un JWT-SVID est un jeton porteur. Ne le loguez pas, ne le mettez pas dans une URL, et utilisez des audiences distinctes par service destinataire. En production, préférez mTLS lorsque c'est possible et gardez des TTL de quelques minutes.
 
-### Étape 6 — Observer la rotation et tester l'éviction
+### Étape 6 : Observer la rotation et tester l'éviction
 
 ```bash
 SERIAL1=$(openssl x509 -in x509/svid.0.pem -noout -serial)
@@ -1810,7 +1810,7 @@ openssl x509 -in x509-rot/svid.0.pem -noout -dates -serial
 - **Test négatif de révocation** : après avoir noté les identifiants, vous pouvez évincer l'agent avec `spire-server agent evict -spiffeID "$AGENT_ID"`. L'agent ne peut plus obtenir de nouveaux SVID ; les SVID déjà émis restent valides jusqu'à leur expiration (120 s ici), ce qui illustre pourquoi les TTL courts sont essentiels. Après éviction, un nouveau `spire-agent run` avec un nouveau join token serait nécessaire (ne le faites qu'en fin de TP, ou dans un second terminal, car l'agent existant s'arrêtera de synchroniser).
 - **Piège** : la rotation n'est pas instantanée pour les applications qui ont copié le certificat ; elles doivent recharger le fichier ou utiliser la Workload API en continu.
 
-### Étape 7 — Comparer avec une identité cloud (exercice guidé)
+### Étape 7 : Comparer avec une identité cloud (exercice guidé)
 
 Sans créer de ressources cloud, rédigez un tableau comparatif pour un service `payments` déployé sur EKS, GKE et Azure Kubernetes Service :
 
@@ -1871,7 +1871,7 @@ rm -rf /tmp/spire-agent /tmp/spire-server
 
 </details>
 
-# Module 5 — KMS, HSM et chiffrement des clés
+# Module 5 : KMS, HSM et chiffrement des clés
 
 **Durée** : 4 h avec TP · **Objectif** : maîtriser le chiffrement d'enveloppe, la séparation KEK/DEK, le rôle du KMS et du HSM, les contrôles d'accès aux clés, la rotation, la restauration et l'agilité post-quantique.
 **Prérequis** : modules 1 à 3, cryptographie symétrique de base (AES, modes, nonces), notions de PKCS#11, Python 3 pour le TP.
@@ -2043,13 +2043,13 @@ Sans attendre la migration complète, préparez l'**agilité** :
 - pour les signatures, testez ML-DSA en laboratoire avec des données de test, sans casser la compatibilité des vérificateurs ;
 - prévoyez des fenêtres de rotation de KEK et de ré-enveloppement, car un algorithme obsolète dans une KEK ne peut pas être changé sans rewrap.
 
-## 5.7 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration
+## 5.7 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration
 
 **Objectif** : chiffrer localement des données avec AES-256-GCM et une DEK, envelopper la DEK avec une KEK gérée par OpenBao Transit, appliquer des politiques d'accès distinctes (encrypt vs decrypt), faire tourner la KEK et re-envelopper, détruire la DEK en clair puis prouver le déchiffrement à partir de la seule DEK enveloppée, et manipuler un token PKCS#11 SoftHSM2 en montrant qu'une clé non extractible ne sort pas.
 
 **Prérequis** : Docker, `jq`, `curl`, Python 3 avec `cryptography`, `openssl`, facultatif `softhsm2-util` et `pkcs11-tool` (paquet OpenSC). Durée : 60 à 75 minutes. Les données et clés sont factices.
 
-### Étape 1 — Démarrer OpenBao en mode dev et activer Transit
+### Étape 1 : Démarrer OpenBao en mode dev et activer Transit
 
 ```bash
 mkdir -p ~/lab-identites-pki/tp4
@@ -2076,7 +2076,7 @@ bao_tp4 read transit/keys/envelope | jq '{name:.data.name,type:.data.type,latest
 - `jq` affiche `name`, `type` et `latest_version` (attendu : `aes256-gcm96`, version 1). Vérifiez la structure exacte de la réponse de votre version (`bao read -format=json`).
 - **Piège** : ne mettez jamais le root token dans un fichier partagé ; ici il est passé par variable d'environnement de `docker exec`, dans un lab local. En production, utilisez AppRole/Kubernetes/JWT avec des politiques distinctes.
 
-### Étape 2 — Politiques et jetons distincts (écriture vs lecture)
+### Étape 2 : Politiques et jetons distincts (écriture vs lecture)
 
 Créez `envelope-encrypt.hcl` et `envelope-decrypt.hcl` :
 
@@ -2114,7 +2114,7 @@ echo "Jetons crees (non affiches)"
 - La politique d'écriture ne permet que `transit/encrypt/envelope` ; la politique de lecture que `transit/decrypt/envelope`. Aucun des deux ne peut faire `rotate`, `read` sur la clé ou `rewrap`.
 - **Piège** : `transit/encrypt` et `transit/decrypt` exigent la capacité `update` (pas `read`). Un `403` sur un jeton fraîchement créé vient souvent d'une politique avec `read` au lieu de `update`.
 
-### Étape 3 — Chiffrer localement avec une DEK et envelopper la DEK
+### Étape 3 : Chiffrer localement avec une DEK et envelopper la DEK
 
 ```bash
 python3 -c 'import cryptography; print(cryptography.__version__)' || \
@@ -2166,7 +2166,7 @@ ls -l payload.bin dek.wrapped
 - La DEK est encodée en Base64 pour l'API Transit (`plaintext` attend du Base64), enveloppée avec le jeton d'écriture, et seule la valeur `dek.wrapped` est conservée. `shred -u` supprime la DEK en clair (sur un SSD, `shred` n'est pas une garantie physique ; c'est une démonstration logique du crypto-shredding).
 - **Piège** : si vous perdez `dek.wrapped` ou la KEK, les données sont définitivement illisibles. En production, sauvegardez le wrapped DEK avec les données, pas la DEK en clair.
 
-### Étape 4 — Contrôle d'accès : l'écriture ne peut pas lire
+### Étape 4 : Contrôle d'accès : l'écriture ne peut pas lire
 
 ```bash
 bao_tp4_as "$ENC_TOKEN" write -field=plaintext transit/decrypt/envelope \
@@ -2178,7 +2178,7 @@ bao_tp4_as "$DEC_TOKEN" write -field=ciphertext transit/encrypt/envelope \
 
 Attendu : les trois commandes échouent avec un refus de permission (HTTP 403 ou équivalent `bao`). La première prouve que le service d'écriture ne peut pas déchiffrer la KEK/DEK ; la deuxième qu'il ne peut pas faire tourner la clé ; la troisième que le service de lecture ne peut pas chiffrer. Aucun jeton ne peut effectuer l'opération de l'autre ni administrer la clé.
 
-### Étape 5 — Restauration : dé-envelopper la DEK et déchiffrer
+### Étape 5 : Restauration : dé-envelopper la DEK et déchiffrer
 
 ```bash
 bao_tp4_as "$DEC_TOKEN" write -field=plaintext transit/decrypt/envelope \
@@ -2203,7 +2203,7 @@ python3 envelope.py decrypt dek.recovered payload.bin plain.bad "tenant=payments
 
 Attendu : les deux commandes échouent (tag invalide et AAD différente). Le second test montre que déplacer l'enregistrement vers un autre contexte (`v=2`) est détecté.
 
-### Étape 6 — Rotation de la KEK, rewrap et preuve d'ancienne version
+### Étape 6 : Rotation de la KEK, rewrap et preuve d'ancienne version
 
 ```bash
 bao_tp4 write -f transit/keys/envelope/rotate
@@ -2229,7 +2229,7 @@ cat dek.rewrapped; echo
 - **Bonnes pratiques** : après migration de tous les wrapped DEK, relevez `min_decryption_version` pour interdire l'ancienne version, puis planifiez la suppression de l'ancienne version dans le KMS/Transit. En production, cette opération se fait par lots avec journalisation et vérification d'intégrité.
 - **Piège** : faire tourner la KEK ne protège pas rétroactivement les données si l'ancienne clé a fuité. En cas de compromission, la rotation doit s'accompagner d'un re-enveloppement complet et d'une analyse d'exposition.
 
-### Étape 7 (facultatif) — SoftHSM2 et PKCS#11 : la clé ne sort pas du token
+### Étape 7 (facultatif) : SoftHSM2 et PKCS#11 : la clé ne sort pas du token
 
 ```bash
 mkdir -p tokens
@@ -2302,7 +2302,7 @@ rm -rf ~/lab-identites-pki/tp4
 
 </details>
 
-# Module 6 — OIDC, OAuth 2.0 et validation JWT
+# Module 6 : OIDC, OAuth 2.0 et validation JWT
 
 ## 6.0 Comprendre les concepts
 
@@ -2468,7 +2468,7 @@ Points de vigilance :
 
 > **À savoir expliquer** : pourquoi un access token JWT volé reste utilisable jusqu'à son expiration, et pourquoi PKCE ne remplace pas la protection du stockage des jetons. La réponse attendue : le JWT est autoporteur et vérifié hors ligne par l'API ; PKCE protège l'échange du code, pas le porteur du jeton. On réduit la fenêtre avec des durées courtes, la rotation des refresh tokens, la liaison au client (DPoP/mTLS) et une révocation adaptée.
 
-## 6.5 TP 5 — Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT
+## 6.5 TP 5 : Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT
 
 ### Objectif et prérequis
 
@@ -2476,7 +2476,7 @@ Points de vigilance :
 - **Prérequis** : Docker ou Podman, `curl`, `jq`, `openssl`, Python 3 avec `venv`. Répertoire de travail dédié : `mkdir -p ~/tp5-oidc && cd ~/tp5-oidc`.
 - **Durée indicative** : 45 à 60 minutes. Aucune connexion à un IdP réel n'est nécessaire ; tout est local.
 
-### Étape 1 — Démarrer Keycloak
+### Étape 1 : Démarrer Keycloak
 
 ```bash
 docker run --name keycloak-tp5 -d \
@@ -2495,7 +2495,7 @@ done
 
 Lecture pas à pas : `start-dev` lance un serveur HTTP de développement sur le port 8080 ; il ne faut pas l'utiliser en production. Les variables `KC_BOOTSTRAP_ADMIN_*` créent l'administrateur initial au premier démarrage. La boucle attend que l'endpoint de découverte du realm `master` réponde 200. Si le conteneur s'arrête, inspectez `docker logs keycloak-tp5`.
 
-### Étape 2 — Créer le realm, les clients, l'utilisateur et le mapper d'audience
+### Étape 2 : Créer le realm, les clients, l'utilisateur et le mapper d'audience
 
 ```bash
 kc() {
@@ -2536,7 +2536,7 @@ kc create "clients/$CLIENT_UUID/protocol-mappers/models" -r lab \
 
 Lecture pas à pas : `payments-cli` est public, sans secret, avec PKCE `S256` obligatoire et une seule URL de redirection exacte. `payments-api` représente l'API cible ; il est créé pour que le mapper d'audience puisse référencer son `clientId` et pour d'éventuels appels service à service. `alice` est l'utilisateur de test. Le mapper ajoute `payments-api` dans `aud` de l'access token uniquement ; l'ID token garde `aud` = `payments-cli`. Vérifiez que `CLIENT_UUID` n'est pas vide ; sinon, inspectez la sortie de `kc get clients ...`.
 
-### Étape 3 — Préparer PKCE, le serveur de callback et le navigateur
+### Étape 3 : Préparer PKCE, le serveur de callback et le navigateur
 
 ```bash
 VERIFIER=$(openssl rand 64 | base64 -w0 | tr '+/' '-_' | tr -d '=')
@@ -2560,7 +2560,7 @@ echo "$AUTH_URL"
 
 Ouvrez cette URL dans un navigateur, connectez-vous avec `alice` / `Alice-Lab-Password-1`. Après redirection, copiez le paramètre `code` de l'URL dans le terminal (ou du journal du serveur Python) et vérifiez que `state` correspond à `$STATE`. Le code est à usage unique et expire rapidement : enchaînez immédiatement l'étape suivante. Si vous voyez une page Keycloak d'erreur « Invalid parameter: redirect_uri », l'URI enregistrée et l'URI demandée diffèrent (schéma, port, `localhost` vs `127.0.0.1`).
 
-### Étape 4 — Échanger le code avec le vérificateur PKCE
+### Étape 4 : Échanger le code avec le vérificateur PKCE
 
 ```bash
 CODE='<coller_le_code>'
@@ -2585,7 +2585,7 @@ jq -r .id_token tokens.json > id.jwt
 
 Attendu : `token_type: "Bearer"`, `expires_in` autour de 300 secondes, `has_access`, `has_id`, `has_refresh` à `true`, pas de champ `error`. Le token endpoint vérifie que `SHA256(code_verifier)` correspond au `code_challenge` présenté à l'étape d'autorisation. Sans `code_verifier` correct, il répond `400 invalid_grant`.
 
-### Étape 5 — Valider les jetons en Python
+### Étape 5 : Valider les jetons en Python
 
 ```bash
 python3 -m venv .venv-tp5
@@ -2642,7 +2642,7 @@ Lecture pas à pas : `PyJWKClient` télécharge le JWKS et choisit la clé dont 
 python3 -c 'import base64,json,sys; t=open(sys.argv[1]).read().strip().split(".")[0]; print(json.dumps(json.loads(base64.urlsafe_b64decode(t + "=" * (-len(t) % 4))), indent=2))' access.jwt
 ```
 
-### Étape 6 — Tests négatifs
+### Étape 6 : Tests négatifs
 
 **6a. Audience incorrecte.**
 
@@ -2721,7 +2721,7 @@ python3 verify_oidc.py id.jwt payments-cli '0000' || true
 
 Attendu : `INVALID: InvalidTokenError: nonce mismatch`.
 
-### Étape 7 — Clé de signature, rotation et configuration Kubernetes/OIDC
+### Étape 7 : Clé de signature, rotation et configuration Kubernetes/OIDC
 
 Inspectez le JWKS :
 
@@ -2824,7 +2824,7 @@ docker rm -f keycloak-tp5
 
 </details>
 
-# Module 7 — Exploitation, rotation, audit et réponse à incident
+# Module 7 : Exploitation, rotation, audit et réponse à incident
 
 ## 7.0 Comprendre les concepts
 
@@ -2883,7 +2883,7 @@ Un secret sans inventaire est un secret sans contrôle. Pour chaque actif, docum
 5. **Rotation des secrets de signature OIDC/JWT** : publier la nouvelle clé dans le JWKS avant de signer avec, accepter les anciennes clés pendant la durée de vie maximale des jetons, puis retirer les anciennes clés.
 6. **Rotation des accès humains** : mot de passe + MFA, clés SSH, tokens d'API personnels, sessions IdP. La rotation d'un mot de passe ne révoque pas toujours les sessions existantes : prévoir la révocation des sessions et des refresh tokens.
 
-### Runbook A — Rotation d'un certificat TLS serveur
+### Runbook A : Rotation d'un certificat TLS serveur
 
 ```text
 1. Vérifier l'échéance et l'empreinte du certificat en service :
@@ -2902,7 +2902,7 @@ Un secret sans inventaire est un secret sans contrôle. Pour chaque actif, docum
 
 `-verify_return_error` transforme une alerte de vérification en échec explicite : c'est le bon réflexe pour un test de reconnaissance. Ne testez pas seulement le numéro de série ou la date : vérifiez SAN, chaîne, usage et révocation.
 
-### Runbook B — Rotation d'un secret ou d'une clé dans un KMS/Vault
+### Runbook B : Rotation d'un secret ou d'une clé dans un KMS/Vault
 
 ```text
 1. Identifier le secret, ses versions, ses consommateurs et la politique d'accès.
@@ -3028,7 +3028,7 @@ Lecture pas à pas : le jeton est remplacé par un HMAC, pas exposé ; le chemin
 
 Les exercices suivants se font sur table, avec les équipes sécurité, plateforme, trading/back-office et conformité. Désignez un animateur, un garde-temps et un scribe ; notez les décisions et les écarts.
 
-### Scénario 1 — Fuite d'une clé API de paiement dans un dépôt public
+### Scénario 1 : Fuite d'une clé API de paiement dans un dépôt public
 
 **Contexte** : à 09:10, un scanner externe alerte qu'un fichier `.env` a été poussé sur un dépôt public il y a 40 minutes. Il contient une clé API de l'API de paiement, un jeton OIDC de service et l'URL interne du coffre.
 
@@ -3036,7 +3036,7 @@ Les exercices suivants se font sur table, avec les équipes sécurité, platefor
 
 **Points attendus** : révocation/rotation immédiate des deux secrets, recherche d'usage dans les logs API et du fournisseur, vérification des créations de bénéficiaires ou d'ordres, préservation des preuves, communication via canal hors bande, évaluation des obligations de notification, scan de secrets en CI, politique de propriété des dépôts. Erreur fréquente à discuter : se contenter de supprimer le commit.
 
-### Scénario 2 — Certificat serveur expiré pendant une séance de marché
+### Scénario 2 : Certificat serveur expiré pendant une séance de marché
 
 **Contexte** : le certificat d'un portail de reporting réglementaire expire à 08:30 ; le renouvellement automatique a échoué la veille à cause d'un quota ACME, mais personne n'a lu l'alerte.
 
@@ -3044,7 +3044,7 @@ Les exercices suivants se font sur table, avec les équipes sécurité, platefor
 
 **Points attendus** : bascule vers un certificat de secours pré-provisionné ou une CA de secours, validation TLS complète, surveillance des échéances à J-30/J-7/J-1, test synthétique de renouvellement, alerte avec propriétaire et runbook, post-mortem sans blâme individuel, correction du quota et de la capacité de secours. À discuter : l'urgence ne justifie pas de désactiver la vérification TLS ni de déployer une clé privée dans un canal non sécurisé.
 
-### Scénario 3 — Compromission suspectée du coffre de secrets
+### Scénario 3 : Compromission suspectée du coffre de secrets
 
 **Contexte** : à 02:20, une alerte SIEM montre un volume anormal de lectures de secrets par le compte de service `ci-runner`, et une création de token admin. Le compte de service utilise normalement un jeton courte durée depuis un pod ; le pod a été recréé avec une image non signée.
 
@@ -3109,7 +3109,7 @@ Un programme identités/secrets mature se mesure moins au nombre d'outils qu'à 
 
 </details>
 
-# Module 8 — Architecture de plateforme et projet final
+# Module 8 : Architecture de plateforme et projet final
 
 ## 8.0 Comprendre les concepts
 
@@ -3247,17 +3247,17 @@ Pour une plateforme Kubernetes, répartissez les responsabilités ainsi :
 
 > **Erreur de débutant** : dessiner une architecture avec de nombreux composants (SPIRE, Vault, Keycloak, cert-manager, SIEM) sans définir qui émet quelle identité, pour combien de temps, vers quelle audience et avec quel mode de panne. Un schéma n'est pas une architecture de sécurité tant que chaque flux n'a pas d'identité, de politique, de preuve d'audit et de procédure de révocation associées. Commencez par un périmètre pilote, testez les refus et la rotation, puis élargissez.
 
-## 8.5 TP 6 — Projet final : plateforme de données de marché
+## 8.5 TP 6 : Projet final : plateforme de données de marché
 
 ### Objectif et prérequis
 
 **Objectif** : assembler dans un laboratoire une plateforme minimale mais réaliste : une API de positions exige à la fois une identité de charge mTLS (certificat avec URI SAN SPIFFE émis par une PKI interne) et un jeton utilisateur OIDC valide avec la bonne audience ; les positions sont chiffrées par enveloppe avec Transit ; les accès sont audités ; des tests négatifs prouvent les refus ; un dossier d'architecture et un runbook d'incident sont livrés.
 
-**Choix de laboratoire** : pour rester exécutable sur un poste, le certificat de charge est émis par la PKI OpenBao avec un URI SAN `spiffe://hedgefund.lab/...`. En production, remplacez cette émission par SPIRE (module 4) ou une autorité équivalente : le contrôle côté API — vérifier l'URI SAN et la chaîne — reste le même. `curl` joue le rôle de la passerelle ; dans une vraie plateforme, le gateway obtient son certificat via SPIRE/agent et relaie l'identité utilisateur.
+**Choix de laboratoire** : pour rester exécutable sur un poste, le certificat de charge est émis par la PKI OpenBao avec un URI SAN `spiffe://hedgefund.lab/...`. En production, remplacez cette émission par SPIRE (module 4) ou une autorité équivalente : le contrôle côté API (vérifier l'URI SAN et la chaîne) reste le même. `curl` joue le rôle de la passerelle ; dans une vraie plateforme, le gateway obtient son certificat via SPIRE/agent et relaie l'identité utilisateur.
 
 **Prérequis** : Docker, `curl`, `jq`, `openssl`, Python 3 (`venv`), `PyJWT[crypto]` ; ports 8080, 8081, 8210, 8443 libres. Durée : 90 à 120 minutes. Données et secrets factices uniquement.
 
-### Étape 1 — Démarrer OpenBao et préparer PKI, Transit et audit
+### Étape 1 : Démarrer OpenBao et préparer PKI, Transit et audit
 
 ```bash
 mkdir -p ~/tp6-plateforme && cd ~/tp6-plateforme
@@ -3323,7 +3323,7 @@ bao6 audit list
 
 **Lecture pas à pas** : la PKI interne génère une racine auto-signée et trois rôles. Chaque rôle n'autorise qu'un URI SAN précis, ce qui applique le moindre privilège à l'émission : un service compromis ne peut pas demander le certificat d'un autre. Les certificats ont une durée d'une heure, avec un SAN DNS pour joindre le service et, pour l'API, le SAN IP `127.0.0.1` utilisé par `curl` ; la chaîne complète est concaténée pour le serveur TLS. `transit/keys/positions` crée une KEK AES-256-GCM. L'audit fichier local est activé pour le laboratoire ; en production, envoyez-le vers un stockage immuable. Vérifiez les empreintes, dates et SAN : `openssl x509 -in gateway.crt -noout -dates -ext subjectAltName` et `openssl x509 -in api.crt -noout -ext subjectAltName` (l'API doit présenter `IP Address:127.0.0.1` et son URI).
 
-### Étape 2 — Chiffrer les positions avec enveloppe et jeton Transit restreint
+### Étape 2 : Chiffrer les positions avec enveloppe et jeton Transit restreint
 
 ```bash
 cat > positions-decrypt.hcl <<'HCL'
@@ -3370,7 +3370,7 @@ bao6_as "$API_TRANSIT_TOKEN" write -field=ciphertext transit/encrypt/positions \
 
 Attendu : `api-transit.token` ne permet que `transit/decrypt/positions` ; la tentative d'encrypt avec ce jeton échoue en 403. La DEK en clair est détruite après enveloppement ; seules la DEK enveloppée et les données chiffrées restent sur disque. Le jeton Transit est un secret de service : il est stocké dans un fichier local pour le lab, à remplacer en production par une auth de charge (AppRole/Kubernetes/SPIFFE fédéré) et une injection mémoire.
 
-### Étape 3 — Démarrer Keycloak et obtenir un jeton utilisateur OIDC
+### Étape 3 : Démarrer Keycloak et obtenir un jeton utilisateur OIDC
 
 ```bash
 docker run --name keycloak-tp6 -d -p 8080:8080 \
@@ -3433,7 +3433,7 @@ jq -r .access_token tokens.json > user.jwt
 jq '{token_type, expires_in, error, error_description}' tokens.json
 ```
 
-### Étape 4 — Écrire et lancer l'API de positions
+### Étape 4 : Écrire et lancer l'API de positions
 
 ```bash
 python3 -m venv .venv-tp6
@@ -3547,7 +3547,7 @@ cat api.log
 
 **Lecture pas à pas** : le serveur TLS exige un certificat client signé par la CA interne (`CERT_REQUIRED`) et TLS 1.3. Le handler extrait l'URI SAN du certificat client et n'accepte que `market-gateway`. Il valide ensuite le Bearer JWT avec le JWKS Keycloak, l'émetteur, l'audience `positions-api` et les dates. Enfin, il demande à OpenBao de déchiffrer la DEK avec le jeton Transit restreint, puis déchiffre les positions en AES-GCM avec l'AAD. Les deux preuves sont indépendantes : un jeton valide sans bon certificat échoue, et un bon certificat sans jeton valide échoue.
 
-### Étape 5 — Appel nominal et tests négatifs
+### Étape 5 : Appel nominal et tests négatifs
 
 ```bash
 CURL_TLS=(--cacert pki-ca.pem --cert gateway.crt --key gateway.key)
@@ -3593,7 +3593,7 @@ kill "$WRONG_PID"
 
 Attendus : (1) erreur TLS de curl (handshake ou certificat requis), pas de réponse JSON ; (2) `403 workload_identity_not_allowed` ; (3) `401 missing_bearer` ; (4) `401 invalid_token` ; (5) `401 invalid_token` avec un motif d'audience dans `api-wrong-aud.log`. Les refus sont visibles dans `api.log` (motifs) et, pour l'audit OpenBao, dans le journal du conteneur.
 
-### Étape 6 — Rotation et audit
+### Étape 6 : Rotation et audit
 
 Simulez une rotation de la KEK Transit sans coupure :
 
@@ -3621,7 +3621,7 @@ docker exec openbao-tp6 tail -n 5 /tmp/openbao-audit.log | jq -c '{type, path:.r
 
 Attendu : `latest_version` vaut 2 ; le journal d'audit montre les appels `transit/decrypt/positions` et les refus d'encrypt avec le jeton API. En production, ces journaux partent vers le SIEM et l'alerte porte sur les refus répétés et les rotations non planifiées.
 
-### Étape 7 — Livrables d'architecture et runbook
+### Étape 7 : Livrables d'architecture et runbook
 
 Rédigez `architecture.md` (une à deux pages) avec les rubriques suivantes :
 
@@ -3719,7 +3719,7 @@ Avant de déployer une telle plateforme, organisez une revue avec sécurité, pl
 
 </details>
 
-# Examen final — Identités, secrets & PKI
+# Examen final : Identités, secrets & PKI
 
 **Durée** : 2 heures · **Barème** : 100 points · **Documents autorisés** : aucun (sauf l'aide-mémoire des commandes si votre formateur l'autorise explicitement) · **Matériel** : calculatrice inutile.
 
@@ -3732,7 +3732,7 @@ Cet examen couvre l'ensemble des modules 1 à 8. Les réponses doivent être ré
 - Ne proposez jamais de désactiver la vérification TLS, de supprimer les journaux ou de partager un compte comme solution.
 - Les exemples de noms, domaines et identifiants sont fictifs ; adaptez-les à votre réponse.
 
-## Partie 1 — QCM (10 questions × 2 points = 20 points)
+## Partie 1 : QCM (10 questions × 2 points = 20 points)
 
 Pour chaque question, recopiez la lettre et l'intitulé de la réponse choisie.
 
@@ -3796,7 +3796,7 @@ Pour chaque question, recopiez la lettre et l'intitulé de la réponse choisie.
    - C. Un audit de conformité sans manipulation technique.
    - D. Un test daté montrant le nouveau certificat en service, les clients légitimes toujours fonctionnels, l'ancien certificat retiré/révoqué au bon moment et les journaux associés.
 
-## Partie 2 — Vrai ou faux justifié (5 affirmations × 4 points = 20 points)
+## Partie 2 : Vrai ou faux justifié (5 affirmations × 4 points = 20 points)
 
 Pour chaque affirmation, indiquez **Vrai** ou **Faux**, puis justifiez en deux à quatre phrases. Une réponse correcte non justifiée vaut 1 point ; une justification erronée vaut 0.
 
@@ -3810,7 +3810,7 @@ Pour chaque affirmation, indiquez **Vrai** ou **Faux**, puis justifiez en deux �
 
 5. « Un test de restauration daté, accompagné d'une revue des écarts et d'actions correctives suivies, constitue une preuve de maîtrise plus solide qu'une politique de rotation annuelle jamais testée. »
 
-## Partie 3 — Questions courtes (5 questions × 6 points = 30 points)
+## Partie 3 : Questions courtes (5 questions × 6 points = 30 points)
 
 1. **Chaîne de confiance.** Expliquez le rôle de la racine, de l'intermédiaire, des contraintes de base (`CA`, `keyUsage`, `extendedKeyUsage`, `pathLen`) et du SAN dans un certificat TLS serveur. Donnez un exemple de mauvaise configuration et son impact.
 
@@ -3822,9 +3822,9 @@ Pour chaque affirmation, indiquez **Vrai** ou **Faux**, puis justifiez en deux �
 
 5. **Réponse à incident.** À 03:10, une alerte indique qu'un jeton d'accès d'un service de paiement a été utilisé depuis une adresse IP inconnue pour lire un grand nombre de positions. Décrivez vos cinq premières actions, dans l'ordre, en distinguant préservation des preuves, confinement, recherche d'usage malveillant et remédiation. Précisez ce qu'il ne faut pas faire.
 
-## Partie 4 — Cas pratiques (2 cas × 15 points = 30 points)
+## Partie 4 : Cas pratiques (2 cas × 15 points = 30 points)
 
-### Cas 1 — Le certificat qui expire pendant la séance (15 points)
+### Cas 1 : Le certificat qui expire pendant la séance (15 points)
 
 **Contexte** : La passerelle `market-gateway` appelle l'API `pricing-api` en mTLS. Les certificats sont émis par une PKI interne et renouvelés par un job quotidien. Un lundi à 08:55, la passerelle reçoit des erreurs TLS de l'API. Les journaux montrent :
 
@@ -3841,7 +3841,7 @@ a. Quels sont les trois défauts de conception ou d'exploitation révélés par 
 b. Décrivez la procédure de rétablissement immédiat sans désactiver la vérification TLS, y compris les commandes ou opérations essentielles et les vérifications après déploiement. (5 points)
 c. Proposez trois améliorations durables avec un indicateur de succès pour chacune. (4 points)
 
-### Cas 2 — Fuite de configuration OIDC dans un dépôt (15 points)
+### Cas 2 : Fuite de configuration OIDC dans un dépôt (15 points)
 
 **Contexte** : Un développeur pousse par erreur sur un dépôt public un fichier `application.yaml` contenant : l'URL de l'IdP interne, un `client_id` public `trading-web`, un `client_secret` pour un client confidentiel `trading-api`, une clé privée de signature JWT de test et l'URL du coffre. Le dépôt a été public pendant 6 heures. Vous êtes appelé à 14:00.
 
@@ -3863,7 +3863,7 @@ c. Quelles mesures techniques et humaines empêchent la récidive ? (4 points)
 
 **Critères d'évaluation transverses** : exactitude technique, justification des choix, prise en compte du moindre privilège, de la rotation/révocation, de l'audit et de la disponibilité, absence de proposition contraire aux bonnes pratiques (désactivation TLS, partage de secret, suppression des journaux). Les corrigés complets, les réponses attendues et le barème détaillé sont en **Annexe E**.
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 Ce glossaire regroupe les termes employés dans le cours. Les définitions sont volontairement opérationnelles : elles visent à éviter les confusions fréquentes en environnement régulé.
 
@@ -4043,7 +4043,7 @@ Ce glossaire regroupe les termes employés dans le cours. Les définitions sont 
 | Blue/green / canary | Stratégies de déploiement progressif pour tester une rotation ou une version sans impact global. |
 | SLO / error budget | Objectif de niveau de service et marge d'erreur tolérée pour guider les décisions d'exploitation. |
 
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 Ces modèles sont conçus pour être copiés dans un dépôt de documentation, adaptés à votre organisation et utilisés en revue. Une case cochée doit pouvoir être prouvée par un test, un journal, un fichier ou une capture datée. Les exemples sont génériques et ne remplacent pas une analyse de risque validée.
 
@@ -4286,7 +4286,7 @@ Propriétaire :
 Date de revue :
 ```
 
-## B.10 Revue d'architecture — grille de passage
+## B.10 Revue d'architecture : grille de passage
 
 | Critère | Preuve demandée | Statut |
 |---|---|---|
@@ -4310,97 +4310,97 @@ Date de revue :
 - **Actions** : une action par ligne, avec propriétaire, échéance et test de validation.
 - **Prochain exercice** : date et scénario, suivi des actions du précédent.
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Cette bibliographie privilégie les sources primaires (spécifications, normes, régulations, documentations officielles) et les références reconnues. Les versions logicielles évoluent : vérifiez toujours la documentation de la version déployée et notez la date de consultation. Les liens ont été sélectionnés pour leur stabilité ; les titres exacts et versions peuvent évoluer.
 
 ## C.1 Normes et spécifications Internet (IETF)
 
-- **RFC 5280** — Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. https://www.rfc-editor.org/rfc/rfc5280
-- **RFC 8446** — The Transport Layer Security (TLS) Protocol Version 1.3. https://www.rfc-editor.org/rfc/rfc8446
-- **RFC 9325** — Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS). https://www.rfc-editor.org/rfc/rfc9325
-- **RFC 6960** — X.509 Internet Public Key Infrastructure Online Certificate Status Protocol (OCSP). https://www.rfc-editor.org/rfc/rfc6960
-- **RFC 8555** — Automatic Certificate Management Environment (ACME). https://www.rfc-editor.org/rfc/rfc8555
-- **RFC 6749** — The OAuth 2.0 Authorization Framework. https://www.rfc-editor.org/rfc/rfc6749
-- **RFC 6750** — The OAuth 2.0 Authorization Framework: Bearer Token Usage. https://www.rfc-editor.org/rfc/rfc6750
-- **RFC 7636** — Proof Key for Code Exchange by OAuth Public Clients (PKCE). https://www.rfc-editor.org/rfc/rfc7636
-- **RFC 7519** — JSON Web Token (JWT). https://www.rfc-editor.org/rfc/rfc7519
-- **RFC 7515 / 7516 / 7517** — JSON Web Signature (JWS), JSON Web Encryption (JWE), JSON Web Key (JWK). https://www.rfc-editor.org/rfc/rfc7515 · https://www.rfc-editor.org/rfc/rfc7516 · https://www.rfc-editor.org/rfc/rfc7517
-- **RFC 9068** — JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens. https://www.rfc-editor.org/rfc/rfc9068
-- **RFC 9449** — OAuth 2.0 Demonstrating Proof of Possession (DPoP). https://www.rfc-editor.org/rfc/rfc9449
-- **RFC 8705** — OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens. https://www.rfc-editor.org/rfc/rfc8705
-- **RFC 8693** — OAuth 2.0 Token Exchange. https://www.rfc-editor.org/rfc/rfc8693
-- **RFC 8414** — OAuth 2.0 Authorization Server Metadata. https://www.rfc-editor.org/rfc/rfc8414
-- **OAuth 2.1** (draft en cours) — https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/
-- **OpenID Connect Core 1.0** — https://openid.net/specs/openid-connect-core-1_0.html
-- **OpenID Connect Discovery 1.0** — https://openid.net/specs/openid-connect-discovery-1_0.html
-- **OpenID Connect Federation 1.0** — https://openid.net/specs/openid-connect-federation-1_0.html
-- **FAPI 2.0 Security Profile** — https://openid.net/specs/fapi-2_0-security-profile.html
+- **RFC 5280** : Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. https://www.rfc-editor.org/rfc/rfc5280
+- **RFC 8446** : The Transport Layer Security (TLS) Protocol Version 1.3. https://www.rfc-editor.org/rfc/rfc8446
+- **RFC 9325** : Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS). https://www.rfc-editor.org/rfc/rfc9325
+- **RFC 6960** : X.509 Internet Public Key Infrastructure Online Certificate Status Protocol (OCSP). https://www.rfc-editor.org/rfc/rfc6960
+- **RFC 8555** : Automatic Certificate Management Environment (ACME). https://www.rfc-editor.org/rfc/rfc8555
+- **RFC 6749** : The OAuth 2.0 Authorization Framework. https://www.rfc-editor.org/rfc/rfc6749
+- **RFC 6750** : The OAuth 2.0 Authorization Framework: Bearer Token Usage. https://www.rfc-editor.org/rfc/rfc6750
+- **RFC 7636** : Proof Key for Code Exchange by OAuth Public Clients (PKCE). https://www.rfc-editor.org/rfc/rfc7636
+- **RFC 7519** : JSON Web Token (JWT). https://www.rfc-editor.org/rfc/rfc7519
+- **RFC 7515 / 7516 / 7517** : JSON Web Signature (JWS), JSON Web Encryption (JWE), JSON Web Key (JWK). https://www.rfc-editor.org/rfc/rfc7515 · https://www.rfc-editor.org/rfc/rfc7516 · https://www.rfc-editor.org/rfc/rfc7517
+- **RFC 9068** : JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens. https://www.rfc-editor.org/rfc/rfc9068
+- **RFC 9449** : OAuth 2.0 Demonstrating Proof of Possession (DPoP). https://www.rfc-editor.org/rfc/rfc9449
+- **RFC 8705** : OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens. https://www.rfc-editor.org/rfc/rfc8705
+- **RFC 8693** : OAuth 2.0 Token Exchange. https://www.rfc-editor.org/rfc/rfc8693
+- **RFC 8414** : OAuth 2.0 Authorization Server Metadata. https://www.rfc-editor.org/rfc/rfc8414
+- **OAuth 2.1** (draft en cours), https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/
+- **OpenID Connect Core 1.0**, https://openid.net/specs/openid-connect-core-1_0.html
+- **OpenID Connect Discovery 1.0**, https://openid.net/specs/openid-connect-discovery-1_0.html
+- **OpenID Connect Federation 1.0**, https://openid.net/specs/openid-connect-federation-1_0.html
+- **FAPI 2.0 Security Profile**, https://openid.net/specs/fapi-2_0-security-profile.html
 
 ## C.2 NIST et référentiels cryptographiques
 
-- **NIST SP 800-57 Part 1 Rev. 5** — Recommendation for Key Management: General. https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final
-- **NIST SP 800-63-4** — Digital Identity Guidelines (et volumes 63A, 63B, 63C). https://pages.nist.gov/800-63-4/
-- **NIST SP 800-61 Rev. 3** — Incident Response Recommendations and Considerations for Cybersecurity Risk Management. https://csrc.nist.gov/pubs/sp/800/61/r3/final
-- **NIST SP 800-207** — Zero Trust Architecture. https://csrc.nist.gov/pubs/sp/800/207/final
-- **NIST SP 800-190** — Application Container Security Guide. https://csrc.nist.gov/pubs/sp/800/190/final
-- **FIPS 140-3** — Security Requirements for Cryptographic Modules. https://csrc.nist.gov/pubs/fips/140-3/final
-- **FIPS 203 / 204 / 205** — ML-KEM, ML-DSA, SLH-DSA (cryptographie post-quantique). https://csrc.nist.gov/pubs/fips/203/final · https://csrc.nist.gov/pubs/fips/204/final · https://csrc.nist.gov/pubs/fips/205/final
-- **NIST NCCoE** — guides sur SP 1800 (PKI, identité, zero trust) : https://www.nccoe.nist.gov/
-- **CA/Browser Forum** — Baseline Requirements for the Issuance and Management of Publicly-Trusted TLS Server Certificates. https://cabforum.org/working-groups/server/baseline-requirements/
-- **OWASP Cryptographic Storage Cheat Sheet** — https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
-- **OWASP Secrets Management Cheat Sheet** — https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+- **NIST SP 800-57 Part 1 Rev. 5** : Recommendation for Key Management: General. https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final
+- **NIST SP 800-63-4** : Digital Identity Guidelines (et volumes 63A, 63B, 63C). https://pages.nist.gov/800-63-4/
+- **NIST SP 800-61 Rev. 3** : Incident Response Recommendations and Considerations for Cybersecurity Risk Management. https://csrc.nist.gov/pubs/sp/800/61/r3/final
+- **NIST SP 800-207** : Zero Trust Architecture. https://csrc.nist.gov/pubs/sp/800/207/final
+- **NIST SP 800-190** : Application Container Security Guide. https://csrc.nist.gov/pubs/sp/800/190/final
+- **FIPS 140-3** : Security Requirements for Cryptographic Modules. https://csrc.nist.gov/pubs/fips/140-3/final
+- **FIPS 203 / 204 / 205** : ML-KEM, ML-DSA, SLH-DSA (cryptographie post-quantique). https://csrc.nist.gov/pubs/fips/203/final · https://csrc.nist.gov/pubs/fips/204/final · https://csrc.nist.gov/pubs/fips/205/final
+- **NIST NCCoE**, guides sur SP 1800 (PKI, identité, zero trust) : https://www.nccoe.nist.gov/
+- **CA/Browser Forum** : Baseline Requirements for the Issuance and Management of Publicly-Trusted TLS Server Certificates. https://cabforum.org/working-groups/server/baseline-requirements/
+- **OWASP Cryptographic Storage Cheat Sheet**, https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
+- **OWASP Secrets Management Cheat Sheet**, https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
 
 ## C.3 Identité de charge, SPIFFE et SPIRE
 
-- **SPIFFE** — https://spiffe.io/
-- **SPIRE Documentation** — https://spiffe.io/docs/latest/spire-about/
-- **SPIFFE Workload API** — https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md
-- **SPIFFE ID / SVID specifications** — https://github.com/spiffe/spiffe/tree/main/standards
-- **Kubernetes — Authenticating** (OIDC, ServiceAccount tokens, structured authentication) — https://kubernetes.io/docs/reference/access-authn-authz/authentication/
-- **Kubernetes — Managing Service Accounts** — https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/
-- **Kubernetes — Projected Volumes / ServiceAccount tokens** — https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
-- **cert-manager Documentation** — https://cert-manager.io/docs/
-- **Vault Agent / Kubernetes auth** — https://developer.hashicorp.com/vault/docs/auth/kubernetes
-- **OpenBao Documentation** — https://openbao.org/docs/
+- **SPIFFE**, https://spiffe.io/
+- **SPIRE Documentation**, https://spiffe.io/docs/latest/spire-about/
+- **SPIFFE Workload API**, https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md
+- **SPIFFE ID / SVID specifications**, https://github.com/spiffe/spiffe/tree/main/standards
+- **Kubernetes : Authenticating** (OIDC, ServiceAccount tokens, structured authentication), https://kubernetes.io/docs/reference/access-authn-authz/authentication/
+- **Kubernetes : Managing Service Accounts**, https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/
+- **Kubernetes : Projected Volumes / ServiceAccount tokens**, https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
+- **cert-manager Documentation**, https://cert-manager.io/docs/
+- **Vault Agent / Kubernetes auth**, https://developer.hashicorp.com/vault/docs/auth/kubernetes
+- **OpenBao Documentation**, https://openbao.org/docs/
 
 ## C.4 Outils et documentations officielles
 
-- **OpenSSL Documentation** (ver, x509, ca, s_client, s_server, req, crl) — https://docs.openssl.org/
-- **HashiCorp Vault Documentation** — https://developer.hashicorp.com/vault/docs
-- **OpenBao Documentation** — https://openbao.org/docs/
-- **Keycloak Documentation** — https://www.keycloak.org/documentation
-- **Keycloak Admin REST API** — https://www.keycloak.org/docs-api/latest/rest-api/index.html
-- **Keycloak — Securing Applications and Services** — https://www.keycloak.org/guides#securing-apps
-- **SPIRE Documentation** — https://spiffe.io/docs/latest/
-- **SoftHSM2** — https://github.com/opendnssec/SoftHSMv2
-- **OpenSC / pkcs11-tool** — https://github.com/OpenSC/OpenSC
-- **PyJWT Documentation** — https://pyjwt.readthedocs.io/
-- **cryptography (Python) Documentation** — https://cryptography.io/en/latest/
-- **Open Policy Agent / Kyverno** — https://www.openpolicyagent.org/docs/latest/ · https://kyverno.io/docs/
-- **Trivy / Gitleaks / detect-secrets** — exemples d'outils de scan de secrets et vulnérabilités : https://github.com/aquasecurity/trivy · https://github.com/gitleaks/gitleaks · https://github.com/Yelp/detect-secrets
+- **OpenSSL Documentation** (ver, x509, ca, s_client, s_server, req, crl), https://docs.openssl.org/
+- **HashiCorp Vault Documentation**, https://developer.hashicorp.com/vault/docs
+- **OpenBao Documentation**, https://openbao.org/docs/
+- **Keycloak Documentation**, https://www.keycloak.org/documentation
+- **Keycloak Admin REST API**, https://www.keycloak.org/docs-api/latest/rest-api/index.html
+- **Keycloak : Securing Applications and Services**, https://www.keycloak.org/guides#securing-apps
+- **SPIRE Documentation**, https://spiffe.io/docs/latest/
+- **SoftHSM2**, https://github.com/opendnssec/SoftHSMv2
+- **OpenSC / pkcs11-tool**, https://github.com/OpenSC/OpenSC
+- **PyJWT Documentation**, https://pyjwt.readthedocs.io/
+- **cryptography (Python) Documentation**, https://cryptography.io/en/latest/
+- **Open Policy Agent / Kyverno**, https://www.openpolicyagent.org/docs/latest/ · https://kyverno.io/docs/
+- **Trivy / Gitleaks / detect-secrets**, exemples d'outils de scan de secrets et vulnérabilités : https://github.com/aquasecurity/trivy · https://github.com/gitleaks/gitleaks · https://github.com/Yelp/detect-secrets
 
 ## C.5 Réglementation, normes de management et résilience
 
-- **Règlement (UE) 2022/2554 (DORA)** — Digital Operational Resilience Act. https://eur-lex.europa.eu/eli/reg/2022/2554/oj
-- **Directive (UE) 2022/2555 (NIS2)** — https://eur-lex.europa.eu/eli/dir/2022/2555/oj
-- **ISO/IEC 27001:2022** — Information security management systems — Requirements. https://www.iso.org/standard/27001
-- **ISO/IEC 27002:2022** — Information security controls. https://www.iso.org/standard/27001 (portail ISO ; version 27002 : https://www.iso.org/standard/75652.html)
-- **ISO/IEC 27035** — Information security incident management (séries 27035-1 et suivantes). https://www.iso.org/committee/45306.html
-- **ISO 22301** — Business continuity management systems. https://www.iso.org/committee/5243642.html
-- **PCI DSS v4.x** — si des données de cartes sont dans le périmètre. https://www.pcisecuritystandards.org/
-- **ANSSI** — guides d'hygiène numérique, TLS, nomadisme, administration sécurisée. https://cyber.gouv.fr/
-- **ENISA** — Threat Landscape, incident reporting, cloud security. https://www.enisa.europa.eu/
-- **FFIEC / SEC / régulateurs financiers locaux** — vérifier les exigences de cybersécurité et de notification applicables à votre entité et juridiction.
+- **Règlement (UE) 2022/2554 (DORA)** : Digital Operational Resilience Act. https://eur-lex.europa.eu/eli/reg/2022/2554/oj
+- **Directive (UE) 2022/2555 (NIS2)**, https://eur-lex.europa.eu/eli/dir/2022/2555/oj
+- **ISO/IEC 27001:2022** (Information security management systems) Requirements. https://www.iso.org/standard/27001
+- **ISO/IEC 27002:2022** : Information security controls. https://www.iso.org/standard/27001 (portail ISO ; version 27002 : https://www.iso.org/standard/75652.html)
+- **ISO/IEC 27035** : Information security incident management (séries 27035-1 et suivantes). https://www.iso.org/committee/45306.html
+- **ISO 22301** : Business continuity management systems. https://www.iso.org/committee/5243642.html
+- **PCI DSS v4.x**, si des données de cartes sont dans le périmètre. https://www.pcisecuritystandards.org/
+- **ANSSI**, guides d'hygiène numérique, TLS, nomadisme, administration sécurisée. https://cyber.gouv.fr/
+- **ENISA** : Threat Landscape, incident reporting, cloud security. https://www.enisa.europa.eu/
+- **FFIEC / SEC / régulateurs financiers locaux**, vérifier les exigences de cybersécurité et de notification applicables à votre entité et juridiction.
 
 ## C.6 Ouvrages et lectures recommandées
 
-- Ivan Ristić, *Bulletproof TLS and PKI* (Feisty Duck, éditions successives) — TLS, PKI et exploitation en pratique.
-- Niels Ferguson, Bruce Schneier, Tadayoshi Kohno, *Cryptography Engineering* — fondations cryptographiques et pièges d'implémentation.
-- Justin Richer, Antonio Sanso, *OAuth 2 in Action* (Manning) — flux OAuth et OIDC, à compléter par les spécifications récentes.
-- Yvonne Wilson, Abhishek Hingnikar, *Solving Identity Management in Modern Applications* (Apress) — OAuth, OIDC, SAML, cycle de vie.
-- Evan Gilman, Doug Barth, *Zero Trust Networks* (O'Reilly) — principes d'architecture zero trust.
-- Ross Anderson, *Security Engineering* (Wiley, 3e édition) — vision systémique, menaces et compromis.
+- Ivan Ristić, *Bulletproof TLS and PKI* (Feisty Duck, éditions successives) : TLS, PKI et exploitation en pratique.
+- Niels Ferguson, Bruce Schneier, Tadayoshi Kohno, *Cryptography Engineering*, fondations cryptographiques et pièges d'implémentation.
+- Justin Richer, Antonio Sanso, *OAuth 2 in Action* (Manning), flux OAuth et OIDC, à compléter par les spécifications récentes.
+- Yvonne Wilson, Abhishek Hingnikar, *Solving Identity Management in Modern Applications* (Apress) : OAuth, OIDC, SAML, cycle de vie.
+- Evan Gilman, Doug Barth, *Zero Trust Networks* (O'Reilly), principes d'architecture zero trust.
+- Ross Anderson, *Security Engineering* (Wiley, 3e édition), vision systémique, menaces et compromis.
 
 ## C.7 Comment utiliser ces sources
 
@@ -4409,11 +4409,11 @@ Cette bibliographie privilégie les sources primaires (spécifications, normes, 
 3. Pour une obligation réglementaire, lisez le texte et les standards techniques associés (RTS/ITS pour DORA), puis validez avec la conformité et le juridique : ce cours donne des principes d'ingénierie, pas un avis juridique.
 4. Datez vos références et notez les versions dans vos ADR et politiques ; une documentation non datée devient rapidement trompeuse.
 
-# Annexe D — Aide-mémoire des commandes
+# Annexe D : Aide-mémoire des commandes
 
 Cet aide-mémoire regroupe les commandes utilisées dans le cours. Les chemins, noms de fichiers et options varient selon les versions et les systèmes : vérifiez avec `--help` ou `--version` avant de copier en production. Sauf mention contraire, les exemples sont destinés à un laboratoire local et ne contiennent aucun secret réel.
 
-## D.1 OpenSSL — certificats, TLS, mTLS, révocation
+## D.1 OpenSSL : certificats, TLS, mTLS, révocation
 
 ```bash
 # Versions et aide
@@ -4471,7 +4471,7 @@ openssl verify -CAfile root.crt -untrusted intermediate.crt \
 
 **Note versions** : pour la vérification hors ligne, `openssl verify` utilise `-CRLfile`. Pour `s_server`/`s_client`, les options CRL peuvent s'appeler `-CRL <fichier>` et `-crl_check` selon la version (OpenSSL 3.0.2 notamment) ; vérifiez `openssl s_client -help | grep -i crl` et adaptez. Ne désactivez jamais la vérification pour « faire passer » un test.
 
-## D.2 Vault / OpenBao — secrets, politiques, Transit, PKI
+## D.2 Vault / OpenBao : secrets, politiques, Transit, PKI
 
 ```bash
 export VAULT_ADDR=http://127.0.0.1:8200
@@ -4760,11 +4760,11 @@ rm -rf .venv-tp5 .venv-tp6 tokens.json access.jwt id.jwt api.log
 
 > **Règle d'or** : une commande de diagnostic ne doit jamais afficher un secret en clair dans un terminal partagé, un journal CI ou un ticket. Utilisez des fichiers à permissions restreintes (`chmod 600`), des variables locales et des sorties expurgées (`jq` sur des champs choisis).
 
-# Annexe E — Corrigés des TP et de l'examen
+# Annexe E : Corrigés des TP et de l'examen
 
 Cette annexe fournit les résultats attendus, les points de contrôle et les corrigés détaillés. Les sorties exactes peuvent varier selon les versions de logiciels et les noms d'utilisateurs ; ce qui compte est le comportement de sécurité démontré. Les corrigés d'examen proposent une réponse complète ; toute réponse équivalente correctement justifiée doit être acceptée.
 
-## E.1 TP 1 — CA locale, certificats, mTLS et révocation
+## E.1 TP 1 : CA locale, certificats, mTLS et révocation
 
 ### Résultats attendus par étape
 
@@ -4790,7 +4790,7 @@ Cette annexe fournit les résultats attendus, les points de contrôle et les cor
 
 `docker` n'est pas requis pour ce TP ; supprimez le répertoire de travail (`rm -rf ~/lab-identites-pki/tp1`) à la fin. Conservez éventuellement les sorties expurgées des tests négatifs pour votre portfolio, jamais les clés privées.
 
-## E.2 TP 2 — Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement
+## E.2 TP 2 : Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement
 
 ### Résultats attendus par étape
 
@@ -4815,7 +4815,7 @@ Cette annexe fournit les résultats attendus, les points de contrôle et les cor
 - Le device d'audit doit être activé avant les opérations à prouver ; un audit activé après coup ne contient pas le passé.
 - Erreurs fréquentes : `VAULT_TOKEN` root encore défini, `secret_id` rejoué, volume `data` réutilisé d'un ancien TP, ou attente d'un `404` au lieu d'un `403` pour un refus de politique.
 
-## E.3 TP 3 — SPIRE local : entrées, SVID, refus et rotation
+## E.3 TP 3 : SPIRE local : entrées, SVID, refus et rotation
 
 ### Résultats attendus par étape
 
@@ -4842,7 +4842,7 @@ Cette annexe fournit les résultats attendus, les points de contrôle et les cor
 
 Arrêter les processus SPIRE (`kill` des PID lancés en arrière-plan), supprimer `/tmp/spire-server` et `/tmp/spire-agent` ainsi que les répertoires de lab. Vérifier qu'aucun processus ne subsiste.
 
-## E.4 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2
+## E.4 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2
 
 ### Résultats attendus par étape
 
@@ -4864,7 +4864,7 @@ Arrêter les processus SPIRE (`kill` des PID lancés en arrière-plan), supprime
 - `shred` n'est pas une garantie absolue sur tous les supports (SSD, COW, snapshots) ; c'est une démonstration de bonne pratique. En production, la destruction doit couvrir les sauvegardes et répliques.
 - SoftHSM est un HSM logiciel de test ; il ne remplace pas un HSM matériel certifié pour les clés critiques.
 
-## E.5 TP 5 — OIDC Authorization Code + PKCE avec Keycloak
+## E.5 TP 5 : OIDC Authorization Code + PKCE avec Keycloak
 
 ### Résultats attendus par étape
 
@@ -4887,7 +4887,7 @@ Arrêter les processus SPIRE (`kill` des PID lancés en arrière-plan), supprime
 - Un jeton décodé sans vérification n'est pas validé ; `algorithms=["RS256"]` et la liste blanche d'algorithmes sont indispensables.
 - `PyJWT` peut lever des exceptions différentes selon la version pour `alg:none` ; l'important est que le résultat ne soit jamais `VALID`.
 
-## E.6 TP 6 — Projet final : plateforme de données de marché
+## E.6 TP 6 : Projet final : plateforme de données de marché
 
 ### Résultats attendus par étape
 
@@ -4913,7 +4913,7 @@ Arrêter les processus SPIRE (`kill` des PID lancés en arrière-plan), supprime
 
 ## E.7 Corrigé de l'examen final
 
-### Partie 1 — QCM (20 points)
+### Partie 1 : QCM (20 points)
 
 | Question | Réponse | Explication |
 |---:|---|---|
@@ -4930,7 +4930,7 @@ Arrêter les processus SPIRE (`kill` des PID lancés en arrière-plan), supprime
 
 Barème : 2 points par réponse correcte, 0 sinon. Pas de point négatif.
 
-### Partie 2 — Vrai/faux justifié (20 points)
+### Partie 2 : Vrai/faux justifié (20 points)
 
 1. **Faux.** Un certificat client valide prouve l'identité de la charge et éventuellement son droit d'appeler l'API, mais pas le droit de lire les positions d'un utilisateur donné. Il faut aussi un jeton utilisateur valide avec la bonne audience et des autorisations métier (rôles/scopes, tenant, contrôle d'accès). Un certificat partagé ou trop large ne doit pas donner accès aux données de tous les utilisateurs.
 2. **Faux.** PKCE protège l'échange du code d'autorisation ; il ne remplace ni la vérification de l'audience, ni de l'émetteur, ni de la signature. Un jeton émis par un autre émetteur ou destiné à une autre API doit être refusé par l'API.
@@ -4940,7 +4940,7 @@ Barème : 2 points par réponse correcte, 0 sinon. Pas de point négatif.
 
 Barème : 4 points par item (1 point pour le Vrai/Faux correct, 3 points pour une justification complète et exacte ; justification partielle : 1 à 2 points).
 
-### Partie 3 — Questions courtes (30 points)
+### Partie 3 : Questions courtes (30 points)
 
 **1. Chaîne de confiance et certificat TLS (6 points).**
 La racine est l'ancre de confiance auto-signée, protégée hors ligne/HSM, avec `basicConstraints: CA:TRUE` et `keyUsage: keyCertSign, cRLSign`. L'intermédiaire est signé par la racine, avec `CA:TRUE`, `pathlen` adapté (souvent 0) et les mêmes usages de signature ; il signe les certificats d'entité. Le certificat serveur a `CA:FALSE`, `keyUsage` (digitalSignature/keyEncipherment selon l'algorithme), `extendedKeyUsage=serverAuth` et un SAN contenant les noms DNS/IP réellement utilisés. Le client vérifie la chaîne jusqu'à une racine approuvée, les dates, les usages, le nom (SAN) et éventuellement la révocation. Mauvaise configuration : feuille avec `CA:TRUE` ou SAN absent ; impact : émission de certificats frauduleux ou refus de connexion/erreur de nom ; ou absence de contrôle CRL : un certificat volé reste accepté. (Barème : 4 points pour les rôles/contraintes, 2 pour l'exemple et l'impact.)
@@ -4975,9 +4975,9 @@ Le client génère un `code_verifier` aléatoire, calcule `code_challenge = BASE
 5. Notifier et documenter : sécurité, métier, conformité (DORA/NIS2 selon le cas), chronologie, actions correctives et surveillance renforcée.
 À ne pas faire : supprimer les journaux, révoquer avant d'avoir copié les preuves quand c'est possible, attendre l'expiration naturelle, se contenter de bloquer l'IP, ou communiquer sur le canal potentiellement compromis. (Barème : 1,2 point par action correctement ordonnée et justifiée, jusqu'à 6.)
 
-### Partie 4 — Cas pratiques (30 points)
+### Partie 4 : Cas pratiques (30 points)
 
-#### Cas 1 — Certificat expiré pendant la séance (15 points)
+#### Cas 1 : Certificat expiré pendant la séance (15 points)
 
 **a. Trois défauts (6 points).**
 1. **Supervision/alerte défaillante** : l'échec du renouvellement vendredi n'a pas été escaladé ni traité avant l'expiration ; pas de contrôle synthétique ni d'alerte avec propriétaire.
@@ -4994,7 +4994,7 @@ Ne pas désactiver TLS. 1) Qualifier l'échec 403 : corriger le rôle/politique 
 - Marge de renouvellement (par exemple 1/3 de la durée de vie) et rotation progressive/blue-green ; indicateur : temps restant minimal avant expiration.
 - Alerte sur les 403 de la PKI et revue post-incident ; indicateur : actions correctives soldées à échéance.
 
-#### Cas 2 — Fuite de configuration OIDC (15 points)
+#### Cas 2 : Fuite de configuration OIDC (15 points)
 
 **a. Classement des éléments (5 points).**
 - **Client secret `trading-api`** : risque critique. Secret confidentiel exposé 6 h → révoquer/faire tourner immédiatement, examiner les tokens et appels émis avec ce client, vérifier les logs d'audience et créations éventuelles.

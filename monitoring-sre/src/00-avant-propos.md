@@ -1,4 +1,4 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse aux **SRE, DevOps, platform engineers, ingénieurs production et responsables d'astreinte** qui veulent construire une plateforme de monitoring et d'observabilité utile, fiable et économiquement tenable. Il ne se limite pas à installer Prometheus et Grafana : il explique les concepts SRE (SLI, SLO, budget d'erreur, temps de détection, temps de rétablissement, toil), compare les outils du marché, détaille le tuning des collecteurs et du stockage, et propose des pratiques d'alerte, d'astreinte et de gestion d'incident réellement applicables en production.
 
@@ -13,16 +13,16 @@ Le fil rouge est simple : **un monitoring n'existe que s'il aide à prendre une 
 
 | Module | Contenu | TP |
 |---|---|---|
-| **1 — Fondations SRE et monitoring** | Fiabilité, SLI/SLO/SLA, budget d'erreur, golden signals, USE, RED, coût de l'observabilité, anti-patterns | TP 1 : définir SLI, SLO et politique d'erreur |
-| **2 — Métriques et PromQL** | Types de métriques, labels et cardinalité, exposition, scrape, PromQL, histogrammes, recording rules, alerting rules | TP 2 : requêtes PromQL et quantiles d'histogramme |
-| **3 — Architecture de collecte et stockage** | Pull/push, exporters, OpenTelemetry Collector, Prometheus HA, Thanos/Mimir/VictoriaMetrics, rétention, sizing et tuning | TP 3 : dimensionner un pipeline et écrire un collecteur |
-| **4 — Outils du marché** | Prometheus/Grafana, VictoriaMetrics, Mimir, Thanos, Loki, Tempo, Jaeger, Datadog, Dynatrace, New Relic, Splunk, Elastic, Zabbix, Checkmk, cloud natif | TP 4 : matrice de choix et TCO |
-| **5 — Logs, traces et profiling** | Logs structurés, Loki/ELK, tracing distribué, OpenTelemetry, échantillonnage, profils continus, corrélation | TP 5 : analyser une trace et corréler des logs |
-| **6 — Dashboards, alerting et on-call** | Design de dashboards, Alertmanager, routage, groupement, silences, alertes SLO, runbooks, astreinte, incident | TP 6 : règles d'alerte et simulation d'astreinte |
-| **7 — Synthétique, RUM et SLO** | Blackbox, checks synthétiques, RUM/Web Vitals, SLO par parcours, budgets, dépendances et capacité | Atelier : parcours utilisateur et SLO de bout en bout |
-| **8 — Tuning et performance** | Scrape, relabeling, cardinalité, TSDB, WAL, compaction, remote write, requêtes, Loki/Tempo/Collector, coût | Atelier : réduire cardinalité et latence de requête |
-| **9 — Sécurité, gouvernance et coût** | RBAC/OIDC, TLS/mTLS, multi-tenant, PII, rétention, audit, FinOps de l'observabilité, chargeback | Atelier : pipeline sécurisé et maîtrise des coûts |
-| **10 — Opérations SRE et maturité** | Incident, game days, chaos, capacité, changements, budget d'erreur, toil, automatisation, migration, feuille de route | Atelier : retour d'incident et plan de maturité |
+| **1 : Fondations SRE et monitoring** | Fiabilité, SLI/SLO/SLA, budget d'erreur, golden signals, USE, RED, coût de l'observabilité, anti-patterns | TP 1 : définir SLI, SLO et politique d'erreur |
+| **2 : Métriques et PromQL** | Types de métriques, labels et cardinalité, exposition, scrape, PromQL, histogrammes, recording rules, alerting rules | TP 2 : requêtes PromQL et quantiles d'histogramme |
+| **3 : Architecture de collecte et stockage** | Pull/push, exporters, OpenTelemetry Collector, Prometheus HA, Thanos/Mimir/VictoriaMetrics, rétention, sizing et tuning | TP 3 : dimensionner un pipeline et écrire un collecteur |
+| **4 : Outils du marché** | Prometheus/Grafana, VictoriaMetrics, Mimir, Thanos, Loki, Tempo, Jaeger, Datadog, Dynatrace, New Relic, Splunk, Elastic, Zabbix, Checkmk, cloud natif | TP 4 : matrice de choix et TCO |
+| **5 : Logs, traces et profiling** | Logs structurés, Loki/ELK, tracing distribué, OpenTelemetry, échantillonnage, profils continus, corrélation | TP 5 : analyser une trace et corréler des logs |
+| **6 : Dashboards, alerting et on-call** | Design de dashboards, Alertmanager, routage, groupement, silences, alertes SLO, runbooks, astreinte, incident | TP 6 : règles d'alerte et simulation d'astreinte |
+| **7 : Synthétique, RUM et SLO** | Blackbox, checks synthétiques, RUM/Web Vitals, SLO par parcours, budgets, dépendances et capacité | Atelier : parcours utilisateur et SLO de bout en bout |
+| **8 : Tuning et performance** | Scrape, relabeling, cardinalité, TSDB, WAL, compaction, remote write, requêtes, Loki/Tempo/Collector, coût | Atelier : réduire cardinalité et latence de requête |
+| **9 : Sécurité, gouvernance et coût** | RBAC/OIDC, TLS/mTLS, multi-tenant, PII, rétention, audit, FinOps de l'observabilité, chargeback | Atelier : pipeline sécurisé et maîtrise des coûts |
+| **10 : Opérations SRE et maturité** | Incident, game days, chaos, capacité, changements, budget d'erreur, toil, automatisation, migration, feuille de route | Atelier : retour d'incident et plan de maturité |
 
 Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie de sources primaires (C) et un aide-mémoire de commandes et de PromQL (D).
 

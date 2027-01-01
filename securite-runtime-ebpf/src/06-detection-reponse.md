@@ -1,4 +1,4 @@
-# Module 6 — Détection, investigation et réponse à incident
+# Module 6 : Détection, investigation et réponse à incident
 
 ## 6.0 Comprendre les concepts
 
@@ -97,13 +97,13 @@ Un kill switch doit être **testé**, limité par label/namespace, avec désacti
 > **À savoir expliquer**
 > Pourquoi il faut collecter avant de supprimer un pod ; comment corréler Falco, Tetragon et Hubble sans compter deux fois le même fait ; pourquoi un IoC se périme face à un IoA ; et pourquoi un kill switch doit être gradué, testé et réversible.
 
-## 6.6 TP 6 — Chaîne d'attaque simulée, détection croisée, confinement et rapport
+## 6.6 TP 6 : Chaîne d'attaque simulée, détection croisée, confinement et rapport
 
 **Objectif** : simuler vol de jeton et exfiltration, détecter avec Falco, Tetragon et Hubble, collecter, confiner sans détruire, rapporter en UTC.
 
 **Prérequis** : `kind`, `helm`, `kubectl`, `cilium`, `jq`, Docker/Podman, 6 Go de RAM, 1 nœud kind, images `nicolaka/netshoot` et `nginx:alpine`, noyau ≥ 5.8 avec BTF.
 
-### Étape 1 — Cluster, Cilium/Hubble, Tetragon et Falco
+### Étape 1 : Cluster, Cilium/Hubble, Tetragon et Falco
 
 ```bash
 cat > /tmp/ir-kind.yaml <<'YAML'
@@ -154,7 +154,7 @@ kubectl -n falco rollout status ds/falco --timeout=180s
 
 - Attendu : `cilium status --wait` sain, pods Tetragon et Falco `Running`. `fd.name contains ...` cible le jeton ; `container` exclut l'hôte. Vérifiez le chargement (`grep -i ir-rules` dans les logs Falco) ; les champs dépendent de la version.
 
-### Étape 2 — Cible, attaquant et collecte de référence
+### Étape 2 : Cible, attaquant et collecte de référence
 
 ```bash
 kubectl create namespace ir-lab
@@ -188,7 +188,7 @@ YAML
 
 - `c2` est le serveur de collecte (journal nginx) ; `attacker` a un ServiceAccount dédié et un jeton monté. La `TracingPolicyNamespaced` observe `curl` dans `ir-lab` sans bloquer et est en place avant l'attaque. Si `attacker` ne démarre pas, adaptez la commande à l'entrypoint.
 
-### Étape 3 — Simuler la chaîne d'attaque
+### Étape 3 : Simuler la chaîne d'attaque
 
 ```bash
 kubectl -n ir-lab exec attacker -- sh -c '
@@ -201,7 +201,7 @@ kubectl -n ir-lab logs c2 --tail=5
 
 - Attendu : `nslookup` résout `c2`, `exfil_code=0`, nginx logue `GET /leak?d=...`. Étapes : découverte, identifiants, C2, exfiltration. Seuls 24 caractères du jeton sont envoyés : ne le publiez pas, notez « tronqué, hash ».
 
-### Étape 4 — Détection croisée et collecte
+### Étape 4 : Détection croisée et collecte
 
 Dans des terminaux séparés, ou après les faits en relisant les buffers :
 
@@ -230,7 +230,7 @@ sha256sum /tmp/ir-evidence/* > /tmp/ir-evidence/SHA256SUMS
 
 - Fichiers horodatés et hashés ; conservez sources et heure de collecte, redigez les jetons dans le rapport.
 
-### Étape 5 — Confiner sans détruire
+### Étape 5 : Confiner sans détruire
 
 ```bash
 kubectl -n ir-lab apply -f - <<'YAML'
@@ -253,7 +253,7 @@ hubble observe --namespace ir-lab --verdict DROPPED --last 30
 - `egress: []` et `ingress: []` activent le deny par défaut ; le pod `attacker` reste `Running`, fichiers et mémoire préservés. Attendu : `curl` échoue, Hubble montre `DROPPED` `attacker -> c2`, **confinement sans destruction**.
 - Extension : `kubectl -n ir-lab delete sa attacker-sa` après capture révoque l'identité sans supprimer le pod ; ne supprimez le pod qu'après archivage. Un sélecteur large couperait des flux légitimes : vérifiez la cible et gardez `kubectl delete cnp quarantine-attacker` comme retrait.
 
-### Étape 6 — Rapport, critères de réussite et nettoyage
+### Étape 6 : Rapport, critères de réussite et nettoyage
 
 Rédigez `/tmp/ir-evidence/rapport.md` : résumé, périmètre, chronologie UTC (heure, source, pod, action, preuve), ATT&CK, détections par source, faux positifs, confinement, hashes, angles morts, remédiation. Ajoutez un tableau avec une ligne Falco, une Tetragon (`execve /usr/bin/curl`) et une Hubble (`ALLOWED` puis `DROPPED`), puis :
 

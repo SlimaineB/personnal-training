@@ -1,4 +1,4 @@
-# Annexe D — Aide-mémoire des commandes
+# Annexe D : Aide-mémoire des commandes
 
 Commandes utiles pour les TP et le projet. Remplacez les espaces réservés (`<...>`) par vos valeurs ; vérifiez les options dans `--help` et la documentation de votre version. Les commandes qui détruisent des ressources ou modifient un cluster sont signalées.
 

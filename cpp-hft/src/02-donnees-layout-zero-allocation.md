@@ -1,4 +1,4 @@
-# Module 2 — Types, layout et zéro allocation
+# Module 2 : Types, layout et zéro allocation
 
 > **Objectifs**
 >
@@ -297,7 +297,7 @@ int main() {
 1 1065353216
 ```
 
-## 2.6 TP 2 — Structures compactes et arène d'ordres
+## 2.6 TP 2 : Structures compactes et arène d'ordres
 
 **Objectif** : concevoir un modèle d'ordre compact et une arène capable de stocker un million d'ordres sans allocation pendant le traitement.
 

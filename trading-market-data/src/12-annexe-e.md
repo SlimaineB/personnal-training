@@ -1,6 +1,6 @@
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
-## E.1 TP 1 — Modèle de flux et budget
+## E.1 TP 1 : Modèle de flux et budget
 
 ```text
 XNAS: pps=90,000 mbps=57.6 stockage_go_jour=168.48 maj_par_symbole=112.5
@@ -15,7 +15,7 @@ Le dimensionnement doit inclure un facteur de pic, les réplicas, les index, les
 - Pour rejouer une décision, stockez les ticks, les données de référence, la version du code et de la configuration, ainsi que les timestamps de venue et de réception.
 
 
-## E.2 TP 2 — Message FIX
+## E.2 TP 2 : Message FIX
 
 ```text
 type=D id=ORD-0001 symbole=AAPL
@@ -32,7 +32,7 @@ Le checksum dépend du séparateur et de l'encodage
 - SBE est compact mais impose un schéma strict et versionné.
 
 
-## E.3 TP 3 — Carnet
+## E.3 TP 3 : Carnet
 
 ```text
 best_bid=10010 best_ask=10050 spread_cents=40
@@ -47,7 +47,7 @@ Le gap est détecté avant l'application de l'événement 8
 - Les prix doivent être des entiers en ticks ou des décimales exactes, pas des flottants approximatifs.
 
 
-## E.4 TP 4 — Contrôles pré-trade
+## E.4 TP 4 : Contrôles pré-trade
 
 ```text
 O1: ACCEPTE position=1400 notionnel=3005000
@@ -66,7 +66,7 @@ La position projetée inclut l'ordre courant et les ordres ouverts non exécuté
 - Le kill switch doit laisser passer les annulations et la réconciliation.
 
 
-## E.5 TP 5 — Ticks Parquet
+## E.5 TP 5 : Ticks Parquet
 
 ```text
 lignes=5 partitions=['date=2026-12-24']
@@ -81,7 +81,7 @@ Le VWAP est calculé sur les ticks de trade, pas sur les quotes.
 - Kafka doit choisir explicitement at-least-once ou exactly-once, avec un identifiant d'événement et une déduplication.
 
 
-## E.6 TP 6 — Latence tick-to-trade
+## E.6 TP 6 : Latence tick-to-trade
 
 ```text
 E1: ingestion=12 carnet=13 decision=15 sortie=18 tick_to_trade=58
@@ -100,7 +100,7 @@ Le p99 du tick-to-trade et celui du tick-to-ack ne s'additionnent pas : ce sont 
 
 ## E.7 Ateliers
 
-### Atelier 7 — Plan de déploiement
+### Atelier 7 : Plan de déploiement
 
 ```text
 configuration=OK
@@ -119,7 +119,7 @@ verdict=BLOQUE
 
 La fenêtre non approuvée bloque le déploiement. Avant l'ouverture, vérifiez les séquences, le carnet initial, l'horloge, les limites et le kill switch. Un changement de schéma doit être compatible ou déployé en expand/contract.
 
-### Atelier 8 — Incident
+### Atelier 8 : Incident
 
 ```text
 score=12 severite=SEV1
@@ -135,7 +135,7 @@ score=12 severite=SEV1
 - Conservez les messages bruts, les IDs, les timestamps, les logs, la configuration et les captures.
 - La réconciliation doit être signée et documentée.
 
-### Atelier 9 — Audit sécurité
+### Atelier 9 : Audit sécurité
 
 ```text
 [haute] MFA absente pour les operateurs
@@ -147,7 +147,7 @@ total=4
 
 Priorisez la séparation market data / ordres, les secrets et la MFA. Un accès d'urgence doit être temporaire, tracé et révoqué. Les artefacts doivent être signés et vérifiés au déploiement.
 
-### Atelier 10 — Preuves finales
+### Atelier 10 : Preuves finales
 
 ```text
 latence=OK
@@ -166,7 +166,7 @@ Un verdict automatique ne remplace pas une revue humaine, un plan de communicati
 
 ## E.8 Corrigé de l'examen
 
-### Partie 1 — Éléments de réponse
+### Partie 1 : Éléments de réponse
 
 1. Sans séquence, impossible de détecter un gap, un doublon ou un désordre :
     - Le carnet peut être faux sans erreur visible.
@@ -201,7 +201,7 @@ Un verdict automatique ne remplace pas une revue humaine, un plan de communicati
 10. Un rejeu est reproductible avec les ticks, le schéma versionné, la configuration, le code, les données de référence et les horloges documentées.
 
 
-### Partie 2 — Calculs
+### Partie 2 : Calculs
 
 **2.1** XA : `60 000 × 90 = 5 400 000` o/s = 43,2 Mbit/s ; XB : `25 000 × 70 = 1 750 000` o/s = 14 Mbit/s. Total : 85 000 msg/s et 57,2 Mbit/s. Stockage moyen : XA `5,4e6 × 23 400 / 1e9 = 126,36 Go` ; XB `1,75e6 × 23 400 / 1e9 = 40,95 Go` ; total 167,31 Go/jour. Avec pic ×4 : 669,24 Go/jour. Avec 3 copies et compression 2,5 : `167,31 × 3 / 2,5 = 200,77 Go/jour` en moyenne, ou `669,24 × 3 / 2,5 = 803,09 Go/jour` si l'on applique le pic. Documentez le choix.
 
@@ -209,7 +209,7 @@ Un verdict automatique ne remplace pas une revue humaine, un plan de communicati
 
 **2.3** Latences : `[60, 70, 65, 130, 80]` µs ; moyenne `405/5 = 81` µs. Tri : `[60, 65, 70, 80, 130]` ; p50 = 70 µs (index 2), p99 = 130 µs (index 4). Un timestamp venue supérieur au local peut venir d'un offset d'horloge, d'une unité/timezone erronée, d'un timestamp futur ou d'un domaine différent. Vérifiez PTP/NTP, l'unité, la timezone et le point de capture ; ne traitez pas une latence négative comme réelle.
 
-### Partie 3 — Études de cas
+### Partie 3 : Études de cas
 
 **Cas 1**
 
@@ -226,7 +226,7 @@ Un verdict automatique ne remplace pas une revue humaine, un plan de communicati
 - Prévention : `ClOrdID` stable, cache persistant, tests de reconnexion, réconciliation automatique, runbook et revue.
 
 
-## E.9 Cas supplémentaires — corrigés détaillés
+## E.9 Cas supplémentaires : corrigés détaillés
 
 Ces cas peuvent être utilisés en entraînement, en examen blanc ou en exercice d'équipe.
 - Ils ne modifient ni la durée de 2 h ni le format de 100 points de l'examen principal.
@@ -234,7 +234,7 @@ Ces cas peuvent être utilisés en entraînement, en examen blanc ou en exercice
 - Les points indiqués sont une proposition de barème.
 
 
-### Cas 3 — Le risk indisponible en pleine séance (20 points)
+### Cas 3 : Le risk indisponible en pleine séance (20 points)
 
 **Énoncé**
 
@@ -263,7 +263,7 @@ Ces cas peuvent être utilisés en entraînement, en examen blanc ou en exercice
     - Actions : redondance testée, watchdog avec alerte, mode fail-closed ou limites statiques documentées, exercice de bascule (3 pts reprise contrôlée, 2 pts preuves, 2 pts actions préventives).
 
 
-### Cas 4 — La clé de session dans les logs (20 points)
+### Cas 4 : La clé de session dans les logs (20 points)
 
 **Énoncé**
 

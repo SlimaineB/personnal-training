@@ -1,4 +1,4 @@
-# Module 1 — Fondations et budget de latence
+# Module 1 : Fondations et budget de latence
 
 > **Objectifs**
 >
@@ -11,7 +11,7 @@
 
 ## 1.0 Comprendre les concepts
 
-### En clair, avant les détails
+### Vue d'ensemble
 
 Vous savez déjà mesurer un temps d'exécution : vous lancez un chronomètre et vous regardez une moyenne. En réseau à faible latence, ce réflexe devient trompeur pour une raison simple : **un paquet ne subit pas seulement un temps de traitement, il passe aussi du temps dans des files d'attente**. Imaginez un service de livraison : préparer un colis prend cinq minutes, mais si deux cents colis attendent devant l'ouvrier, le client attendra des heures. La « moyenne de préparation » ne dit rien de ce que vit le client.
 
@@ -31,6 +31,8 @@ La latence totale est la somme des services **et** des attentes tout au long du 
 ```
 
 Retenez enfin qu'un système est un ensemble de **files en cascade** : ring de la NIC, file du noyau, socket buffer, file applicative. Le p99 final reflète souvent **la première file qui sature**, pas le code que vous avez optimisé.
+
+![Charge ouverte et charge fermée : en boucle ouverte, les envois continuent pendant un gel et la latence mesurée reste honnête](assets/07-charge-ouverte-fermee.svg)
 
 ### Prérequis et vocabulaire
 
@@ -66,11 +68,11 @@ socket -> TCP/UDP -> qdisc -> NIC Tx -> switch -> exchange
   | qui fabrique le p99, pas la seule moyenne des temps de service
 ```
 
-> **En production / hedge fund** — Le budget de latence est un document d'ingénierie revu comme un contrat : chaque étage a un propriétaire, un instrument de mesure et une marge. En entretien ou en revue d'architecture, on attend que vous sachiez dire *où* vous mesurez et *quelle horloge* vous utilisez, pas seulement « on est à 200 µs ».
+> **En production / hedge fund** : Le budget de latence est un document d'ingénierie revu comme un contrat : chaque étage a un propriétaire, un instrument de mesure et une marge. En entretien ou en revue d'architecture, on attend que vous sachiez dire *où* vous mesurez et *quelle horloge* vous utilisez, pas seulement « on est à 200 µs ».
 >
-> **Erreur de débutant** — Comparer deux p99 pris sur des fenêtres, des charges ou des points de capture différents, ou moyenner des percentiles entre machines. Un percentile ne s'additionne pas et ne se moyenne pas.
+> **Erreur de débutant** : Comparer deux p99 pris sur des fenêtres, des charges ou des points de capture différents, ou moyenner des percentiles entre machines. Un percentile ne s'additionne pas et ne se moyenne pas.
 >
-> **À savoir expliquer** — Pourquoi un système à 100 µs de moyenne et 10 ms au p99 n'est pas un système à 100 µs : la latence est une distribution, et le p99 est la somme des temps de service *plus* les attentes dans les files.
+> **À savoir expliquer** : Pourquoi un système à 100 µs de moyenne et 10 ms au p99 n'est pas un système à 100 µs : la latence est une distribution, et le p99 est la somme des temps de service *plus* les attentes dans les files.
 
 La **latence** est le temps entre un événement et son effet observable : réception d'un paquet de market data, envoi d'un ordre, accusé de réception. Le **débit** est le nombre d'événements par seconde. Le **jitter** est la variation de latence ; la **tail latency** décrit les percentiles élevés (p99, p999), souvent ceux qui font perdre une opportunité ou déclenchent un comportement anormal. Une moyenne basse peut cacher une queue catastrophique : un système à 100 µs en moyenne et 10 ms au p99 n'est pas un système à 100 µs pour un trader.
 
@@ -121,7 +123,7 @@ Le **coordinated omission** est l'erreur de mesure la plus fréquente. Un géné
 
 Quatre domaines cohabitent : le **TSC** (cycles CPU, à vérifier `constant_tsc`/`nonstop_tsc` et la synchronisation inter-sockets), `CLOCK_MONOTONIC` (monotone, fréquence asservie par adjtimex), `CLOCK_REALTIME` (peut sauter sur `settimeofday` ou pas PTP, à ne jamais utiliser pour une durée locale) et le **PHC** de la NIC, à convertir vers l'application via `phc2sys` ou les paires de conversion de `SO_TIMESTAMPING`. Entre deux machines, l'erreur résiduelle de synchronisation fait partie du résultat : ±2 µs sur une mesure de 10 µs, c'est 20 % d'incertitude ; sur 500 ns, la mesure n'a pas de sens.
 
-**Protocole de mesure minimal** : 1) définir la latence exacte (service, ingestion, aller-retour) et ses bornes ; 2) nommer chaque point de capture (timestamp NIC, entrée kernel, entrée/sortie application, exchange) ; 3) documenter la charge (débit, profil de rafale, tailles, mix, perte, durée de palier) ; 4) documenter les horloges (source, offset, dérive, holdover) ; 5) fixer boucle ouverte, fréquence, durée, warm-up et répétitions ; 6) archiver kernel, firmware, driver, version, CPU, Turbo, NUMA, IRQ, switch, MTU ; 7) publier percentiles, histogramme, dépassements, distribution par cœur/queue/flux et incertitude. **Caractériser la charge** : un débit moyen ne suffit pas ; documentez inter-arrivées (régulier, Poisson, rafales), taille de rafale, mix et saisonnalité. Injecter le même débit moyen en trois profils — régulier, Poisson, rafales de 1 ms — révèle la vraie sensibilité de la queue.
+**Protocole de mesure minimal** : 1) définir la latence exacte (service, ingestion, aller-retour) et ses bornes ; 2) nommer chaque point de capture (timestamp NIC, entrée kernel, entrée/sortie application, exchange) ; 3) documenter la charge (débit, profil de rafale, tailles, mix, perte, durée de palier) ; 4) documenter les horloges (source, offset, dérive, holdover) ; 5) fixer boucle ouverte, fréquence, durée, warm-up et répétitions ; 6) archiver kernel, firmware, driver, version, CPU, Turbo, NUMA, IRQ, switch, MTU ; 7) publier percentiles, histogramme, dépassements, distribution par cœur/queue/flux et incertitude. **Caractériser la charge** : un débit moyen ne suffit pas ; documentez inter-arrivées (régulier, Poisson, rafales), taille de rafale, mix et saisonnalité. Injecter le même débit moyen en trois profils (régulier, Poisson, rafales de 1 ms) révèle la vraie sensibilité de la queue.
 
 ### 1.0.5 Pièges statistiques et erreurs classiques de benchmark
 
@@ -169,7 +171,7 @@ Deux règles : les p99 **ne s'additionnent pas naïvement** (indépendants, le t
 
 ### 1.1.2 Arbitrer un dépassement : méthode d'attribution
 
-Face à un p99 qui dépasse le budget : 1) **vérifier la mesure** (horloges, points de capture, coordinated omission, échantillon, charge comparable) ; 2) **localiser l'étage** dont le p99 croît avec le débit ou la profondeur de file ; 3) **séparer service et attente** — si l'attente domine, le problème est le dimensionnement ou la rafale, pas le code ; 4) **chercher la corrélation** avec un cœur (IRQ/NUMA), le débit (file), un flux ou une heure ; 5) **expérimenter une variable à la fois** avec rollback ; 6) **décider** entre optimiser le service, réduire sa variance (préallocation, batch, sans verrou) ou déplacer la charge (RSS, partitionnement, instances).
+Face à un p99 qui dépasse le budget : 1) **vérifier la mesure** (horloges, points de capture, coordinated omission, échantillon, charge comparable) ; 2) **localiser l'étage** dont le p99 croît avec le débit ou la profondeur de file ; 3) **séparer service et attente** : si l'attente domine, le problème est le dimensionnement ou la rafale, pas le code ; 4) **chercher la corrélation** avec un cœur (IRQ/NUMA), le débit (file), un flux ou une heure ; 5) **expérimenter une variable à la fois** avec rollback ; 6) **décider** entre optimiser le service, réduire sa variance (préallocation, batch, sans verrou) ou déplacer la charge (RSS, partitionnement, instances).
 
 ## 1.2 Mesurer des percentiles sans se tromper
 
@@ -214,7 +216,7 @@ for rho in (0.50, 0.80, 0.90, 0.95, 0.99):
 
 Lecture attendue : à `rho=0.90`, l'attente M/M/1 vaut 90 µs contre 45 µs en M/D/1 ; le fait de supprimer la variance du service divise la file par deux. Le contrôle de Little vérifie la cohérence interne du modèle (`Lq = λ·Wq`). Sur un système réel, remplacez `service_us` par le temps de service mesuré et comparez la prédiction à la profondeur de file observée : un écart important signale des rafales (non-Poisson) ou des temps de service non exponentielles (souvent pires que M/M/1 à cause des queues de service).
 
-## 1.3 TP 1 — Budget et percentiles
+## 1.3 TP 1 : Budget et percentiles
 
 **Objectif** : calculer p50/p95/p99, comparer au budget et produire un verdict.
 

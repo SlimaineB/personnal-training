@@ -1,4 +1,4 @@
-# Module 4 — Réseau Linux : interfaces, namespaces, veth, bridges et routes
+# Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes
 
 > **Objectifs**
 >
@@ -140,7 +140,7 @@ Un bridge Linux apprend en observant les trames : à chaque trame reçue, il enr
 
 Le chemin d'un paquet routé se décompose ainsi : décision de routage d'entrée, livraison locale si la destination est une adresse locale (table `local`, priorité 0), sinon transmission si `net.ipv4.ip_forward=1` et si la route de sortie existe, avec décrément du TTL. Les règles `ip rule` s'appliquent avant les tables : la règle 0 consulte `local`, la 32766 consulte `main`, la 32767 consulte `default` ; une règle `from 10.20.0.0/24 lookup 100` peut imposer une autre table pour une source donnée. `rp_filter=1` (strict) exige que la route de retour vers la source sorte par l'interface d'arrivée, `2` (lâche) vérifie seulement qu'une route de retour existe dans n'importe quelle interface, `0` désactive le contrôle. Sur un hôte multi-homed avec deux liens dans le même sous-réseau, le trafic retour peut emprunter le mauvais lien (asymétrie) : la strict reverse path le rejette et le client voit des réponses manquantes, alors que le `ping` sortant fonctionne.
 
-## 4.4 TP 3 — Construire un réseau virtuel avec namespaces, veth et bridge
+## 4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge
 
 **Objectif** : créer deux conteneurs-namespaces reliés par un bridge, leur donner des adresses, tester le L2 et le routage, puis observer les ralentissements et les pannes.
 

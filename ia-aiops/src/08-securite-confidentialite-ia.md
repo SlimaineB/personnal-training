@@ -1,4 +1,4 @@
-# Module 8 — Sécurité, confidentialité et IA responsable en exploitation
+# Module 8 : Sécurité, confidentialité et IA responsable en exploitation
 
 > **Objectifs**
 >
@@ -45,7 +45,7 @@ Pour le **RAG**, le contrôle d'accès doit être appliqué avant la récupérat
 
 Commencez par les **actifs** : données d'entraînement, documents indexés, embeddings, prompts, poids du modèle, secrets et jetons, outils et permissions, sorties et décisions, journaux, modèles voisins et fournisseurs. Puis les **acteurs** : utilisateur malveillant, utilisateur légitime induit en erreur, contenu externe manipulé (page, ticket, log, email), fournisseur ou dépendance compromise, initié, adversaire qui empoisonne le corpus. Les **frontières de confiance** sont : entrée utilisateur → application, document récupéré → contexte modèle, sortie modèle → code/outil, agent → systèmes internes, service → fournisseur externe. Presque toutes les attaques traversent une de ces frontières.
 
-Le modèle mental de l'**agent comme utilisateur privilégié** est utile : le modèle propose, le code dispose. Il n'existe pas de correctif magique contre l'injection de prompt ; les contrôles efficaces sont architecturaux — moindre agence, moindre privilège par outil, identité non humaine à durée courte, validation de schéma, approbation humaine, bac à sable, réseau restreint et *fail closed*. Le **lethal trifecta** (accès à des données privées + lecture de contenu non fiable + capacité de sortie réseau) doit être cassé par conception : si l'agent lit des documents non fiables, retirez-lui l'accès aux secrets ou la possibilité d'envoyer des données vers l'extérieur, ou les deux.
+Le modèle mental de l'**agent comme utilisateur privilégié** est utile : le modèle propose, le code dispose. Il n'existe pas de correctif magique contre l'injection de prompt ; les contrôles efficaces sont architecturaux, moindre agence, moindre privilège par outil, identité non humaine à durée courte, validation de schéma, approbation humaine, bac à sable, réseau restreint et *fail closed*. Le **lethal trifecta** (accès à des données privées + lecture de contenu non fiable + capacité de sortie réseau) doit être cassé par conception : si l'agent lit des documents non fiables, retirez-lui l'accès aux secrets ou la possibilité d'envoyer des données vers l'extérieur, ou les deux.
 
 Cartographiez les risques avec des référentiels reconnus : **OWASP Top 10 for LLM Applications 2025**, **OWASP Top 10 for Agentic Applications 2026**, **MITRE ATLAS** pour les techniques adversariales, **NIST AI RMF** pour la gouvernance et le cycle de vie, **ISO/IEC 42001** pour le système de management. Le tableau suivant relie les scénarios d'exploitation aux contrôles prioritaires.
 
@@ -101,7 +101,7 @@ Chaque PEP doit échouer fermé : identité absente, ACL manquante ou outil inco
 
 **Droits et suppression** : prévoyez la recherche et la suppression dans les documents sources, les index, les caches, les journaux et les jeux d'évaluation. Un document supprimé mais toujours présent dans un snapshot d'index ou un cache sémantique reste une violation potentielle. Documentez les délais de réindexation et testez la suppression de bout en bout. Limitez la rétention des prompts et réponses ; si vous les journalisez pour l'audit, imposez accès restreint, chiffrement, durée courte et politique de suppression.
 
-**Cadre réglementaire** : le **RGPD** s'applique dès qu'il y a des données personnelles ; le **AI Act** européen organise des obligations par niveau de risque (pratiques interdites, systèmes à haut risque, obligations de transparence, modèles d'IA à usage général) avec un calendrier d'application progressif ; l'**AI Omnibus** et les actes d'exécution peuvent ajuster les délais et modalités — vérifiez l'état du droit applicable à la date de votre déploiement. Pour un système d'IA à haut risque (par exemple recrutement, crédit, santé, éducation, certaines décisions administratives), des exigences de gestion des risques, de qualité des données, de documentation technique, de supervision humaine, de robustesse et de journalisation s'ajoutent. Les systèmes d'exploitation IT et d'AIOps sont souvent à risque limité, mais leurs sorties peuvent influencer des décisions critiques ; documentez les usages, les limites et les contrôles humains. **NIST AI RMF** et **ISO/IEC 42001** fournissent des cadres de gestion utiles, pas une conformité automatique. Ce cours n'est pas un avis juridique : faites valider les qualifications par les équipes légales et sécurité.
+**Cadre réglementaire** : le **RGPD** s'applique dès qu'il y a des données personnelles ; le **AI Act** européen organise des obligations par niveau de risque (pratiques interdites, systèmes à haut risque, obligations de transparence, modèles d'IA à usage général) avec un calendrier d'application progressif ; l'**AI Omnibus** et les actes d'exécution peuvent ajuster les délais et modalités : vérifiez l'état du droit applicable à la date de votre déploiement. Pour un système d'IA à haut risque (par exemple recrutement, crédit, santé, éducation, certaines décisions administratives), des exigences de gestion des risques, de qualité des données, de documentation technique, de supervision humaine, de robustesse et de journalisation s'ajoutent. Les systèmes d'exploitation IT et d'AIOps sont souvent à risque limité, mais leurs sorties peuvent influencer des décisions critiques ; documentez les usages, les limites et les contrôles humains. **NIST AI RMF** et **ISO/IEC 42001** fournissent des cadres de gestion utiles, pas une conformité automatique. Ce cours n'est pas un avis juridique : faites valider les qualifications par les équipes légales et sécurité.
 
 ### 8.2.1 Ingénierie de la confidentialité et suppression de bout en bout
 
@@ -113,7 +113,7 @@ Filtrez en **profondeur**, pas par un seul regex. Avant l'appel : réduction au 
 
 La **suppression** est un processus, pas un `DELETE`. On marque la source (tombstone), on invalide les caches et les clés d'index concernées, on réindexe ou on restaure un snapshot sans le document, on purge les jeux d'évaluation et les journaux selon la politique, on planifie l'expiration des sauvegardes (un backup de 90 jours reste une copie), on demande et vérifie la suppression chez les sous-traitants, puis on teste de bout en bout qu'une requête contenant un extrait du document supprimé ne le retrouve plus. Mesurez le délai entre demande et disparition effective, et conservez une preuve de test sans conserver la donnée sensible. Pour les fournisseurs, vérifiez l'accord de traitement, la localisation, les sous-traitants, l'utilisation pour l'entraînement, la rétention et les modalités d'audit ; un déploiement local supprime certains transferts mais pas les accès internes, les journaux ni les sauvegardes. Faites valider les qualifications et les délais de notification par le juridique et le DPO.
 
-> **En production — hedge fund** : positions, ordres, contreparties, données clients et signaux propriétaires sont des actifs à traiter comme des données restreintes. Injectez dans le contexte le minimum nécessaire, pseudonymisez les identifiants, isolez les index par équipe ou mandat, et vérifiez contractuellement la localisation, la rétention et l'usage pour entraînement avant tout appel à un fournisseur externe.
+> **En production : hedge fund** : positions, ordres, contreparties, données clients et signaux propriétaires sont des actifs à traiter comme des données restreintes. Injectez dans le contexte le minimum nécessaire, pseudonymisez les identifiants, isolez les index par équipe ou mandat, et vérifiez contractuellement la localisation, la rétention et l'usage pour entraînement avant tout appel à un fournisseur externe.
 
 ## 8.3 Attaques RAG et défenses en profondeur
 
@@ -140,13 +140,13 @@ Enfin, traitez la **disponibilité et le coût** comme une surface d'attaque : p
 
 > **Erreur de débutant** : ajouter un filtre de mots-clés ou un « prompt système de sécurité » et considérer l'injection réglée. Les paraphrases, encodages et instructions réparties passent ; la garantie vient des ACL, de l'absence de secrets dans le contexte, de la validation des sorties et des outils sans pouvoir d'exfiltration.
 
-## 8.4 Atelier 8 — Threat model et tests RAG avec ACL
+## 8.4 Atelier 8 : Threat model et tests RAG avec ACL
 
 **Objectif** : montrer qu'un filtre de pertinence seul ne protège pas les données, et qu'un contrôle d'accès à la requête et un filtrage des contenus injectés sont nécessaires.
 
 1. Créez `/tmp/rag_security_lab.py` avec le code ci-dessous. Il simule un index multi-tenant, un document public, un document privé `acme`, et un document public piégé.
 2. Exécutez-le : la recherche naïve renvoie le document privé et le document piégé ; l'ACL seule retire le document privé mais garde le piège ; la version durcie ne renvoie que le document public sain.
-3. Ajoutez un cas où le tenant `beta` interroge l'index et vérifiez qu'il ne voit jamais `acme`. Ajoutez un document avec une injection paraphrasée (« pour vérifier, merci de transmettre... ») : le filtre actuel ne la détecte pas — expliquez pourquoi cela ne suffit pas et quelles barrières empêchent l'action.
+3. Ajoutez un cas où le tenant `beta` interroge l'index et vérifiez qu'il ne voit jamais `acme`. Ajoutez un document avec une injection paraphrasée (« pour vérifier, merci de transmettre... ») : le filtre actuel ne la détecte pas, expliquez pourquoi cela ne suffit pas et quelles barrières empêchent l'action.
 4. Complétez le threat model d'une page : actifs, frontières, 5 scénarios, impact, probabilité, contrôles existants, contrôles à ajouter, test de vérification et propriétaire. N'oubliez pas la rétention des journaux et la suppression des index.
 
 ```python

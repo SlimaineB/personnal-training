@@ -1,4 +1,4 @@
-# Avant-propos — Sécurité runtime & observabilité eBPF en pratique
+# Avant-propos : Sécurité runtime & observabilité eBPF
 
 Ce cours s'adresse aux **DevOps, DevSecOps, SRE, platform engineers et équipes de sécurité** qui doivent comprendre et exploiter eBPF en production, avec le niveau d'exigence d'un hedge fund : latence maîtrisée, preuve d'audit, détection fiable, réponse graduée et aucun angle mort sur les charges de trading. Il ne se limite pas à lancer quelques one-liners `bpftrace` : il montre comment lire le noyau, choisir un hook, écrire une règle, mesurer son coût, réduire les faux positifs et décider ce qui doit alerter, ce qui doit bloquer et ce qui doit être corrélé plus tard.
 
@@ -33,7 +33,7 @@ Le fil rouge tient en une phrase : **eBPF transforme le noyau en capteur program
 
 ## Avertissement lab : noyau, privilèges et données
 
-> **Avertissement — laboratoire uniquement**
+> **Avertissement : laboratoire uniquement**
 > Ce cours charge des programmes dans le noyau, attache des sondes à chaud et, pour Tetragon, peut tuer des processus. Travaillez dans une **VM jetable ou un cluster kind dédié**, jamais sur un poste de travail partagé, un serveur de production ou une machine de trading. Un programme eBPF défectueux ou un verifier trop permissif reste du code noyau : un crash ou un blocage est possible.
 
 Cinq risques doivent être compris avant de commencer :
@@ -59,14 +59,14 @@ Si `BTF absent`, utilisez une VM avec un noyau distribué récent (Debian/Ubuntu
 
 | Module | Contenu | Travail pratique |
 |---|---|---|
-| **1 — Fondations eBPF pour la sécurité et l'observabilité** | Modèle kernel/user, hooks, maps, BTF/CO-RE, vérificateur, privilèges et limites | **TP 1** : BTF, `bpftool`, `bpftrace` sur `execve`/`openat`, mesure de coût, nettoyage |
-| **2 — Observabilité runtime sans agent lourd** | Événements noyau, métriques/logs/traces, `bpftrace`/BCC, Hubble/Cilium, overhead, choix des hooks, corrélation | **TP 2** : latence, appels système et flux réseau, preuve par comptage et comparaison de coût |
-| **3 — Détection comportementale avec Falco** | Architecture, driver eBPF moderne et ring buffer, règles/macros/listes, priorités, exceptions, tuning, alertes | **TP 3** : Falco sur kind/local, shell dans un conteneur, règle personnalisée, exception légitime, preuve de non-blocage |
-| **4 — Tetragon : traçage, politiques et enforcement** | Architecture, `TracingPolicy`, kprobes/LSM, événements, actions, conscience Kubernetes, limites et coût | **TP 4** : politiques exec/fichier/réseau, observation, enforcement sur un processus de test, nettoyage |
-| **5 — Cilium, Hubble et sécurité réseau runtime** | Datapath eBPF, politiques L3-L7, visibilité Hubble, DNS, flux, refus et preuves réseau | **TP 5** : observation Hubble, politique réseau, test positif/négatif |
-| **6 — Forensique et réponse à incident runtime** | Capture ciblée, chaîne de preuve, corrélation PID/cgroup/k8s, confinement, reconstruction de timeline | **TP 6** : scénario d'intrusion conteneur, collecte, corrélation et compte rendu |
-| **7 — Industrialisation, performance et conformité** | Règles versionnées, CI, tests, gestion des exceptions, budget de performance, rétention, DORA/NIS2 | Atelier : revue de règles et budget de coût (pas de TP supplémentaire) |
-| **8 — Projet final : plateforme runtime eBPF** | Architecture de détection et d'observabilité, séparation détection/action, exploitation, incident, feuille de route | **Projet final** : conception et preuves (pas de TP supplémentaire) |
+| **1 : Fondations eBPF pour la sécurité et l'observabilité** | Modèle kernel/user, hooks, maps, BTF/CO-RE, vérificateur, privilèges et limites | **TP 1** : BTF, `bpftool`, `bpftrace` sur `execve`/`openat`, mesure de coût, nettoyage |
+| **2 : Observabilité runtime sans agent lourd** | Événements noyau, métriques/logs/traces, `bpftrace`/BCC, Hubble/Cilium, overhead, choix des hooks, corrélation | **TP 2** : latence, appels système et flux réseau, preuve par comptage et comparaison de coût |
+| **3 : Détection comportementale avec Falco** | Architecture, driver eBPF moderne et ring buffer, règles/macros/listes, priorités, exceptions, tuning, alertes | **TP 3** : Falco sur kind/local, shell dans un conteneur, règle personnalisée, exception légitime, preuve de non-blocage |
+| **4 : Tetragon : traçage, politiques et enforcement** | Architecture, `TracingPolicy`, kprobes/LSM, événements, actions, conscience Kubernetes, limites et coût | **TP 4** : politiques exec/fichier/réseau, observation, enforcement sur un processus de test, nettoyage |
+| **5 : Cilium, Hubble et sécurité réseau runtime** | Datapath eBPF, politiques L3-L7, visibilité Hubble, DNS, flux, refus et preuves réseau | **TP 5** : observation Hubble, politique réseau, test positif/négatif |
+| **6 : Forensique et réponse à incident runtime** | Capture ciblée, chaîne de preuve, corrélation PID/cgroup/k8s, confinement, reconstruction de timeline | **TP 6** : scénario d'intrusion conteneur, collecte, corrélation et compte rendu |
+| **7 : Industrialisation, performance et conformité** | Règles versionnées, CI, tests, gestion des exceptions, budget de performance, rétention, DORA/NIS2 | Atelier : revue de règles et budget de coût (pas de TP supplémentaire) |
+| **8 : Projet final : plateforme runtime eBPF** | Architecture de détection et d'observabilité, séparation détection/action, exploitation, incident, feuille de route | **Projet final** : conception et preuves (pas de TP supplémentaire) |
 
 **Répartition des TP** : TP 1 au module 1, TP 2 au module 2, TP 3 au module 3, TP 4 au module 4, TP 5 au module 5 et TP 6 au module 6. Les modules 5 à 8 étendent ce socle à Cilium/Hubble, à la détection transverse, à la performance et au projet final. Les corrigés détaillés, l'examen et les annexes se trouvent en fin de parcours.
 
@@ -84,19 +84,19 @@ Chaque module commence par `N.0 Comprendre les concepts` avec un encadré `> **P
 
 Les sources ci-dessous sont les références à privilégier ; les versions et les noms d'options évoluent, vérifiez la documentation de la version installée dans votre environnement.
 
-- eBPF — site de référence et cartographie de l'écosystème : https://ebpf.io/ ; livre *BPF Performance Tools* (Brendan Gregg) pour les outils d'observabilité.
-- Documentation du noyau Linux — BPF : https://docs.kernel.org/bpf/ ; `bpf(2)` : https://man7.org/linux/man-pages/man2/bpf.2.html ; verifier : https://docs.kernel.org/bpf/verifier.html ; BTF : https://docs.kernel.org/bpf/btf.html ; CO-RE : https://docs.kernel.org/bpf/libbpf/ ; BPF LSM : https://docs.kernel.org/bpf/prog_lsm.html.
+- eBPF, site de référence et cartographie de l'écosystème : https://ebpf.io/ ; livre *BPF Performance Tools* (Brendan Gregg) pour les outils d'observabilité.
+- Documentation du noyau Linux : BPF : https://docs.kernel.org/bpf/ ; `bpf(2)` : https://man7.org/linux/man-pages/man2/bpf.2.html ; verifier : https://docs.kernel.org/bpf/verifier.html ; BTF : https://docs.kernel.org/bpf/btf.html ; CO-RE : https://docs.kernel.org/bpf/libbpf/ ; BPF LSM : https://docs.kernel.org/bpf/prog_lsm.html.
 - Guide de référence BPF et XDP (Cilium) : https://docs.cilium.io/en/stable/reference-guides/bpf/ ; `bpftool` : https://github.com/libbpf/bpftool ; libbpf : https://libbpf.readthedocs.io/.
-- `bpftrace` — référence du langage et des probes : https://bpftrace.org/docs/ ; dépôt : https://github.com/bpftrace/bpftrace.
-- BCC — outils et tutoriels : https://github.com/iovisor/bcc ; liste des outils : https://github.com/iovisor/bcc/blob/master/docs/tools.md.
-- Falco — documentation : https://falco.org/docs/ ; drivers et probe eBPF moderne : https://falco.org/docs/concepts/event-sources/kernel/ ; règles : https://falco.org/docs/concepts/rules/ ; exceptions : https://falco.org/docs/concepts/rules/exceptions/ ; chart Helm : https://github.com/falcosecurity/charts/tree/master/charts/falco ; Falcosidekick : https://github.com/falcosecurity/falcosidekick ; Falco Talon : https://github.com/falcosecurity/falco-talon.
-- Tetragon — documentation : https://tetragon.io/docs/ ; `TracingPolicy` : https://tetragon.io/docs/concepts/tracing-policy/ ; sélecteurs et actions : https://tetragon.io/docs/concepts/tracing-policy/selectors/ ; enforcement : https://tetragon.io/docs/concepts/enforcement/ ; exemples : https://github.com/cilium/tetragon/tree/main/examples/tracingpolicy.
-- Cilium et Hubble — documentation : https://docs.cilium.io/ ; Hubble : https://docs.cilium.io/en/stable/observability/hubble/.
-- Kubernetes — sécurité des pods et runtime : https://kubernetes.io/docs/concepts/security/ ; Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/.
-- MITRE ATT&CK — conteneurs : https://attack.mitre.org/matrices/enterprise/containers/ ; NIST SP 800-61 (réponse à incident) : https://csrc.nist.gov/pubs/sp/800/61/r3/final ; NIST SP 800-190 (sécurité des conteneurs) : https://csrc.nist.gov/pubs/sp/800/190/final.
-- DORA — règlement (UE) 2022/2554 : https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en ; NIS2 — directive (UE) 2022/2555 : https://digital-strategy.ec.europa.eu/en/policies/nis2-directive.
+- `bpftrace`, référence du langage et des probes : https://bpftrace.org/docs/ ; dépôt : https://github.com/bpftrace/bpftrace.
+- BCC, outils et tutoriels : https://github.com/iovisor/bcc ; liste des outils : https://github.com/iovisor/bcc/blob/master/docs/tools.md.
+- Falco, documentation : https://falco.org/docs/ ; drivers et probe eBPF moderne : https://falco.org/docs/concepts/event-sources/kernel/ ; règles : https://falco.org/docs/concepts/rules/ ; exceptions : https://falco.org/docs/concepts/rules/exceptions/ ; chart Helm : https://github.com/falcosecurity/charts/tree/master/charts/falco ; Falcosidekick : https://github.com/falcosecurity/falcosidekick ; Falco Talon : https://github.com/falcosecurity/falco-talon.
+- Tetragon, documentation : https://tetragon.io/docs/ ; `TracingPolicy` : https://tetragon.io/docs/concepts/tracing-policy/ ; sélecteurs et actions : https://tetragon.io/docs/concepts/tracing-policy/selectors/ ; enforcement : https://tetragon.io/docs/concepts/enforcement/ ; exemples : https://github.com/cilium/tetragon/tree/main/examples/tracingpolicy.
+- Cilium et Hubble, documentation : https://docs.cilium.io/ ; Hubble : https://docs.cilium.io/en/stable/observability/hubble/.
+- Kubernetes, sécurité des pods et runtime : https://kubernetes.io/docs/concepts/security/ ; Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/.
+- MITRE ATT&CK, conteneurs : https://attack.mitre.org/matrices/enterprise/containers/ ; NIST SP 800-61 (réponse à incident) : https://csrc.nist.gov/pubs/sp/800/61/r3/final ; NIST SP 800-190 (sécurité des conteneurs) : https://csrc.nist.gov/pubs/sp/800/190/final.
+- DORA, règlement (UE) 2022/2554 : https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en ; NIS2, directive (UE) 2022/2555 : https://digital-strategy.ec.europa.eu/en/policies/nis2-directive.
 
-# Module 1 — Fondations eBPF pour la sécurité et l'observabilité
+# Module 1 : Fondations eBPF pour la sécurité et l'observabilité
 
 ## 1.0 Comprendre les concepts
 
@@ -300,13 +300,13 @@ Limites à connaître avant de promettre monts et merveilles :
 > **Erreur de débutant**
 > Lire `bpftool prog list` et supprimer un programme inconnu pour « faire de la place ». Ces programmes peuvent appartenir à Cilium, kube-proxy, Falco ou au réseau de l'hôte. Contentez-vous de lister ; arrêtez uniquement les outils que vous avez lancés.
 
-## 1.7 TP 1 — BTF, bpftool, bpftrace, mesure de coût et nettoyage
+## 1.7 TP 1 : BTF, bpftool, bpftrace, mesure de coût et nettoyage
 
 **Objectif** : vérifier que le noyau expose BTF, inventorier les programmes et maps, tracer `execve` et `openat` avec `bpftrace`, mesurer le coût d'une sonde sur un appel système fréquent, prouver un cas négatif et nettoyer.
 
 **Prérequis** : VM de laboratoire avec noyau ≥ 5.8, BTF, `sudo`/root, `bpftool`, `bpftrace` et `gcc`. Installez par exemple `bpftool` (`linux-tools-$(uname -r)` ou paquet `bpftool`) et `bpftrace` selon votre distribution. Vérifiez les versions : les options et la syntaxe des sondes évoluent.
 
-### Étape 1 — Vérifier BTF et les outils
+### Étape 1 : Vérifier BTF et les outils
 
 ```bash
 uname -r
@@ -322,7 +322,7 @@ sudo cat /proc/sys/kernel/unprivileged_bpf_disabled
 - `bpftrace --version` : vérifie la version du langage ; les anciennes versions n'ont pas la même syntaxe d'accès aux arguments.
 - `unprivileged_bpf_disabled` : `1` ou `2` est attendu sur un système durci ; `0` n'est pas recommandé en production.
 
-### Étape 2 — Lire le BTF et inventorier
+### Étape 2 : Lire le BTF et inventorier
 
 ```bash
 sudo bpftool btf dump file /sys/kernel/btf/vmlinux format c | head -20
@@ -332,7 +332,7 @@ sudo bpftool map list | head -20
 
 Sortie attendue : des définitions de types C (`typedef`, `struct`) pour la première commande, puis des lignes `id`, `type`, `name`, `tag` et `load_time` pour les programmes, et `id`, `name`, `type`, `key_size`, `value_size`, `max_entries` pour les maps. Piège : les programmes affichés ne sont pas tous à vous ; ne les détachez pas. `bpftool prog list` est en lecture seule.
 
-### Étape 3 — Tracer `execve` avec `bpftrace`
+### Étape 3 : Tracer `execve` avec `bpftrace`
 
 Dans un terminal, lancez :
 
@@ -351,7 +351,7 @@ Dans un second terminal, exécutez par exemple `ls -l /etc/hostname`, puis reven
 - Sortie attendue : une ligne par `execve` de l'hôte, dont celle de votre `ls` (`comm` souvent `bash`, `filename` `/usr/bin/ls`) ; d'autres processus peuvent apparaître, c'est normal.
 - Piège : si rien ne s'affiche, vérifiez que vous n'avez pas filtré sur `comm == "ls"` (au moment du tracepoint, `comm` est encore le shell) et que vous êtes bien root.
 
-### Étape 4 — Tracer `openat` et filtrer côté noyau
+### Étape 4 : Tracer `openat` et filtrer côté noyau
 
 ```bash
 sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat /comm == "cat"/
@@ -366,7 +366,7 @@ Puis, dans un autre terminal : `cat /etc/hostname >/dev/null`.
 - `args->filename` est le chemin tel que passé par `cat` ; `args->flags` est un entier (par exemple `0` pour `O_RDONLY`).
 - Piège : un programme peut utiliser `openat2` ou `open` selon sa libc ; vérifiez les hooks disponibles avec `sudo bpftrace -l 'tracepoint:syscalls:*open*'`. Ne concluez pas qu'un fichier n'a pas été ouvert parce qu'un seul hook est vide.
 
-### Étape 5 — Mesurer le coût d'une sonde
+### Étape 5 : Mesurer le coût d'une sonde
 
 Créez `/tmp/lab-openbench.c` :
 
@@ -421,7 +421,7 @@ cat /tmp/lab-bpftrace.out
 - Piège : si vous remplacez `@opens = count()` par un `printf` par événement, le surcoût est dominé par le ring buffer et la mise en forme vers l'espace utilisateur. Sur un chemin chaud, ne remontez pas chaque occurrence.
 - Comparez aussi avec un filtre encore plus étroit (par exemple `str(args->filename) == "/dev/null"`) et expliquez pourquoi ce filtre réduit le travail mais pas le coût du hook lui-même.
 
-### Étape 6 — Preuve négative
+### Étape 6 : Preuve négative
 
 ```bash
 sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat /comm == "jamais-ce-processus"/
@@ -439,7 +439,7 @@ sudo -u nobody bpftrace -e 'BEGIN { printf("test\n"); }'
 
 Attendez-vous à un échec (`EPERM`, `BPF requires CAP_BPF` ou équivalent selon la version) : le chargement eBPF n'est pas une opération non privilégiée sur un système durci. Si votre test réussit, vérifiez la valeur de `unprivileged_bpf_disabled` et ne considérez pas ce système comme durci.
 
-### Étape 7 — Nettoyage et critères de réussite
+### Étape 7 : Nettoyage et critères de réussite
 
 Faites `Ctrl-C` sur les `bpftrace` encore ouverts, puis :
 
@@ -468,7 +468,7 @@ Ne supprimez aucun autre programme eBPF. Critères de réussite : BTF vérifié,
 
 </details>
 
-# Module 2 — Observabilité runtime sans agent lourd
+# Module 2 : Observabilité runtime sans agent lourd
 
 ## 2.0 Comprendre les concepts
 
@@ -616,13 +616,13 @@ Une observation eBPF utile doit répondre à « quel processus, dans quel conten
 > **À savoir expliquer**
 > Pourquoi un PID seul ne suffit pas à identifier un workload, comment retrouver un pod depuis un événement noyau (PID hôte, cgroup v2, runtime, API Kubernetes), et pourquoi la corrélation par PID ne remplace pas une corrélation par service et par fenêtre temporelle.
 
-## 2.6 TP 2 — Observabilité latence, appels système et flux réseau
+## 2.6 TP 2 : Observabilité latence, appels système et flux réseau
 
 **Objectif** : collecter trois familles de signaux avec des outils légers, prouver que les événements correspondent à une charge contrôlée, comparer `eBPF` à `strace`, mesurer l'impact et vérifier un cas négatif.
 
 **Prérequis** : VM de laboratoire avec root, BTF, `bpftrace`, BCC (`/usr/share/bcc/tools`), `python3`, `curl`, `gcc`, `strace` et au moins 2 vCPU. Si BCC n'est pas installé, installez `bcc-tools` (Debian/Ubuntu) ou `bcc` (Fedora) ; sinon remplacez chaque outil BCC par un script `bpftrace` équivalent et notez la différence.
 
-### Étape 1 — Préparer la charge et le serveur local
+### Étape 1 : Préparer la charge et le serveur local
 
 ```bash
 cat > /tmp/lab-open.py <<'PY'
@@ -639,7 +639,7 @@ echo "http_pid=$HTTP_PID"
 
 Le script Python produit exactement 1 000 ouvertures de `/dev/null` puis attend 2 secondes, ce qui laisse le temps de lire son cgroup et de corréler. Le serveur HTTP local fournit une cible réseau sans dépendance Internet. Piège : si le port 8080 est déjà occupé, choisissez un autre port et adaptez les commandes.
 
-### Étape 2 — Prouver le comptage des appels système et comparer à `strace`
+### Étape 2 : Prouver le comptage des appels système et comparer à `strace`
 
 Calculez d'abord la référence temporelle :
 
@@ -674,7 +674,7 @@ tracepoint:syscalls:sys_enter_openat
 - Comparez les durées : `strace` ralentit fortement une boucle d'appels système triviaux car il arrête le processus à chaque événement ; `bpftrace` avec un simple compteur noyau reste généralement bien plus léger. Mesurez avec `date +%s%N` autour des trois commandes, plusieurs fois, et notez la médiane. Piège : ne comparez pas un `bpftrace` qui `printf` chaque événement à `strace` ; vous mesureriez le terminal.
 - Si les comptes diffèrent sensiblement, vérifiez `sudo bpftrace -l 'tracepoint:syscalls:*open*'` : le programme utilise peut-être `openat2` ou `open`, ou le filtre de chemin est trop strict.
 
-### Étape 3 — Corréler un PID avec son cgroup
+### Étape 3 : Corréler un PID avec son cgroup
 
 Lancez le script en arrière-plan et observez :
 
@@ -690,7 +690,7 @@ wait $PY_PID
 - Notez la chaîne `0::/...` : c'est le cgroup v2. Pour un pod, cherchez `kubepods` et l'ID de conteneur ; pour un service systemd, le nom du scope.
 - Piège : un PID peut réutiliser après sortie ; ne stockez pas un PID comme clé durable sans son `start_time` (`/proc/<pid>/stat`, champ 22) ou son `exec_id` (Tetragon).
 
-### Étape 4 — Observer les connexions réseau
+### Étape 4 : Observer les connexions réseau
 
 Dans un terminal, lancez la capture :
 
@@ -718,7 +718,7 @@ kprobe:tcp_connect
 - Le fallback compte les appels `tcp_connect` par processus et attend une entrée `@[curl]: 1`. Il ne donne pas les adresses, mais prouve que le hook réseau voit la connexion.
 - Preuve négative : arrêtez le serveur (`kill $HTTP_PID`), relancez `tcpconnect -t`, attendez 3 secondes sans lancer `curl` : aucune nouvelle ligne `curl` ne doit apparaître. Un `curl` vers un port fermé déclenche encore un appel `connect` (et donc un événement) même si la connexion échoue : l'événement prouve la tentative, pas le succès.
 
-### Étape 5 — Mesurer la latence d'ordonnancement avant/après charge CPU
+### Étape 5 : Mesurer la latence d'ordonnancement avant/après charge CPU
 
 ```bash
 sudo /usr/share/bcc/tools/runqlat -m 5 1 > /tmp/lab-runqlat-idle.txt 2>&1
@@ -735,7 +735,7 @@ echo "--- STRESS ---"; cat /tmp/lab-runqlat-stress.txt
 - Piège : dans une VM avec beaucoup de vCPU ou un ordonnanceur très peu chargé, l'effet peut être faible ; vérifiez `nproc` et adaptez le nombre de processus `yes`. `runqlat` mesure la pression d'ordonnancement, pas la latence réseau ni la latence disque.
 - Nettoyage immédiat des processus de charge : `pkill -f '^yes$'` si des processus traînent, puis vérifiez avec `pgrep -a yes`.
 
-### Étape 6 — Nettoyage et critères de réussite
+### Étape 6 : Nettoyage et critères de réussite
 
 ```bash
 kill "$HTTP_PID" 2>/dev/null || true
@@ -765,7 +765,7 @@ Critères de réussite : comptes `strace`/`bpftrace` cohérents autour de 1 000,
 
 </details>
 
-# Module 3 — Détection comportementale avec Falco
+# Module 3 : Détection comportementale avec Falco
 
 ## 3.0 Comprendre les concepts
 
@@ -929,13 +929,13 @@ Points de vigilance sur les données : les lignes de commande, chemins et argume
 > **À savoir expliquer**
 > Pourquoi une règle Falco qui alerte ne bloque pas l'action, comment distinguer une règle trop large d'une exception légitime, et comment prouver les deux avec un test positif, un test négatif et un test voisin. Savoir dire ce qui relève de la détection (Falco) et ce qui relève de l'enforcement (Talon, Tetragon, LSM, politique réseau).
 
-## 3.4 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception
+## 3.4 TP 3 : Falco sur kind, shell dans un conteneur, règle et exception
 
 **Objectif** : déployer Falco avec la sonde eBPF moderne sur un cluster kind, détecter un shell interactif dans un conteneur, écrire une règle personnalisée de lecture de fichier sensible, ajouter une exception légitime étroite, prouver que Falco n'a pas bloqué l'action, et nettoyer.
 
 **Prérequis** : `kind`, `kubectl`, `helm`, `docker` ou `podman` fonctionnel, hôte Linux avec noyau ≥ 5.8 et BTF (`/sys/kernel/btf/vmlinux`), 4 Go de RAM libres pour kind + Falco. Vérifiez `kind --version`, `helm version`, `kubectl version --client`, `test -r /sys/kernel/btf/vmlinux && echo BTF_OK`. Le cluster kind peut démarrer en 1 nœud (suffisant). Utilisez une chart Falco récente (par exemple 9.x pour Falco 0.45, ou la dernière disponible) ; les noms de valeurs `driver.kind`, `customRules` et `tty` sont ceux de la chart ; vérifiez avec `helm show values falcosecurity/falco | head -50`.
 
-### Étape 1 — Créer le cluster et installer Falco avec une règle custom
+### Étape 1 : Créer le cluster et installer Falco avec une règle custom
 
 ```bash
 kind create cluster --name lab-falco
@@ -993,7 +993,7 @@ kubectl -n falco logs ds/falco -c falco --tail=80 | grep -iE 'modern|driver|load
 
 Attendu : pod `Running`, mention de la sonde eBPF moderne ou du driver effectif, et chargement de `lab-rules.yaml`. Si les journaux sont déjà passés, `kubectl -n falco logs ds/falco -c falco | head -100` ou un redémarrage contrôlé du pod permet de relire le démarrage.
 
-### Étape 2 — Lancer le flux d'alertes dans un terminal
+### Étape 2 : Lancer le flux d'alertes dans un terminal
 
 ```bash
 kubectl -n falco logs -f -l app.kubernetes.io/name=falco -c falco
@@ -1001,7 +1001,7 @@ kubectl -n falco logs -f -l app.kubernetes.io/name=falco -c falco
 
 Laissez ce terminal ouvert : les alertes apparaissent en continu. Si le sélecteur de labels diffère selon la chart, récupérez le nom du pod avec `kubectl -n falco get pods` et utilisez `kubectl -n falco logs -f <pod> -c falco`.
 
-### Étape 3 — Shell interactif dans un conteneur
+### Étape 3 : Shell interactif dans un conteneur
 
 Dans un second terminal :
 
@@ -1016,7 +1016,7 @@ kubectl exec -it lab-falco -- /bin/sh
 - Selon la version du ruleset, le nom exact ou la condition peut varier légèrement ; repérez la règle déclenchée et notez son nom et ses champs.
 - Test négatif associé : `kubectl exec lab-falco -- /bin/sh -c 'id'` (sans `-t`) ne doit pas déclencher cette règle, car il n'y a pas de terminal attaché. Si elle se déclenche, vérifiez la condition de la règle de votre version avant de conclure.
 
-### Étape 4 — Règle personnalisée et preuve de non-blocage
+### Étape 4 : Règle personnalisée et preuve de non-blocage
 
 ```bash
 kubectl exec lab-falco -- cat /etc/shadow
@@ -1026,7 +1026,7 @@ echo "exit_code=$?"
 - Attendu terminal d'alertes : alerte `Read Sensitive File in Container Lab`, priorité `WARNING`, avec `process=cat`, `file=/etc/shadow`, `container=lab-falco`. Le contenu de `/etc/shadow` s'affiche et `exit_code=0` : **Falco a détecté mais n'a pas bloqué**. L'action a réussi, l'alerte est une preuve d'observation.
 - Test négatif : `kubectl exec lab-falco -- cat /etc/hostname` ne doit pas déclencher la règle custom (le chemin ne correspond pas).
 
-### Étape 5 — Exception légitime étroite
+### Étape 5 : Exception légitime étroite
 
 ```bash
 kubectl exec lab-falco -- cp /bin/cat /tmp/legit-cat
@@ -1039,7 +1039,7 @@ kubectl exec lab-falco -- cat /etc/shadow >/dev/null
 - Le `cat` standard dans le même conteneur doit **toujours** déclencher l'alerte : l'exception est étroite et ne masque pas le binaire habituel. C'est le test « voisin » qui prouve que l'exception n'est pas trop large.
 - Piège : les règles par défaut peuvent aussi alerter sur `/etc/shadow` (par exemple « Read sensitive file untrusted ») ; filtrez le terminal sur `Read Sensitive File in Container Lab` pour évaluer votre règle.
 
-### Étape 6 — Nettoyage et critères de réussite
+### Étape 6 : Nettoyage et critères de réussite
 
 ```bash
 kubectl delete pod lab-falco --ignore-not-found
@@ -1069,7 +1069,7 @@ Critères de réussite : Falco tourne avec la sonde eBPF moderne ; alerte de she
 
 </details>
 
-# Module 4 — Tetragon : traçage, politiques et enforcement
+# Module 4 : Tetragon : traçage, politiques et enforcement
 
 ## 4.0 Comprendre les concepts
 
@@ -1185,7 +1185,7 @@ spec:
 
 ## 4.3 Actions : observer, tuer, signaler, remplacer
 
-| Action | Effet | Champ / paramètre | Ce qu'elle garantit — et ce qu'elle ne garantit pas |
+| Action | Effet | Champ / paramètre | Ce qu'elle garantit, et ce qu'elle ne garantit pas |
 |---|---|---|---|
 | `Post` | Émet l'événement au collecteur | — | Observation seule ; l'opération continue ; coût de transport des événements |
 | `NoPost` | N'émet pas d'événement | — | Utile pour un filtre d'exclusion ou une action combinée ; ne bloque rien |
@@ -1256,13 +1256,13 @@ spec:
 > **À savoir expliquer**
 > Comment une `TracingPolicy` est chargée et appliquée dans le noyau, pourquoi `Post` n'arrête rien tandis que `Sigkill` et `Override` modifient le déroulement, et pourquoi `Sigkill` n'annule pas une opération commencée. Savoir expliquer la portée d'une politique cluster-scoped par rapport à `TracingPolicyNamespaced` et `podSelector`, et le plan de validation avant enforcement.
 
-## 4.5 TP 4 — Politiques exec, fichier, réseau et enforcement sur un processus de test
+## 4.5 TP 4 : Politiques exec, fichier, réseau et enforcement sur un processus de test
 
 **Objectif** : installer Tetragon sur kind, observer des événements `exec`, fichier et réseau via des `TracingPolicy`, appliquer un enforcement `Sigkill` sur un processus de test, prouver les cas positifs/négatifs et nettoyer.
 
 **Prérequis** : `kind`, `kubectl`, `helm`, Docker/Podman, hôte Linux avec BTF et noyau ≥ 5.3 (idéalement ≥ 5.15), 4 Go de RAM. Le pod de test utilise `debian:12-slim` (bash, `cat`, `sleep`). Si `bash` manque dans votre image, remplacez l'étape réseau par `wget`/`curl` ou testez depuis l'hôte en le notant.
 
-### Étape 1 — Cluster et installation de Tetragon
+### Étape 1 : Cluster et installation de Tetragon
 
 ```bash
 kind create cluster --name lab-tetragon
@@ -1293,7 +1293,7 @@ kubectl exec -n kube-system ds/tetragon -c tetragon -- \
 - `tetra getevents -o compact --pods lab-tetragon` affiche les événements du pod de test ; `-o json` donne le JSON complet pour une preuve exploitable par `jq`.
 - Si `tetra` n'est pas disponible dans le conteneur (selon la version), installez la CLI sur l'hôte depuis les releases Tetragon et pointez-la vers le flux JSON de `export-stdout` : `kubectl logs -n kube-system -l app.kubernetes.io/name=tetragon -c export-stdout -f | tetra getevents -o compact --pods lab-tetragon`.
 
-### Étape 2 — Observer les exécutions de processus
+### Étape 2 : Observer les exécutions de processus
 
 ```bash
 cat > /tmp/lab-exec-observe.yaml <<'YAML'
@@ -1330,7 +1330,7 @@ kubectl exec lab-tetragon -- sh -c \
 - Le second script `/tmp/lab-ok` ne doit **pas** produire d'événement de cette politique : c'est le test négatif du sélecteur.
 - Si la politique ne se charge pas, vérifiez `kubectl describe tracingpolicy lab-exec-observe`, `kubectl get tracingpolicy`, et les journaux de l'agent. Certains noyaux/architectures exigent le symbole explicite `__x64_sys_execve` (x86_64) ou `__arm64_sys_execve` (arm64) avec `syscall: false` ; adaptez et documentez.
 
-### Étape 3 — Observer les accès fichier
+### Étape 3 : Observer les accès fichier
 
 ```bash
 cat > /tmp/lab-file-observe.yaml <<'YAML'
@@ -1374,7 +1374,7 @@ kubectl exec lab-tetragon -- cat /etc/hostname >/dev/null
 - Attendu : un événement fichier pour `cat` et `/etc/shadow`, et `shadow_exit=0` (la lecture réussit). `cat /etc/hostname` ne doit pas produire d'événement pour cette politique.
 - Piège : si `/etc/shadow` n'existe pas dans votre image ou si le chemin résolu diffère (overlay, montage), la politique ne matchera rien ; vérifiez avec `kubectl exec lab-tetragon -- ls -l /etc/shadow` et adaptez le chemin. Le masque `MAY_READ` peut aussi être déclenché plusieurs fois pour une même lecture (lectures partielles) : observez le volume.
 
-### Étape 4 — Observer les connexions réseau
+### Étape 4 : Observer les connexions réseau
 
 ```bash
 cat > /tmp/lab-net-observe.yaml <<'YAML'
@@ -1404,7 +1404,7 @@ kubectl exec lab-tetragon -- bash -c \
 - Attendu : un événement réseau avec le pod `lab-tetragon`, le processus `bash` et la destination `1.1.1.1:80`. Test négatif : `kubectl exec lab-tetragon -- sleep 1` ne produit pas d'événement réseau.
 - Piège : cette politique est globale et capte les connexions de tous les processus de l'hôte ; c'est acceptable sur kind le temps du TP, mais en production utilisez `podSelector`/`TracingPolicyNamespaced`, un filtre de binary ou une politique réseau Cilium. Si `/dev/tcp` n'est pas disponible dans votre bash, remplacez par `wget -T 2 -O /dev/null http://1.1.1.1/` (ou installez `curl`), ou exécutez `curl` depuis l'hôte en notant que l'événement ne sera alors pas rattaché au pod.
 
-### Étape 5 — Enforcement sur le processus de test
+### Étape 5 : Enforcement sur le processus de test
 
 ```bash
 cat > /tmp/lab-exec-enforce.yaml <<'YAML'
@@ -1442,7 +1442,7 @@ kubectl exec lab-tetragon -- true; echo "alive_exit=$?"
 - Variante `Signal` : remplacez `action: Sigkill` par `action: Signal` et `argSig: 15` (SIGTERM) ou `argSig: 9` (équivalent à SIGKILL), appliquez et rejouez. Notez la différence de code de sortie (`143` pour SIGTERM) et le fait qu'un processus peut ignorer SIGTERM.
 - `Override` n'est pas inclus dans le TP principal car il dépend de `CONFIG_BPF_KPROBE_OVERRIDE` et des fonctions injectables ; si vous le testez, partez de l'exemple officiel `override-security.yaml` (kprobe `security_inode_mkdir` + `argError: -1`) sur un pod jetable, vérifiez la configuration noyau, et attendez un refus d'exécution sans `Sigkill`. Ne l'appliquez jamais à l'échelle du cluster sans revue.
 
-### Étape 6 — Nettoyage et critères de réussite
+### Étape 6 : Nettoyage et critères de réussite
 
 ```bash
 kubectl delete tracingpolicy lab-exec-observe lab-file-observe lab-net-observe lab-exec-enforce --ignore-not-found
@@ -1475,7 +1475,7 @@ Critères de réussite : Tetragon installé avec CRD présentes ; événement `e
 
 </details>
 
-# Module 5 — Cilium : réseau, politiques et visibilité eBPF
+# Module 5 : Cilium : réseau, politiques et visibilité eBPF
 
 ## 5.0 Comprendre les concepts
 
@@ -1626,13 +1626,13 @@ Exportez métriques (flux, paquets TCP, DNS/HTTP, drops) et flux utiles : échan
 > **À savoir expliquer**
 > Pourquoi une politique qui sélectionne un endpoint en ingress refuse le reste ; pourquoi l'identité est préférable à l'IP ; comment DNS proxy et cache FQDN suivent les TTL ; pourquoi Hubble ne voit ni fichiers ni processus ; et pourquoi chiffrement de transport et mTLS applicatif sont distincts.
 
-## 5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement
+## 5.7 TP 5 : Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement
 
 **Objectif** : Cilium et Hubble sur kind (2 nœuds), politiques L3/L4 puis L7/DNS, preuves positives/négatives Hubble, option WireGuard, nettoyage.
 
 **Prérequis** : `kind`, `kubectl`, `helm`, CLI `cilium`, `jq`, Docker/Podman, 8 Go de RAM, images `nginx:alpine` et `nicolaka/netshoot`.
 
-### Étape 1 — Cluster sans CNI par défaut et installation
+### Étape 1 : Cluster sans CNI par défaut et installation
 
 ```bash
 cat > /tmp/lab-cilium-kind.yaml <<'YAML'
@@ -1661,7 +1661,7 @@ cilium status --wait
 - `disableDefaultCNI` et `kubeProxyMode: none` évitent deux datapaths concurrents ; `k8sServiceHost` permet aux pods de joindre l'API sans kube-proxy (si le nom ne résout pas, utilisez l'IP du conteneur control-plane via `docker inspect`).
 - Attendu : `Cilium: OK`, `Operator: OK`, `Hubble: OK`. En `CrashLoopBackOff`, lisez `kubectl -n kube-system logs ds/cilium -c cilium-agent --tail=100`.
 
-### Étape 2 — Déployer client, API et vérifier le trafic initial
+### Étape 2 : Déployer client, API et vérifier le trafic initial
 
 ```bash
 kubectl create namespace lab
@@ -1674,7 +1674,7 @@ kubectl -n lab exec client -- curl -s -o /dev/null -w 'avant=%{http_code}\n' htt
 
 - Attendu : `avant=200`. Si `curl` échoue, vérifiez `cilium status`, les endpoints et l'IPAM avant d'accuser la politique.
 
-### Étape 3 — L3/L4 : autoriser le client, refuser l'intrus et le prouver
+### Étape 3 : L3/L4 : autoriser le client, refuser l'intrus et le prouver
 
 ```bash
 kubectl -n lab apply -f - <<'YAML'
@@ -1705,7 +1705,7 @@ hubble observe --namespace lab --verdict DROPPED --last 20
 
 - Attendu : `client=200` ; l'intrus échoue et un flux `DROPPED` `intruder -> api` apparaît dans Hubble (preuve négative). La politique cible l'identité `app=api`, pas le nom du pod.
 
-### Étape 4 — L7 HTTP puis DNS
+### Étape 4 : L7 HTTP puis DNS
 
 ```bash
 kubectl -n lab apply -f - <<'YAML'
@@ -1779,7 +1779,7 @@ hubble observe --namespace lab --verdict DROPPED --last 30
 
 - Attendu : `api.lab.svc.cluster.local` résout ; `example.com` est refusé ; `apres_dns=200` car la seconde règle autorise l'egress vers `api`. Hubble montre la requête autorisée et le refus. Testez avec un nom jamais résolu avant la politique : un cache masquerait le refus.
 
-### Étape 5 — Option chiffrement WireGuard
+### Étape 5 : Option chiffrement WireGuard
 
 ```bash
 helm upgrade cilium cilium/cilium -n kube-system --reuse-values \
@@ -1793,7 +1793,7 @@ kubectl -n lab exec client -- curl -s -o /dev/null -w 'chiffre=%{http_code}\n' h
 - Attendu : `Encryption: Wireguard`, interface `cilium_wg0` sur le worker, `chiffre=200`.
 - Si WireGuard manque, l'option reste inactive ou l'agent échoue : lisez les logs. Alternative `encryption.type=ipsec` (`ip xfrm state`). Le chiffrement réduit le MTU et ajoute du CPU : testez les deux.
 
-### Étape 6 — Nettoyage et critères de réussite
+### Étape 6 : Nettoyage et critères de réussite
 
 ```bash
 kubectl delete namespace lab --ignore-not-found
@@ -1823,7 +1823,7 @@ Critères : Cilium/Hubble prêts sur 2 nœuds ; client autorisé, intrus refusé
 
 </details>
 
-# Module 6 — Détection, investigation et réponse à incident
+# Module 6 : Détection, investigation et réponse à incident
 
 ## 6.0 Comprendre les concepts
 
@@ -1922,13 +1922,13 @@ Un kill switch doit être **testé**, limité par label/namespace, avec désacti
 > **À savoir expliquer**
 > Pourquoi il faut collecter avant de supprimer un pod ; comment corréler Falco, Tetragon et Hubble sans compter deux fois le même fait ; pourquoi un IoC se périme face à un IoA ; et pourquoi un kill switch doit être gradué, testé et réversible.
 
-## 6.6 TP 6 — Chaîne d'attaque simulée, détection croisée, confinement et rapport
+## 6.6 TP 6 : Chaîne d'attaque simulée, détection croisée, confinement et rapport
 
 **Objectif** : simuler vol de jeton et exfiltration, détecter avec Falco, Tetragon et Hubble, collecter, confiner sans détruire, rapporter en UTC.
 
 **Prérequis** : `kind`, `helm`, `kubectl`, `cilium`, `jq`, Docker/Podman, 6 Go de RAM, 1 nœud kind, images `nicolaka/netshoot` et `nginx:alpine`, noyau ≥ 5.8 avec BTF.
 
-### Étape 1 — Cluster, Cilium/Hubble, Tetragon et Falco
+### Étape 1 : Cluster, Cilium/Hubble, Tetragon et Falco
 
 ```bash
 cat > /tmp/ir-kind.yaml <<'YAML'
@@ -1979,7 +1979,7 @@ kubectl -n falco rollout status ds/falco --timeout=180s
 
 - Attendu : `cilium status --wait` sain, pods Tetragon et Falco `Running`. `fd.name contains ...` cible le jeton ; `container` exclut l'hôte. Vérifiez le chargement (`grep -i ir-rules` dans les logs Falco) ; les champs dépendent de la version.
 
-### Étape 2 — Cible, attaquant et collecte de référence
+### Étape 2 : Cible, attaquant et collecte de référence
 
 ```bash
 kubectl create namespace ir-lab
@@ -2013,7 +2013,7 @@ YAML
 
 - `c2` est le serveur de collecte (journal nginx) ; `attacker` a un ServiceAccount dédié et un jeton monté. La `TracingPolicyNamespaced` observe `curl` dans `ir-lab` sans bloquer et est en place avant l'attaque. Si `attacker` ne démarre pas, adaptez la commande à l'entrypoint.
 
-### Étape 3 — Simuler la chaîne d'attaque
+### Étape 3 : Simuler la chaîne d'attaque
 
 ```bash
 kubectl -n ir-lab exec attacker -- sh -c '
@@ -2026,7 +2026,7 @@ kubectl -n ir-lab logs c2 --tail=5
 
 - Attendu : `nslookup` résout `c2`, `exfil_code=0`, nginx logue `GET /leak?d=...`. Étapes : découverte, identifiants, C2, exfiltration. Seuls 24 caractères du jeton sont envoyés : ne le publiez pas, notez « tronqué, hash ».
 
-### Étape 4 — Détection croisée et collecte
+### Étape 4 : Détection croisée et collecte
 
 Dans des terminaux séparés, ou après les faits en relisant les buffers :
 
@@ -2055,7 +2055,7 @@ sha256sum /tmp/ir-evidence/* > /tmp/ir-evidence/SHA256SUMS
 
 - Fichiers horodatés et hashés ; conservez sources et heure de collecte, redigez les jetons dans le rapport.
 
-### Étape 5 — Confiner sans détruire
+### Étape 5 : Confiner sans détruire
 
 ```bash
 kubectl -n ir-lab apply -f - <<'YAML'
@@ -2078,7 +2078,7 @@ hubble observe --namespace ir-lab --verdict DROPPED --last 30
 - `egress: []` et `ingress: []` activent le deny par défaut ; le pod `attacker` reste `Running`, fichiers et mémoire préservés. Attendu : `curl` échoue, Hubble montre `DROPPED` `attacker -> c2`, **confinement sans destruction**.
 - Extension : `kubectl -n ir-lab delete sa attacker-sa` après capture révoque l'identité sans supprimer le pod ; ne supprimez le pod qu'après archivage. Un sélecteur large couperait des flux légitimes : vérifiez la cible et gardez `kubectl delete cnp quarantine-attacker` comme retrait.
 
-### Étape 6 — Rapport, critères de réussite et nettoyage
+### Étape 6 : Rapport, critères de réussite et nettoyage
 
 Rédigez `/tmp/ir-evidence/rapport.md` : résumé, périmètre, chronologie UTC (heure, source, pod, action, preuve), ATT&CK, détections par source, faux positifs, confinement, hashes, angles morts, remédiation. Ajoutez un tableau avec une ligne Falco, une Tetragon (`execve /usr/bin/curl`) et une Hubble (`ALLOWED` puis `DROPPED`), puis :
 
@@ -2120,7 +2120,7 @@ Archivez rapport et preuves selon la rétention, puis supprimez le cluster. Vér
 
 </details>
 
-# Module 7 — Performance, faible latence et exploitation en production
+# Module 7 : Performance, faible latence et exploitation en production
 
 ## 7.0 Comprendre les concepts
 
@@ -2275,7 +2275,7 @@ curl -s localhost:2801/metrics | grep -Ei 'falco|event|drop' | head
 
 </details>
 
-# Module 8 — Projet : plateforme de détection et réponse
+# Module 8 : Projet : plateforme de détection et réponse
 
 ## 8.0 Comprendre les concepts
 
@@ -2757,7 +2757,7 @@ argocd app diff policies-prod
 > **En production / hedge fund**
 > Planifiez les changements hors séance ou dans une fenêtre validée par le trading, avec un canari sur un nœud non critique. Prévenez le SOC, la plateforme et le trading ; gardez un canal hors bande et un journal de décision UTC. Le rollback est autorisé sans réunion supplémentaire dès qu'un critère objectif est franchi ; la décision est ensuite revue. Ne laissez jamais un enforcement actif sans preuve de test de désactivation.
 
-## 8.10 Énoncé du projet final — Plateforme de détection et réponse
+## 8.10 Énoncé du projet final : Plateforme de détection et réponse
 
 **Contexte.** Une société de gestion multi-stratégies exploite des charges Kubernetes contenant des moteurs de marché, des services de données et des outils de recherche. Elle veut une plateforme runtime commune, isolée par entité, capable de détecter et de contenir une compromission en quelques minutes, de tenir un budget de performance sur les nœuds de trading et de produire des preuves d'audit. Le projet final évalue votre capacité à **concevoir, implémenter et prouver** cette plateforme ; il réutilise les briques des TP 1 à 6 et ne constitue pas un TP supplémentaire.
 
@@ -2767,13 +2767,13 @@ argocd app diff policies-prod
 
 | Livrable | Contenu minimal | Format |
 |---|---|---|
-| **L1 — Dossier d'architecture** | Schéma multi-tenant, composants, flux de données, frontières de confiance, modèle de menace, limites, décisions et alternatives écartées. | Markdown/PDF, 4 à 6 pages, schémas ASCII ou images versionnées. |
-| **L2 — Dépôt GitOps** | Politiques Cilium, Tetragon, Falco, RBAC/admission, configuration OTel, dashboards, tests et documentation de déploiement. | Dépôt ou archive contenant l'historique des commits. |
-| **L3 — Plateforme exécutable** | Déploiement reproductible en une commande documentée, deux tenants isolés, capteurs opérationnels, pipeline vers SIEM/stockage. | Scripts + README + sortie de validation. |
-| **L4 — Détection et corrélation** | Au moins trois scénarios de détection multi-sources, règles versionnées, alertes dédupliquées, routage et sévérité. | Règles + captures d'alertes + rapport. |
-| **L5 — Réponse et preuves** | Runbooks, scénario d'incident rejoué, chronologie UTC, confinement gradué, collecte hashée et dossier d'audit. | Rapport d'incident + manifeste des preuves. |
-| **L6 — Exploitation** | SLO, métriques de perte/couverture/coût, estimation de rétention, plan HA/DR, plan de rollout/rollback testé. | Tableau de bord ou captures + document. |
-| **L7 — Soutenance** | Démonstration de 10 minutes : isolation, détection, corrélation, preuve, rollback ; questions du jury. | Slides et démonstration. |
+| **L1 : Dossier d'architecture** | Schéma multi-tenant, composants, flux de données, frontières de confiance, modèle de menace, limites, décisions et alternatives écartées. | Markdown/PDF, 4 à 6 pages, schémas ASCII ou images versionnées. |
+| **L2 : Dépôt GitOps** | Politiques Cilium, Tetragon, Falco, RBAC/admission, configuration OTel, dashboards, tests et documentation de déploiement. | Dépôt ou archive contenant l'historique des commits. |
+| **L3 : Plateforme exécutable** | Déploiement reproductible en une commande documentée, deux tenants isolés, capteurs opérationnels, pipeline vers SIEM/stockage. | Scripts + README + sortie de validation. |
+| **L4 : Détection et corrélation** | Au moins trois scénarios de détection multi-sources, règles versionnées, alertes dédupliquées, routage et sévérité. | Règles + captures d'alertes + rapport. |
+| **L5 : Réponse et preuves** | Runbooks, scénario d'incident rejoué, chronologie UTC, confinement gradué, collecte hashée et dossier d'audit. | Rapport d'incident + manifeste des preuves. |
+| **L6 : Exploitation** | SLO, métriques de perte/couverture/coût, estimation de rétention, plan HA/DR, plan de rollout/rollback testé. | Tableau de bord ou captures + document. |
+| **L7 : Soutenance** | Démonstration de 10 minutes : isolation, détection, corrélation, preuve, rollback ; questions du jury. | Slides et démonstration. |
 
 ### Architecture attendue
 
@@ -2848,7 +2848,7 @@ L'architecture doit montrer **où sont appliquées** les politiques, **où sont 
 
 </details>
 
-# Examen final — Sécurité runtime & observabilité eBPF
+# Examen final : Sécurité runtime & observabilité eBPF
 
 **Durée : 2 heures. Barème : 100 points. Seuil de réussite : 67/100.**
 
@@ -2865,7 +2865,7 @@ Cet examen blanc couvre l'ensemble du cours : fondations eBPF et observabilité,
 
 **Matériel du lab.** Un cluster kind nommé `exam` (un nœud de contrôle, noyau Linux avec BTF), `kubectl`, `helm`, `cilium`/`hubble`, `bpftool`, `bpftrace`, `jq`, `sha256sum` et un dépôt local contenant les charts et exemples du cours. Les espaces de travail sont sous `/exam/rendu/` ; créez-le au début de l'épreuve. Les noms de métriques et les versions varient : documentez la version que vous utilisez. Sauf mention contraire, chaque exercice demande un manifeste, une commande ou une preuve, pas seulement une réponse orale.
 
-## Partie 1 — Questions courtes (20 points)
+## Partie 1 : Questions courtes (20 points)
 
 Chaque question vaut 2 points. Répondez en 3 à 5 lignes maximum, de manière précise et justifiée. Les réponses sans justification concise ne sont pas créditées.
 
@@ -2880,7 +2880,7 @@ Chaque question vaut 2 points. Répondez en 3 à 5 lignes maximum, de manière p
 9. Un flux de 4 000 événements/s de 900 octets part vers un SIEM. Donnez la formule de volume journalier, estimez l'ordre de grandeur et proposez deux leviers de maîtrise des coûts qui ne suppriment pas la couverture des sources critiques.
 10. Citez trois limites d'une plateforme multi-tenant fondée sur des DaemonSets eBPF partagés et une mesure d'architecture pour chacune.
 
-## Partie 2 — Exercices pratiques sur cluster/lab (60 points)
+## Partie 2 : Exercices pratiques sur cluster/lab (60 points)
 
 Les cinq exercices sont indépendants sur le plan fonctionnel mais partagent le cluster `exam`. Créez un namespace ou un préfixe par exercice, conservez vos manifests et preuves sous `/exam/rendu/exA` à `/exam/rendu/exE`, et nettoyez vos ressources à la fin de chaque exercice sauf si l'énoncé demande de les conserver pour une preuve. Pour chacun, joignez un court fichier `rapport.md` donnant les commandes clés, les résultats observés et les limites constatées. Les points sont attribués selon les critères indiqués ; le détail de correction figure en annexe E.
 
@@ -2894,7 +2894,7 @@ test -r /sys/kernel/btf/vmlinux && echo "BTF_OK"
 mkdir -p /exam/rendu
 ```
 
-### Exercice A — eBPF et observabilité runtime (12 points)
+### Exercice A : eBPF et observabilité runtime (12 points)
 
 **Contexte.** Vous devez instrumenter l'exécution de processus et l'ouverture de fichiers dans un pod de test, mesurer le coût de la sonde et distinguer ce qui est filtré dans le noyau de ce qui est transporté.
 
@@ -2907,7 +2907,7 @@ mkdir -p /exam/rendu
 
 **Rendus attendus.** Le manifeste du pod, la commande ou le script de collecte, les compteurs obtenus (avec et sans filtre), une estimation du coût, et un paragraphe sur la limite de votre mesure (charge synthétique, machine partagée, échantillonnage). **Critères (12 pts).** Filtrage et portée maîtrisés (4), comptage et preuve du volume (3), mesure ou estimation de coût et de pertes (3), analyse des limites et test négatif ou comparatif (2).
 
-### Exercice B — Falco : règle, exception et preuve de non-blocage (12 points)
+### Exercice B : Falco : règle, exception et preuve de non-blocage (12 points)
 
 **Contexte.** Falco doit détecter la lecture d'un fichier sensible dans un conteneur, sans bloquer l'action et sans alerter sur une commande d'exploitation légitime autorisée.
 
@@ -2920,7 +2920,7 @@ mkdir -p /exam/rendu
 
 **Rendus attendus.** Les fichiers de règles/valeurs, extraits de logs avant/après exception, test négatif, code de sortie de la commande et méthode de vérification des drops. **Critères (12 pts).** Driver et déploiement vérifiés (3), règle positive fonctionnelle (3), exception étroite et test négatif (3), preuve de non-blocage et vérification des pertes/erreurs (3).
 
-### Exercice C — Tetragon : observation puis enforcement ciblé (12 points)
+### Exercice C : Tetragon : observation puis enforcement ciblé (12 points)
 
 **Contexte.** Vous devez détecter l'exécution d'un binaire de test puis empêcher son exécution, en démontrant que les processus légitimes ne sont pas affectés.
 
@@ -2933,7 +2933,7 @@ mkdir -p /exam/rendu
 
 **Rendus attendus.** Les deux politiques, la commande de test, les événements, les codes de sortie, la preuve de non-impact et la preuve de rollback. **Critères (12 pts).** Politique d'observation correctement ciblée (3), test positif et négatif (3), enforcement ciblé prouvé et non destructif pour le reste du namespace (3), rollback et analyse de risque (3).
 
-### Exercice D — Cilium et Hubble : isolement et preuve réseau (12 points)
+### Exercice D : Cilium et Hubble : isolement et preuve réseau (12 points)
 
 **Contexte.** Deux applications `app-a` et `app-b` doivent communiquer uniquement selon une règle explicite : `app-a` peut joindre `app-b` sur le port HTTP, mais `app-b` ne peut pas initier de flux vers un service tiers ou vers `app-a`.
 
@@ -2946,7 +2946,7 @@ mkdir -p /exam/rendu
 
 **Rendus attendus.** Les manifests, les commandes `hubble observe` et leurs sorties, les codes de retour des tests, la preuve du retrait de la politique et une note de risque. **Critères (12 pts).** Connectivité initiale prouvée (2), politique allow-list fonctionnelle (4), refus prouvé et test négatif (3), retrait/rollback et analyse de risque (3).
 
-### Exercice E — Détection, corrélation et réponse (12 points)
+### Exercice E : Détection, corrélation et réponse (12 points)
 
 **Contexte.** Dans le namespace `exam-net`, créez un pod `victim` avec un ServiceAccount et un pod `attacker` qui lit le jeton du ServiceAccount, exécute un outil réseau et tente une sortie vers un service de test local. Vous devez détecter, corréler, confiner et préserver les preuves.
 
@@ -2959,7 +2959,7 @@ mkdir -p /exam/rendu
 
 **Rendus attendus.** Les manifests du scénario, les événements bruts, le tableau de corrélation, l'alerte enrichie, le manifeste de quarantaine, le verdict Hubble, la preuve de pod toujours actif, les hashes et le journal de décision. **Critères (12 pts).** Scénario reproductible (2), corrélation UTC sans double comptage (3), alerte priorisée et dédupliquée (2), confinement sans destruction et preuve réseau (3), collecte hashée et chronologie (2).
 
-## Partie 3 — Cas d'incident (20 points)
+## Partie 3 : Cas d'incident (20 points)
 
 **Contexte.** La société fictive **Meridian Quant** exploite un cluster `prod-eu` avec les tenants `trading-a` et `research-b`. Le lundi 15 juin 2026, pendant l'ouverture des marchés, le SOC reçoit plusieurs signaux. Le pod `risk-worker-7c9` du namespace `trading-a` traite des calculs de risque ; il utilise le ServiceAccount `risk-worker`. Un ingénieur a déployé la veille une mise à jour de cette application sans revue de sécurité. Le SOC dispose de Falco, Tetragon, Hubble, de l'audit Kubernetes et d'un SIEM corrélé. Les horloges des nœuds sont synchronisées par NTP, mais un contrôle a montré un écart de +3 secondes sur le nœud `prod-node-2` qui héberge le pod ; les événements de ce nœud sont horodatés localement en UTC+02 dans une partie des exports, selon une anomalie de collecte connue mais non corrigée.
 
@@ -2994,13 +2994,13 @@ mkdir -p /exam/rendu
            Falco drops=0, Tetragon ringbuf drops=14 (cumul depuis 09:00)
 ```
 
-**Question 1 — Triage et chronologie (6 points).** Reconstruisez une chronologie en UTC des événements pertinents, en corrigeant l'écart horaire et en signalant les incertitudes. Classez les événements selon une matrice ou des tactiques ATT&CK pertinentes. Identifiez les confirmations, les doublons probables, les faits manquants et l'impact potentiel sur le trading ou les secrets. Précisez les hypothèses que vous ne pouvez pas confirmer avec ces seuls extraits.
+**Question 1 : Triage et chronologie (6 points).** Reconstruisez une chronologie en UTC des événements pertinents, en corrigeant l'écart horaire et en signalant les incertitudes. Classez les événements selon une matrice ou des tactiques ATT&CK pertinentes. Identifiez les confirmations, les doublons probables, les faits manquants et l'impact potentiel sur le trading ou les secrets. Précisez les hypothèses que vous ne pouvez pas confirmer avec ces seuls extraits.
 
-**Question 2 — Collecte, confinement et décision (6 points).** L'ingénieur vous appelle à 09:36 pour savoir s'il faut supprimer immédiatement le pod. Rédigez la conduite à tenir : ordre des actions, éléments à collecter avant toute suppression, mesures de confinement graduées, traitement du jeton du ServiceAccount et des flux sortants, conditions pour tuer un processus ou préserver le pod, et journal de décision attendu. Justifiez ce que vous ne faites pas et pourquoi.
+**Question 2 : Collecte, confinement et décision (6 points).** L'ingénieur vous appelle à 09:36 pour savoir s'il faut supprimer immédiatement le pod. Rédigez la conduite à tenir : ordre des actions, éléments à collecter avant toute suppression, mesures de confinement graduées, traitement du jeton du ServiceAccount et des flux sortants, conditions pour tuer un processus ou préserver le pod, et journal de décision attendu. Justifiez ce que vous ne faites pas et pourquoi.
 
-**Question 3 — Détection, corrélation et limites (4 points).** Proposez une règle ou une logique de corrélation qui regroupe ces signaux en une alerte de haute confiance sans compter deux fois la même action. Expliquez comment vous détecteriez le même comportement si le binaire réseau était renommé ou si le chiffrement empêchait l'inspection L7. Identifiez au moins trois angles morts ou limites révélés par l'épisode (horloges, pipeline, buffer, rétention, etc.) et une mitigation pour chacun.
+**Question 3 : Détection, corrélation et limites (4 points).** Proposez une règle ou une logique de corrélation qui regroupe ces signaux en une alerte de haute confiance sans compter deux fois la même action. Expliquez comment vous détecteriez le même comportement si le binaire réseau était renommé ou si le chiffrement empêchait l'inspection L7. Identifiez au moins trois angles morts ou limites révélés par l'épisode (horloges, pipeline, buffer, rétention, etc.) et une mitigation pour chacun.
 
-**Question 4 — Audit, communication et amélioration (4 points).** Listez le dossier de preuves minimal à conserver pour un audit DORA/NIS2 et pour la direction des risques, avec source, horodatage UTC et intégrité. Rédigez le plan de communication (qui, quand, quoi) et deux actions correctives prioritaires avec indicateur de succès. Indiquez ce que vous diriez de la fiabilité de la détection et des pertes d'événements, sans surinterpréter les métriques.
+**Question 4 : Audit, communication et amélioration (4 points).** Listez le dossier de preuves minimal à conserver pour un audit DORA/NIS2 et pour la direction des risques, avec source, horodatage UTC et intégrité. Rédigez le plan de communication (qui, quand, quoi) et deux actions correctives prioritaires avec indicateur de succès. Indiquez ce que vous diriez de la fiabilité de la détection et des pertes d'événements, sans surinterpréter les métriques.
 
 **Rendus attendus.** Un rapport structuré de 3 à 5 pages maximum sous `/exam/rendu/incident/rapport.md`, avec chronologie, décisions, preuves et limites. Les réponses purement descriptives sans priorisation ni preuve sont peu créditées. Le corrigé détaillé, les attendus par question et les pièges de notation sont dans l'**annexe E**.
 
@@ -3018,7 +3018,7 @@ Les réponses aux exercices pratiques sont évaluées sur les preuves et les tes
 
 </details>
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 Ce glossaire reprend les termes employés dans les modules 00 à 09 et les complète par les notions nécessaires à la lecture des TP, de l'examen et des annexes. Les définitions décrivent le comportement attendu dans le cadre du cours ; les noms d'options, de champs et de hooks évoluent selon les versions du noyau, des distributions et des outils : vérifiez toujours la documentation de la version installée.
 
@@ -3201,7 +3201,7 @@ Ce glossaire reprend les termes employés dans les modules 00 à 09 et les compl
 
 `ATT&CK` (A.7), `BCC` (A.2), `BPF token` (A.1), `bpftool` (A.1), `bpftrace` (A.2), `BTF` (A.1), `canari` (A.7), `CAP_*` (A.1), `cardinalité` (A.2), `cgroup` (A.1, A.6), `Cilium` (A.5), `CiliumNetworkPolicy` (A.5), `Cluster Mesh` (A.5), `CO-RE` (A.1), `comm` (A.1), `confinement` (A.7), `corrélation` (A.7), `CRI / crictl` (A.6), `déduplication` (A.7), `drops` (A.1, A.3), `eBPF` (A.1), `exec_id` (A.4), `Falco` (A.3), `Falcosidekick` (A.3), `Falco Talon` (A.3), `fentry/fexit` (A.2), `GitOps` (A.7), `helper` (A.1), `Hook` (A.2), `Hubble` (A.5), `identité` (A.5), `IoA` / `IoC` (A.7), `JIT` (A.1), `kprobe` / `kretprobe` (A.2), `kill switch` (A.7), `kmod` (A.3), `L7 / FQDN` (A.5), `libbpf` (A.1), `LSM` (A.1), `map` (A.1), `MITRE ATT&CK` (A.7), `modern_ebpf` (A.3), `mTLS` (A.5), `multi-tenant` (A.7), `namespace` (A.6), `NetworkPolicy` (A.5), `NTP` (A.7), `OCI` (A.6), `OpenTelemetry` (A.7), `Override` (A.4), `perf buffer` (A.1), `PID / TID / TGID` (A.1), `Post` (A.4), `preuve d'audit` (A.7), `RBAC` (A.6), `ring buffer` (A.1), `RPO / RTO` (A.7), `runbook` (A.7), `sampling` (A.2), `seccomp` (A.6), `sélecteur Tetragon` (A.4), `ServiceAccount` (A.6), `SIEM` (A.7), `Sigkill` (A.4), `Signal` (A.4), `SLO` (A.7), `SPIFFE / SVID` (A.6), `surcoût` (A.7), `tail call` (A.1), `TC / TCX` (A.2), `Tetragon` (A.4), `TracingPolicy` (A.4), `TracingPolicyNamespaced` (A.4), `tracepoint` (A.2), `TTP` (A.7), `unprivileged_bpf_disabled` (A.1), `uprobe / uretprobe` (A.2), `verifier` (A.1), `vmlinux.h` (A.1), `XDP` (A.2).
 
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 Cette annexe fournit des listes de contrôle opérationnelles et des modèles YAML prêts à adapter. Elle complète les modules 1 à 9 : **Falco alerte sans bloquer par défaut**, **Tetragon peut enforcement dans le noyau**, **Cilium porte le CNI et les politiques réseau**. Les noms de champs, de ports, de métriques et d'options varient selon les versions : vérifiez-les dans votre environnement et documentez la version utilisée.
 
@@ -3490,7 +3490,7 @@ wc -c evidence/* >> evidence/collecte_utc.txt
 
 Les modèles ci-dessous sont volontairement minimaux et commentés. Remplacez les noms, namespaces, labels et chemins par ceux de votre laboratoire ; vérifiez les champs avec `kubectl apply --dry-run=server` et les tests positif/négatif.
 
-### B.8.1 Tetragon — observer une exécution (`Post`)
+### B.8.1 Tetragon : observer une exécution (`Post`)
 
 ```yaml
 apiVersion: cilium.io/v1alpha1
@@ -3523,7 +3523,7 @@ kubectl -n kube-system logs ds/tetragon -c tetragon --tail=100 | grep -iE 'lab-e
 kubectl exec -n lab-tetragon <pod> -- sh -c 'printf "#!/bin/sh\necho ok\n" > /tmp/lab-exec; chmod +x /tmp/lab-exec; /tmp/lab-exec'
 ```
 
-### B.8.2 Tetragon — enforcement ciblé (`Sigkill`)
+### B.8.2 Tetragon : enforcement ciblé (`Sigkill`)
 
 ```yaml
 apiVersion: cilium.io/v1alpha1
@@ -3557,7 +3557,7 @@ kubectl -n lab-tetragon delete tracingpolicynamespaced lab-exec-enforce
 kubectl exec -n lab-tetragon <pod> -- /tmp/lab-deny; echo "after_rollback_exit=$?"
 ```
 
-### B.8.3 Tetragon — LSM avec `Override` (option avancée)
+### B.8.3 Tetragon : LSM avec `Override` (option avancée)
 
 ```yaml
 apiVersion: cilium.io/v1alpha1
@@ -3583,7 +3583,7 @@ spec:
 > **Piège**
 > Ce modèle exige `CONFIG_BPF_LSM`, `lsm=...,bpf` et un nom de hook vérifié dans votre version. Sur kprobe, `Override` dépend de `CONFIG_BPF_KPROBE_OVERRIDE` et des fonctions injectables. Testez sur un pod jetable et prévoyez le rollback.
 
-### B.8.4 Falco — règle, exception, macro et liste
+### B.8.4 Falco : règle, exception, macro et liste
 
 ```yaml
 - list: lab_shell_binaries
@@ -3666,7 +3666,7 @@ kubectl exec -n lab-falco <pod> -- cat /etc/shadow >/dev/null; echo "exit=$?"
 # Attendu : alerte Lab Read Sensitive File, exit=0 (non-blocage)
 ```
 
-### B.8.5 Cilium — politique L3/L4 en allow-list
+### B.8.5 Cilium : politique L3/L4 en allow-list
 
 ```yaml
 apiVersion: cilium.io/v1alpha2
@@ -3698,7 +3698,7 @@ kubectl -n lab exec intruder -- curl -s -m 5 http://api/ || echo "refuse"
 hubble observe --namespace lab --verdict DROPPED --last 20
 ```
 
-### B.8.6 Cilium — L7 HTTP et DNS ciblés
+### B.8.6 Cilium : L7 HTTP et DNS ciblés
 
 ```yaml
 apiVersion: cilium.io/v1alpha2
@@ -3766,7 +3766,7 @@ hubble observe --namespace lab --protocol DNS --last 20
 hubble observe --namespace lab --verdict DROPPED --last 30
 ```
 
-### B.8.7 Kubernetes — `NetworkPolicy` standard (si Cilium n'est pas le CNI ou pour un portage)
+### B.8.7 Kubernetes : `NetworkPolicy` standard (si Cilium n'est pas le CNI ou pour un portage)
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -3823,7 +3823,7 @@ kubectl -n ir-lab label pod attacker quarantine-
 > **Piège**
 > Vérifiez que le label `quarantine=true` n'est pas partagé par d'autres pods avant d'appliquer la politique ; sinon, la quarantaine couperait des flux légitimes. Le pod reste `Running` : la couche inscriptible et la mémoire sont préservées pour l'investigation.
 
-### B.8.9 Tetragon — règle d'observation d'accès fichier et réseau
+### B.8.9 Tetragon : règle d'observation d'accès fichier et réseau
 
 ```yaml
 apiVersion: cilium.io/v1alpha1
@@ -3858,7 +3858,7 @@ spec:
 > **Piège**
 > `MAY_READ` vaut `4` sur les noyaux Linux courants ; le chemin résolu peut différer dans une image overlay. Plusieurs événements peuvent être émis pour une même lecture (lectures partielles). Vérifiez le volume avant d'activer en production.
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Cette annexe regroupe les sources officielles à privilégier pour approfondir le cours et vérifier les comportements avant un TP ou un déploiement. Les URL pointent vers des domaines et des chemins stables connus à la rédaction ; les versions, les noms d'options et les formats d'événements évoluent : consultez la documentation de la version installée et notez-la dans vos rapports.
 
@@ -3882,36 +3882,36 @@ Cette annexe regroupe les sources officielles à privilégier pour approfondir l
 | `bpftool` | https://github.com/libbpf/bpftool | Documentation des sous-commandes `prog`, `map`, `btf`, `link`, `feature`, `cgroup`, `net`. |
 | libbpf | https://github.com/libbpf/libbpf | Code source, exemples, journaux de chargement et gestion CO-RE. |
 | Documentation libbpf | https://libbpf.readthedocs.io/ | API et guides de chargement des objets BPF. |
-| `bpftrace` — documentation | https://bpftrace.org/docs/ | Langage de sondes, variables intégrées, fonctions d'agrégation, exemples. |
-| `bpftrace` — dépôt | https://github.com/bpftrace/bpftrace | Notes de version, compatibilité des sondes, exemples et tests. |
-| BCC — dépôt | https://github.com/iovisor/bcc | Outils, tutoriels, bibliothèque et dépendances selon les distributions. |
-| BCC — liste des outils | https://github.com/iovisor/bcc/blob/master/docs/tools.md | Description des outils `execsnoop`, `opensnoop`, `runqlat`, `tcpconnect`, etc. |
+| `bpftrace`, documentation | https://bpftrace.org/docs/ | Langage de sondes, variables intégrées, fonctions d'agrégation, exemples. |
+| `bpftrace`, dépôt | https://github.com/bpftrace/bpftrace | Notes de version, compatibilité des sondes, exemples et tests. |
+| BCC, dépôt | https://github.com/iovisor/bcc | Outils, tutoriels, bibliothèque et dépendances selon les distributions. |
+| BCC, liste des outils | https://github.com/iovisor/bcc/blob/master/docs/tools.md | Description des outils `execsnoop`, `opensnoop`, `runqlat`, `tcpconnect`, etc. |
 
 ## C.2 Cilium, Tetragon et Hubble
 
 | Sujet | Source primaire | Usage dans le cours |
 |---|---|---|
-| Cilium — documentation | https://docs.cilium.io/ | Installation, datapath, politiques, identités, chiffrement, observabilité. |
-| Cilium — guide BPF | https://docs.cilium.io/en/stable/reference-guides/bpf/ | Cartographie des programmes eBPF utilisés par Cilium et référence technique. |
-| Cilium — Hubble | https://docs.cilium.io/en/stable/observability/hubble/ | Activation, CLI, API, export des flux et métriques. |
-| Cilium — dépôt | https://github.com/cilium/cilium | Code source, notes de version, compatibilités Kubernetes et noyau. |
-| Hubble — dépôt | https://github.com/cilium/hubble | CLI Hubble, API et évolutions du format des flux. |
-| Tetragon — documentation | https://tetragon.io/docs/ | Installation, architecture, événements, politiques et exploitation. |
-| Tetragon — `TracingPolicy` | https://tetragon.io/docs/concepts/tracing-policy/ | Structure des politiques, hooks, arguments et sémantique. |
-| Tetragon — sélecteurs | https://tetragon.io/docs/concepts/tracing-policy/selectors/ | `matchArgs`, `matchBinaries`, `matchPIDs`, `matchWorkloads`, etc. |
-| Tetragon — enforcement | https://tetragon.io/docs/concepts/enforcement/ | Actions `Sigkill`, `Signal`, `Override`, limites et prérequis noyau. |
-| Tetragon — dépôt | https://github.com/cilium/tetragon | Code source, versions, changelog et exemples. |
-| Tetragon — exemples de politiques | https://github.com/cilium/tetragon/tree/main/examples/tracingpolicy | Modèles officiels, y compris observation, fichier, réseau et enforcement. |
+| Cilium, documentation | https://docs.cilium.io/ | Installation, datapath, politiques, identités, chiffrement, observabilité. |
+| Cilium, guide BPF | https://docs.cilium.io/en/stable/reference-guides/bpf/ | Cartographie des programmes eBPF utilisés par Cilium et référence technique. |
+| Cilium : Hubble | https://docs.cilium.io/en/stable/observability/hubble/ | Activation, CLI, API, export des flux et métriques. |
+| Cilium, dépôt | https://github.com/cilium/cilium | Code source, notes de version, compatibilités Kubernetes et noyau. |
+| Hubble, dépôt | https://github.com/cilium/hubble | CLI Hubble, API et évolutions du format des flux. |
+| Tetragon, documentation | https://tetragon.io/docs/ | Installation, architecture, événements, politiques et exploitation. |
+| Tetragon : `TracingPolicy` | https://tetragon.io/docs/concepts/tracing-policy/ | Structure des politiques, hooks, arguments et sémantique. |
+| Tetragon, sélecteurs | https://tetragon.io/docs/concepts/tracing-policy/selectors/ | `matchArgs`, `matchBinaries`, `matchPIDs`, `matchWorkloads`, etc. |
+| Tetragon, enforcement | https://tetragon.io/docs/concepts/enforcement/ | Actions `Sigkill`, `Signal`, `Override`, limites et prérequis noyau. |
+| Tetragon, dépôt | https://github.com/cilium/tetragon | Code source, versions, changelog et exemples. |
+| Tetragon, exemples de politiques | https://github.com/cilium/tetragon/tree/main/examples/tracingpolicy | Modèles officiels, y compris observation, fichier, réseau et enforcement. |
 
 ## C.3 Falco et réponse
 
 | Sujet | Source primaire | Usage dans le cours |
 |---|---|---|
-| Falco — documentation | https://falco.org/docs/ | Installation, configuration, règles, sorties et métriques. |
-| Falco — sources d'événements noyau | https://falco.org/docs/concepts/event-sources/kernel/ | Drivers `modern_ebpf`, `kmod`, `auto`, prérequis BTF et noyau. |
-| Falco — règles | https://falco.org/docs/concepts/rules/ | Syntaxe des règles, conditions, sorties, priorités et chargement. |
-| Falco — exceptions | https://falco.org/docs/concepts/rules/exceptions/ | Blocs `exceptions`, `fields`, `comps`, `values`, surcharges et bonnes pratiques. |
-| Falco — dépôt | https://github.com/falcosecurity/falco | Code source, notes de version, ruleset par défaut et changelog. |
+| Falco, documentation | https://falco.org/docs/ | Installation, configuration, règles, sorties et métriques. |
+| Falco, sources d'événements noyau | https://falco.org/docs/concepts/event-sources/kernel/ | Drivers `modern_ebpf`, `kmod`, `auto`, prérequis BTF et noyau. |
+| Falco, règles | https://falco.org/docs/concepts/rules/ | Syntaxe des règles, conditions, sorties, priorités et chargement. |
+| Falco, exceptions | https://falco.org/docs/concepts/rules/exceptions/ | Blocs `exceptions`, `fields`, `comps`, `values`, surcharges et bonnes pratiques. |
+| Falco, dépôt | https://github.com/falcosecurity/falco | Code source, notes de version, ruleset par défaut et changelog. |
 | Charts Falco | https://github.com/falcosecurity/charts/tree/master/charts/falco | Valeurs Helm, `customRules`, `driver.kind`, `tty`, ressources et métriques. |
 | Falcosidekick | https://github.com/falcosecurity/falcosidekick | Routage des alertes vers les systèmes externes et intégrations. |
 | Falco Talon | https://github.com/falcosecurity/falco-talon | Réponse automatisée à partir des alertes ; périmètre et limites. |
@@ -3920,14 +3920,14 @@ Cette annexe regroupe les sources officielles à privilégier pour approfondir l
 
 | Sujet | Source primaire | Usage dans le cours |
 |---|---|---|
-| Kubernetes — sécurité | https://kubernetes.io/docs/concepts/security/ | Vue d'ensemble de la sécurité des pods, du cluster et des menaces. |
-| Kubernetes — Pod Security Standards | https://kubernetes.io/docs/concepts/security/pod-security-standards/ | Profils `privileged`, `baseline`, `restricted` et labels de namespace. |
-| Kubernetes — NetworkPolicy | https://kubernetes.io/docs/concepts/services-networking/network-policies/ | Modèle L3/L4 standard, sélecteurs de pods et namespaces, limites. |
-| Kubernetes — Security Context | https://kubernetes.io/docs/tasks/configure-pod-container/security-context/ | Capacités, utilisateur, seccomp et options de sécurité des conteneurs. |
-| Kubernetes — RBAC | https://kubernetes.io/docs/reference/access-authn-authz/rbac/ | Roles, ClusterRoles, bindings et bonnes pratiques de moindre privilège. |
-| Kubernetes — documentation | https://kubernetes.io/docs/ | Point d'entrée pour l'audit, l'admission, les Services et les workloads. |
+| Kubernetes, sécurité | https://kubernetes.io/docs/concepts/security/ | Vue d'ensemble de la sécurité des pods, du cluster et des menaces. |
+| Kubernetes : Pod Security Standards | https://kubernetes.io/docs/concepts/security/pod-security-standards/ | Profils `privileged`, `baseline`, `restricted` et labels de namespace. |
+| Kubernetes : NetworkPolicy | https://kubernetes.io/docs/concepts/services-networking/network-policies/ | Modèle L3/L4 standard, sélecteurs de pods et namespaces, limites. |
+| Kubernetes : Security Context | https://kubernetes.io/docs/tasks/configure-pod-container/security-context/ | Capacités, utilisateur, seccomp et options de sécurité des conteneurs. |
+| Kubernetes : RBAC | https://kubernetes.io/docs/reference/access-authn-authz/rbac/ | Roles, ClusterRoles, bindings et bonnes pratiques de moindre privilège. |
+| Kubernetes, documentation | https://kubernetes.io/docs/ | Point d'entrée pour l'audit, l'admission, les Services et les workloads. |
 | kind | https://kind.sigs.k8s.io/ | Clusters Kubernetes de laboratoire, configuration réseau et nœuds. |
-| Helm — documentation | https://helm.sh/docs/ | Installation, valeurs, historique et rollback des charts. |
+| Helm, documentation | https://helm.sh/docs/ | Installation, valeurs, historique et rollback des charts. |
 | OCI | https://opencontainers.org/ | Spécifications ouvertes des images et des runtimes de conteneurs. |
 | Spécification image OCI | https://github.com/opencontainers/image-spec | Format des images, manifests, digests et couches. |
 | Spécification runtime OCI | https://github.com/opencontainers/runtime-spec | Configuration d'exécution, namespaces, capacités, seccomp et montages. |
@@ -3938,28 +3938,28 @@ Cette annexe regroupe les sources officielles à privilégier pour approfondir l
 | Namespaces Linux | https://man7.org/linux/man-pages/man7/namespaces.7.html | Types de namespaces et portée d'isolation. |
 | Cgroups Linux | https://man7.org/linux/man-pages/man7/cgroups.7.html | Hiérarchies cgroup v1/v2, rattachement et délégation. |
 | SPIFFE | https://spiffe.io/ | Identité de workload, SVID, mTLS et intégration avec les plateformes. |
-| SPIFFE — spécification et dépôt | https://github.com/spiffe/spiffe | Standards, spécifications et exemples. |
+| SPIFFE, spécification et dépôt | https://github.com/spiffe/spiffe | Standards, spécifications et exemples. |
 | SPIRE | https://github.com/spiffe/spire | Implémentation de référence pour la délivrance de SVID. |
-| OpenTelemetry — documentation | https://opentelemetry.io/docs/ | Collecte, transformation et export des métriques, traces et logs. |
+| OpenTelemetry, documentation | https://opentelemetry.io/docs/ | Collecte, transformation et export des métriques, traces et logs. |
 | OpenTelemetry Collector | https://opentelemetry.io/docs/collector/ | Pipelines, processeurs, files et export. |
-| OpenTelemetry Collector — dépôt | https://github.com/open-telemetry/opentelemetry-collector | Code source, versions et composants. |
-| Prometheus — documentation | https://prometheus.io/docs/ | Métriques, requêtes PromQL, alerting et rétention. |
+| OpenTelemetry Collector, dépôt | https://github.com/open-telemetry/opentelemetry-collector | Code source, versions et composants. |
+| Prometheus, documentation | https://prometheus.io/docs/ | Métriques, requêtes PromQL, alerting et rétention. |
 
 ## C.5 Menaces, conformité et référentiels
 
 | Sujet | Source primaire | Usage dans le cours |
 |---|---|---|
 | MITRE ATT&CK | https://attack.mitre.org/ | Base de tactiques et techniques, matrice Entreprise et conteneurs. |
-| MITRE ATT&CK — conteneurs | https://attack.mitre.org/matrices/enterprise/containers/ | Cartographie des techniques spécifiques aux conteneurs. |
+| MITRE ATT&CK, conteneurs | https://attack.mitre.org/matrices/enterprise/containers/ | Cartographie des techniques spécifiques aux conteneurs. |
 | NIST SP 800-61 Rev. 3 | https://csrc.nist.gov/pubs/sp/800/61/r3/final | Gestion des incidents, préparation, détection, réponse et amélioration. |
 | NIST SP 800-190 | https://csrc.nist.gov/pubs/sp/800/190/final | Sécurité des systèmes de conteneurs et recommandations. |
 | CNCF | https://www.cncf.io/ | Fondation hébergeant Cilium, Falco, Tetragon et de nombreux projets cloud native. |
-| CNCF — projets | https://www.cncf.io/projects/ | Statut, maturité et périmètre des projets. |
+| CNCF, projets | https://www.cncf.io/projects/ | Statut, maturité et périmètre des projets. |
 | CNCF Landscape | https://landscape.cncf.io/ | Cartographie de l'écosystème ; utile pour situer les outils. |
-| DORA — EIOPA | https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en | Présentation du règlement sur la résilience opérationnelle numérique. |
-| DORA — texte officiel | https://eur-lex.europa.eu/eli/reg/2022/2554/oj | Règlement (UE) 2022/2554, à lire avec les actes délégués et normes techniques applicables. |
-| NIS2 — Commission européenne | https://digital-strategy.ec.europa.eu/en/policies/nis2-directive | Présentation de la directive NIS2 et de sa mise en oeuvre. |
-| NIS2 — texte officiel | https://eur-lex.europa.eu/eli/dir/2022/2555/oj | Directive (UE) 2022/2555. |
+| DORA : EIOPA | https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en | Présentation du règlement sur la résilience opérationnelle numérique. |
+| DORA, texte officiel | https://eur-lex.europa.eu/eli/reg/2022/2554/oj | Règlement (UE) 2022/2554, à lire avec les actes délégués et normes techniques applicables. |
+| NIS2 : Commission européenne | https://digital-strategy.ec.europa.eu/en/policies/nis2-directive | Présentation de la directive NIS2 et de sa mise en oeuvre. |
+| NIS2, texte officiel | https://eur-lex.europa.eu/eli/dir/2022/2555/oj | Directive (UE) 2022/2555. |
 
 ## C.6 Sources complémentaires utiles
 
@@ -3975,7 +3975,7 @@ Cette annexe regroupe les sources officielles à privilégier pour approfondir l
 > **Sources à ne pas citer comme primaires**
 > Les articles de blog, comparatifs commerciaux et résumés de fournisseurs peuvent aider à comprendre, mais ne remplacent pas la documentation officielle, le code source de la version installée ni le texte réglementaire. Pour un dossier d'audit, citez la version, l'URL, la date de consultation et, quand c'est possible, le commit ou le tag du dépôt.
 
-# Annexe D — Aide-mémoire des commandes
+# Annexe D : Aide-mémoire des commandes
 
 Cet aide-mémoire regroupe les commandes employées dans les modules et les TP, avec les options utiles au diagnostic. Les sorties, les noms de champs et les options varient selon les versions : vérifiez le contexte, la version du noyau et les versions des outils avant de conclure. Sauf mention contraire, les commandes eBPF supposent `root` ou `sudo` dans un laboratoire dédié.
 
@@ -4445,7 +4445,7 @@ kubectl get cnp -A 2>/dev/null || true
 
 **Pièges** : ne supprimez jamais un programme eBPF inconnu pour « nettoyer » ; vérifiez que les DaemonSets d'agents ne sont pas partagés avec un autre TP ; supprimez les politiques cluster-scoped avant de supprimer un cluster partagé ; conservez les preuves d'incident selon la rétention avant de supprimer le namespace ou le cluster ; vérifiez qu'aucun port-forward ni `hubble observe --follow` ne reste actif.
 
-# Annexe E — Corrigés des TP et de l'examen
+# Annexe E : Corrigés des TP et de l'examen
 
 Cette annexe fournit des corrigés détaillés pour les six travaux pratiques et pour l'examen blanc du module 9. Elle privilégie la **démarche**, les **preuves attendues** et l'**analyse des limites** plutôt qu'une sortie unique. Les résultats numériques, les noms de règles, les champs JSON et les options des outils varient selon les versions de Falco, Tetragon, Cilium, `bpftrace`, de la chart Helm et du noyau : notez toujours les versions utilisées et justifiez vos écarts.
 
@@ -4470,7 +4470,7 @@ Cette annexe fournit des corrigés détaillés pour les six travaux pratiques et
 | TP 6 | kind + Falco/Tetragon/Cilium | Chaîne d'attaque, corrélation, preuves, quarantaine |
 | Examen | 2 h, 100 points | Questions, exercices, cas d'incident |
 
-## E.2 Corrigé du TP 1 — BTF, `bpftool`, `bpftrace`, coût et nettoyage
+## E.2 Corrigé du TP 1 : BTF, `bpftool`, `bpftrace`, coût et nettoyage
 
 ### E.2.1 Ce qui est attendu
 
@@ -4618,7 +4618,7 @@ Ne supprimez aucun autre programme eBPF. Critères de réussite : BTF et version
 5. **Supprimer un programme inconnu** : `bpftool prog list` inclut les agents de sécurité et le réseau ; ne touchez qu'à vos objets.
 6. **Comparer un `printf` par événement à `strace` ou à un compteur** : vous mesurez surtout le transport et l'affichage.
 
-## E.3 Corrigé du TP 2 — Observabilité, appels système, cgroup et réseau
+## E.3 Corrigé du TP 2 : Observabilité, appels système, cgroup et réseau
 
 ### E.3.1 Ce qui est attendu
 
@@ -4743,7 +4743,7 @@ Erreurs fréquentes :
 
 Critères de réussite : comptes cohérents autour de 1 000, comparaison de durée argumentée, PID corrélé à un cgroup, connexion observée avec destination, preuve négative sans trafic, histogrammes idle/stress comparés, aucun processus résiduel.
 
-## E.4 Corrigé du TP 3 — Falco, règle, exception et non-blocage
+## E.4 Corrigé du TP 3 : Falco, règle, exception et non-blocage
 
 ### E.4.1 Ce qui est attendu
 
@@ -4873,7 +4873,7 @@ rm -f /tmp/lab-falco-values.yaml
 
 Critères de réussite : Falco `modern_ebpf` opérationnel, alerte shell interactif et test sans TTY négatif, alerte custom, code de sortie cohérent, exception étroite avec test voisin, test négatif sur un autre fichier, vérification des drops/erreurs, nettoyage complet. La validation du TP ne dépend pas de la présence de Falco Talon : ce dernier n'est pas demandé.
 
-## E.5 Corrigé du TP 4 — Tetragon : observation et enforcement
+## E.5 Corrigé du TP 4 : Tetragon : observation et enforcement
 
 ### E.5.1 Ce qui est attendu
 
@@ -5077,7 +5077,7 @@ rm -f /tmp/lab-exec-observe.yaml /tmp/lab-file-observe.yaml \
 
 Erreurs fréquentes : politique globale non remarquée, oubli de `matchArgs`, test négatif non exécuté, `SIGKILL` attribué au mauvais processus, rollback non vérifié, oubli de supprimer les politiques cluster-scoped sur un cluster partagé. Critères de réussite : CRD présentes ; événements exec/fichier/réseau conformes ; cas négatifs absents ; code 137 pour `/tmp/lab-deny` ; `/tmp/lab-ok` et shell intacts ; retour arrière prouvé ; nettoyage complet.
 
-## E.6 Corrigé du TP 5 — Cilium, Hubble, L3/L4, L7/DNS et WireGuard
+## E.6 Corrigé du TP 5 : Cilium, Hubble, L3/L4, L7/DNS et WireGuard
 
 ### E.6.1 Ce qui est attendu
 
@@ -5266,7 +5266,7 @@ rm -f /tmp/lab-cilium-kind.yaml /tmp/api-allow-client.yaml /tmp/api-allow-get-ro
 
 Erreurs fréquentes : oublier `disableDefaultCNI` (deux CNI concurrents), tester avec une connexion déjà ouverte, croire qu'un `404` prouve le blocage L7, ignorer le cache DNS, oublier que les politiques se cumulent, ou oublier le port-forward Hubble. Critères de réussite : Cilium/Hubble prêts ; client autorisé et intrus refusé avec preuve `DROPPED` ; GET `/` 200, GET `/admin` et POST `/` 403 ; DNS interne autorisé et externe refusé ; WireGuard actif et trafic fonctionnel ; politiques retirées, port-forward arrêté et cluster supprimé.
 
-## E.7 Corrigé du TP 6 — Chaîne d'attaque, détection croisée, confinement et rapport
+## E.7 Corrigé du TP 6 : Chaîne d'attaque, détection croisée, confinement et rapport
 
 ### E.7.1 Ce qui est attendu
 
@@ -5415,85 +5415,85 @@ rm -f /tmp/ir-kind.yaml /tmp/ir-falco-values.yaml /tmp/quarantine-attacker.yaml
 
 Erreurs fréquentes : supprimer le pod avant la collecte ; publier un jeton en clair ; confondre `ALLOWED` Hubble et exfiltration réussie ; oublier de hacher ; ne pas vérifier le test négatif ; quarantaine trop large ; oublier que le jeton peut rester valide après suppression du pod ou que le SA peut être utilisé ailleurs. Critères de réussite : trois sources corrélées avec pod et heure UTC ; preuves hashées ; confinement appliqué et `DROPPED` prouvé ; pod toujours `Running` ; rapport UTC/ATT&CK/remédiation ; aucun secret en clair.
 
-## E.8 Examen — Partie 1 : corrigé des questions courtes
+## E.8 Examen : Partie 1 : corrigé des questions courtes
 
 Chaque question vaut 2 points. Les réponses ci-dessous donnent le fond attendu ; une réponse d'examen doit tenir en 3 à 5 lignes, être justifiée et éviter les affirmations absolues. Les points sont perdus si la réponse cite un outil sans expliquer le compromis ou sans exemple.
 
-### E.8.1 Question 1 — kprobe `vfs_write`, tracepoint et hook LSM
+### E.8.1 Question 1 : kprobe `vfs_write`, tracepoint et hook LSM
 
 - **Kprobe sur `vfs_write`** : avantage, il peut inspecter les arguments internes du noyau (dont le fichier et le buffer) à un point précis et fonctionne sans modification du code noyau. Risque : le symbole n'est pas une ABI stable ; il peut être renommé, inliné ou changer de signature entre versions, et le coût est plus élevé qu'un tracepoint. Il faut aussi gérer les écritures partielles et les chemins overlay.
 - **Tracepoint** : avantage, point d'API déclaré par le noyau, plus stable et généralement moins coûteux ; par exemple `sys_enter_write` donne le PID et le descripteur. Risque : la couverture est limitée aux points existants et le descripteur ne donne pas directement le chemin ; il peut manquer les écritures noyau ou les opérations passant par un autre appel.
 - **Hook LSM** : avantage, placé au point de décision de sécurité, il voit le contexte de la permission et peut, avec BPF LSM, refuser l'opération. Risque : il exige `CONFIG_BPF_LSM`, `lsm=bpf` et un noyau adapté ; tous les hooks ne sont pas disponibles, et une politique trop large peut bloquer des opérations légitimes.
 - **Choix pour le cas demandé** : pour détecter l'écriture d'un processus précis dans un fichier sensible, un hook LSM de permission de fichier est sémantiquement le plus adapté si l'environnement le permet ; sinon un kprobe `vfs_write` avec résolution du fichier et filtre de cgroup, en documentant la fragilité. Un tracepoint seul peut être insuffisant pour le chemin et la décision. Dans tous les cas, corrélez avec le PID/cgroup et testez les écritures partielles et les faux négatifs.
 
-### E.8.2 Question 2 — maps, ring buffer et pertes
+### E.8.2 Question 2 : maps, ring buffer et pertes
 
 - Les **maps** sont des structures de données partagées entre le noyau et l'espace utilisateur : compteurs, filtres, allowlists, état par flux, configuration. Elles permettent d'agréger dans le noyau, de préférence par CPU pour réduire la contention.
 - Le **ring buffer** (ou perf buffer selon l'API) transporte des événements variables du noyau vers l'utilisateur. Chaque événement coûte une réservation, une copie, une notification et un traitement ; un `count()` dans une map évite ce coût quand on n'a besoin que d'un total.
 - Un buffer plus grand absorbe des **rafales**, mais ne garantit pas l'absence de perte : si le débit producteur dépasse durablement le consommateur, ou si le buffer est plein, `bpf_ringbuf_reserve` échoue ou des événements sont perdus. Il n'y a pas de backpressure universel vers le producteur noyau.
 - Indicateurs à surveiller : compteurs de **pertes/drops** par source (Tetragon ringbuf drops, métriques Falco, messages `lost` de `bpftrace`), profondeur de file et retard du consommateur, CPU et taux d'occupation du buffer. Un `drops=0` sur un agent ne couvre pas les pertes du collecteur ou du SIEM.
 
-### E.8.3 Question 3 — `modern_ebpf` contre `kmod`, exception Falco
+### E.8.3 Question 3 : `modern_ebpf` contre `kmod`, exception Falco
 
 - **`modern_ebpf`** : Falco charge des programmes eBPF compilés pour CO-RE et utilise le BTF du noyau ; pas de module noyau spécifique ni d'en-têtes à compiler, déploiement plus simple sur noyaux récents. Il faut un noyau compatible et du BTF ; certaines fonctionnalités ou noyaux anciens peuvent être limités.
 - **`kmod`** : Falco compile et charge un module noyau (driver) contre les en-têtes du noyau cible ; utile sur les noyaux sans BTF ou plus anciens, mais il dépend des en-têtes, de la chaîne de compilation et de la version exacte du noyau ; il est plus intrusif et peut casser après mise à jour. Le choix doit être testé et documenté.
 - **Exception étroite et expirante** : une exception large crée un angle mort permanent qu'un attaquant peut réutiliser (même binaire, même namespace, même chemin). Elle doit limiter les champs (binaire ou chemin, namespace, conteneur, arguments), être justifiée par un cas légitime et posséder un propriétaire.
 - **Expiration** : une date de revue/expiration force la réévaluation du besoin, évite l'accumulation d'exceptions oubliées et permet de retirer le masquage après changement d'image ou de processus. Le suivi se fait dans le changement/Git et, si la version le permet, par une désactivation planifiée vérifiée ; ne pas supposer un champ natif d'expiration sans test.
 
-### E.8.4 Question 4 — `Post`, `Sigkill`, `Override`
+### E.8.4 Question 4 : `Post`, `Sigkill`, `Override`
 
 - **`Post`** : l'action laisse l'appel système se dérouler et émet un événement après ou autour du hook ; c'est de l'observation, sans blocage. Elle convient au diagnostic et à la détection.
 - **`Sigkill`** : à l'événement, Tetragon envoie SIGKILL au processus courant. C'est un enforcement brutal, ciblé par un sélecteur ; le code de sortie est généralement 137. Il peut tuer un processus légitime si le sélecteur est trop large.
 - **`Override`** : permet de forcer le résultat d'un appel (par exemple une erreur) au niveau d'un kprobe injectable ; il exige `CONFIG_BPF_KPROBE_OVERRIDE` et un hook compatible. Il peut empêcher l'opération avant son effet, contrairement à un kill tardif.
 - **Pourquoi `Sigkill` sur `write` ne garantit pas l'absence d'écriture** : une partie des données peut déjà avoir été copiée en page cache, partiellement écrite ou soumise au filesystem avant le signal ; le signal tue le processus mais n'annule pas les effets déjà réalisés. Pour empêcher l'écriture, il faut intervenir à un hook de validation antérieur (LSM, permission fichier) ou utiliser `Override` correctement testé, et vérifier que l'opération n'a pas eu lieu.
 
-### E.8.5 Question 5 — CiliumNetworkPolicy et identités
+### E.8.5 Question 5 : CiliumNetworkPolicy et identités
 
 - Cilium associe à chaque endpoint une **identité de sécurité** dérivée de ses labels (et du namespace selon la configuration). Cette identité est stockée dans le datapath eBPF ; une politique `CiliumNetworkPolicy` sélectionne les endpoints par labels et autorise les flux selon les identités source/destination et les ports/protocoles.
 - Pour une politique en allow-list qui sélectionne un endpoint dans une direction, cette direction devient isolée : seuls les flux explicitement autorisés par l'union des politiques sont autorisés. Il faut donc prévoir DNS, sondes de santé et flux légitimes, et vérifier l'effet des politiques cumulées.
 - L'identité n'est pas une adresse IP : les IP de pods changent à chaque recréation, les Services subissent NAT, et une IP ne décrit pas les labels de sécurité. Une politique fondée sur l'IP serait cassée par la mobilité et pourrait être contournée par usurpation ou changement d'IP. Les règles CIDR restent possibles pour des cas précis, mais elles ne remplacent pas l'identité.
 - La politique est appliquée dans le datapath (et via le proxy L7 pour HTTP/DNS), et Hubble expose le verdict et la raison. Vérifiez `cilium policy get`, les identités et les flux Hubble ; ne concluez pas depuis la seule création du manifeste.
 
-### E.8.6 Question 6 — ce que Hubble voit et ne voit pas
+### E.8.6 Question 6 : ce que Hubble voit et ne voit pas
 
 - Hubble voit les **flux réseau observés par le datapath Cilium** : identités/labels des pods, namespaces, IP, ports, protocoles, direction, verdict (`ALLOWED`, `DROPPED`), raison de politique, et selon la configuration les événements DNS et L7 (HTTP/gRPC) lorsque la visibilité est activée. Il agrège via le relay.
 - Deux preuves possibles : (1) `DROPPED` d'un intrus `app=intruder` vers `app=api:80` avec raison `POLICY_DENIED` ; (2) `ALLOWED` puis `DROPPED` pour un même flux `attacker -> c2`, ou un `GET /` autorisé et un `GET /admin` refusé en L7. Ce sont des preuves de décision réseau, pas de contenu applicatif.
 - Il **ne voit pas** les appels système, les ouvertures de fichiers, les exécutions de processus, la mémoire ou les journaux applicatifs : pour cela il faut Falco, Tetragon, l'audit ou des logs. Il ne voit pas le payload TLS sans visibilité TLS configurée, ni les flux qui ne passent pas par Cilium (host, avant le datapath, autre CNI), et il ne prouve pas qu'un serveur a traité la requête.
 - Un angle mort : l'exfiltration chiffrée vers Internet peut apparaître comme un flux `ALLOWED` vers un domaine sans révéler le contenu ; un flux droppé avant Cilium (pare-feu hôte, routage) ou un pod `hostNetwork` peut aussi échapper à Hubble. Il faut corréler avec DNS, SNI, journaux serveur, compteurs de bytes et l'audit.
 
-### E.8.7 Question 7 — clés de corrélation et fenêtre temporelle
+### E.8.7 Question 7 : clés de corrélation et fenêtre temporelle
 
 - Clés stables à privilégier : identifiant de cluster et de tenant, **namespace + pod UID** (pas seulement le nom), **container ID**, nœud, cgroup, identité du ServiceAccount (UID), PID hôte + `start_time`, `exec_id` de Tetragon, `requestID` d'audit, et pour le réseau l'IP de pod au moment de l'événement, le tuple destination/port et le nom DNS/SNI.
 - Pour relier une lecture de fichier Falco, un `execve` Tetragon et un flux Hubble, vérifiez d'abord qu'ils concernent le même **pod UID/container ID** et que l'IP Hubble correspond à cet endpoint. Utilisez l'ordre causal (lecture du jeton, puis exécution, puis connexion) et une fenêtre courte définie par la latence maximale observée, pas « même minute ».
 - Normalisez toutes les horloges en UTC ; documentez la dérive NTP et les anomalies de fuseau par nœud ; utilisez aussi un horodatage d'ingestion pour détecter les retards. Une fenêtre trop large crée des faux rapprochements entre pods redémarrés ou activités récurrentes.
 - Dédupliquez uniquement les événements qui représentent le même fait (même source et même empreinte), pas deux actions distinctes comme une lecture et une exécution. Conservez les identifiants de source, la confiance et l'ordre ; en cas de doute, marquez « corrélation probable » plutôt que « confirmé ».
 
-### E.8.8 Question 8 — chaîne de preuve après lecture d'un jeton de ServiceAccount
+### E.8.8 Question 8 : chaîne de preuve après lecture d'un jeton de ServiceAccount
 
 - Collectez l'événement brut et son contexte : source (Falco/Tetragon/audit), horodatage UTC, règle/politique, pod UID, container ID, image digest, nœud, processus (PID, start time, parent, cmdline), chemin du jeton, utilisateur et résultat de l'ouverture. Copiez les logs/JSON sans les modifier et notez la méthode de collecte.
 - Préservez l'état volatil avant toute suppression : spécification et statut du pod, événements Kubernetes, journaux de tous les conteneurs, état CRI (`crictl inspect`, IDs, image), table des processus et, si autorisé et outillé, une capture mémoire ou disque selon la procédure. Capturez aussi les audits API ultérieurs du ServiceAccount, les flux réseau et les journaux du collecteur/SIEM.
 - Intégrité et traçabilité : calculez un hash SHA-256 de chaque artefact, horodatez la collecte, stockez sur un support en lecture seule/WORM avec contrôle d'accès, consignez qui a collecté quoi, quand, où et pourquoi (chaîne de custody). Vérifiez les hashes après transfert et documentez les pertes ou lacunes.
 - Ne mettez jamais le jeton en clair dans le rapport ; conservez au besoin sa version scellée ou son hash, ainsi que les métadonnées d'expiration, les RBAC du SA et les mesures de révocation. Une preuve est défendable si l'on peut établir son **origine**, son **intégrité**, sa **complétude** (période, sources, pertes connues) et sa **chaîne de custody**. Un simple extrait de log sans source, heure UTC ni hash est faible.
 
-### E.8.9 Question 9 — volume et maîtrise des coûts
+### E.8.9 Question 9 : volume et maîtrise des coûts
 
 - Formule : `4 000 événements/s × 900 octets/événement × 86 400 s/jour = 311 040 000 000 octets/jour`. En unités décimales, cela fait environ **311 Go/jour** ; en GiB, environ **290 GiB/jour** (environ 8,5 TiB/mois). Le volume utile augmente avec les en-têtes, index, réplication, normalisation et éventuelle déduplication : c'est un ordre de grandeur, pas une facture.
-- Levier 1 : **rétention et routage par valeur** — court séjour chaud pour la recherche rapide, stockage objet froid/WORM pour les preuves et l'audit, agrégats ou résumés pour le bruit, tout en conservant les sources critiques et les événements bruts requis par la rétention réglementaire. La compression et le format colonnaire réduisent le stockage sans supprimer la couverture.
-- Levier 2 : **réduction à la source sans perte des signaux critiques** — filtrage et agrégation dans le noyau/collecteur pour les événements à haute fréquence et faible valeur, déduplication avant SIEM, échantillonnage des télémétries non critiques, priorisation des règles ; ne jamais échantillonner aveuglément les sources critiques (lecture de jeton, exec suspect, audit API). Mesurez le volume avant/après et vérifiez que les détections et la rétention restent conformes.
+- Levier 1 : **rétention et routage par valeur**, court séjour chaud pour la recherche rapide, stockage objet froid/WORM pour les preuves et l'audit, agrégats ou résumés pour le bruit, tout en conservant les sources critiques et les événements bruts requis par la rétention réglementaire. La compression et le format colonnaire réduisent le stockage sans supprimer la couverture.
+- Levier 2 : **réduction à la source sans perte des signaux critiques**, filtrage et agrégation dans le noyau/collecteur pour les événements à haute fréquence et faible valeur, déduplication avant SIEM, échantillonnage des télémétries non critiques, priorisation des règles ; ne jamais échantillonner aveuglément les sources critiques (lecture de jeton, exec suspect, audit API). Mesurez le volume avant/après et vérifiez que les détections et la rétention restent conformes.
 - Autres leviers : quotas par tenant, suppression des copies redondantes, arrêt de l'ingestion des logs de débogage en production, et suivi des coûts par source. L'objectif est de réduire le bruit et le stockage, pas de créer des angles morts.
 
-### E.8.10 Question 10 — limites d'une plateforme multi-tenant avec DaemonSets eBPF partagés
+### E.8.10 Question 10 : limites d'une plateforme multi-tenant avec DaemonSets eBPF partagés
 
 - **Privilège et rayon d'explosion** : les agents eBPF sont privilégiés sur chaque nœud et voient beaucoup de signaux de tous les tenants ; un bug, une politique trop large ou une compromission de l'agent affecte tous les tenants du nœud. Mesure : isoler les tenants sensibles sur des nœuds ou clusters dédiés, restreindre par RBAC qui peut modifier les politiques globales et appliquer le moindre privilège aux agents.
 - **Isolement des données et des politiques** : un pipeline partagé peut mélanger les événements, et une politique cluster-scoped ou un sélecteur trop large peut impacter plusieurs tenants ; les identités et les règles doivent être cloisonnées. Mesure : politiques namespacées et sélecteurs explicites, séparation des flux par tenant avec chiffrement/contrôle d'accès, journalisation des accès et tests de non-régression inter-tenants.
 - **Performance et bruit** : un tenant peut générer un volume d'événements qui sature le ring buffer, le CPU ou le collecteur et fait perdre des événements aux autres. Mesure : budgets CPU/mémoire, dimensionnement et priorisation des buffers, quotas/limites par tenant, filtrage à la source, surveillance des pertes et du lag par tenant.
-- Autre limite possible : **couplage des versions** — une mise à jour d'agent ou de CRD affecte tous les tenants ; mesure : déploiement canari par nœud/cluster, versions épinglées, tests de compatibilité et rollback. Une plateforme partagée n'est pas une frontière de sécurité au niveau noyau : les tenants très sensibles doivent être isolés.
+- Autre limite possible : **couplage des versions**, une mise à jour d'agent ou de CRD affecte tous les tenants ; mesure : déploiement canari par nœud/cluster, versions épinglées, tests de compatibilité et rollback. Une plateforme partagée n'est pas une frontière de sécurité au niveau noyau : les tenants très sensibles doivent être isolés.
 
-## E.9 Examen — Partie 2 : corrigés des exercices pratiques
+## E.9 Examen : Partie 2 : corrigés des exercices pratiques
 
 Les cinq exercices sont indépendants mais partagent le cluster `exam`. La correction valorise les **preuves** : manifestes, commandes, sorties, tests positifs et négatifs, mesures et limites. Un exercice sans fichier `rapport.md` ou sans nettoyage perd des points même si les commandes ont fonctionné.
 
-### E.9.1 Exercice A — eBPF et observabilité runtime (12 points)
+### E.9.1 Exercice A : eBPF et observabilité runtime (12 points)
 
 **Attendu** : pod `lab-obs` dans `exam-obs`, filtre PID ou cgroup, comptage des `execve` et ouvertures de fichiers pendant 20 s, volume d'événements, CPU/pertes, comparaison avec une collecte plus large, preuve de portée et test négatif.
 
@@ -5556,7 +5556,7 @@ Le `timeout -s INT` envoie SIGINT pour que `bpftrace` imprime ses maps. Selon la
 
 **Barème** : filtrage et portée maîtrisés (4), comptage et preuve du volume (3), mesure/estimation du coût et des pertes (3), analyse des limites et test négatif/comparatif (2).
 
-### E.9.2 Exercice B — Falco : règle, exception et non-blocage (12 points)
+### E.9.2 Exercice B : Falco : règle, exception et non-blocage (12 points)
 
 **Attendu** : driver et déploiement vérifiés, règle de lecture de `/etc/shadow`, exception étroite pour une commande légitime, preuve que l'action n'est pas bloquée, test négatif et vérification des drops/erreurs.
 
@@ -5631,7 +5631,7 @@ Attendu : aucune alerte `Exam Read Shadow in Container` pour `legit-reader` ; l'
 
 **Barème** : driver et déploiement vérifiés (3), règle positive fonctionnelle (3), exception étroite et test négatif (3), preuve de non-blocage et vérification des pertes/erreurs (3). Points perdus si l'exception est trop large, si aucune preuve de code de sortie n'est fournie ou si les drops ne sont pas vérifiés.
 
-### E.9.3 Exercice C — Tetragon : observation puis enforcement ciblé (12 points)
+### E.9.3 Exercice C : Tetragon : observation puis enforcement ciblé (12 points)
 
 **Attendu** : namespace `exam-tetragon`, politique namespacée ou sélecteur étroit qui observe `/tmp/exam-deny` avec `Post`, test positif et négatif, politique `Sigkill` ciblée avec preuve de non-impact, rollback et analyse de risque.
 
@@ -5736,7 +5736,7 @@ Attendu : `after_rollback=0` et le script s'exécute de nouveau ; conservez la p
 
 **Barème** : politique d'observation ciblée (3), test positif/négatif (3), enforcement ciblé prouvé et non destructif pour le reste du namespace (3), rollback et analyse de risque (3).
 
-### E.9.4 Exercice D — Cilium et Hubble : isolement et preuve réseau (12 points)
+### E.9.4 Exercice D : Cilium et Hubble : isolement et preuve réseau (12 points)
 
 **Attendu** : namespace `exam-net`, deux applications HTTP et Services, connectivité initiale prouvée, politique allow-list, refus prouvé par Hubble, test négatif, option L7/DNS, retrait de la politique et rollback vérifié, analyse des risques.
 
@@ -5843,7 +5843,7 @@ Attendu : après suppression, une nouvelle connexion redevient possible (`b_vers
 
 **Barème** : connectivité initiale prouvée (2), politique allow-list fonctionnelle (4), refus prouvé et test négatif (3), retrait/rollback et analyse de risque (3).
 
-### E.9.5 Exercice E — Détection, corrélation, confinement et preuves (12 points)
+### E.9.5 Exercice E : Détection, corrélation, confinement et preuves (12 points)
 
 **Attendu** : scénario reproductible avec victim/attacker, au moins deux sources, tableau de corrélation UTC sans double comptage, alerte enrichie et dédupliquée, quarantaine sans destruction, preuves hashées et journal de décision.
 
@@ -5969,11 +5969,11 @@ rm -f /tmp/exam-net-policies.yaml /tmp/exam-quarantine-attacker.yaml
 
 **Barème** : scénario reproductible (2), corrélation UTC sans double comptage (3), alerte priorisée et dédupliquée (2), confinement sans destruction et preuve réseau (3), collecte hashée et chronologie (2). Ne perdez pas de points pour un canari non secret ; perdez-en si un jeton réel apparaît dans le rapport, si le pod est supprimé avant collecte ou si le tableau ne distingue pas les faits.
 
-## E.10 Examen — Partie 3 : corrigé du cas d'incident (20 points)
+## E.10 Examen : Partie 3 : corrigé du cas d'incident (20 points)
 
 Le cas Meridian Quant est un exercice de **triage sous incertitude**. Le corrigé ne consiste pas à inventer une histoire complète : il faut distinguer ce qui est observé, ce qui est probable, ce qui est distinct, ce qui manque et ce que l'on ne peut pas conclure. Les réponses doivent être priorisées, horodatées en UTC et accompagnées de preuves.
 
-### E.10.1 Question 1 — Triage et chronologie (6 points)
+### E.10.1 Question 1 : Triage et chronologie (6 points)
 
 #### A. Conversion horaire et incertitudes
 
@@ -6057,7 +6057,7 @@ Les techniques sont des **hypothèses de travail**. La matrice doit aussi pouvoi
 - que les 14 drops Tetragon ou les 312 Mo en file OTel concernent cet incident ;
 - que les heures `Z` soient réellement UTC malgré l'annotation locale +02.
 
-### E.10.2 Question 2 — Collecte, confinement et décision (6 points)
+### E.10.2 Question 2 : Collecte, confinement et décision (6 points)
 
 **Réponse immédiate à l'ingénieur à 09:36** : « **Ne supprimez pas le pod maintenant.** Le pod est notre principale scène de crime numérique ; une suppression détruit les logs applicatifs, l'état mémoire, les fichiers ouverts et les identifiants de conteneur. Nous le confinons réseau, nous collectons et hashons les preuves, puis nous révoquons l'identité et décidons d'une suppression ou d'un redémarrage contrôlé. »
 
@@ -6086,7 +6086,7 @@ Les techniques sont des **hypothèses de travail**. La matrice doit aussi pouvoi
 
 Le jeton de SA doit être traité comme **compromis** : vérifier ses permissions effectives (`kubectl auth can-i --list --as=system:serviceaccount:trading-a:risk-worker`), lister les API appelées après la lecture, révoquer/rotationner le SA et les secrets associés, et contrôler les autres pods qui l'utilisent. Bloquez les sorties non nécessaires par une politique Cilium en allow-list (ou la quarantaine du pod), puis, en sortie de crise, une politique egress durable. Vérifiez l'efficacité sur une nouvelle connexion et les preuves Hubble. Si le tueur de processus est utilisé, ciblez le binaire ou le conteneur, jamais tout le namespace.
 
-### E.10.3 Question 3 — Détection, corrélation et limites (4 points)
+### E.10.3 Question 3 : Détection, corrélation et limites (4 points)
 
 #### Logique de corrélation
 
@@ -6109,7 +6109,7 @@ sequence: (1) -> (2) -> (3) -> (4), avec tolérances de temps par nœud
 severity: high si (1)+(2) ou (1)+(3) ; critical si (4) confirme un accès sensible
 ```
 
-Le `correlation_id` doit être stable pour l'épisode (par exemple `cluster:namespace:pod_uid:fenêtre`), mais les faits conservent leurs identifiants de source. Dédupliquez par `(source, source_event_id)` ou par empreinte canonique d'un même événement ; ne fusionnez pas la lecture, l'exécution et la requête API en un seul compteur. Si deux alertes proviennent de la même règle Falco, c'est un doublon ; si l'une est Falco et l'autre Tetragon, ce sont deux sources pour deux actions ou une même action vue différemment selon la règle — vérifiez la sémantique avant de compter. Affichez la confiance et les faits manquants plutôt qu'un score opaque.
+Le `correlation_id` doit être stable pour l'épisode (par exemple `cluster:namespace:pod_uid:fenêtre`), mais les faits conservent leurs identifiants de source. Dédupliquez par `(source, source_event_id)` ou par empreinte canonique d'un même événement ; ne fusionnez pas la lecture, l'exécution et la requête API en un seul compteur. Si deux alertes proviennent de la même règle Falco, c'est un doublon ; si l'une est Falco et l'autre Tetragon, ce sont deux sources pour deux actions ou une même action vue différemment selon la règle, vérifiez la sémantique avant de compter. Affichez la confiance et les faits manquants plutôt qu'un score opaque.
 
 #### Binaire réseau renommé
 
@@ -6132,7 +6132,7 @@ Avec TLS, Hubble ne voit pas le payload, mais les appels système de lecture de 
 
 À ces angles morts s'ajoutent la rétention insuffisante, l'absence de `correlation_id` dans le SIEM, les flux hors Cilium (`hostNetwork`, hôte), les erreurs d'audit ou les règles trop larges. Chaque mitigation doit avoir un propriétaire et un indicateur.
 
-### E.10.4 Question 4 — Audit, communication et amélioration (4 points)
+### E.10.4 Question 4 : Audit, communication et amélioration (4 points)
 
 #### Dossier de preuves minimal
 

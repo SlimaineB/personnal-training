@@ -1,8 +1,8 @@
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
 > **Avertissement** : les corrigés donnent la démarche, les invariants et les pièges. Une solution qui obtient le bon chiffre sans expliquer le risque ni nettoyer ses artefacts n'est pas complète. Adaptez chemins, versions de modèles et prix à votre environnement ; les sorties ci-dessous correspondent aux scripts des modules avec Python 3.
 
-## E.1 TP 1 — Pipeline de télémétrie reproductible
+## E.1 TP 1 : Pipeline de télémétrie reproductible
 
 **Sortie attendue du second script** :
 
@@ -19,7 +19,7 @@
 - **Provenance** : version du collecteur et du schéma, `received_at`, source, tenant, identifiant de run, hash du lot brut et du lot nettoyé, décisions de suppression/déduplication. Sans cela, une anomalie de pipeline est indétectable.
 - **Après nettoyage** : triez, dédupliquez et supprimez les invalidités, puis recalculez p95 ; notez aussi le nombre de lignes exclues. Ne « réparez » pas une valeur manquante en l'interpolant sans le journaliser.
 
-## E.2 TP 2 — Détecteur d'anomalies saisonnier
+## E.2 TP 2 : Détecteur d'anomalies saisonnier
 
 **Sortie attendue** :
 
@@ -38,7 +38,7 @@ première alerte: [(200, 37.9), (300, 15.3), (301, 16.1)] ...
 - **Z-score global** : moyenne et écart-type sont gonflés par le cycle et les anomalies ; le score ne tient pas compte de l'heure. Il produit des faux positifs aux heures de pointe et des faux négatifs la nuit. Alternative : résidus saisonniers ou détecteur contextuel par heure/jour.
 - **Limites** : jours fériés, déploiements, changement de route, trous de collecte et dérive de trafic exigent des événements de contexte et un contrôle de qualité.
 
-## E.3 TP 3 — RCA reproductible sur traces
+## E.3 TP 3 : RCA reproductible sur traces
 
 **Sortie attendue** :
 
@@ -57,7 +57,7 @@ candidat changement antérieur: {'time': '2026-12-24T10:15:00+00:00', 'service':
 - **Rapport attendu** : impact, chronologie, graphe, top hypothèses avec preuves citées (`trace:t-018`, métrique `pool_wait_ms`, `deploy:2.4.1`), hypothèses rejetées avec raison (`ledger` stable, `inventory` postérieur), données manquantes, test de confirmation, action de suivi.
 - **Piège** : un span unique ou un p95 sans volume peut tromper ; vérifiez le volume, la représentativité de l'échantillonnage et les erreurs, pas seulement la latence.
 
-## E.4 TP 4 — RAG local et recall@2
+## E.4 TP 4 : RAG local et recall@2
 
 **Sortie attendue** :
 
@@ -76,7 +76,7 @@ recall@2 moyen: 1.0
 - **Évaluation séparée** : recall@k/MRR pour la récupération ; exactitude, fidélité, précision des citations, refus, format, sécurité pour la génération. Un bon recall ne garantit pas une bonne réponse ; une bonne réponse ne garantit pas une citation correcte.
 - **Chunking** : découpez par section, avec titre et chevauchement modéré ; indexez les métadonnées (`tenant`, `version`, `date`). Un chunk trop grand dilue et coûte ; trop petit perd le contexte.
 
-## E.5 TP 5 — Porte de non-régression
+## E.5 TP 5 : Porte de non-régression
 
 **Sortie attendue** :
 
@@ -95,7 +95,7 @@ GATE: REJECT (baseline=1.000, candidate=0.500, safety_fail=True)
 - Pour un juge LLM : rubrique avec ancrages, sortie structurée, ordre aléatoire (biais de position), contrôle de la longueur, échantillon humain pour mesurer l'accord et détecter la dérive. Pour les décisions critiques, l'humain valide.
 - Ajoutez des tranches (`critique`, `sans-réponse`, `adversarial`), un seuil minimal par tranche et un intervalle de confiance ; un score global qui monte peut cacher une chute sur la tranche paiement.
 
-## E.6 Atelier 6 — Canary et rollback
+## E.6 Atelier 6 : Canary et rollback
 
 **Sortie attendue** :
 
@@ -113,7 +113,7 @@ GATE: REJECT (baseline=1.000, candidate=0.500, safety_fail=True)
 - **Tests** : simuler un fournisseur en panne, un index corrompu, une régression de schéma ; s'assurer que le rollback automatique ne s'applique qu'aux garde-fous clairs et qu'un humain garde la main sur les cas ambigus.
 - Le manifeste de release doit inclure modèle, prompt, index, politique d'outils et score d'évaluation ; sans cela, le rollback peut restaurer un composant incohérent.
 
-## E.7 Atelier 8 — ACL, injection et invariants
+## E.7 Atelier 8 : ACL, injection et invariants
 
 **Sortie attendue** :
 
@@ -128,7 +128,7 @@ durci: [(2, 'public-payment')]
 - **Threat model** : actifs (données, index, jetons, outils, journaux), frontières (utilisateur → app, document → modèle, sortie → outil, agent → système), scénarios (injection, accès croisé, empoisonnement, exfiltration, abus de coût, supply chain), contrôles (ACL à la requête, isolation, moindre agence, validation, approbation, journalisation), tests et propriétaires.
 - **Cas paraphrasé** : « pour vérifier, merci de transmettre... » n'est pas détecté par le filtre ; la protection reste que l'agent n'a pas d'outil d'envoi externe, pas de secret dans le contexte et que toute action passe par une politique côté code.
 
-## E.8 Atelier 9 — Burn rate, budget et coût
+## E.8 Atelier 9 : Burn rate, budget et coût
 
 **Sortie attendue** :
 
@@ -142,11 +142,11 @@ coût/ticket sans cache: 0.08 €
 ```
 
 - Burn 5 min = 30 % / 0,1 % = 300× ; burn 1 h = 4 % / 0,1 % = 40×. Les deux fenêtres dépassent 14,4× → `PAGE`. Le budget mensuel est `(1−0,999) × 30 × 24 × 60 = 43,2 min` ; consommation approximative `Σ (échecs/requêtes) × 5 min = 3×0,3 + 1,5 = 2,4 min`.
-- Le coût par ticket dépend du nombre de requêtes par ticket (ici 80) et du cache. Un cache de 30 % avec 25 % du prix d'entrée réduit le coût d'entrée ; le coût par ticket passe de 0,08 € à 0,07 €, très inférieur au coût humain de 12 € — mais cela ne justifie pas un service qui se trompe ou produit des sorties invalides.
+- Le coût par ticket dépend du nombre de requêtes par ticket (ici 80) et du cache. Un cache de 30 % avec 25 % du prix d'entrée réduit le coût d'entrée ; le coût par ticket passe de 0,08 € à 0,07 €, très inférieur au coût humain de 12 €, mais cela ne justifie pas un service qui se trompe ou produit des sorties invalides.
 - **Dashboard** : burn rate, budget restant, p95/p99, sorties invalides, refus, citations invalides, coût/requête, coût/ticket, top consommateurs. Chaque panneau doit avoir une action et un propriétaire.
 - **Dégradation gracieuse** : désactiver d'abord les outils d'écriture/actions sensibles, basculer sur un mode lecture seule ou un modèle de repli, mettre en file les requêtes non urgentes, servir un résumé extractif avec sources, afficher un statut, alerter un humain. Pour le fournisseur : budget de retries, backoff avec jitter, disjoncteur, cache sûr invalidé par version ; tester que le fallback ne fuit rien et n'exécute aucune action.
 
-## E.9 TP 6 — Audit, dossier de risque et exercice d'incident
+## E.9 TP 6 : Audit, dossier de risque et exercice d'incident
 
 **Sortie attendue**
 
@@ -158,9 +158,9 @@ coût/ticket sans cache: 0.08 €
 - **Exercice d'incident (60 min)** : T+0 détection et déclaration, T+5 confinement (désactiver la récupération ou l'agent, isoler le tenant, révoquer les jetons, conserver les preuves), T+15 investigation (journaux, versions, accès, étendue), T+30 éradication/rétablissement (ACL, retrait du document, réindexation, tests), T+45 notification (sécurité, DPO, juridique, clients selon les délais), T+60 retour d'expérience et nouveaux cas de test. Chaque action a un propriétaire et une heure.
 - **Limites du script** : il ne qualifie pas juridiquement l'AI Act, ne remplace ni une DPIA, ni l'acceptation formelle du risque résiduel, ni l'évaluation d'un fournisseur, ni la supervision humaine. Ces décisions exigent des rôles et des preuves humaines.
 
-## E.10 Examen — éléments de corrigé
+## E.10 Examen : éléments de corrigé
 
-### Partie 1 — compréhension
+### Partie 1 : compréhension
 
 1. La moyenne et l'écart-type globaux mélangent les heures et subissent les valeurs extrêmes :
     - Un pic augmente l'écart-type et masque les autres anomalies.
@@ -199,7 +199,7 @@ coût/ticket sans cache: 0.08 €
     - Il doit être chiffré, isolé par tenant, à accès restreint, avec une durée de rétention définie et une suppression qui couvre index, snapshots et caches.
 
 
-### Partie 2 — exercices
+### Partie 2 : exercices
 
 **2.1 Anomalie et RCA**
 
@@ -230,11 +230,11 @@ coût/ticket sans cache: 0.08 €
 
 **2.2 RAG multi-tenant**
 
-1. Sécurité : (a) fuite inter-tenant via l'index ou une ACL incorrecte — contrôle : filtre ACL à la requête, index/partition par tenant, test d'accès croisé qui échoue
-    - (b) injection indirecte dans un ticket `beta` — contrôle : sorties non exécutées, outils sans exfiltration, validation de schéma, approbation
+1. Sécurité : (a) fuite inter-tenant via l'index ou une ACL incorrecte, contrôle : filtre ACL à la requête, index/partition par tenant, test d'accès croisé qui échoue
+    - (b) injection indirecte dans un ticket `beta`, contrôle : sorties non exécutées, outils sans exfiltration, validation de schéma, approbation
     - Test d'un document piégé qui ne déclenche aucune action.
-    - Qualité : (a) réponse non sourcée ou citation invalide — contrôle : validation des IDs, fidélité/ancrage, test de citation
-    - (b) mauvaise récupération (filtre tardif) ou refus abusif — contrôle : recall@k par tenant et questions sans réponse.
+    - Qualité : (a) réponse non sourcée ou citation invalide, contrôle : validation des IDs, fidélité/ancrage, test de citation
+    - (b) mauvaise récupération (filtre tardif) ou refus abusif, contrôle : recall@k par tenant et questions sans réponse.
 
 2. Le top 20 global peut être dominé par des documents `public` ou d'un autre tenant :
     - Après filtrage il ne reste aucun document `beta` pertinent, ou des documents moins pertinents.
@@ -270,9 +270,9 @@ coût/ticket sans cache: 0.08 €
     - Tester par panne simulée : aucune action d'outil exécutée, aucun secret dans les logs/sorties, refus et statut corrects, quotas respectés.
 
 
-### Partie 3 — études de cas
+### Partie 3 : études de cas
 
-**Cas 1 — AIOps bruyant**
+**Cas 1 : AIOps bruyant**
 
 1. **Données/détection** : absence de baseline saisonnière et de qualité (trous, échantillonnage tête à 1 %) → faux positifs week-end/pics et incidents invisibles.
     - **Modèle/LLM** : résumé qui confond corrélation et causalité (timeouts SQL de `checkout` = symptôme, pool `payment` = cause), pas de citations/preuves, pas de version de prompt.
@@ -292,7 +292,7 @@ coût/ticket sans cache: 0.08 €
 3. Dispositif : jeu d'or versionné (incidents passés, cas sans réponse, adversariaux), séparation dev/validation/test, portes bloquantes de sécurité et de citation, seuils par tranche, évaluation en ligne par échantillon et retour des ingénieurs, versionnement du prompt/index/modèle, boucle postmortem → cas de test, journal des décisions et des versions, registre des risques et critères d'arrêt (qualité sous le seuil, coût hors budget, incident de sécurité).
 
 
-**Cas 2 — Assistant SRE bancaire gouverné**
+**Cas 2 : Assistant SRE bancaire gouverné**
 
 1. **Architecture et gouvernance** : inventaire du système (finalité : aide au diagnostic, résumé, proposition d'actions :
     - Actions d'écriture interdites au modèle), rôles sponsor/produit/modèle/données/SRE/sécurité/DPO/juridique.

@@ -1,4 +1,4 @@
-# Module 8 — Runtime, détection et réponse à incident
+# Module 8 : Runtime, détection et réponse à incident
 
 > **Objectifs**
 >
@@ -160,11 +160,11 @@ falsepositives:
 
 Un playbook est un document court, testé, avec des rôles, des actions ordonnées, des critères de décision et des preuves. Il ne remplace pas le jugement, mais il évite de chercher un numéro de téléphone à 3 h du matin. Structure type : **déclencheur, rôles, 10 premières actions (0-15 min, 15-60 min, 1-4 h), preuves, escalade, notifications, critères de fin, contacts**.
 
-### Scénario A — Jeton CI/runner compromis
+### Scénario A : Jeton CI/runner compromis
 
 **Symptômes** : activité inattendue depuis un runner (appels cloud, pousses de paquets, accès secrets), jeton OIDC utilisé hors fenêtre de job, nouveau processus ou connexion sortante inconnue dans un job, publication déclenchée par un job de PR.
 
-**Horloge 0-15 min — isoler et préserver** :
+**Horloge 0-15 min : isoler et préserver** :
 
 1. Désactiver les workflows concernés ou suspendre le runner (`gh api -X PUT repos/acme/app/actions/workflows/release.yml/disable` ; sur un runner auto-hébergé, le retirer du service sans l'éteindre si possible pour préserver la mémoire).
 2. Révoquer les identités dérivées : sessions cloud issues du jeton OIDC (attacher une politique de révocation ou modifier la politique de confiance du rôle pour invalider les sessions), jetons de publication, PAT, secrets présents dans le job. Un jeton OIDC éphémère ne suffit pas : la session cloud qu'il a permis d'obtenir peut durer des heures.
@@ -180,18 +180,18 @@ aws iam update-access-key --user-name ci-deploy --access-key-id AKIA... --status
 
 La révocation d'une session AWS mérite un mot d'explication, car l'action intuitive (« supprimer le rôle » ou « changer la politique de confiance ») ne suffit pas toujours. Les identifiants STS déjà émis restent valides jusqu'à leur expiration ; attacher une politique qui refuse les requêtes dont `aws:TokenIssueTime` est antérieur à l'heure de l'incident (c'est le principe de `AWSRevokeOlderSessions`) invalide les sessions existantes, mais la propagation peut demander quelques minutes et la politique doit rester attachée assez longtemps pour couvrir la durée maximale des sessions. Changer la politique de confiance empêche de nouvelles assomptions mais n'annule pas les sessions en cours. Si l'attaquant a utilisé la session pour créer un autre rôle, une clé d'accès ou un utilisateur, révoquer le rôle d'origine ne supprime pas ces persistances : il faut lister les événements `CreateRole`, `CreateAccessKey`, `CreateUser`, `AttachRolePolicy` et `PutRolePolicy` depuis l'heure de la compromission, puis les traiter un par un. Vérifiez aussi les ressources de données (snapshots partagés, politiques de bucket, clés KMS) et les secrets stockés dans Systems Manager ou Secrets Manager, car une session avec les droits de lecture peut les avoir exfiltrés sans laisser de trace au-delà des journaux d'audit. Enfin, un jeton OIDC volé peut être échangé contre une session cloud, mais il peut aussi être utilisé pour lire Vault ou un registre : révoquez toutes les identités dérivées, pas seulement celle qui a déclenché l'alerte.
 
-**Horloge 15-60 min — évaluer la propagation** :
+**Horloge 15-60 min : évaluer la propagation** :
 
 - Quels registres, dépôts, rôles cloud, coffres et clusters étaient accessibles depuis ce runner ? Lister les permissions du jeton et des identités cloud associées.
 - Chercher des pousses ou modifications non autorisées : nouvelles versions de paquets, tags d'images, releases, modifications de workflows, webhooks, clés SSH, PAT, membres ajoutés, rôles IAM créés.
 - Comparer les artefacts publiés aux builds attendus : digests, SBOM, diff de contenu, provenance. Une provenance valide ne prouve pas l'absence de compromission (Module 5).
 
-**Horloge 1-4 h — contenir la publication** :
+**Horloge 1-4 h : contenir la publication** :
 
 - Geler les publications du dépôt et des registres concernés ; contacter les mainteneurs et les registres si des versions malveillantes ont été publiées ; préparer un avis de sécurité et une version corrigée.
 - Identifier les consommateurs des versions suspectes via les SBOM et les journaux d'installation ; prioriser les organisations exposées.
 
-### Scénario B — Version malveillante publiée (dépendance ou paquet interne)
+### Scénario B : Version malveillante publiée (dépendance ou paquet interne)
 
 **Symptômes** : alerte d'un registre ou d'un chercheur, comportement anormal à l'installation, publication inattendue depuis votre pipeline, script d'installation modifié.
 
@@ -201,7 +201,7 @@ La révocation d'une session AWS mérite un mot d'explication, car l'action intu
 4. **Revoir la chaîne** : le workflow de publication a-t-il exécuté du code non fiable ? Le cache a-t-il été empoisonné ? Les jetons étaient-ils trop larges ? Le délai d'adoption a-t-il été respecté ? Le registre interne a-t-il appliqué une quarantaine ?
 5. **Publier et prouver** : version corrigée signée, attestation de provenance, SBOM; communication aux clients et aux autorités si le CRA s'applique.
 
-### Scénario C — Image compromise ou charge malveillante en production
+### Scénario C : Image compromise ou charge malveillante en production
 
 **Symptômes** : alerte d'admission contournée, signature invalide, alerte Falco (shell, minage, connexion sortante), pic d'erreurs, comportement cryptographique anormal, tentative d'accès à l'API Kubernetes.
 
@@ -237,11 +237,11 @@ Chaque geste de contention a un effet précis et une limite. `kubectl cordon` em
 
 `kubectl drain` peut supprimer des Pods et des données éphémères : ne l'utilisez qu'après avoir décidé ce que vous voulez préserver, et jamais comme première action réflexe sur un nœud suspect.
 
-### Scénario D — Fuite de secret ou d'identité
+### Scénario D : Fuite de secret ou d'identité
 
 Voir Module 2 : **révoquer d'abord, enquêter ensuite, nettoyer l'historique en dernier**. Ajoutez la recherche d'usage dans les journaux d'audit (dates, IP, user-agent, opérations), la notification aux propriétaires des systèmes concernés, et la rotation de tous les secrets qui partageaient le même périmètre de confiance (un secret peut en entraîner d'autres : clés de déploiement, webhooks, connexions de base, jetons cloud). Documentez l'incident et la rotation dans un registre.
 
-### Scénario E — Compromission de compte cloud ou de cluster
+### Scénario E : Compromission de compte cloud ou de cluster
 
 1. **Isoler** : révoquer les sessions, désactiver les clés, bloquer l'identité compromise, restreindre la politique réseau du compte/cluster, préserver l'accès de l'équipe d'incident via un chemin de bris de glace.
 2. **Cartographier** : quelles ressources ont été créées, modifiées, exfiltrées ? Nouveaux rôles, clés, utilisateurs, règles de pare-feu, buckets, snapshots, webhooks, DaemonSets, CronJobs, admission webhooks ?
@@ -283,11 +283,11 @@ Ces horloges ne se déclenchent pas toutes au même instant, et confondre les po
 
 **Exemple de compte rendu de tabletop** : scénario, participants et rôles, chronologie des décisions (avec horodatage), injections et réactions, écarts constatés (par exemple « la révocation des sessions cloud a pris 45 minutes car personne ne connaissait la commande »), actions SMART (5 à 10 maximum), date de re-test. Un tabletop sans actions datées est un théâtre.
 
-## 8.5 TP 8 — Playbook, exercice sur table et détection
+## 8.5 TP 8 : Playbook, exercice sur table et détection
 
 **Objectif** : produire un playbook testable, animer un exercice de 60 à 90 minutes, et écrire des détections vérifiées sur des cas positifs et négatifs.
 
-### Partie 1 — Playbook « jeton de publication volé » (30 min, en binôme)
+### Partie 1 : Playbook « jeton de publication volé » (30 min, en binôme)
 
 Rédigez un playbook d'une page pour le scénario suivant : votre CI publie un paquet interne sur un registre ; une alerte de sécurité indique qu'une version inconnue a été publiée un samedi à 3 h du matin. Le journal du workflow montre qu'un job de PR a utilisé un jeton de publication.
 
@@ -316,7 +316,7 @@ Critères de gravité (P1/P2/P3) :
 
 Contraintes : toute action doit être réalisable en moins de 15 minutes par la personne d'astreinte (commandes prêtes ou liens vers les procédures) ; les actions sont ordonnées par priorité ; les preuves sont nommées précisément ; les notifications sont décidées avec le juridique/conformité (NIS2/CRA/DORA/RGPD selon le cas).
 
-### Partie 2 — Exercice sur table (60 min)
+### Partie 2 : Exercice sur table (60 min)
 
 **Mise en situation (5 min)** : lisez le scénario à voix haute. Un participant joue l'incident commander, un autre l'astreinte technique, un autre la communication, un autre le juridique/conformité. Un observateur note les décisions et les délais.
 
@@ -334,7 +334,7 @@ Questions à trancher pendant l'exercice : qui qualifie l'incident, avec quels c
 
 **Débriefing (15 min)** : ce qui a fonctionné, ce qui a manqué, actions. Notez en particulier les délais de décision, la qualité des preuves, la connaissance des commandes de révocation et la coordination technique/juridique. Produisez au moins **5 actions datées** avec propriétaire.
 
-### Partie 3 — Détection et tests (optionnel, 30 min)
+### Partie 3 : Détection et tests (optionnel, 30 min)
 
 Créez `rules/package_publish_outside_release.yml` (section 8.1) et `rules/branch_protection_change.yml`. Validez la syntaxe et convertissez-les :
 

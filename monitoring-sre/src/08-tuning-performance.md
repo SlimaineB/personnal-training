@@ -1,4 +1,4 @@
-# Module 8 — Tuning et performance de la plateforme
+# Module 8 : Tuning et performance de la plateforme
 
 > **Objectifs**
 >
@@ -114,7 +114,7 @@ La suppression d'un label peut casser une jointure sans produire d'erreur visibl
 
 Le calcul de cardinalité se fait par produit, pas par intuition. Une métrique avec 3 services, 2 méthodes, 3 codes et 2 000 valeurs de `user_id` produit `3 × 2 × 3 × 2 000 = 36 000` séries ; à 3,5 Ko par série active, cela représente environ 126 Mo pour une seule métrique. Avec un million de valeurs de `user_id`, on atteint `3 × 2 × 3 × 1 000 000 = 18 millions` de séries théoriques, soit environ 63 Go de head avant même les buckets et les autres métriques : le processus meurt bien avant d'avoir tout stocké. Pour les histogrammes, un histogramme à `N` bornes expose `N + 1` séries de bucket (le `+Inf` inclus) plus `_sum` et `_count`, soit `N + 3` séries par combinaison de labels ; passer de 14 à 7 bornes fait passer 17 séries à 10, soit environ 41 % de séries en moins. Attention toutefois : modifier les bornes change les quantiles calculés et peut créer une transition visible sur les périodes qui chevauchent l'ancien et le nouveau découpage. Choisissez les bornes autour des seuils du SLO, gardez le bucket `+Inf`, et ne retirez jamais un label sans avoir vérifié ses consommateurs dans les règles, les jointures et les dashboards.
 
-> **En production — hedge fund** : une explosion de cardinalité pendant l'ouverture des marchés peut saturer le TSDB au moment où les dashboards de risque sont consultés. Plafonnez les séries par équipe et par métrique, testez les nouveaux labels en préproduction avec un volume réaliste, et gardez une alerte sur `head_series` et sur la profondeur de file remote write. Ne supprimez jamais un label de jointure sans avoir testé les règles et alertes qui l'utilisent.
+> **En production : hedge fund** : une explosion de cardinalité pendant l'ouverture des marchés peut saturer le TSDB au moment où les dashboards de risque sont consultés. Plafonnez les séries par équipe et par métrique, testez les nouveaux labels en préproduction avec un volume réaliste, et gardez une alerte sur `head_series` et sur la profondeur de file remote write. Ne supprimez jamais un label de jointure sans avoir testé les règles et alertes qui l'utilisent.
 
 ## 8.3 Tuner Prometheus, le stockage et les collecteurs
 
@@ -204,7 +204,7 @@ Le dashboard lit alors une série agrégée par service au lieu de recalculer le
 
 Testez avec le corpus de requêtes réel des dashboards, pas avec trois requêtes de démonstration : rejouez les panneaux, les règles et les alertes sur une copie de données ou un environnement de charge, mesurez latence p95/p99, CPU, mémoire et séries scannées, puis comparez avant/après. Vérifiez aussi l'équivalence fonctionnelle (mêmes valeurs à la tolérance près pour les quantiles), déployez la recording rule avant de basculer les dashboards, et prévoyez un retour arrière. Une optimisation qui change discrètement un calcul de SLO ou de seuil d'alerte est un incident en préparation.
 
-## 8.5 Atelier — Auditer la cardinalité et réduire le coût
+## 8.5 Atelier : Auditer la cardinalité et réduire le coût
 
 **Objectif** : identifier les métriques qui explosent la cardinalité et proposer un plan de réduction mesurable.
 

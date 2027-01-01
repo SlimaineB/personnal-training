@@ -4,308 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Version condensée de Mémoire Linux &amp; cgroups en pratique, édition décembre 2026.">
-<title>Version condensée — Mémoire Linux &amp; cgroups en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>Mémoire Linux &amp; cgroups : version condensée (2 à 4 h)</title>
+<meta name="description" content="Version condensée de Mémoire Linux &amp; cgroups : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/memoire-cgroups/condense.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Mémoire Linux &amp; cgroups : version condensée (2 à 4 h)">
+<meta property="og:description" content="Version condensée de Mémoire Linux &amp; cgroups : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/memoire-cgroups/condense.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Mémoire Linux &amp; cgroups : version condensée (2 à 4 h)">
+<meta name="twitter:description" content="Version condensée de Mémoire Linux &amp; cgroups : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=50585b1eb0">
+<script src="../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mémoire Linux & cgroups : version condensée", "description": "Version condensée de Mémoire Linux & cgroups : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/condense.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/condense.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Mémoire Linux & cgroups", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}, {"@type": "ListItem", "position": 3, "name": "Version condensée", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/condense.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
@@ -319,7 +35,7 @@ body.drawer-open{overflow:hidden}
 </nav>
 <div class="page">
   <main class="content chapter-page">
-<h1 id="version-condensee-memoire-linux-cgroups">Version condensée — Mémoire Linux &amp; cgroups</h1>
+<h1 id="version-condensee-memoire-linux-cgroups">Version condensée : Mémoire Linux &amp; cgroups</h1>
 <p>Ce parcours essentiel se lit en 2 à 4 heures et reprend les neuf modules du cours dans l'ordre. Chaque chapitre condense un module, donne les définitions, les analogies et les chiffres utiles, puis renvoie au cours complet pour les démonstrations détaillées et les travaux pratiques.</p>
 <h2 id="1-les-bases-indispensables-de-la-memoire-linux">1. Les bases indispensables de la mémoire Linux</h2>
 <h3 id="11-ce-que-lon-compte-unites-pages-et-adresses">1.1 Ce que l'on compte : unités, pages et adresses</h3>
@@ -360,7 +76,7 @@ body.drawer-open{overflow:hidden}
 <p>Un <strong>cgroup</strong> (<em>control group</em>) regroupe des processus et expose des compteurs dans <code>/sys/fs/cgroup</code> : <code>memory.current</code> (hors swap), <code>memory.stat</code> (détail <code>anon</code>, <code>file</code>, <code>shmem</code>, <code>kernel</code>), <code>memory.events</code>, <code>memory.pressure</code>. En <code>memory.stat</code>, <code>shmem</code> est inclus dans <code>file</code>, et <code>slab</code>, <code>sock</code>, <code>pagetables</code>, <code>kernel_stack</code> sont inclus dans <code>kernel</code> : additionner le détail et les totaux double compte.</p>
 <p>Quelques commandes de base suffisent : <code>free -h</code> et <code>/proc/meminfo</code> pour la vue nœud ; <code>grep -E 'Rss|Pss|Private|Shared|Swap' /proc/&lt;pid&gt;/smaps_rollup</code> pour un processus ; <code>cat /proc/&lt;pid&gt;/cgroup</code>, <code>systemd-cgls</code> et <code>cat /sys/fs/cgroup/&lt;chemin&gt;/memory.stat</code> pour le cgroup. <strong>Exemple chiffré</strong> : trois processus mappent un segment shmem de 100 Mio et possèdent chacun 20 Mio privés. Chaque RSS vaut 120 Mio (somme 360 Mio), chaque PSS 20 + 100/3 ≈ 53 Mio (somme 160 Mio, exacte), chaque USS 20 Mio. Le cgroup créateur du segment ne compte les 100 Mio qu'une fois.</p>
 <p><strong>Piège majeur</strong> : comparer la somme des RSS d'un serveur à <code>MemTotal</code>, ou le RSS d'un processus à <code>memory.current</code> de son cgroup. Les périmètres, les pages partagées et la comptabilité du cache diffèrent.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - La mémoire se compte en pages de 4 Kio ; adresse virtuelle et adresse physique sont deux choses distinctes.
 - La MMU traduit via PGD, PUD, PMD, PTE, avec le TLB comme cache ; la VMA est une règle, pas de la RAM.
@@ -396,7 +112,7 @@ body.drawer-open{overflow:hidden}
 <p>L'outillage courant se résume à quelques gestes : <code>cat /proc/&lt;pid&gt;/oom_score</code>, <code>choom -p &lt;pid&gt; -n &lt;adj&gt;</code>, <code>cat /proc/vmstat | grep -E 'pgfault|pgmajfault|pgscan|pgsteal|allocstall|oom_kill'</code>, <code>cat /sys/fs/cgroup/&lt;chemin&gt;/memory.stat</code>, <code>memory.events</code> et <code>memory.pressure</code>. Tous les compteurs de <code>vmstat</code>, de <code>memory.events</code> et de <code>memory.stat</code> sont <strong>cumulatifs</strong> : lisez-les en delta sur une fenêtre, jamais comme une valeur instantanée.</p>
 <p><strong>Scénario guidé.</strong> Un conteneur avec <code>memory.max=512M</code>, <code>memory.swap.max=0</code> a 300 Mio d'anonyme et lit un fichier de 1 Gio en boucle. <code>memory.current</code> reste collé autour de 512 Mio, mais <code>anon</code> tourne autour de 300 Mio et <code>file</code> autour de 212 Mio : le reclaim évince du cache propre en continu, <code>pgscan</code> et <code>pgsteal</code> augmentent, <code>memory.events max</code> s'incrémente parfois, mais <code>oom</code> reste à zéro. Le service survit, avec un débit éventuellement plafonné. Si l'anonyme monte à 500 Mio, il ne reste presque plus de cache à évincer : <code>max</code> s'incrémente, <code>pgsteal</code> stagne, puis <code>oom</code>/<code>oom_kill</code> apparaissent. La même limite de 512 Mio produit donc deux issues opposées selon la composition des pages, pas selon leur seul total.</p>
 <p><strong>Piège</strong> : comparer <code>Committed_AS</code> à <code>CommitLimit</code> en mode heuristique, ou croire qu'un <code>oom_score_adj=-1000</code> met un service à l'abri d'un OOM de cgroup. <strong>Piège</strong> : regarder uniquement le processus ou le chiffre global sans lire la composition <code>anon</code>/<code>file</code>/<code>shmem</code>/<code>kernel</code> et la pression. La méthode complète consiste à relier <code>free</code>/<code>meminfo</code>, <code>smaps_rollup</code>, <code>memory.stat</code>, <code>memory.events</code> et <code>memory.pressure</code> dans cet ordre, en vérifiant toujours le périmètre.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Le virtuel décrit un droit ; le RSS décrit ce qui est en RAM ; le PSS répartit le partage ; l'USS isole le privé.
 - <code>smaps_rollup</code> distingue <code>Private_*</code> et <code>Shared_*</code> ; <code>somme(PSS)</code> estime la mémoire physique réelle.
@@ -432,7 +148,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Exemple chiffré.</strong> Un cgroup avec <code>memory.max=50M</code> et <code>memory.swap.max=50M</code> peut garder 100 Mio d'anonyme vivant : 50 Mio en RAM et 50 Mio en swap. Si la charge touche les 100 Mio en boucle, le noyau passe son temps en swap-out/swap-in : <code>memory.current</code> reste collé à 50 Mio, <code>memory.swap.current</code> à 50 Mio, <code>pgmajfault</code> et <code>memory.pressure</code> montent, la latence explose. Avec <code>memory.swap.max=0</code>, la même charge déclenche un OOM de cgroup dès que l'anonyme dépasse 50 Mio. Conclusion : <code>swap.max=0</code> « pour éviter le swap » n'est pas une protection universelle, cela rapproche l'OOM.</p>
 <p>La <strong>PSI</strong> (<em>Pressure Stall Information</em>) mesure le temps perdu à attendre la mémoire, pas le taux d'occupation. Dans <code>/proc/pressure/memory</code> et <code>memory.pressure</code>, <code>some</code> indique le pourcentage de temps où au moins une tâche a été retardée ; <code>full</code>, celui où toutes les tâches non inactives ont été bloquées (notion qui n'existe pas pour le CPU). <code>avg10</code>, <code>avg60</code>, <code>avg300</code> lissent le signal ; <code>total</code> est un cumul en microsecondes. Un système à 90 % d'occupation avec <code>full=0</code> peut bien fonctionner ; un système à 60 % avec un <code>full</code> élevé souffre réellement (reclaim, compaction, swap). Un <code>avg10</code> très supérieur à <code>avg300</code> signale un épisode récent.</p>
 <p><strong>Piège</strong> : citer <code>total</code> comme un pourcentage instantané ; calculez <code>delta(total) / durée_en_µs</code>. <strong>Piège</strong> : regarder le PSI du nœud seulement ; comparez-le à celui du cgroup : une pression élevée au nœud mais nulle dans le cgroup oriente vers un voisin bruyant, l'inverse vers la limite du cgroup. <strong>Piège</strong> : oublier que le swap d'un service sensible peut coûter plus cher que la RAM économisée.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Une page de fichier propre s'évince sans I/O ; une page sale attend le writeback ; le shmem attend le swap.
 - <code>read</code>/<code>write</code> copient, <code>mmap</code> supprime les copies mais multiplie les défauts, <code>O_DIRECT</code> et <code>io_uring</code> répondent à des besoins spécifiques.
@@ -446,7 +162,7 @@ body.drawer-open{overflow:hidden}
 <p>Un appel <code>malloc(size)</code> ne se traduit pas toujours par un appel système. Dans glibc (<code>ptmalloc2</code>), les petites tailles sont servies par des <strong>chunks</strong> pris dans le tas (<code>brk</code>/<code>sbrk</code>), avec des caches par thread (<strong>tcache</strong>) et des listes de blocs libres (<strong>bins</strong>) ; les tailles moyennes et grandes dépassent le seuil <code>M_MMAP_THRESHOLD</code> (souvent 128 Kio, dynamique jusqu'à 32 Mio) et partent en <code>mmap</code> anonyme privé, rendu au noyau par <code>munmap</code> au <code>free</code>. Un chunk porte un en-tête de 8 à 16 octets et sa taille est arrondie à un multiple de 16 octets : une demande de 24 octets occupe ainsi 32 octets utiles, ce qui illustre la fragmentation interne.</p>
 <p><strong>Trois <code>malloc</code> très différents.</strong> <code>malloc(24)</code> consomme un petit chunk dans une page déjà mappée ; après <code>free</code>, le bloc reste dans le tcache et la page reste résidente. <code>malloc(4096)</code> utilise environ 4 Kio plus en-tête, reste dans le tas, et ne baisse pas forcément le RSS après libération. <code>malloc(4 MiB)</code> dépasse le seuil et déclenche un <code>mmap</code> dédié : les pages ne deviennent résidentes qu'au premier toucher, et <code>free</code> appelle <code>munmap</code>, qui rend réellement la mémoire au noyau (au prix de TLB shootdowns). C'est pourquoi un service qui alloue et libère beaucoup de petits objets peut garder un RSS élevé après un pic sans qu'il s'agisse d'une fuite : l'allocateur retient de la mémoire pour éviter de redemander des pages.</p>
 <p>Les <strong>arènes</strong> compliquent le tableau. Pour réduire la contention entre threads, glibc crée des arènes secondaires, chacune réservant un grand segment par <code>mmap</code> (souvent 64 Mio sur 64 bits, jusqu'à 8 × nombre de CPU, plafonné par <code>MALLOC_ARENA_MAX</code>). Un programme multi-thread qui libère une rafale peut donc conserver un RSS élevé alors que ses structures vivantes sont petites : les pages libres sont dispersées entre plusieurs arènes et tcache. <code>malloc_trim(0)</code> force le retour des pages libres du tas principal ; <code>MALLOC_ARENA_MAX</code>, <code>MALLOC_TRIM_THRESHOLD_</code> et <code>MALLOC_MMAP_THRESHOLD_</code> permettent de régler ces comportements sans recompiler. <code>malloc_info()</code> et <code>malloc_stats()</code> aident à séparer mémoire allouée, résidente et rendue.</p>
-<p>Les <strong>allocateurs alternatifs</strong> — jemalloc, tcmalloc, mimalloc — reposent sur des arènes, classes de taille et caches par thread, avec des politiques de retour au noyau (<code>dirty_decay_ms</code>, <code>muzzy_decay_ms</code>). Ils réduisent la fragmentation et la latence de pointe, mais leur mémoire retenue ne correspond plus au <code>malloc</code> applicatif et leur compatibilité avec <code>fork()</code> doit être vérifiée. Validez tout changement par une mesure de RSS sous charge.</p>
+<p>Les <strong>allocateurs alternatifs</strong> (jemalloc, tcmalloc, mimalloc) reposent sur des arènes, classes de taille et caches par thread, avec des politiques de retour au noyau (<code>dirty_decay_ms</code>, <code>muzzy_decay_ms</code>). Ils réduisent la fragmentation et la latence de pointe, mais leur mémoire retenue ne correspond plus au <code>malloc</code> applicatif et leur compatibilité avec <code>fork()</code> doit être vérifiée. Validez tout changement par une mesure de RSS sous charge.</p>
 <p>Côté noyau, les objets (descripteurs de fichiers, dentries, inodes, sockets, <code>task_struct</code>) sont servis par des <strong>slab caches</strong> visibles dans <code>/proc/slabinfo</code> (<code>active_objs</code>, <code>num_objs</code>, <code>objsize</code>) et <code>/proc/meminfo</code> (<code>Slab</code>, <code>SReclaimable</code>, <code>SUnreclaim</code>). Une partie est récupérable (dentries, inodes inactifs), le reste non. En cgroup v2, les allocations <code>SLAB_ACCOUNT</code> sont facturées au cgroup et apparaissent dans <code>slab</code>, <code>slab_reclaimable</code>, <code>slab_unreclaimable</code>, <code>sock</code>. Une croissance de <code>SUnreclaim</code> (sockets en <code>TIME_WAIT</code>, conntrack) explique parfois une pression noyau sans processus coupable.</p>
 <p><strong>Piège</strong> : comparer le RSS au nombre d'octets vivants de l'application et crier à la fuite alors que l'allocateur retient. Testez avec <code>malloc_trim(0)</code> ou <code>MALLOC_ARENA_MAX=1</code> : si le RSS baisse, c'était de la rétention. <strong>Piège</strong> : oublier que <code>free()</code> rend un bloc à l'allocateur, pas nécessairement à l'OS.</p>
 <p><a href="cours-complet.html#31-le-chemin-dune-allocation-en-espace-utilisateur">Approfondir : chemin d'une allocation →</a></p>
@@ -510,7 +226,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Arbre de décision simplifié.</strong> Le RSS croît-il de façon monotone et corrélée à la charge ? Si oui, cherchez une fuite applicative (objets, caches non bornés, connexions) avec un profilage de tas. S'il croît puis se stabilise après un pic, c'est souvent de la rétention d'allocateur : testez <code>malloc_trim(0)</code>, <code>MALLOC_ARENA_MAX</code>, ou lisez les statistiques de l'allocateur. Si les temps d'allocation de gros blocs piquent sans changement de charge, corrélez avec <code>compact_stall</code> et <code>thp_fault_fallback</code> : c'est de la compaction. Si <code>SUnreclaim</code> grimpe, regardez les sockets, conntrack et caches noyau. Si <code>Shmem</code> grimpe, cherchez dans <code>/dev/shm</code>, les <code>memfd</code> et les volumes mémoire.</p>
 <p><strong>Exemple de lecture.</strong> Un processus affiche un RSS de 600 Mio alors que le profilage indique 150 Mio d'objets vivants. <code>smaps</code> montre une croissance dans des arènes anonymes du tas ; <code>malloc_info</code> révèle de grands espaces libres répartis entre plusieurs arènes ; <code>malloc_trim(0)</code> rend 50 Mio et <code>MALLOC_ARENA_MAX=1</code> stabilise le RSS à 300 Mio. Ce n'était pas une fuite, mais une rétention d'allocateur multi-thread. À l'inverse, un mapping anonyme croissant linéairement sans lien avec les arènes oriente vers une vraie fuite.</p>
 <p><strong>Piège</strong> : redémarrer un service parce que le RSS est haut, sans avoir distingué rétention, cache et fuite. <strong>Piège</strong> : changer d'allocateur ou activer THP sans mesure avant/après. <strong>Piège</strong> : oublier que <code>RssAnon</code>/<code>RssFile</code>/<code>RssShmem</code> et <code>Private_*</code>/<code>Shared_*</code> répondent à des questions différentes ; un RSS élevé peut n'être que du page cache mappé ou du shmem.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - <code>malloc</code> ne touche le noyau que pour les gros blocs ou à l'extension du tas ; <code>free</code> rend souvent le bloc à l'allocateur, pas à l'OS.
 - Fragmentation interne (arrondi), externe (allocateur), physique (contiguïté) : trois problèmes, trois jeux d'outils.
@@ -530,7 +246,7 @@ body.drawer-open{overflow:hidden}
 <p><a href="cours-complet.html#41-hierarchie-et-controleurs">Approfondir : hiérarchie et contrôleurs →</a></p>
 <h3 id="52-le-controleur-memoire-fichiers-et-lecture-de-memorystat">5.2 Le contrôleur mémoire : fichiers et lecture de memory.stat</h3>
 <p>Le contrôleur <code>memory</code> expose une famille de fichiers qui n'ont pas tous le même rôle. <strong><code>memory.current</code></strong> est l'usage courant facturé au cgroup (anon, fichier, shmem, noyau attribué), <strong>hors swap</strong>. <strong><code>memory.max</code></strong> est la limite dure : au-delà, reclaim dans le cgroup puis OOM. <strong><code>memory.high</code></strong> est un seuil de throttling : au-delà, reclaim agressif et ralentissement des allocations, sans OOM direct. <strong><code>memory.low</code></strong> est une protection <em>best-effort</em> contre le reclaim des ancêtres ; <strong><code>memory.min</code></strong> une protection dure qui empêche le reclaim sous le seuil tant que le parent peut l'honorer. <strong><code>memory.swap.max</code></strong> plafonne le swap du cgroup ; <code>memory.swap.current</code> et <code>memory.swap.peak</code> le suivent. <strong><code>memory.peak</code></strong> garde le pic depuis la création (remis à zéro par écriture <code>0</code> si supporté). <strong><code>memory.events</code></strong> compte <code>low</code>, <code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>, <code>oom_group_kill</code> en agrégant les descendants ; <strong><code>memory.events.local</code></strong> ne compte que le cgroup lui-même. <strong><code>memory.oom.group</code></strong> à <code>1</code> tue tout le cgroup en cas d'OOM. <strong><code>memory.reclaim</code></strong> (noyau 6.1+) permet un reclaim proactif best-effort. <strong><code>memory.pressure</code></strong> expose la PSI du cgroup, <strong><code>memory.numa_stat</code></strong> la répartition par nœud.</p>
-<p><code>memory.stat</code> détaille la composition : <code>anon</code>, <code>file</code>, <code>kernel</code>, <code>kernel_stack</code>, <code>pagetables</code>, <code>slab</code>, <code>slab_reclaimable</code>, <code>slab_unreclaimable</code>, <code>sock</code>, <code>shmem</code>, <code>file_mapped</code>, <code>file_dirty</code>, <code>file_writeback</code>, <code>anon_thp</code>, <code>shmem_thp</code>, <code>inactive_anon</code>, <code>active_anon</code>, <code>inactive_file</code>, <code>active_file</code>, <code>unevictable</code>, <code>workingset_*</code>, <code>pgfault</code>, <code>pgmajfault</code>, <code>pgscan</code>, <code>pgsteal</code>, <code>hugetlb</code>, etc. Trois règles de lecture évitent 90 % des erreurs : <strong>(1) <code>shmem</code> est inclus dans <code>file</code></strong> — additionner <code>anon + file + shmem</code> double les pages tmpfs ; <strong>(2) <code>slab</code>, <code>sock</code>, <code>pagetables</code> et <code>kernel_stack</code> sont inclus dans <code>kernel</code></strong>, et <code>memory.current</code> agrège <code>anon + file + kernel</code> aux arrondis près ; <strong>(3) <code>memory.current</code> n'inclut pas le swap</strong> — l'usage total d'un cgroup est borné par <code>memory.max</code> en RAM et <code>memory.swap.max</code> pour la partie swappée.</p>
+<p><code>memory.stat</code> détaille la composition : <code>anon</code>, <code>file</code>, <code>kernel</code>, <code>kernel_stack</code>, <code>pagetables</code>, <code>slab</code>, <code>slab_reclaimable</code>, <code>slab_unreclaimable</code>, <code>sock</code>, <code>shmem</code>, <code>file_mapped</code>, <code>file_dirty</code>, <code>file_writeback</code>, <code>anon_thp</code>, <code>shmem_thp</code>, <code>inactive_anon</code>, <code>active_anon</code>, <code>inactive_file</code>, <code>active_file</code>, <code>unevictable</code>, <code>workingset_*</code>, <code>pgfault</code>, <code>pgmajfault</code>, <code>pgscan</code>, <code>pgsteal</code>, <code>hugetlb</code>, etc. Trois règles de lecture évitent 90 % des erreurs : <strong>(1) <code>shmem</code> est inclus dans <code>file</code></strong>, additionner <code>anon + file + shmem</code> double les pages tmpfs ; <strong>(2) <code>slab</code>, <code>sock</code>, <code>pagetables</code> et <code>kernel_stack</code> sont inclus dans <code>kernel</code></strong>, et <code>memory.current</code> agrège <code>anon + file + kernel</code> aux arrondis près ; <strong>(3) <code>memory.current</code> n'inclut pas le swap</strong>, l'usage total d'un cgroup est borné par <code>memory.max</code> en RAM et <code>memory.swap.max</code> pour la partie swappée.</p>
 <p><strong>Exemple chiffré.</strong> <code>memory.max=256M</code>, <code>memory.current=250M</code>, avec <code>anon=120M</code>, <code>file=100M</code> dont <code>shmem=40M</code>, <code>kernel=30M</code>. Si <code>swap.max=0</code>, le cache disque évincable vaut <code>file - shmem = 60M</code> ; la mémoire non récupérable immédiatement vaut <code>120 + 40 + 30 = 190M</code>. Un pic d'anonyme de 70 Mio évincera les 60 Mio de cache, puis <code>memory.events max</code> s'incrémentera et l'OOM surviendra si l'anonyme continue de croître. À l'inverse, si les 100M de <code>file</code> sont propres et non shmem, le cgroup peut rester « plein » à 250M sans OOM tant que l'anonyme ne grossit pas. C'est la différence entre « plein de cache » et « plein de mémoire vivante ».</p>
 <p><strong>Arbre de décision quand <code>current</code> approche <code>max</code>.</strong> (1) Composition : <code>file - shmem</code> propre et <code>inactive_file</code> dominent ? La marge est bonne ; <code>anon</code>/<code>shmem</code> dominent sans swap ? Elle est faible. (2) <code>file_dirty</code> haut ? Le blocage vient peut-être du stockage. (3) <code>memory.events</code> en delta (<code>max</code>, <code>oom</code>, <code>oom_kill</code>) et <code>memory.pressure</code>. (4) Swap : <code>swap.current</code> et <code>swap.max</code>. (5) Hiérarchie : remontez les parents. (6) Agissez selon la cause : réduire le working set ou ajuster la limite avec marge pour l'anonyme, corriger le débit d'écriture si <code>file_dirty</code> sature, ajuster <code>high</code> si seul <code>high</code> déclenche du throttling.</p>
 <p><strong>Piège</strong> : conclure à une fuite parce que <code>memory.current</code> est proche de <code>memory.max</code>, sans regarder la composition. <strong>Piège</strong> : lire <code>memory.events</code> en valeur absolue : les compteurs sont cumulatifs depuis la création du cgroup. <strong>Piège</strong> : oublier que le page cache et le slab attribué sont comptés dans <code>memory.current</code>, et que <code>shmem</code> est un sous-ensemble de <code>file</code>.</p>
@@ -549,7 +265,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Nettoyage.</strong> Un cgroup ne se supprime (<code>rmdir</code>) que s'il est vide. <code>cgroup.kill</code> (1, noyau 5.14+) tue toutes les tâches du sous-arbre ; <code>cgroup.freeze</code> (1/0) les gèle sans les tuer. systemd nettoie les scopes transitoires avec <code>systemctl stop</code> ou <code>--collect</code>. Vérifiez qu'aucune limite ne reste sur un shell ou des processus orphelins après un TP.</p>
 <p><strong>Unités.</strong> Les fichiers <code>memory.*</code> s'expriment en octets et acceptent <code>K</code>, <code>M</code>, <code>G</code> binaires. Relisez la valeur après écriture. Choisissez <code>high</code>/<code>max</code> à partir de mesures réelles ; <code>min</code>/<code>low</code> se somment sur les frères et ne doivent pas dépasser la mémoire garantie.</p>
 <p><strong>Piège</strong> : supposer qu'une limite écrite sur un parent s'applique automatiquement à un processus qui vit dans un enfant (elle s'ajoute, mais le parent peut tuer l'enfant). <strong>Piège</strong> : oublier que déplacer le shell de test dans un cgroup laisse tous ses enfants suivants dedans. <strong>Piège</strong> : chercher <code>memory.oom_control</code> en v2 : ce fichier v1 n'existe pas, utilisez <code>memory.events</code>, <code>memory.oom.group</code> et <code>cgroup.kill</code>.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - cgroup v2 = une hiérarchie unique ; <code>cgroup.controllers</code> = disponible, <code>cgroup.subtree_control</code> = distribué aux enfants.
 - Règle no internal processes : un parent qui distribue des contrôleurs de domaine ne contient pas de processus directs (<code>EBUSY</code>).
@@ -651,7 +367,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Exemple chiffré.</strong> Un pod contient un principal (200 Mio d'anonyme), un sidecar (60 Mio) et un helper (10 Mio). Sans <code>oom.group</code>, l'OOM tue probablement le principal et laisse le pod incohérent ; avec <code>oom.group=1</code>, les trois meurent ensemble et le conteneur redémarre proprement, mais le sidecar critique est aussi tué. Un sidecar qui doit survivre ne doit pas partager le même cgroup de cycle de vie. <strong>Piège</strong> : croire que <code>oom_score_adj=-1000</code> protège d'un OOM de cgroup ; cela ne protège que de l'OOM global.</p>
 <p><strong>Facteurs qui rendent l'OOM surprenant</strong> : page cache facturé au cgroup (récupérable, sauf s'il est sale) ; shmem de <code>/dev/shm</code> ou d'<code>emptyDir</code> mémoire ; slab et sockets ; <code>mlock</code>/huge pages ; limite d'un parent plus restrictive ; THP qui arrondit par blocs de 2 Mio ; <code>oom_score_adj</code> mal placé. La prévention combine dimensionnement avec profil de charge, <code>memory.high</code> avec marge sous <code>memory.max</code>, <code>memory.max</code> au-dessus du pic soutenu, <code>memory.oom.group=1</code> pour les pods, <code>memory.min</code>/<code>low</code> pour les charges garanties, surveillance de la PSI et de <code>memory.events</code>, limitation du cache sale et des shmem, test de saturation, et redémarrage/éviction contrôlés.</p>
 <p><strong>Piège</strong> : augmenter <code>memory.max</code> sans lire <code>memory.events</code>, le pic et la composition. Si la cause est une fuite, vous ne gagnez que quelques heures ; si la cause est un cache sale bloqué, augmenter la limite ne règle pas le stockage. <strong>Piège</strong> : conclure à un OOM à partir du seul code 137 ; une sonde, un <code>kubectl delete</code> ou une préemption produisent aussi 137. <strong>Piège</strong> : lire <code>memory.events</code> d'un conteneur recréé : ses compteurs repartent de zéro.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Le reclaim libère d'abord le fichier propre, puis les pages sales après writeback, puis l'anonyme via swap ; l'OOM est le dernier recours.
 - <code>kswapd</code> agit en arrière-plan ; le reclaim direct bloque l'allocateur et fait grimper <code>allocstall</code> et la latence.
@@ -689,7 +405,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>KSM</strong> (<em>Kernel Samepage Merging</em>) est un thread noyau (<code>ksmd</code>) qui scanne les pages anonymes marquées <code>MADV_MERGEABLE</code> et fusionne les pages identiques en une seule page en lecture seule, économisant de la RAM. On l'active et le surveille via <code>/sys/kernel/mm/ksm/</code> (<code>run</code>, <code>pages_shared</code>, <code>pages_sharing</code>, <code>pages_unshared</code>, <code>pages_volatile</code>, <code>sleep_millisecs</code>). Il est utile pour des VM issues du même modèle ou des conteneurs partageant des données identiques, mais il a un coût CPU de scan, ajoute latence et faux partages, et surtout crée des <strong>canaux auxiliaires</strong> : des attaques de déduplication permettent de déduire le contenu d'une page en observant si elle a été fusionnée ou le temps d'accès. Pour des locataires non fiables, KSM est généralement déconseillé ; sur les zones sensibles, utilisez <code>MADV_UNMERGEABLE</code> ou <code>prctl(PR_SET_MDWE, ...)</code> selon version, ou désactivez-le globalement. Beaucoup de distributions le laissent désactivé par défaut.</p>
 <p><strong>zswap/zram</strong> compressent aussi de la mémoire, mais au niveau du swap (module 3) ; ils ne dédupliquent pas des pages anonymes actives comme KSM et posent d'autres questions de comptabilité (pool noyau ou cgroup).</p>
 <p><strong>Piège</strong> : voir KSM comme un gain « gratuit » sans mesurer <code>pages_sharing</code>/<code>pages_shared</code> (un faible taux de partage coûte du CPU pour rien). <strong>Piège</strong> : activer KSM sur un nœud multi-tenant hostile et croire les secrets protégés. <strong>Piège</strong> : confondre page zéro, pages non résidentes et mémoire réellement engagée.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - shmem (tmpfs, <code>/dev/shm</code>, <code>memfd</code>, <code>MAP_SHARED|MAP_ANONYMOUS</code>) vit en RAM mais peut être swappé ; il est facturé au cgroup créateur.
 - <code>df /dev/shm</code> ne dit rien de la limite cgroup ; lisez <code>memory.stat</code> et <code>memory.current</code>.
@@ -753,7 +469,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Exemple chiffré.</strong> Nœud de 16 384 Mio avec 1 024 Mio de <code>system-reserved</code>, 1 024 Mio de <code>kube-reserved</code> et 200 Mio d'<code>evictionHard</code> : <code>allocatable ≈ 14 136 Mio</code>. Après 1 200 Mio de DaemonSets et 15 % de marge, il reste ≈ 10 996 Mio de requests applicatives. Avec des pods à 650 Mio de request et 980 Mio de limite, 16 tiennent par les requests (10 400 Mio), mais leurs limites totalisent 15 680 Mio et un pic corrélé (16 × 800 + 1 200 = 14 000 Mio) frôle l'allocatable : <code>MemoryPressure</code> et évictions, sans qu'aucun conteneur ait forcément dépassé son <code>memory.max</code>.</p>
 <p><strong>Pièges d'isolation.</strong> Les pics corrélés (lot à la même heure, déploiement qui recharge les caches, DaemonSet qui grossit) sont le vrai risque. Les <strong>sidecars</strong> et <strong>DaemonSets</strong> consomment souvent hors budget ; limitez-les et comptez-les. Une partie de la <strong>mémoire noyau</strong> n'est pas attribuée aux pods. Les <strong>volumes partagés</strong> (<code>/dev/shm</code>, <code>hostPath</code>, <code>hostIPC</code>, <code>hostPID</code>) cassent l'isolation. Les <strong>huge pages</strong> (<code>hugepages-2Mi</code>) consomment un pool réservé du nœud. Vérifiez le driver <code>systemd</code> (<code>kubelet --cgroup-driver</code>, <code>stat -fc %T /sys/fs/cgroup</code>). Un conteneur privilégié peut modifier les cgroups de l'hôte : exigez non-root, <code>allowPrivilegeEscalation: false</code>, <code>readOnlyRootFilesystem</code>, <code>capabilities.drop: ["ALL"]</code>, seccomp/AppArmor/SELinux et <code>cgroupns</code> privé.</p>
 <p><strong>Piège</strong> : se fier à <code>kubectl top nodes</code> (échantillonné et incomplet) ou à la somme des <code>limits</code> pour conclure que le nœud est surchargé, alors que ce sont les requests, les réservations ou la mémoire noyau qui manquent. <strong>Piège</strong> : augmenter une limite de pod sans vérifier la capacité restante du nœud ; vous déplacez le problème vers l'éviction des voisins. <strong>Piège</strong> : croire que les cgroups protègent du noyau partagé ou des canaux auxiliaires (KSM, cache, THP).</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Le scheduler planifie sur les requests ; les limites deviennent <code>memory.max</code> et ne réservent rien. La QoS (Guaranteed, Burstable, BestEffort) pilote la protection et l'éviction.
 - Le working set (<code>usage - inactive_file</code>) est la métrique de dimensionnement ; <code>usage</code> inclut le cache, <code>kubectl top</code> est échantillonné.
@@ -786,7 +502,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Collecter des preuves.</strong> Un audit reproductible collecte les manifestes YAML des pods et sidecars, <code>kubectl get pod -o yaml</code>, la configuration du runtime, les paramètres noyau et cgroup, les droits des volumes et les résultats de tests négatifs (un pod non privilégié doit échouer à monter <code>/dev/shm</code> de l'hôte). Horodatez, calculez un hash ou conservez les fichiers, et limitez la collecte aux métadonnées : ne copiez jamais de secrets ni de contenu de <code>/proc</code> dans le rapport. Classez les écarts par risque (accès direct à la mémoire de l'hôte, secret exposé, absence d'isolation) et proposez une remédiation réversible : supprimer le privilège, restreindre le volume, activer seccomp, déplacer la charge sur un nœud dédié.</p>
 <p><strong>Hygiène noyau et plateforme.</strong> Maintenez les mises à jour de sécurité, durcissez <code>unprivileged_bpf_disabled</code>, <code>kptr_restrict</code>, <code>dmesg_restrict</code>, <code>perf_event_paranoid</code> ; un conteneur compromis ne doit pas pouvoir lire la mémoire d'autres locataires ni charger du code noyau. Vérifiez la délégation cgroup (<code>Delegate=</code>), l'absence d'accès en écriture au <code>/sys/fs/cgroup</code> de l'hôte dans les conteneurs, et les volumes <code>hostPath</code>. Les volumes mémoire ne sont pas sauvegardés (sauf snapshot applicatif) : ne placez pas de données critiques durables dans tmpfs.</p>
 <p><strong>Piège</strong> : auditer en cochant « non-root : oui » sans tester les montages, les capacités et les volumes. <strong>Piège</strong> : collecter des dumps contenant des secrets dans le rapport d'audit. <strong>Piège</strong> : croire que les cgroups suffisent à isoler la sécurité ; ils isolent la consommation, pas le noyau, les canaux auxiliaires ni les privilèges. <strong>Piège</strong> : corriger un incident OOM sans post-mortem ni test de non-régression ; la même cause reviendra au prochain pic.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Un budget mémoire part du working set mesuré, du pic soutenu et de la composition ; il sépare récupérable et non récupérable.
 - <code>memory.max</code> au-dessus du pic avec marge, <code>memory.high</code> entre régime et <code>max</code>, <code>low/min</code> pour les charges protégées, <code>swap.max</code> selon la latence acceptée.
@@ -797,11 +513,11 @@ body.drawer-open{overflow:hidden}
 <p><a href="cours-complet.html#83-exploitation-et-securite-memoire">Approfondir : exploitation et sécurité mémoire →</a></p>
 <h2 id="parcours-de-revision">Parcours de révision</h2>
 <p>Ce parcours de 2 à 4 heures est conçu pour revoir l'essentiel sans relire tout le cours.</p>
-<p><strong>Étape 1 — Vocabulaire et modèle mental (30 à 40 min).</strong> Relisez les chapitres 1 et 2. Sachez redessiner la chaîne : processus → VMA → PGD/PUD/PMD/PTE → page physique → type + état + propriétaire cgroup. Sachez définir page, VMA, page fault mineur/majeur, COW, anonyme/fichier/shmem/noyau, RSS/PSS/USS, <code>MemAvailable</code>, overcommit. Faites de tête le calcul des trois processus qui partagent 100 Mio de shmem et 20 Mio privés. Vérifiez que vous savez expliquer pourquoi <code>free</code> peut afficher peu de RAM libre sans que le serveur souffre.</p>
-<p><strong>Étape 2 — Pages, cache et allocateurs (30 à 40 min).</strong> Relisez les chapitres 3 et 4. Retenez le cycle propre → sale → writeback → éviction, le rôle de <code>dirty_ratio</code> et de <code>fsync</code>, les compromis <code>read</code>/<code>mmap</code>/<code>O_DIRECT</code>/<code>io_uring</code>, l'effet exact de <code>MADV_DONTNEED</code> sur anonyme et sur fichier, et pourquoi <code>drop_caches</code> n'est pas une solution d'exploitation. Côté allocateurs, distinguez rétention, fragmentation interne/externe/physique, THP et hugetlbfs, <code>mlock</code>/<code>unevictable</code>. Sachez lire <code>buddyinfo</code>, <code>compact_stall</code> et <code>thp_fault_fallback</code>.</p>
-<p><strong>Étape 3 — cgroups et pression (40 à 60 min).</strong> Relisez les chapitres 5 et 6. Vérifiez que vous savez expliquer <code>cgroup.controllers</code> vs <code>cgroup.subtree_control</code>, la règle no internal processes, <code>memory.current</code>/<code>stat</code>/<code>events</code>/<code>pressure</code>, et la différence entre <code>max</code>, <code>high</code>, <code>low</code>, <code>min</code> et <code>swap.max</code>. Refaites l'arbre <code>app.slice</code> à 1 Gio avec trois enfants à 700 Mio et expliquez pourquoi un OOM peut venir du parent. Refaites la lecture d'un <code>memory.stat</code> sans double compter <code>shmem</code> ni <code>kernel</code>. Sachez lire la PSI en delta et distinguer <code>CONSTRAINT_MEMCG</code> de <code>CONSTRAINT_NODE</code>.</p>
-<p><strong>Étape 4 — Partage, Kubernetes et exploitation (40 à 60 min).</strong> Relisez les chapitres 7 à 9. Retenez la comptabilité du shmem au créateur, les mécanismes de fuite (<code>/dev/shm</code>, fichiers supprimés ouverts, SysV), les défenses pour les secrets (swap, cores, ptrace, KSM, <code>memfd_secret</code>). Côté Kubernetes, sachez raconter le trajet manifeste → scheduler → cgroup → OOM/éviction, distinguer <code>OOMKilled</code>, <code>Evicted</code> et <code>Pending</code>, et lire le working set. Côté exploitation, sachez construire un budget chiffré (working set, pic, cache utile, shmem, noyau, sidecar, marge), choisir <code>high</code>/<code>max</code>, poser des alertes non trompeuses et mener un audit par scénarios.</p>
-<p><strong>Étape 5 — Auto-évaluation (20 à 30 min).</strong> Sans notes, répondez à ces questions : (1) Que signifie un <code>memory.current</code> à 250 Mio pour <code>memory.max=256M</code> avec <code>anon=120M</code>, <code>file=100M</code> dont <code>shmem=40M</code>, <code>kernel=30M</code> et <code>swap.max=0</code> ? (2) Pourquoi 500 pages libres ne suffisent-elles pas pour une THP de 2 Mio ? (3) Comment distinguer une fuite d'une rétention d'allocateur ? (4) Pourquoi un OOM peut-il tuer un processus dont le cgroup est sous sa propre limite ? (5) Que vérifier avant d'augmenter une limite de pod ? (6) Pourquoi une alerte sur <code>memory.events</code> brut est-elle trompeuse ? Si une réponse reste floue, relisez la section correspondante et le TP associé.</p>
+<p><strong>Étape 1 : Vocabulaire et modèle mental (30 à 40 min).</strong> Relisez les chapitres 1 et 2. Sachez redessiner la chaîne : processus → VMA → PGD/PUD/PMD/PTE → page physique → type + état + propriétaire cgroup. Sachez définir page, VMA, page fault mineur/majeur, COW, anonyme/fichier/shmem/noyau, RSS/PSS/USS, <code>MemAvailable</code>, overcommit. Faites de tête le calcul des trois processus qui partagent 100 Mio de shmem et 20 Mio privés. Vérifiez que vous savez expliquer pourquoi <code>free</code> peut afficher peu de RAM libre sans que le serveur souffre.</p>
+<p><strong>Étape 2 : Pages, cache et allocateurs (30 à 40 min).</strong> Relisez les chapitres 3 et 4. Retenez le cycle propre → sale → writeback → éviction, le rôle de <code>dirty_ratio</code> et de <code>fsync</code>, les compromis <code>read</code>/<code>mmap</code>/<code>O_DIRECT</code>/<code>io_uring</code>, l'effet exact de <code>MADV_DONTNEED</code> sur anonyme et sur fichier, et pourquoi <code>drop_caches</code> n'est pas une solution d'exploitation. Côté allocateurs, distinguez rétention, fragmentation interne/externe/physique, THP et hugetlbfs, <code>mlock</code>/<code>unevictable</code>. Sachez lire <code>buddyinfo</code>, <code>compact_stall</code> et <code>thp_fault_fallback</code>.</p>
+<p><strong>Étape 3 : cgroups et pression (40 à 60 min).</strong> Relisez les chapitres 5 et 6. Vérifiez que vous savez expliquer <code>cgroup.controllers</code> vs <code>cgroup.subtree_control</code>, la règle no internal processes, <code>memory.current</code>/<code>stat</code>/<code>events</code>/<code>pressure</code>, et la différence entre <code>max</code>, <code>high</code>, <code>low</code>, <code>min</code> et <code>swap.max</code>. Refaites l'arbre <code>app.slice</code> à 1 Gio avec trois enfants à 700 Mio et expliquez pourquoi un OOM peut venir du parent. Refaites la lecture d'un <code>memory.stat</code> sans double compter <code>shmem</code> ni <code>kernel</code>. Sachez lire la PSI en delta et distinguer <code>CONSTRAINT_MEMCG</code> de <code>CONSTRAINT_NODE</code>.</p>
+<p><strong>Étape 4 : Partage, Kubernetes et exploitation (40 à 60 min).</strong> Relisez les chapitres 7 à 9. Retenez la comptabilité du shmem au créateur, les mécanismes de fuite (<code>/dev/shm</code>, fichiers supprimés ouverts, SysV), les défenses pour les secrets (swap, cores, ptrace, KSM, <code>memfd_secret</code>). Côté Kubernetes, sachez raconter le trajet manifeste → scheduler → cgroup → OOM/éviction, distinguer <code>OOMKilled</code>, <code>Evicted</code> et <code>Pending</code>, et lire le working set. Côté exploitation, sachez construire un budget chiffré (working set, pic, cache utile, shmem, noyau, sidecar, marge), choisir <code>high</code>/<code>max</code>, poser des alertes non trompeuses et mener un audit par scénarios.</p>
+<p><strong>Étape 5 : Auto-évaluation (20 à 30 min).</strong> Sans notes, répondez à ces questions : (1) Que signifie un <code>memory.current</code> à 250 Mio pour <code>memory.max=256M</code> avec <code>anon=120M</code>, <code>file=100M</code> dont <code>shmem=40M</code>, <code>kernel=30M</code> et <code>swap.max=0</code> ? (2) Pourquoi 500 pages libres ne suffisent-elles pas pour une THP de 2 Mio ? (3) Comment distinguer une fuite d'une rétention d'allocateur ? (4) Pourquoi un OOM peut-il tuer un processus dont le cgroup est sous sa propre limite ? (5) Que vérifier avant d'augmenter une limite de pod ? (6) Pourquoi une alerte sur <code>memory.events</code> brut est-elle trompeuse ? Si une réponse reste floue, relisez la section correspondante et le TP associé.</p>
 <p><strong>Checklist de commandes à connaître.</strong> <code>free -h</code>, <code>/proc/meminfo</code>, <code>/proc/vmstat</code>, <code>/proc/&lt;pid&gt;/status</code>, <code>/proc/&lt;pid&gt;/smaps_rollup</code>, <code>/proc/&lt;pid&gt;/maps</code>, <code>ps -eo pid,rss,comm</code>, <code>/proc/buddyinfo</code>, <code>/proc/pagetypeinfo</code>, <code>/proc/slabinfo</code>, <code>stat -fc %T /sys/fs/cgroup</code>, <code>cat /proc/self/cgroup</code>, <code>systemd-cgls</code>, <code>systemd-cgtop</code>, <code>cat /sys/fs/cgroup/&lt;path&gt;/memory.{current,stat,events,pressure,peak,swap.current}</code>, <code>kubectl describe pod</code>, <code>kubectl describe node</code>, <code>kubectl logs --previous</code>, <code>dmesg -T | grep -i oom</code>, <code>journalctl -k</code>.</p>
 <h2 id="si-vous-ne-retenez-que-dix-choses">Si vous ne retenez que dix choses</h2>
 <ol>
@@ -817,7 +533,7 @@ body.drawer-open{overflow:hidden}
 <li><strong>Le dimensionnement part du working set mesuré, pas d'un pourcentage moyen.</strong> Budget = régime + pic soutenu + cache utile + shmem + noyau + sidecars + marge ; alertes sur ratio working set/limite, PSI, deltas d'événements et dérive ; audit par scénarios et tests négatifs.</li>
 </ol>
   </main>
-  <p class="print-hint"><strong>Mémoire Linux &amp; cgroups en pratique &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
+  <p class="print-hint"><strong>Mémoire Linux &amp; cgroups &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

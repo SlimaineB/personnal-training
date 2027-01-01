@@ -1,10 +1,10 @@
-# Examen final — C/C++ pour le HFT en pratique
+# Examen final : C/C++ pour le HFT
 
 **Durée** : 2 heures · **Matériel autorisé** : notes personnelles d'une page, documentation officielle en cas d'examen ouvert · **Total** : 100 points.
 
 **Consignes** : répondez de manière concise mais justifiée. Pour le code, la lisibilité, la sécurité mémoire et le déterminisme priment sur la longueur. Pour les calculs, indiquez la formule et l'unité. Les corrigés se trouvent en **annexe E**.
 
-## Partie 1 — QCM (20 questions, 1 point chacune)
+## Partie 1 : QCM (20 questions, 1 point chacune)
 
 Pour chaque question, une seule réponse est correcte.
 
@@ -128,7 +128,7 @@ Pour chaque question, une seule réponse est correcte.
     - C. Parce que le noyau interdit les logs
     - D. Parce que `std::cout` est plus lent que `printf` uniquement sur Windows
 
-## Partie 2 — Questions courtes (5 questions, 4 points chacune)
+## Partie 2 : Questions courtes (5 questions, 4 points chacune)
 
 21. Expliquez la différence entre latence moyenne et queue de latence (p99/p99.9) dans un moteur HFT, et pourquoi la queue est souvent plus importante.
 22. Expliquez le rôle de `memory_order_acquire` et `memory_order_release` dans une file SPSC entre deux threads. Donnez un exemple de paire producteur/consommateur correcte.
@@ -136,7 +136,7 @@ Pour chaque question, une seule réponse est correcte.
 24. Décrivez trois mécanismes de défense contre un message réseau malformé et une dépendance compromise.
 25. Expliquez pourquoi un snapshot et un rejeu sont complémentaires pour reprendre après un incident, et comment vous vérifieriez leur cohérence.
 
-## Partie 3 — Décodage et validation (20 points)
+## Partie 3 : Décodage et validation (20 points)
 
 On considère un message binaire big-endian de 20 octets :
 
@@ -155,12 +155,12 @@ offset  taille  champ
 27. (6 pts) Listez les valeurs invalides à vérifier (type, longueur, prix, quantité) et justifiez chaque règle.
 28. (6 pts) Écrivez trois cas de test (un valide, un tronqué, un avec longueur incohérente) et indiquez le résultat attendu.
 
-## Partie 4 — Risque et concurrence (20 points)
+## Partie 4 : Risque et concurrence (20 points)
 
 29. (10 pts) Concevez, en pseudo-code ou en C++, un portail de risque pré-trade avec position courante, limite de position, limite de notionnel, limite de quantité par ordre et kill switch. Expliquez comment le rendre idempotent et comment gérer un ordre « en vol ».
 30. (10 pts) Vous devez transmettre les mises à jour du carnet au thread de stratégie dans un moteur à faible latence. Comparez trois options : verrou mutex, file SPSC lock-free et double buffering avec publication atomique. Recommandez une option et décrivez les garanties mémoire nécessaires.
 
-## Partie 5 — DevOps, build et diagnostic (20 points)
+## Partie 5 : DevOps, build et diagnostic (20 points)
 
 31. (8 pts) Proposez un pipeline CI/CD pour un binaire C++ HFT : étapes, jobs, artefacts, contrôles de sécurité et critères de blocage. Justifiez la séparation entre tests fonctionnels et benchmark.
 32. (6 pts) Un benchmark montre que p50 est stable mais que p99.9 se dégrade de 50 µs à 2 ms depuis une version. Proposez une démarche de diagnostic en cinq étapes, avec les outils et les métriques à examiner.

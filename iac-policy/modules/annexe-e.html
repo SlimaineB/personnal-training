@@ -4,308 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Annexe E — Corrigés des TP et de l&#x27;examen — IaC &amp; Policy as Code en pratique, édition décembre 2026.">
-<title>Annexe E — Corrigés des TP et de l&#x27;examen — IaC &amp; Policy as Code en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>Annexe E : Corrigés des TP et de l&#x27;examen | IaC &amp; Policy as Code</title>
+<meta name="description" content="Annexe E : Corrigés des TP et de l&#x27;examen (IaC &amp; Policy as Code) : Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-e.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Annexe E : Corrigés des TP et de l&#x27;examen | IaC &amp; Policy as Code">
+<meta property="og:description" content="Annexe E : Corrigés des TP et de l&#x27;examen (IaC &amp; Policy as Code) : Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-e.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Annexe E : Corrigés des TP et de l&#x27;examen | IaC &amp; Policy as Code">
+<meta name="twitter:description" content="Annexe E : Corrigés des TP et de l&#x27;examen (IaC &amp; Policy as Code) : Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=50585b1eb0">
+<script src="../../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Annexe E : Corrigés des TP et de l'examen", "description": "Annexe E : Corrigés des TP et de l'examen (IaC & Policy as Code) : Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits…", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-e.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-e.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IaC & Policy as Code", "item": "https://slimaineb.github.io/personnal-training/iac-policy/"}, {"@type": "ListItem", "position": 3, "name": "Annexe E : Corrigés des TP et de l'examen", "item": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-e.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <div class="progress" id="progress" aria-hidden="true"></div>
@@ -326,7 +42,7 @@ body.drawer-open{overflow:hidden}
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
   </div>
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
-<li><a href="avant-propos.html">Avant-propos — IaC &amp; Policy as Code en pratique</a>
+<li><a href="avant-propos.html">Avant-propos : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
 <li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
 <li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
@@ -336,7 +52,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#sources-primaires-et-bibliographie">Sources primaires et bibliographie</a></li>
 </ul>
 </li>
-<li><a href="module-01.html">Module 1 — Fondations de l&#x27;Infrastructure as Code</a>
+<li><a href="module-01.html">Module 1 : Fondations de l&#x27;Infrastructure as Code</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-du-script-a-la-plateforme-declarative">1.1 Du script à la plateforme déclarative</a></li>
@@ -348,88 +64,88 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-01.html#17-quiz">1.7 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-02.html">Module 2 — OpenTofu/Terraform : HCL, état et cycle de vie</a>
+<li><a href="module-02.html">Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</a>
 <ul class="toc-sub">
 <li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-opentofu-et-terraform-deux-implementations-un-heritage-commun">2.1 OpenTofu et Terraform : deux implémentations, un héritage commun</a></li>
 <li><a href="module-02.html#22-hcl-variables-locals-outputs-et-data-sources">2.2 HCL : variables, locals, outputs et data sources</a></li>
 <li><a href="module-02.html#23-cycle-de-vie-init-validate-plan-apply-destroy">2.3 Cycle de vie : init, validate, plan, apply, destroy</a></li>
-<li><a href="module-02.html#24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 — Projet local : cycle complet, drift et état</a></li>
+<li><a href="module-02.html#24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 : Projet local : cycle complet, drift et état</a></li>
 <li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-03.html">Module 3 — Modules, environnements et state avancé</a>
+<li><a href="module-03.html">Module 3 : Modules, environnements et state avancé</a>
 <ul class="toc-sub">
 <li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-concevoir-des-modules-reutilisables">3.1 Concevoir des modules réutilisables</a></li>
 <li><a href="module-03.html#32-environnements-repertoires-workspaces-ou-stacks">3.2 Environnements : répertoires, workspaces ou stacks</a></li>
 <li><a href="module-03.html#33-etat-avance-backend-distant-verrouillage-et-chiffrement">3.3 État avancé : backend distant, verrouillage et chiffrement</a></li>
-<li><a href="module-03.html#34-tp-2-modules-environnements-etat-chiffre-et-tests">3.4 TP 2 — Modules, environnements, état chiffré et tests</a></li>
+<li><a href="module-03.html#34-tp-2-modules-environnements-etat-chiffre-et-tests">3.4 TP 2 : Modules, environnements, état chiffré et tests</a></li>
 <li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-04.html">Module 4 — Sécuriser la chaîne IaC</a>
+<li><a href="module-04.html">Module 4 : Sécuriser la chaîne IaC</a>
 <ul class="toc-sub">
 <li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-modele-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</a></li>
 <li><a href="module-04.html#42-secrets-et-etat-ce-qui-fuit-ou-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</a></li>
 <li><a href="module-04.html#43-oidc-en-ci-identites-courtes-et-roles-separes">4.3 OIDC en CI : identités courtes et rôles séparés</a></li>
 <li><a href="module-04.html#44-plan-approbation-apply-et-derive">4.4 Plan, approbation, apply et dérive</a></li>
-<li><a href="module-04.html#45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 — Pipeline local sécurisé : plan, approbation, apply, drift, audit</a></li>
+<li><a href="module-04.html#45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</a></li>
 <li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-05.html">Module 5 — OPA et Rego : politiques et tests</a>
+<li><a href="module-05.html">Module 5 : OPA et Rego : politiques et tests</a>
 <ul class="toc-sub">
 <li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-opa-et-rego-mecanismes-et-style">5.1 OPA et Rego : mécanismes et style</a></li>
 <li><a href="module-05.html#52-politiques-pour-iac-ce-quon-verifie-et-a-quel-etage">5.2 Politiques pour IaC : ce qu&#x27;on vérifie et à quel étage</a></li>
 <li><a href="module-05.html#53-opa-cli-conftest-et-integration-ci">5.3 OPA CLI, Conftest et intégration CI</a></li>
-<li><a href="module-05.html#54-tp-4-politiques-oparego-pour-terraform-et-kubernetes">5.4 TP 4 — Politiques OPA/Rego pour Terraform et Kubernetes</a></li>
+<li><a href="module-05.html#54-tp-4-politiques-oparego-pour-terraform-et-kubernetes">5.4 TP 4 : Politiques OPA/Rego pour Terraform et Kubernetes</a></li>
 <li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-06.html">Module 6 — OPA Gatekeeper pour Kubernetes</a>
+<li><a href="module-06.html">Module 6 : OPA Gatekeeper pour Kubernetes</a>
 <ul class="toc-sub">
 <li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="module-06.html#61-architecture-et-cycle-de-vie-dune-politique">6.1 Architecture et cycle de vie d&#x27;une politique</a></li>
 <li><a href="module-06.html#62-audit-enforcement-et-exploitation">6.2 Audit, enforcement et exploitation</a></li>
-<li><a href="module-06.html#63-tp-5-gatekeeper-labels-images-audit-et-exemption">6.3 TP 5 — Gatekeeper : labels, images, audit et exemption</a></li>
+<li><a href="module-06.html#63-tp-5-gatekeeper-labels-images-audit-et-exemption">6.3 TP 5 : Gatekeeper : labels, images, audit et exemption</a></li>
 <li><a href="module-06.html#64-quiz">6.4 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-07.html">Module 7 — Kyverno : politiques Kubernetes natives</a>
+<li><a href="module-07.html">Module 7 : Kyverno : politiques Kubernetes natives</a>
 <ul class="toc-sub">
 <li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
 <li><a href="module-07.html#71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</a></li>
 <li><a href="module-07.html#72-exceptions-rapports-et-exploitation">7.2 Exceptions, rapports et exploitation</a></li>
-<li><a href="module-07.html#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 — Kyverno : valider, muter, générer, exempter et observer</a></li>
+<li><a href="module-07.html#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</a></li>
 <li><a href="module-07.html#74-quiz">7.4 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-08.html">Module 8 — Projet : plateforme IaC et politiques en production</a>
+<li><a href="module-08.html">Module 8 : Projet : plateforme IaC et politiques en production</a>
 <ul class="toc-sub">
 <li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
 <li><a href="module-08.html#81-architecture-cible">8.1 Architecture cible</a></li>
 <li><a href="module-08.html#82-cycle-de-vie-des-politiques-et-des-exceptions">8.2 Cycle de vie des politiques et des exceptions</a></li>
-<li><a href="module-08.html#83-projet-final-helios-plateforme-iac-et-politiques-pour-un-fonds">8.3 Projet final — « Helios » : plateforme IaC et politiques pour un fonds</a></li>
+<li><a href="module-08.html#83-projet-final-helios-plateforme-iac-et-politiques-pour-un-fonds">8.3 Projet final : « Helios » : plateforme IaC et politiques pour un fonds</a></li>
 <li><a href="module-08.html#84-operations-derive-incidents-et-amelioration-continue">8.4 Opérations : dérive, incidents et amélioration continue</a></li>
 <li><a href="module-08.html#85-maturite-et-feuille-de-route">8.5 Maturité et feuille de route</a></li>
 <li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
 </ul>
 </li>
-<li><a href="examen.html">Examen final — IaC &amp; Policy as Code</a>
+<li><a href="examen.html">Examen final : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-a-connaissances-20-points">Partie A — Connaissances (20 points)</a></li>
-<li><a href="examen.html#partie-b-analyse-terraform-20-points">Partie B — Analyse Terraform (20 points)</a></li>
-<li><a href="examen.html#partie-c-politique-rego-et-tests-20-points">Partie C — Politique Rego et tests (20 points)</a></li>
-<li><a href="examen.html#partie-d-politiques-kubernetes-20-points">Partie D — Politiques Kubernetes (20 points)</a></li>
-<li><a href="examen.html#partie-e-cas-dincident-20-points">Partie E — Cas d&#x27;incident (20 points)</a></li>
+<li><a href="examen.html#partie-a-connaissances-20-points">Partie A : Connaissances (20 points)</a></li>
+<li><a href="examen.html#partie-b-analyse-terraform-20-points">Partie B : Analyse Terraform (20 points)</a></li>
+<li><a href="examen.html#partie-c-politique-rego-et-tests-20-points">Partie C : Politique Rego et tests (20 points)</a></li>
+<li><a href="examen.html#partie-d-politiques-kubernetes-20-points">Partie D : Politiques Kubernetes (20 points)</a></li>
+<li><a href="examen.html#partie-e-cas-dincident-20-points">Partie E : Cas d&#x27;incident (20 points)</a></li>
 </ul>
 </li>
-<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
 </li>
-<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
 <li><a href="annexe-b.html#b1-checklist-de-revue-dune-pull-request-iac">B.1 Checklist de revue d&#x27;une pull request IaC</a></li>
 <li><a href="annexe-b.html#b2-checklist-de-mise-en-production-dune-plateforme-iac">B.2 Checklist de mise en production d&#x27;une plateforme IaC</a></li>
@@ -442,7 +158,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b9-matrice-raci-type">B.9 Matrice RACI type</a></li>
 </ul>
 </li>
-<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
 <li><a href="annexe-c.html#c1-iac-opentofu-et-terraform">C.1 IaC : OpenTofu et Terraform</a></li>
 <li><a href="annexe-c.html#c2-politiques-opa-rego-et-conftest">C.2 Politiques : OPA, Rego et Conftest</a></li>
@@ -452,7 +168,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#c6-lecture-recommandee">C.6 Lecture recommandée</a></li>
 </ul>
 </li>
-<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
 <li><a href="annexe-d.html#d1-opentofu-terraform">D.1 OpenTofu / Terraform</a></li>
 <li><a href="annexe-d.html#d2-opa-rego-et-conftest">D.2 OPA, Rego et Conftest</a></li>
@@ -461,32 +177,32 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d5-kubernetes-git-et-audit">D.5 Kubernetes, Git et audit</a></li>
 </ul>
 </li>
-<li><a href="#top">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<li><a href="#top">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 — Cycle local, drift et état</a></li>
-<li><a href="#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 — Modules, environnements, état chiffré et tests</a></li>
-<li><a href="#e3-tp-3-pipeline-local-securise">E.3 TP 3 — Pipeline local sécurisé</a></li>
-<li><a href="#e4-tp-4-politiques-oparego">E.4 TP 4 — Politiques OPA/Rego</a></li>
-<li><a href="#e5-tp-5-gatekeeper">E.5 TP 5 — Gatekeeper</a></li>
-<li><a href="#e6-tp-6-kyverno-120">E.6 TP 6 — Kyverno 1.20</a></li>
-<li><a href="#e7-examen-final-corrige-et-bareme">E.7 Examen final — corrigé et barème</a></li>
+<li><a href="#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</a></li>
+<li><a href="#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</a></li>
+<li><a href="#e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</a></li>
+<li><a href="#e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</a></li>
+<li><a href="#e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</a></li>
+<li><a href="#e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</a></li>
+<li><a href="#e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E — Corrigés des TP et de l&#x27;examen</span></p>
-<h1 id="annexe-e-corriges-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l'examen</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 — Cycle local, drift et état</a></li>
-<li><a href="#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 — Modules, environnements, état chiffré et tests</a></li>
-<li><a href="#e3-tp-3-pipeline-local-securise">E.3 TP 3 — Pipeline local sécurisé</a></li>
-<li><a href="#e4-tp-4-politiques-oparego">E.4 TP 4 — Politiques OPA/Rego</a></li>
-<li><a href="#e5-tp-5-gatekeeper">E.5 TP 5 — Gatekeeper</a></li>
-<li><a href="#e6-tp-6-kyverno-120">E.6 TP 6 — Kyverno 1.20</a></li>
-<li><a href="#e7-examen-final-corrige-et-bareme">E.7 Examen final — corrigé et barème</a></li></ul></details>
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E : Corrigés des TP et de l&#x27;examen</span></p>
+<h1 id="annexe-e-corriges-des-tp-et-de-lexamen">Annexe E : Corrigés des TP et de l'examen</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</a></li>
+<li><a href="#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</a></li>
+<li><a href="#e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</a></li>
+<li><a href="#e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</a></li>
+<li><a href="#e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</a></li>
+<li><a href="#e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</a></li>
+<li><a href="#e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</a></li></ul></details>
 <p>Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits supposent les versions indiquées dans les modules ; adaptez les noms, versions et options à votre environnement. Les valeurs de secrets sont factices ou générées localement.</p>
-<h2 id="e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 — Cycle local, drift et état</h2>
+<h2 id="e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</h2>
 <h3 id="resultats-attendus">Résultats attendus</h3>
 <ol>
 <li><code>tofu init</code> télécharge <code>hashicorp/local</code> et <code>hashicorp/random</code>, crée <code>.terraform</code> et <code>.terraform.lock.hcl</code>. Le lock file contient les versions et checksums ; il se commit dans un vrai dépôt.</li>
@@ -508,7 +224,7 @@ body.drawer-open{overflow:hidden}
 </ul>
 <h3 id="nettoyage">Nettoyage</h3>
 <p>Destroy des ressources avec les mêmes variables, suppression des fichiers générés, du plan, de l'état et du dossier <code>.terraform</code> (voir module 2).</p>
-<h2 id="e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 — Modules, environnements, état chiffré et tests</h2>
+<h2 id="e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</h2>
 <h3 id="resultats-attendus_1">Résultats attendus</h3>
 <ul>
 <li>Le module <code>release_bundle</code> expose des variables validées (<code>env</code> limité à <code>dev</code>, <code>staging</code>, <code>prod</code>, <code>replicas</code> entre 1 et 10), crée <code>random_pet</code>, <code>random_password</code>, <code>local_file "release_manifest"</code> et <code>local_sensitive_file</code>, et expose les sorties utiles.</li>
@@ -535,7 +251,7 @@ body.drawer-open{overflow:hidden}
 </ul>
 <h3 id="nettoyage_1">Nettoyage</h3>
 <p>Détruire les ressources des deux environnements avec leurs passphrases, puis supprimer les répertoires d'état et de travail. Avec un backend distant, nettoyer les buckets/tables uniquement après vérification qu'ils ne servent plus.</p>
-<h2 id="e3-tp-3-pipeline-local-securise">E.3 TP 3 — Pipeline local sécurisé</h2>
+<h2 id="e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</h2>
 <h3 id="resultats-attendus_2">Résultats attendus</h3>
 <ul>
 <li>Le plan est créé avec <code>TF_VAR_state_passphrase</code>, <code>tofu plan -out=../artifacts/tfplan</code>, puis converti avec <code>tofu show -json</code>. Le dossier <code>artifacts/</code> contient <code>tfplan</code>, <code>tfplan.json</code>, <code>SHA256SUMS</code>.</li>
@@ -561,7 +277,7 @@ body.drawer-open{overflow:hidden}
 </ul>
 <h3 id="nettoyage_2">Nettoyage</h3>
 <p>Détruire les ressources locales avec <code>tofu destroy -auto-approve</code> et la passphrase, puis supprimer <code>artifacts</code>, les fichiers générés, <code>.terraform</code>, l'état et le lock de lab si nécessaire. Vérifier qu'aucun secret ne reste dans les fichiers temporaires.</p>
-<h2 id="e4-tp-4-politiques-oparego">E.4 TP 4 — Politiques OPA/Rego</h2>
+<h2 id="e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</h2>
 <h3 id="politique-attendue">Politique attendue</h3>
 <p>La politique complète de référence est celle de 5.2.2. Les points de correction essentiels :</p>
 <pre><code class="language-rego">package main
@@ -621,7 +337,7 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 <li>Vérifier seulement « il existe un deny » : un test doit vérifier l'ensemble exact des messages pour détecter les faux positifs et les règles manquantes.</li>
 <li>Oublier que <code>sensitive</code> ne supprime pas les valeurs sensibles du plan JSON : ne publiez pas l'artifact.</li>
 </ul>
-<h2 id="e5-tp-5-gatekeeper">E.5 TP 5 — Gatekeeper</h2>
+<h2 id="e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</h2>
 <h3 id="resultats-attendus_3">Résultats attendus</h3>
 <ul>
 <li>Le cluster kind <code>tp5</code> est créé, Gatekeeper est installé dans <code>gatekeeper-system</code> avec la version de chart vérifiée, et les CRD Gatekeeper sont présents.</li>
@@ -646,7 +362,7 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 <li><code>failurePolicy: Ignore</code> : si Gatekeeper est indisponible, les admissions ne sont pas bloquées ; c'est un choix de disponibilité qui réduit la protection. Pour les contrôles critiques, préférez une haute disponibilité et une procédure d'urgence testée.</li>
 <li>Nettoyage : supprimer les contraintes avant les templates, puis désinstaller le chart et supprimer le cluster kind.</li>
 </ul>
-<h2 id="e6-tp-6-kyverno-120">E.6 TP 6 — Kyverno 1.20</h2>
+<h2 id="e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</h2>
 <h3 id="resultats-attendus_4">Résultats attendus</h3>
 <ul>
 <li>Kyverno est installé avec le chart compatible avec la version 1.20+ (exemple : chart 3.10.0 pour Kyverno 1.20.0) et les valeurs <code>features.policyExceptions.enabled=true</code> et <code>features.policyExceptions.namespace=policy-exceptions</code>. Les CRD <code>policies.kyverno.io</code> sont présents.</li>
@@ -667,22 +383,22 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 <li><code>ImageValidatingPolicy</code> : nécessite des clés/racines de confiance et des images signées ; documentez le prérequis plutôt que de simuler une validation d'image non testée.</li>
 <li>Nettoyage : supprimer politiques et exceptions, désinstaller Kyverno, supprimer namespaces et cluster kind.</li>
 </ul>
-<h2 id="e7-examen-final-corrige-et-bareme">E.7 Examen final — corrigé et barème</h2>
-<h3 id="partie-a-connaissances-20-points">Partie A — Connaissances (20 points)</h3>
+<h2 id="e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</h2>
+<h3 id="partie-a-connaissances-20-points">Partie A : Connaissances (20 points)</h3>
 <p><strong>A1 (4 pts)</strong> <code>sensitive = true</code> demande à l'outil de masquer la valeur dans l'affichage et de la traiter comme sensible dans certaines sorties/plans, mais la valeur reste en clair dans l'état, dans les fichiers de plan, dans les sorties JSON détaillées, les sauvegardes, les logs mal filtrés et les environnements d'exécution. Ce n'est ni un chiffrement, ni un contrôle d'accès. Contrôles complémentaires : chiffrement de l'état et des plans, stockage des secrets dans un coffre/KMS avec accès minimal et rotation, réduction des secrets dans les variables/plan (secret manager, ressources éphémères, <code>manage_master_user_password</code>), masquage des logs, permissions strictes sur états/artifacts, audit des accès. 1 point pour le masquage, 1 pour au moins trois endroits, 2 pour les contrôles et la distinction affichage/protection.</p>
 <p><strong>A2 (4 pts)</strong> SSE-KMS chiffre côté serveur : le stockage et le fournisseur voient les objets chiffrés au repos, mais un appelant autorisé à déchiffrer avec la clé KMS peut lire la valeur. Le chiffrement client OpenTofu chiffre avant d'écrire l'état ou le plan, avec une clé dérivée ou fournie localement (PBKDF2/AES-GCM, KMS externe, etc.) : même un lecteur du bucket ou une sauvegarde volée ne voit que du chiffré, ce qui protège contre une compromission du stockage, des sauvegardes ou des logs. Il ne protège pas contre une personne qui exécute <code>tofu</code> avec la clé ni contre le rejeu d'un ancien état. En cas de perte de clé/passphrase, l'état et les plans chiffrés sont irrécupérables sans <code>fallback</code>/sauvegarde de clé : prévoir sauvegarde, rotation et procédure de récupération testée. 2 points pour la comparaison, 2 pour la perte de clé/limites.</p>
-<p><strong>A3 (4 pts)</strong> Risques : (1) blast radius commun — un rôle apply compromis ou une erreur de pipeline peut écrire dans tous les environnements ; (2) erreur de sélection de workspace (<code>terraform workspace select prod</code> oublié) ou variable/workspace mal ciblé applique le mauvais changement ; (3) états dans un même backend : permissions, verrouillage et audit communs ; séparation des approbations difficile et risque de copier un état d'un environnement à l'autre. Alternatives : un répertoire/état/backend par environnement, comptes ou projets cloud séparés, rôles OIDC distincts <code>plan</code>/<code>apply</code>/<code>drift</code> par environnement, environnements CI protégés et approbation liée au plan, promotion par version de module. 3 risques (2 pts) et alternative (2 pts).</p>
+<p><strong>A3 (4 pts)</strong> Risques : (1) blast radius commun, un rôle apply compromis ou une erreur de pipeline peut écrire dans tous les environnements ; (2) erreur de sélection de workspace (<code>terraform workspace select prod</code> oublié) ou variable/workspace mal ciblé applique le mauvais changement ; (3) états dans un même backend : permissions, verrouillage et audit communs ; séparation des approbations difficile et risque de copier un état d'un environnement à l'autre. Alternatives : un répertoire/état/backend par environnement, comptes ou projets cloud séparés, rôles OIDC distincts <code>plan</code>/<code>apply</code>/<code>drift</code> par environnement, environnements CI protégés et approbation liée au plan, promotion par version de module. 3 risques (2 pts) et alternative (2 pts).</p>
 <p><strong>A4 (4 pts)</strong> Le plan est revu avant l'apply et l'approbation doit porter sur l'artifact exact ; le hash lie l'approbation au contenu du plan. Si l'apply replanifie, l'état ou les ressources ont pu changer (drift, autre apply, expiration de credentials, variable modifiée), les valeurs peuvent différer et les politiques revues ne plus correspondre : c'est une fenêtre TOCTOU. L'apply doit donc recevoir le plan enregistré, vérifier le hash/checksum et l'identité de l'approbateur. 2 pts pour le lien approbation/plan, 2 pour le risque de replanification.</p>
 <p><strong>A5 (4 pts)</strong> <code>ConstraintTemplate</code> définit le type de contrainte (CRD), le schéma des paramètres et la logique Rego ; <code>Constraint</code> est l'instance qui fixe les paramètres, le périmètre (<code>match</code>) et l'action (<code>deny</code>/<code>dryrun</code>/<code>warn</code>). Sans contrainte, un template ne contrôle rien. Kyverno : <code>ValidatingPolicy</code> valide et refuse ; <code>MutatingPolicy</code> modifie l'objet ; <code>GeneratingPolicy</code> crée des ressources (par exemple un ConfigMap par namespace) ; <code>ImageValidatingPolicy</code> vérifie signatures/attestations d'images. L'ancien <code>ClusterPolicy</code> n'est plus exécuté par les contrôleurs ni le CLI en 1.20 : il faut migrer vers les types <code>policies.kyverno.io/v1</code> et les exceptions CEL. 2 pts Gatekeeper, 2 pts Kyverno.</p>
-<h3 id="partie-b-analyse-terraform-20-points">Partie B — Analyse Terraform (20 points)</h3>
+<h3 id="partie-b-analyse-terraform-20-points">Partie B : Analyse Terraform (20 points)</h3>
 <p><strong>B1.1 (4 pts)</strong> Classement attendu :</p>
 <ul>
-<li><strong>Critique — RDS remplacée avec <code>storage_encrypted</code> passant de <code>true</code> à <code>false</code></strong> : remplacement de la base de production, risque de perte de données/disponibilité de trading et non-conformité de chiffrement. S'il n'y a pas de snapshot final, la perte peut être définitive.</li>
-<li><strong>Critique — bucket S3 <code>public-read</code> créé</strong> : exposition potentielle des journaux d'audit (ou données) à tout Internet, selon les blocages au niveau du compte ; violation de confidentialité.</li>
-<li><strong>Critique/élevé — volume EBS remplacé (<code>eu-west-3a</code> → <code>us-east-1a</code>, <code>encrypted: true</code> → <code>false</code>)</strong> : perte des données du volume lors du remplacement, déplacement hors région autorisée, volume recréé non chiffré et indisponibilité du service.</li>
-<li><strong>Élevé — mot de passe <code>random_password</code> remplacé</strong> : rotation non planifiée ; les consommateurs peuvent échouer, le secret de l'état change et l'ancien secret peut rester utilisable. À corréler avec le changement des entrées.</li>
-<li><strong>Moyen/élevé — <code>local_sensitive_file.token</code> remplacé</strong> : nouveau jeton écrit, éventuelle rupture de cohérence avec le manifeste ou les consommateurs ; vérifier permissions et rotation.</li>
-<li><strong>Moyen — manifeste <code>local_file.manifest_v2</code> modifié en place de dev vers prod</strong> : risque de configurer un composant de production avec des valeurs de dev (réplicas, environnement) ; pas de recréation mais changement de comportement.</li>
+<li><strong>Critique : RDS remplacée avec <code>storage_encrypted</code> passant de <code>true</code> à <code>false</code></strong> : remplacement de la base de production, risque de perte de données/disponibilité de trading et non-conformité de chiffrement. S'il n'y a pas de snapshot final, la perte peut être définitive.</li>
+<li><strong>Critique, bucket S3 <code>public-read</code> créé</strong> : exposition potentielle des journaux d'audit (ou données) à tout Internet, selon les blocages au niveau du compte ; violation de confidentialité.</li>
+<li><strong>Critique/élevé, volume EBS remplacé (<code>eu-west-3a</code> → <code>us-east-1a</code>, <code>encrypted: true</code> → <code>false</code>)</strong> : perte des données du volume lors du remplacement, déplacement hors région autorisée, volume recréé non chiffré et indisponibilité du service.</li>
+<li><strong>Élevé, mot de passe <code>random_password</code> remplacé</strong> : rotation non planifiée ; les consommateurs peuvent échouer, le secret de l'état change et l'ancien secret peut rester utilisable. À corréler avec le changement des entrées.</li>
+<li><strong>Moyen/élevé, <code>local_sensitive_file.token</code> remplacé</strong> : nouveau jeton écrit, éventuelle rupture de cohérence avec le manifeste ou les consommateurs ; vérifier permissions et rotation.</li>
+<li><strong>Moyen, manifeste <code>local_file.manifest_v2</code> modifié en place de dev vers prod</strong> : risque de configurer un composant de production avec des valeurs de dev (réplicas, environnement) ; pas de recréation mais changement de comportement.</li>
 </ul>
 <p>4 points : au moins trois risques correctement classés et expliqués, dont RDS/S3/EBS ; 2 points si classement partiel ou sans conséquence.</p>
 <p><strong>B1.2 (4 pts)</strong> Conditions possibles (une par contrôle, 1 pt chacune) :</p>
@@ -798,7 +514,7 @@ resource &quot;aws_db_instance&quot; &quot;positions&quot; {
 </code></pre>
 <p>Ne pas exposer le mot de passe dans un <code>output</code> ; si une sortie contient une donnée sensible, la marquer <code>sensitive = true</code>, ce qui reste un masquage d'affichage, pas un chiffrement. Pour la base, préférer un mot de passe géré par le service (<code>manage_master_user_password</code> selon provider) ou une ressource éphémère/secret manager ; <code>sensitive</code> ne suffit pas.</p>
 <p>Points : versions/lock + backend distant chiffré/verrouillé (2 pts) ; secret sans valeur en dur + <code>sensitive</code> + source externe/rotation (1 pt) ; chiffrement, sauvegarde, <code>skip_final_snapshot=false</code>, tags (1 pt).</p>
-<h3 id="partie-c-politique-rego-20-points">Partie C — Politique Rego (20 points)</h3>
+<h3 id="partie-c-politique-rego-20-points">Partie C : Politique Rego (20 points)</h3>
 <p><strong>C1 (12 pts)</strong> Exemple de politique complète :</p>
 <pre><code class="language-rego">package main
 
@@ -952,7 +668,7 @@ test_latest_image_denied if {
 }
 </code></pre>
 <p>Ajoutez un test <code>delete</code> (aucun deny) et un test d'image valide (<code>deny == set()</code>). 8 pts : au moins quatre scénarios (positif, chiffrement, tag, image) et messages exacts ; 2 pts pour <code>:latest</code>/delete ; 1 pt pour lisibilité/assertions d'ensemble exact.</p>
-<h3 id="partie-d-politiques-kubernetes-20-points">Partie D — Politiques Kubernetes (20 points)</h3>
+<h3 id="partie-d-politiques-kubernetes-20-points">Partie D : Politiques Kubernetes (20 points)</h3>
 <p><strong>D1.1 (4 pts)</strong> Non : le template utilise le champ legacy <code>targets[].rego</code> (Rego v0), la syntaxe <code>violation[{"msg": msg}]</code> sans <code>if</code>, et ne déclare pas de version v1. Correction complète :</p>
 <pre><code class="language-yaml">apiVersion: templates.gatekeeper.sh/v1
 kind: ConstraintTemplate
@@ -1057,70 +773,15 @@ spec:
     approved-by: &quot;platform-security&quot;
 </code></pre>
 <p>Valeurs Helm : <code>features.policyExceptions.enabled=true</code>, <code>features.policyExceptions.namespace=policy-exceptions</code> (vérifier les noms dans votre version du chart). Limiter le namespace évite que n'importe quelle équipe crée une exception dans son propre namespace ; avec RBAC strict, seuls les administrateurs sécurité peuvent créer/modifier les exceptions, et chaque exception est revue/expirée. 3 pts pour l'exception correcte (policyRefs, match étroit, contrôle compensatoire, expiration), 2 pts pour l'activation/limitation et la justification.</p>
-<h3 id="partie-e-cas-dincident-20-points">Partie E — Cas d'incident (20 points)</h3>
-<p><strong>E1 (5 pts)</strong> Deux problèmes distincts : (1) <strong>modification non autorisée en production</strong> — le security group de la base accepte <code>0.0.0.0/0:5432</code>, ce qui expose potentiellement la base à Internet ; l'appel vient d'un rôle humain <code>platform-admin</code> dont les identifiants étaient dans un coffre partagé, donc il faut supposer une compromission de ces identifiants ou un usage interne non tracé ; (2) <strong>exposition de secret dans un artifact CI et accès anormal</strong> — le plan contient un mot de passe en clair et a été téléchargé par un compte de service inattendu, ce qui suggère une compromission du stockage CI/compte de service et une fuite du secret. Actifs : base de production et données de trading, security group/réseau, rôle IAM <code>platform-admin</code>, secrets dans le plan, stockage CI/artifacts, comptes de service et pipelines, état IaC. Vérifier prioritairement : journaux CloudTrail/console de l'appel de 23:40 (identité, IP, MFA, actions, sessions), si d'autres ressources ont été modifiées, logs de connexions/base et flux réseau vers le port 5432, portée des secrets présents dans le plan et leur validité, logs de téléchargement des artifacts et identité du compte de service, modifications de workflows/identités CI. 5 pts : deux problèmes, actifs et vérifications prioritaires.</p>
+<h3 id="partie-e-cas-dincident-20-points">Partie E : Cas d'incident (20 points)</h3>
+<p><strong>E1 (5 pts)</strong> Deux problèmes distincts : (1) <strong>modification non autorisée en production</strong>, le security group de la base accepte <code>0.0.0.0/0:5432</code>, ce qui expose potentiellement la base à Internet ; l'appel vient d'un rôle humain <code>platform-admin</code> dont les identifiants étaient dans un coffre partagé, donc il faut supposer une compromission de ces identifiants ou un usage interne non tracé ; (2) <strong>exposition de secret dans un artifact CI et accès anormal</strong>, le plan contient un mot de passe en clair et a été téléchargé par un compte de service inattendu, ce qui suggère une compromission du stockage CI/compte de service et une fuite du secret. Actifs : base de production et données de trading, security group/réseau, rôle IAM <code>platform-admin</code>, secrets dans le plan, stockage CI/artifacts, comptes de service et pipelines, état IaC. Vérifier prioritairement : journaux CloudTrail/console de l'appel de 23:40 (identité, IP, MFA, actions, sessions), si d'autres ressources ont été modifiées, logs de connexions/base et flux réseau vers le port 5432, portée des secrets présents dans le plan et leur validité, logs de téléchargement des artifacts et identité du compte de service, modifications de workflows/identités CI. 5 pts : deux problèmes, actifs et vérifications prioritaires.</p>
 <p><strong>E2 (5 pts)</strong> Ordre proposé : préserver les preuves (exporter les logs, ne pas supprimer l'artifact ni les traces) ; déclencher la cellule incident et informer le risk owner ; <strong>containment réseau</strong> : retirer <code>0.0.0.0/0</code> du security group (restaurer les CIDR approuvés ou isoler la base tout en maintenant le chemin de trading nécessaire avec une règle d'urgence revue), vérifier qu'aucune exfiltration n'a eu lieu ; <strong>révoquer</strong> les sessions/identifiants du rôle <code>platform-admin</code> et du compte de service CI suspect, désactiver les clés/jetons concernés, tourner le mot de passe de la base et les autres secrets présents dans le plan ; restreindre l'accès au stockage d'artifacts et geler les pipelines non essentiels ; tracer chaque action (ticket, horodatage, opérateur), communiquer avec les équipes trading pour ne pas couper l'activité ; ne pas se contenter d'une correction manuelle silencieuse. 5 pts : préservation, confinement, rotation/révocation, continuité, traçabilité.</p>
 <p><strong>E3 (5 pts)</strong> Corriger la dérive par le chemin normal : modifier la configuration IaC (ou utiliser un plan d'urgence revu) pour rétablir les règles réseau attendues, faire un plan, le faire approuver et l'appliquer ; vérifier que le job de drift revient à <code>0</code>. Rétablir la confiance dans l'état/artifacts : vérifier l'intégrité de l'état (hash/version/sauvegarde, accès), le chiffrer/rotation des clés si la passphrase ou l'état a pu être exposé, examiner tous les accès état/artifacts, supprimer les versions d'artifacts contenant le secret et vérifier la rétention ; confirmer que les identifiants compromis sont révoqués, tourner les secrets, vérifier les journaux de la base et du réseau (pas d'accès non autorisé), vérifier les workflows CI et les autres téléchargements. Clôturer après une période de surveillance, un post-mortem et la mise à jour des contrôles ; conserver les preuves. 5 pts : réconciliation, vérification état/secrets, contrôles de non-réexposition, clôture/preuves.</p>
 <p><strong>E4 (5 pts)</strong> Améliorations durables : (1) <strong>identités</strong> : supprimer le partage du rôle <code>platform-admin</code> et les secrets de coffre d'équipe, utiliser OIDC/sessions courtes par personne, MFA, break-glass approuvé et révoqué automatiquement, moindre privilège et séparation plan/apply ; (2) <strong>pipeline/artifacts</strong> : ne jamais mettre de secret en clair dans un plan (secret manager/ressources éphémères, rotation), chiffrer et restreindre les artifacts, signer/attester les plans, vérifier le hash, isoler les comptes de service par job et alerter sur les téléchargements anormaux ; (3) <strong>politiques/détection</strong> : politique Conftest bloquant les security groups <code>0.0.0.0/0</code> sur bases et les secrets en clair, politiques Kubernetes équivalentes, drift planifié + SIEM/alertes sur modifications manuelles, revue des accès et tests de restauration. Preuves à conserver : journaux CloudTrail/console, logs d'accès aux artifacts et téléchargements, hash/approbations des plans, journaux de rotation/révocation, chronologie et post-mortem, résultats des politiques et du job de drift, preuves de surveillance post-incident. 5 pts : trois améliorations concrètes (3 pts) et preuves d'audit (2 pts).</p>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Aide-mémoire des commandes</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D : Aide-mémoire des commandes</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
   </main>
-  <p class="print-hint"><strong>IaC & Policy as Code en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+  <p class="print-hint"><strong>IaC & Policy as Code &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
-<script>
-(function () {
-  var doc = document.documentElement;
-  var bar = document.getElementById('progress');
-  var toTop = document.getElementById('toTop');
-  function onScroll() {
-    var max = doc.scrollHeight - doc.clientHeight;
-    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
-    if (bar) bar.style.transform = 'scaleX(' + p + ')';
-    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
-  }
-  window.addEventListener('scroll', onScroll, {passive: true});
-  onScroll();
-
-  var box = document.querySelector('.toc-box');
-  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
-
-  var btn = document.getElementById('menuBtn');
-  var drawer = document.getElementById('tocDrawer');
-  var overlay = document.getElementById('drawerOverlay');
-  var closeBtn = document.getElementById('closeDrawer');
-  var target = document.getElementById('drawerToc');
-  var src = document.querySelector('.toc-box .toc-list');
-  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
-
-  function openDrawer() {
-    if (!drawer) return;
-    drawer.classList.add('open');
-    drawer.setAttribute('aria-hidden', 'false');
-    if (overlay) overlay.classList.add('show');
-    if (btn) btn.setAttribute('aria-expanded', 'true');
-    document.body.classList.add('drawer-open');
-  }
-  function closeDrawer() {
-    if (!drawer) return;
-    drawer.classList.remove('open');
-    drawer.setAttribute('aria-hidden', 'true');
-    if (overlay) overlay.classList.remove('show');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('drawer-open');
-  }
-  if (btn) btn.addEventListener('click', openDrawer);
-  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-  if (overlay) overlay.addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeDrawer();
-  });
-  if (target) target.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('a')) closeDrawer();
-  });
-  window.addEventListener('resize', function () {
-    if (window.innerWidth > 900) closeDrawer();
-  });
-})();
-</script>
 </body>
 </html>

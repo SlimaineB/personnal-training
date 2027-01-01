@@ -1,4 +1,4 @@
-# Module 6 — OPA Gatekeeper pour Kubernetes
+# Module 6 : OPA Gatekeeper pour Kubernetes
 
 > **Objectifs**
 >
@@ -200,13 +200,13 @@ Une politique qui passe directement en `deny` en production peut bloquer les dé
 > **En production / hedge fund**
 > Séparez les politiques de sécurité critiques (exposition, privilèges, images) des politiques de convention (labels, annotations). Testez chaque changement de template avec `gator` et dans un cluster de test avant la production ; versionnez les templates et contraintes dans Git, avec revue par l'équipe sécurité. Surveillez le webhook : latence, taux d'erreur, pods disponibles, et `failurePolicy`. Un cluster dont le webhook d'admission est en panne peut devenir indisponible ou, pire, ouvert selon le réglage.
 
-## 6.3 TP 5 — Gatekeeper : labels, images, audit et exemption
+## 6.3 TP 5 : Gatekeeper : labels, images, audit et exemption
 
 **Objectif** : installer Gatekeeper dans un cluster kind, appliquer deux politiques, vérifier le refus d'admission, auditer un Deployment préexistant non conforme, tester une exemption et nettoyer.
 
 **Prérequis** : `kind`, `kubectl`, `helm` ; Docker ou podman fonctionnel ; accès à Internet pour les images. Adaptez la version du chart à celle que vous avez vérifiée avec `helm search repo gatekeeper/gatekeeper --versions`. Gatekeeper ≥ 3.19 est requis pour `source.version: "v1"` ; le TP utilise v3.24+.
 
-### Étape 1 — Cluster et installation
+### Étape 1 : Cluster et installation
 
 ```bash
 kind create cluster --name tp5
@@ -229,7 +229,7 @@ kubectl create deployment legacy-bad --image=docker.io/nginx:latest
 kubectl -n default get deployment legacy-bad -o jsonpath='{.metadata.labels}'; echo
 ```
 
-### Étape 2 — Appliquer templates et contraintes
+### Étape 2 : Appliquer templates et contraintes
 
 Créez `policies/templates.yaml` avec les deux `ConstraintTemplate` de 6.1.1 et 6.1.3, et `policies/constraints.yaml` avec les deux contraintes :
 
@@ -272,7 +272,7 @@ kubectl get k8srequiredlabels k8sallowedrepos
 
 **Lecture pas à pas** : appliquez d'abord les templates : leurs CRD doivent être établies avant de créer les contraintes. Si `kubectl get constrainttemplates` montre un template en erreur, lisez `status` ou les événements : erreur de schéma, de syntaxe Rego ou de version de moteur. Les contraintes ne s'appliquent pas aux ressources déjà créées, mais l'audit va les évaluer.
 
-### Étape 3 — Audit de l'existant
+### Étape 3 : Audit de l'existant
 
 Attendez au moins une passe d'audit (environ 60 secondes, parfois plus au démarrage), puis :
 
@@ -285,7 +285,7 @@ kubectl get k8sallowedrepos require-allowed-repos -o jsonpath='{.status.violatio
 
 **Résultat attendu** : `legacy-bad` apparaît dans les violations des deux contraintes (labels manquants et image `docker.io/nginx:latest`). Si `status.violations` est vide, vérifiez le namespace du Deployment (`default`), l'intervalle d'audit, les logs de Gatekeeper (`kubectl -n gatekeeper-system logs deploy/gatekeeper-audit`) et que les contraintes sont bien installées.
 
-### Étape 4 — Admission, refus, exemption
+### Étape 4 : Admission, refus, exemption
 
 ```bash
 # 1) Nouveau Deployment sans labels, image autorisée : doit être refusé (labels)
@@ -377,7 +377,7 @@ EOF
 
 **Résultat attendu** : les deux premiers `kubectl apply` échouent avec un message d'admission Gatekeeper mentionnant le label manquant ou l'image non autorisée ; le troisième réussit ; le quatrième réussit dans `dev-sandbox` parce que le namespace est listé dans `excludedNamespaces`. Vérifiez que `legacy-bad` n'a pas été supprimé par l'audit : l'audit est en lecture seule. Testez aussi le cas `enforcementAction: warn` en modifiant une contrainte (patch ou ré-apply) : l'objet est créé mais un avertissement apparaît.
 
-### Étape 5 — Tests négatifs de politique et nettoyage
+### Étape 5 : Tests négatifs de politique et nettoyage
 
 Modifiez temporairement `policies/templates.yaml` pour retirer la condition de registre ou rendre `allowed_image` toujours vrai, réappliquez le template et vérifiez que l'image non autorisée passe : cela montre qu'un template peut être affaibli par erreur. Remettez la version correcte et vérifiez que le refus revient. Conservez les manifestes dans Git et exécutez `kubectl apply --dry-run=server` en CI contre un cluster de test pour détecter les régressions.
 

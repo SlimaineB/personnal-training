@@ -1,4 +1,4 @@
-# Examen final — Identités, secrets & PKI
+# Examen final : Identités, secrets & PKI
 
 **Durée** : 2 heures · **Barème** : 100 points · **Documents autorisés** : aucun (sauf l'aide-mémoire des commandes si votre formateur l'autorise explicitement) · **Matériel** : calculatrice inutile.
 
@@ -11,7 +11,7 @@ Cet examen couvre l'ensemble des modules 1 à 8. Les réponses doivent être ré
 - Ne proposez jamais de désactiver la vérification TLS, de supprimer les journaux ou de partager un compte comme solution.
 - Les exemples de noms, domaines et identifiants sont fictifs ; adaptez-les à votre réponse.
 
-## Partie 1 — QCM (10 questions × 2 points = 20 points)
+## Partie 1 : QCM (10 questions × 2 points = 20 points)
 
 Pour chaque question, recopiez la lettre et l'intitulé de la réponse choisie.
 
@@ -75,7 +75,7 @@ Pour chaque question, recopiez la lettre et l'intitulé de la réponse choisie.
    - C. Un audit de conformité sans manipulation technique.
    - D. Un test daté montrant le nouveau certificat en service, les clients légitimes toujours fonctionnels, l'ancien certificat retiré/révoqué au bon moment et les journaux associés.
 
-## Partie 2 — Vrai ou faux justifié (5 affirmations × 4 points = 20 points)
+## Partie 2 : Vrai ou faux justifié (5 affirmations × 4 points = 20 points)
 
 Pour chaque affirmation, indiquez **Vrai** ou **Faux**, puis justifiez en deux à quatre phrases. Une réponse correcte non justifiée vaut 1 point ; une justification erronée vaut 0.
 
@@ -89,7 +89,7 @@ Pour chaque affirmation, indiquez **Vrai** ou **Faux**, puis justifiez en deux �
 
 5. « Un test de restauration daté, accompagné d'une revue des écarts et d'actions correctives suivies, constitue une preuve de maîtrise plus solide qu'une politique de rotation annuelle jamais testée. »
 
-## Partie 3 — Questions courtes (5 questions × 6 points = 30 points)
+## Partie 3 : Questions courtes (5 questions × 6 points = 30 points)
 
 1. **Chaîne de confiance.** Expliquez le rôle de la racine, de l'intermédiaire, des contraintes de base (`CA`, `keyUsage`, `extendedKeyUsage`, `pathLen`) et du SAN dans un certificat TLS serveur. Donnez un exemple de mauvaise configuration et son impact.
 
@@ -101,9 +101,9 @@ Pour chaque affirmation, indiquez **Vrai** ou **Faux**, puis justifiez en deux �
 
 5. **Réponse à incident.** À 03:10, une alerte indique qu'un jeton d'accès d'un service de paiement a été utilisé depuis une adresse IP inconnue pour lire un grand nombre de positions. Décrivez vos cinq premières actions, dans l'ordre, en distinguant préservation des preuves, confinement, recherche d'usage malveillant et remédiation. Précisez ce qu'il ne faut pas faire.
 
-## Partie 4 — Cas pratiques (2 cas × 15 points = 30 points)
+## Partie 4 : Cas pratiques (2 cas × 15 points = 30 points)
 
-### Cas 1 — Le certificat qui expire pendant la séance (15 points)
+### Cas 1 : Le certificat qui expire pendant la séance (15 points)
 
 **Contexte** : La passerelle `market-gateway` appelle l'API `pricing-api` en mTLS. Les certificats sont émis par une PKI interne et renouvelés par un job quotidien. Un lundi à 08:55, la passerelle reçoit des erreurs TLS de l'API. Les journaux montrent :
 
@@ -120,7 +120,7 @@ a. Quels sont les trois défauts de conception ou d'exploitation révélés par 
 b. Décrivez la procédure de rétablissement immédiat sans désactiver la vérification TLS, y compris les commandes ou opérations essentielles et les vérifications après déploiement. (5 points)
 c. Proposez trois améliorations durables avec un indicateur de succès pour chacune. (4 points)
 
-### Cas 2 — Fuite de configuration OIDC dans un dépôt (15 points)
+### Cas 2 : Fuite de configuration OIDC dans un dépôt (15 points)
 
 **Contexte** : Un développeur pousse par erreur sur un dépôt public un fichier `application.yaml` contenant : l'URL de l'IdP interne, un `client_id` public `trading-web`, un `client_secret` pour un client confidentiel `trading-api`, une clé privée de signature JWT de test et l'URL du coffre. Le dépôt a été public pendant 6 heures. Vous êtes appelé à 14:00.
 

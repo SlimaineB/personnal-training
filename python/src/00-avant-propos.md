@@ -1,8 +1,8 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse aux développeurs, data engineers, SRE/DevOps et ingénieurs backend qui veulent passer d'un code « qui marche » à un **projet maintenable, typé, testé, packagé, sécurisé et reproductible**. Il met l'accent sur les bonnes pratiques de développement modernes : projet `uv`, typage statique, dataclasses, validation de frontières avec **Pydantic v2**, manipulation de données avec **pandas** (et alternatives comme Polars ou DuckDB), structure de code, gestion d'erreurs, configuration, tests, qualité, CI/CD, sécurité de la chaîne d'outils et performance.
 
-Si vous découvrez Python, commencez par le chapitre **Les bases de Python — premiers pas** placé juste après cet avant-propos : il couvre l'exécution d'un script, les types, les collections, les fonctions, les modules, les erreurs, les fichiers et les classes avec des exercices corrigés. Vous pouvez ensuite enchaîner sur le module 1 sans prérequis de syntaxe implicite. Si vous écrivez déjà du Python, parcourez rapidement ce chapitre pour vérifier les pièges (mutabilité, valeurs par défaut, encodage, exceptions) puis attaquez directement le module 1.
+Si vous découvrez Python, commencez par le chapitre **Les bases de Python : premiers pas** placé juste après cet avant-propos : il couvre l'exécution d'un script, les types, les collections, les fonctions, les modules, les erreurs, les fichiers et les classes avec des exercices corrigés. Vous pouvez ensuite enchaîner sur le module 1 sans prérequis de syntaxe implicite. Si vous écrivez déjà du Python, parcourez rapidement ce chapitre pour vérifier les pièges (mutabilité, valeurs par défaut, encodage, exceptions) puis attaquez directement le module 1.
 
 Le fil rouge est un **projet de traitement de commandes** : des fichiers et événements JSON arrivent de plusieurs sources, doivent être validés, transformés, agrégés, stockés au format Parquet et exposés via une CLI. Chaque module ajoute une couche de qualité et explique pourquoi elle existe, quels pièges elle évite et comment la vérifier. Les exemples sont exécutables avec Python 3.10 ou plus récent ; les recommandations visent Python 3.12/3.13 et les versions actuelles de l'écosystème (Pydantic 2.x, pandas 2.x, uv 0.7+). Vérifiez toujours la documentation de votre version.
 
@@ -15,17 +15,17 @@ Le fil rouge est un **projet de traitement de commandes** : des fichiers et év�
 
 | Module | Contenu | TP / atelier |
 |---|---|---|
-| **Préliminaires — Les bases de Python** | Interpréteur, variables et types, chaînes, collections, conditions, boucles, fonctions, modules, import, erreurs, fichiers/JSON, classes, pièges et exercices corrigés | Exercices guidés et corrigés |
-| **1 — Projet Python moderne et uv** | Environnements, `pyproject.toml`, `uv init/add/sync/lock/run`, groupes de dépendances, workspaces, scripts, build, outillage | TP 1 : initialiser un projet uv et une CLI minimale |
-| **2 — Typage statique et contrats** | Annotations, `Optional`/`Union`, génériques, `Protocol`, `TypedDict`, `Literal`, `Annotated`, `NewType`, mypy/pyright, frontières | TP 2 : contrats typés et protocoles |
-| **3 — Dataclasses et modèles de domaine** | `@dataclass`, `frozen`, `slots`, `kw_only`, `field`, `__post_init__`, invariants, immutabilité, comparaison avec Pydantic | TP 3 : domaine commande et lignes de commande |
-| **4 — Pydantic v2 aux frontières** | `BaseModel`, `Field`, validateurs, types contraints, unions discriminées, sérialisation, JSON Schema, erreurs, settings | TP 4 : valider des événements JSON et rapporter les erreurs |
-| **5 — Données avec pandas (et alternatives)** | Types, index, copies/views, nettoyage, jointures, agrégations, temps, Parquet/Arrow, contrats de données, qualité | TP 5 : ETL pandas + validation Pydantic + Parquet |
-| **6 — Structure, config, CLI, erreurs, logs** | Layout `src`, import cycles, injection de dépendances, hiérarchie d'exceptions, `pathlib`, config `pydantic-settings`, CLI, logs structurés | Atelier : CLI configurée et journalisée |
-| **7 — Async, I/O et concurrence** | `asyncio`, `async`/`await`, annulation, timeouts, files, backpressure, threads/processus, GIL, retries, clients HTTP | Atelier : téléchargement concurrent avec limites et timeouts |
-| **8 — Tests, qualité et CI/CD** | `unittest`/pytest, fixtures, paramétrage, mocks, couverture, ruff, mypy/pyright, pre-commit, CI matrice, lockfile, versioning | TP 6 : suite de tests, configuration qualité et CI |
-| **9 — Sécurité, supply chain, performance** | Validation/sanitization, injection, secrets, `pickle`/`yaml`, sous-processus, audit des dépendances, SBOM, profils, benchmarks | Atelier : durcir les dépendances et profiler un pipeline |
-| **10 — Projet réel et revue de code** | Architecture d'un pipeline de données, migration legacy, documentation, packaging, déploiement, observabilité, revue et dette | Atelier final : revue complète et plan de mise en production |
+| **Préliminaires : Les bases de Python** | Interpréteur, variables et types, chaînes, collections, conditions, boucles, fonctions, modules, import, erreurs, fichiers/JSON, classes, pièges et exercices corrigés | Exercices guidés et corrigés |
+| **1 : Projet Python moderne et uv** | Environnements, `pyproject.toml`, `uv init/add/sync/lock/run`, groupes de dépendances, workspaces, scripts, build, outillage | TP 1 : initialiser un projet uv et une CLI minimale |
+| **2 : Typage statique et contrats** | Annotations, `Optional`/`Union`, génériques, `Protocol`, `TypedDict`, `Literal`, `Annotated`, `NewType`, mypy/pyright, frontières | TP 2 : contrats typés et protocoles |
+| **3 : Dataclasses et modèles de domaine** | `@dataclass`, `frozen`, `slots`, `kw_only`, `field`, `__post_init__`, invariants, immutabilité, comparaison avec Pydantic | TP 3 : domaine commande et lignes de commande |
+| **4 : Pydantic v2 aux frontières** | `BaseModel`, `Field`, validateurs, types contraints, unions discriminées, sérialisation, JSON Schema, erreurs, settings | TP 4 : valider des événements JSON et rapporter les erreurs |
+| **5 : Données avec pandas (et alternatives)** | Types, index, copies/views, nettoyage, jointures, agrégations, temps, Parquet/Arrow, contrats de données, qualité | TP 5 : ETL pandas + validation Pydantic + Parquet |
+| **6 : Structure, config, CLI, erreurs, logs** | Layout `src`, import cycles, injection de dépendances, hiérarchie d'exceptions, `pathlib`, config `pydantic-settings`, CLI, logs structurés | Atelier : CLI configurée et journalisée |
+| **7 : Async, I/O et concurrence** | `asyncio`, `async`/`await`, annulation, timeouts, files, backpressure, threads/processus, GIL, retries, clients HTTP | Atelier : téléchargement concurrent avec limites et timeouts |
+| **8 : Tests, qualité et CI/CD** | `unittest`/pytest, fixtures, paramétrage, mocks, couverture, ruff, mypy/pyright, pre-commit, CI matrice, lockfile, versioning | TP 6 : suite de tests, configuration qualité et CI |
+| **9 : Sécurité, supply chain, performance** | Validation/sanitization, injection, secrets, `pickle`/`yaml`, sous-processus, audit des dépendances, SBOM, profils, benchmarks | Atelier : durcir les dépendances et profiler un pipeline |
+| **10 : Projet réel et revue de code** | Architecture d'un pipeline de données, migration legacy, documentation, packaging, déploiement, observabilité, revue et dette | Atelier final : revue complète et plan de mise en production |
 
 Les corrigés des TP, ateliers et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie de sources primaires (C) et un aide-mémoire de commandes et de code (D).
 

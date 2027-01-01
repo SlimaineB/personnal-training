@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 474" role="img" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7c86"/>
+    </marker>
+  </defs>
+  <rect x="4" y="4" width="892" height="466" rx="18" fill="#fbfdff" stroke="#d9e0ea"/>
+
+  <rect x="20" y="18" width="420" height="364" rx="14" fill="#fbf8f1" stroke="#e6c99b"/>
+  <text x="40" y="48" font-size="16" font-weight="700" fill="#12304f">Chemin kernel</text>
+  <text x="40" y="67" font-size="11.5" fill="#596579">simple, observable, mais plus d'étapes</text>
+  <g>
+    <rect x="40" y="84" width="380" height="42" rx="9" fill="#fffdf8" stroke="#e2b264"/>
+    <text x="54" y="101" font-size="12.5" font-weight="700" fill="#12304f">1. NIC → DMA → ring</text>
+    <text x="54" y="117" font-size="10.5" fill="#596579">la trame est écrite en RAM</text>
+
+    <rect x="40" y="134" width="380" height="42" rx="9" fill="#fffdf8" stroke="#e2b264"/>
+    <text x="54" y="151" font-size="12.5" font-weight="700" fill="#12304f">2. IRQ + NAPI</text>
+    <text x="54" y="167" font-size="10.5" fill="#596579">le noyau reprend la main, sur son rythme</text>
+
+    <rect x="40" y="184" width="380" height="42" rx="9" fill="#fffdf8" stroke="#e2b264"/>
+    <text x="54" y="201" font-size="12.5" font-weight="700" fill="#12304f">3. Pile IP / TCP</text>
+    <text x="54" y="217" font-size="10.5" fill="#596579">copies, vérifications, routage, fenêtre TCP</text>
+
+    <rect x="40" y="234" width="380" height="42" rx="9" fill="#fffdf8" stroke="#e2b264"/>
+    <text x="54" y="251" font-size="12.5" font-weight="700" fill="#12304f">4. Socket buffer</text>
+    <text x="54" y="267" font-size="10.5" fill="#596579">la donnée attend que votre application la lise</text>
+
+    <rect x="40" y="284" width="380" height="42" rx="9" fill="#fffdf8" stroke="#e2b264"/>
+    <text x="54" y="301" font-size="12.5" font-weight="700" fill="#12304f">5. Réveil + contexte</text>
+    <text x="54" y="317" font-size="10.5" fill="#596579">l'application a peut-être changé de cœur</text>
+  </g>
+  <text x="40" y="358" font-size="11" fill="#8a5a00">Coût typique : microsecondes à dizaines de µs, avec du jitter.</text>
+
+  <rect x="460" y="18" width="420" height="364" rx="14" fill="#eef8f2" stroke="#9fd6bd"/>
+  <text x="480" y="48" font-size="16" font-weight="700" fill="#145c39">Kernel bypass</text>
+  <text x="480" y="67" font-size="11.5" fill="#2f5a45">court, mais à construire et à exploiter</text>
+  <g>
+    <rect x="480" y="84" width="380" height="46" rx="9" fill="#f7fdf9" stroke="#1f7a4d"/>
+    <text x="494" y="103" font-size="12.5" font-weight="700" fill="#145c39">1. NIC → DMA → ring</text>
+    <text x="494" y="121" font-size="10.5" fill="#2f5a45">même matériel, autre pilote</text>
+
+    <rect x="480" y="142" width="380" height="46" rx="9" fill="#f7fdf9" stroke="#1f7a4d"/>
+    <text x="494" y="161" font-size="12.5" font-weight="700" fill="#145c39">2. Polling dans votre boucle</text>
+    <text x="494" y="179" font-size="10.5" fill="#2f5a45">pas d'IRQ, pas de réveil, pas de softirq</text>
+
+    <rect x="480" y="200" width="380" height="46" rx="9" fill="#f7fdf9" stroke="#1f7a4d"/>
+    <text x="494" y="219" font-size="12.5" font-weight="700" fill="#145c39">3. Votre application</text>
+    <text x="494" y="237" font-size="10.5" fill="#2f5a45">TCP, routage, files, supervision : à vous</text>
+  </g>
+  <g stroke="#0e7c86" stroke-width="2" marker-end="url(#a)">
+    <line x1="670" y1="132" x2="670" y2="140"/>
+    <line x1="670" y1="190" x2="670" y2="198"/>
+  </g>
+  <rect x="480" y="258" width="380" height="108" rx="10" fill="#ffffff" stroke="#9fd6bd"/>
+  <text x="496" y="282" font-size="11.5" font-weight="700" fill="#145c39">Ce qui disparaît du chemin</text>
+  <text x="496" y="304" font-size="11" fill="#2f5a45">• interruptions et basculements de contexte</text>
+  <text x="496" y="324" font-size="11" fill="#2f5a45">• copies kernel ↔ user (selon la solution)</text>
+  <text x="496" y="344" font-size="11" fill="#2f5a45">• une grande partie de la pile noyau</text>
+
+  <rect x="20" y="398" width="860" height="60" rx="10" fill="#f3f8fb" stroke="#dbe5ef"/>
+  <text x="36" y="422" font-size="11.5" font-weight="700" fill="#145c39">Ce que vous gagnez</text>
+  <text x="36" y="442" font-size="11" fill="#1f3a5f">latence plus basse, moins de jitter, débit prévisible</text>
+  <text x="462" y="422" font-size="11.5" font-weight="700" fill="#8a5a00">Ce que vous perdez</text>
+  <text x="462" y="442" font-size="11" fill="#1f3a5f">observabilité, polyvalence, sécurité, compétences à maintenir</text>
+</svg>

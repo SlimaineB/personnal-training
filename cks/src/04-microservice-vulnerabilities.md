@@ -1,4 +1,4 @@
-# Module 4 — Minimiser les vulnérabilités des microservices
+# Module 4 : Minimiser les vulnérabilités des microservices
 
 **Durée** : 7 h · **Objectif** : sécuriser les charges elles-mêmes : Pod Security Standards, secrets, isolation multi-tenant, runtimes sandboxés et chiffrement Pod-à-Pod.
 **Prérequis** : modules 1 à 3.
@@ -294,7 +294,7 @@ Les limites de ressources (`requests` et `limits`) et les quotas sont aussi des 
 - Réseau : NetworkPolicy deny par défaut, egress limité, chiffrement.
 - Admission : refuser les `:latest` non signés, les privilèges, les registres non approuvés, les namespaces système non conformes.
 
-## 4.6 TP 4 — Charges compromises et isolation
+## 4.6 TP 4 : Charges compromises et isolation
 
 **Objectif** : appliquer PSS, étanchéifier un namespace et chiffrer les échanges.
 **Durée** : 2 h 30. **Lab** : cluster kind avec Calico (NetworkPolicy), `kubectl`, `curl`, `base64`, `docker`. Cilium/WireGuard et Istio sont optionnels ; gVisor/Kata sont optionnels.
@@ -326,7 +326,7 @@ kubectl -n tenant-a wait --for=condition=Ready pod/client-a --timeout=90s
 kubectl -n tenant-b wait --for=condition=Ready pod/client-b --timeout=90s
 ```
 
-### Étape 1 — Prouver la communication initiale entre tenants
+### Étape 1 : Prouver la communication initiale entre tenants
 
 Avant toute politique, vérifiez que les clients peuvent joindre les deux Services (le DNS et le trafic sont ouverts) :
 
@@ -343,7 +343,7 @@ kubectl -n tenant-b exec client-b -- curl -sS --max-time 3 -o /dev/null \
 
 Les quatre requêtes doivent renvoyer `200`. C'est le point de départ non isolé : chaque tenant peut lire le site de l'autre et résoudre ses noms.
 
-### Étape 2 — Deny par défaut, DNS et isolation croisée
+### Étape 2 : Deny par défaut, DNS et isolation croisée
 
 Appliquez un denied entrant et sortant dans chaque namespace, puis autorisez le DNS vers `kube-system` :
 
@@ -457,7 +457,7 @@ kubectl -n tenant-b get networkpolicy -o wide
 
 Pour prouver un refus d'Ingress indépendamment de l'egress, créez temporairement un client dans `tenant-b` autorisé à sortir, ou ajoutez une règle egress dans `tenant-b` vers `tenant-a` sur le port 80 : l'Ingress de `tenant-a` doit toujours refuser. N'oubliez pas le DNS : toute politique egress sans règle 53 casse la résolution.
 
-### Étape 3 — Secret, RBAC minimal et immutabilité
+### Étape 3 : Secret, RBAC minimal et immutabilité
 
 Créez un Secret et un ServiceAccount avec un Role limité au Secret nommé :
 
@@ -518,7 +518,7 @@ kubectl -n tenant-a get secrets
 
 Le Role initial limité à `resourceNames: [db]` ne donne pas accès à `immutable-db-v2` : c'est volontaire, toute nouvelle version exige une décision explicite.
 
-### Étape 4 — PSS `restricted` sur `tenant-a`
+### Étape 4 : PSS `restricted` sur `tenant-a`
 
 Appliquez les labels PSA sur `tenant-a`. Les Pods existants continuent de tourner (PSA ne tue pas les Pods déjà admis), mais toute nouvelle création non conforme sera refusée :
 
@@ -590,7 +590,7 @@ kubectl -n tenant-a exec good -- sh -c 'id; grep -E "Seccomp|Cap" /proc/self/sta
 
 Notez les champs qui ont fait refuser `bad`. Pour remettre les anciens workloads en conformité, mettez à jour leurs manifests (image non-root, seccomp, drop ALL, limites) avant de les recréer ; sinon les redéploiements échoueront sous `enforce`. Testez aussi `kubectl -n tenant-a delete pod <pod-non-conforme>` avec un contrôleur qui tente de le recréer : la recréation est refusée.
 
-### Étape 5 — Runtime sandboxé (gVisor/Kata), si disponible
+### Étape 5 : Runtime sandboxé (gVisor/Kata), si disponible
 
 Vérifiez les RuntimeClass disponibles et les handlers installés sur les nœuds :
 
@@ -643,7 +643,7 @@ handler: runsc
 
 Sur un lab kind/kubeadm, l'installation de gVisor exige d'installer `runsc` et `containerd-shim-runsc-v1` sur les nœuds, d'ajouter le runtime `runsc` à la configuration containerd, de redémarrer containerd, puis de créer la RuntimeClass et de vérifier `kubectl get runtimeclasses`. Si votre environnement ne le permet pas, documentez ces étapes, les handlers, et les vérifications attendues (`runtimeClassName` dans le Pod, événements, impossibilité de créer un Pod privilégié sous sandbox). Un Pod `privileged` ou avec des devices peut échouer sous sandbox : c'est le comportement attendu.
 
-### Étape 6 — Chiffrement Pod-à-Pod (Cilium ou Istio), si disponible
+### Étape 6 : Chiffrement Pod-à-Pod (Cilium ou Istio), si disponible
 
 **Cilium/WireGuard.** Ceci s'exécute dans un cluster dont le CNI est Cilium, pas sur le cluster Calico du TP. Vérifiez d'abord l'état :
 
@@ -725,7 +725,7 @@ kubectl -n mesh-lab logs "$WEB_POD" -c istio-proxy --tail=30
 
 Attendu : succès dans le maillage, échec hors maillage. En cas d'échec dans le maillage, vérifiez que les deux Pods ont un sidecar, que le port 80/15006 est bien capturé et que les certificats sont présents. Les sondes kubelet ou Jobs hors maillage nécessitent un traitement particulier (port exclu ou `PERMISSIVE` temporaire). Si Istio n'est pas disponible, rédigez le manifeste `PeerAuthentication`, les vérifications (`get pods`, `/etc/certs`, logs Envoy) et le résultat attendu.
 
-### Étape 7 — Démontrer le risque du socket de runtime
+### Étape 7 : Démontrer le risque du socket de runtime
 
 Dans `tenant-b` (non restreint par PSS), créez un Pod qui monte le socket containerd :
 

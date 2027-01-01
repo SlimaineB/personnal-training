@@ -1,4 +1,4 @@
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 Cette annexe fournit des listes de contrôle opérationnelles et des modèles YAML prêts à adapter. Elle complète les modules 1 à 9 : **Falco alerte sans bloquer par défaut**, **Tetragon peut enforcement dans le noyau**, **Cilium porte le CNI et les politiques réseau**. Les noms de champs, de ports, de métriques et d'options varient selon les versions : vérifiez-les dans votre environnement et documentez la version utilisée.
 
@@ -287,7 +287,7 @@ wc -c evidence/* >> evidence/collecte_utc.txt
 
 Les modèles ci-dessous sont volontairement minimaux et commentés. Remplacez les noms, namespaces, labels et chemins par ceux de votre laboratoire ; vérifiez les champs avec `kubectl apply --dry-run=server` et les tests positif/négatif.
 
-### B.8.1 Tetragon — observer une exécution (`Post`)
+### B.8.1 Tetragon : observer une exécution (`Post`)
 
 ```yaml
 apiVersion: cilium.io/v1alpha1
@@ -320,7 +320,7 @@ kubectl -n kube-system logs ds/tetragon -c tetragon --tail=100 | grep -iE 'lab-e
 kubectl exec -n lab-tetragon <pod> -- sh -c 'printf "#!/bin/sh\necho ok\n" > /tmp/lab-exec; chmod +x /tmp/lab-exec; /tmp/lab-exec'
 ```
 
-### B.8.2 Tetragon — enforcement ciblé (`Sigkill`)
+### B.8.2 Tetragon : enforcement ciblé (`Sigkill`)
 
 ```yaml
 apiVersion: cilium.io/v1alpha1
@@ -354,7 +354,7 @@ kubectl -n lab-tetragon delete tracingpolicynamespaced lab-exec-enforce
 kubectl exec -n lab-tetragon <pod> -- /tmp/lab-deny; echo "after_rollback_exit=$?"
 ```
 
-### B.8.3 Tetragon — LSM avec `Override` (option avancée)
+### B.8.3 Tetragon : LSM avec `Override` (option avancée)
 
 ```yaml
 apiVersion: cilium.io/v1alpha1
@@ -380,7 +380,7 @@ spec:
 > **Piège**
 > Ce modèle exige `CONFIG_BPF_LSM`, `lsm=...,bpf` et un nom de hook vérifié dans votre version. Sur kprobe, `Override` dépend de `CONFIG_BPF_KPROBE_OVERRIDE` et des fonctions injectables. Testez sur un pod jetable et prévoyez le rollback.
 
-### B.8.4 Falco — règle, exception, macro et liste
+### B.8.4 Falco : règle, exception, macro et liste
 
 ```yaml
 - list: lab_shell_binaries
@@ -463,7 +463,7 @@ kubectl exec -n lab-falco <pod> -- cat /etc/shadow >/dev/null; echo "exit=$?"
 # Attendu : alerte Lab Read Sensitive File, exit=0 (non-blocage)
 ```
 
-### B.8.5 Cilium — politique L3/L4 en allow-list
+### B.8.5 Cilium : politique L3/L4 en allow-list
 
 ```yaml
 apiVersion: cilium.io/v1alpha2
@@ -495,7 +495,7 @@ kubectl -n lab exec intruder -- curl -s -m 5 http://api/ || echo "refuse"
 hubble observe --namespace lab --verdict DROPPED --last 20
 ```
 
-### B.8.6 Cilium — L7 HTTP et DNS ciblés
+### B.8.6 Cilium : L7 HTTP et DNS ciblés
 
 ```yaml
 apiVersion: cilium.io/v1alpha2
@@ -563,7 +563,7 @@ hubble observe --namespace lab --protocol DNS --last 20
 hubble observe --namespace lab --verdict DROPPED --last 30
 ```
 
-### B.8.7 Kubernetes — `NetworkPolicy` standard (si Cilium n'est pas le CNI ou pour un portage)
+### B.8.7 Kubernetes : `NetworkPolicy` standard (si Cilium n'est pas le CNI ou pour un portage)
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -620,7 +620,7 @@ kubectl -n ir-lab label pod attacker quarantine-
 > **Piège**
 > Vérifiez que le label `quarantine=true` n'est pas partagé par d'autres pods avant d'appliquer la politique ; sinon, la quarantaine couperait des flux légitimes. Le pod reste `Running` : la couche inscriptible et la mémoire sont préservées pour l'investigation.
 
-### B.8.9 Tetragon — règle d'observation d'accès fichier et réseau
+### B.8.9 Tetragon : règle d'observation d'accès fichier et réseau
 
 ```yaml
 apiVersion: cilium.io/v1alpha1

@@ -1,4 +1,4 @@
-# Module 3 — Allocateurs, fragmentation et grandes pages
+# Module 3 : Allocateurs, fragmentation et grandes pages
 
 > **Objectifs**
 >
@@ -181,17 +181,17 @@ cat /proc/meminfo | grep -E 'MemFree|MemAvailable|HugePages|AnonHugePages|ShmemH
 
 **Mécanique du verrouillage.** `mlock()` ne fait pas une copie : il parcourt les VMA concernées, peuple les pages si nécessaire (`populate`), positionne le drapeau `VM_LOCKED` et déplace les folios sur la liste LRU **unevictable**. Le reclaim ne les examine plus, et le swap ne peut pas les sortir ; `mlock` échoue si la quantité dépasse `RLIMIT_MEMLOCK`, sauf capacité `CAP_IPC_LOCK`. `mlockall(MCL_FUTURE)` étend ce drapeau aux futurs mappings, ce qui transforme chaque allocation en mémoire non récupérable : une fuite ou une croissance inattendue devient beaucoup plus dangereuse. `mlock2(MLOCK_ONFAULT)` marque la VMA sans peupler immédiatement, ce qui évite un coût de démarrage mais laisse les pages entrer en mémoire au premier accès. Dans `smaps_rollup`, `Locked` indique la quantité verrouillée et `memory.stat` la retrouve dans `unevictable` ; un `unevictable` élevé est un palliatif à surveiller car il réduit d'autant la marge de reclaim sous pression.
 
-## 3.4 TP 3 — Fragmentation, THP et hugetlbfs
+## 3.4 TP 3 : Fragmentation, THP et hugetlbfs
 
 **Objectif** : observer l'effet de la fragmentation et des grandes pages sur un programme, et vérifier le comportement de THP vs hugetlbfs dans un cgroup limité.
 
-**Étape 1 — Fragmentation**. Écrivez un programme qui alloue un grand nombre de blocs de 4 Ko, puis libère un bloc sur deux, puis tente d'allouer des blocs de 2 Mo (ou utilise des tableaux). Observez `/proc/buddyinfo`, `compact_stall`, le temps d'allocation et les échecs. Refaites avec des blocs de tailles variées et avec `malloc` vs `mmap`.
+**Étape 1 : Fragmentation**. Écrivez un programme qui alloue un grand nombre de blocs de 4 Ko, puis libère un bloc sur deux, puis tente d'allouer des blocs de 2 Mo (ou utilise des tableaux). Observez `/proc/buddyinfo`, `compact_stall`, le temps d'allocation et les échecs. Refaites avec des blocs de tailles variées et avec `malloc` vs `mmap`.
 
-**Étape 2 — THP**. Allouez 1 Go anonyme, touchez-le page par page, lisez `AnonHugePages` dans `smaps_rollup` et `thp_fault_alloc` dans `vmstat`. Testez `enabled=madvise` + `MADV_HUGEPAGE` + `MADV_COLLAPSE`, puis `MADV_NOHUGEPAGE`. Mesurez les défauts de page et le temps total d'initialisation.
+**Étape 2 : THP**. Allouez 1 Go anonyme, touchez-le page par page, lisez `AnonHugePages` dans `smaps_rollup` et `thp_fault_alloc` dans `vmstat`. Testez `enabled=madvise` + `MADV_HUGEPAGE` + `MADV_COLLAPSE`, puis `MADV_NOHUGEPAGE`. Mesurez les défauts de page et le temps total d'initialisation.
 
-**Étape 3 — Hugetlbfs**. Sur une machine de test avec deux nœuds si possible, réservez des pages 2 Mo par nœud, mappez avec `MAP_HUGETLB|MAP_HUGE_2MB`, pré-touchez, vérifiez `HugetlbPages` dans `smaps_rollup`, `numastat -m`. Comparez la latence d'accès aléatoire avec THP (Module 4 du cours HFT si vous l'avez suivi).
+**Étape 3 : Hugetlbfs**. Sur une machine de test avec deux nœuds si possible, réservez des pages 2 Mo par nœud, mappez avec `MAP_HUGETLB|MAP_HUGE_2MB`, pré-touchez, vérifiez `HugetlbPages` dans `smaps_rollup`, `numastat -m`. Comparez la latence d'accès aléatoire avec THP (Module 4 du cours HFT si vous l'avez suivi).
 
-**Étape 4 — Cgroup**. Dans un cgroup v2 avec `memory.max` = 512 Mo et `memory.swap.max=0`, essayez d'allouer 400 Mo avec THP activé vs désactivé, puis un pool hugetlbfs. Que se passe-t-il en cas de dépassement ? Quels compteurs (`memory.events`, `memory.stat`, `memory.pressure`) le montrent ?
+**Étape 4 : Cgroup**. Dans un cgroup v2 avec `memory.max` = 512 Mo et `memory.swap.max=0`, essayez d'allouer 400 Mo avec THP activé vs désactivé, puis un pool hugetlbfs. Que se passe-t-il en cas de dépassement ? Quels compteurs (`memory.events`, `memory.stat`, `memory.pressure`) le montrent ?
 
 **But de chaque étape et résultat à comprendre.**
 
@@ -305,7 +305,7 @@ sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 /tmp/frag_thp huge
 
 - `gcc ... -o /tmp/frag_thp /tmp/frag_thp.c` : compile le programme ; `/usr/bin/time -v /tmp/frag_thp` exécute le premier mode (sans `huge`) et affiche le pic RSS, les défauts mineurs/majeurs et les fautes de contexte. Le programme dure 60 s : interrompez-le avec `Ctrl-C` si l'inspection est finie, ou lancez-le en arrière-plan comme ci-dessous.
 - `/tmp/frag_thp huge &` lance le mode annoté en arrière-plan ; `PID=$!` récupère son PID. `sleep 2` laisse le temps aux allocations et aux `memset` (si la machine est lente, attendez davantage ou vérifiez que `/proc/$PID` existe).
-- `grep -E 'Rss|AnonHugePages|HugetlbPages' /proc/$PID/smaps_rollup` : `Rss` donne le total résident (qui peut dépasser ~768 Mio si les deux phases ont réussi) ; `AnonHugePages` dit quelle part du RSS anonyme est en THP (0 si le mode global l'interdit ou si la compaction a échoué) ; `HugetlbPages` reste à 0 ici car le programme n'utilise pas `MAP_HUGETLB` — il mappe de l'anonyme avec THP. Ne confondez pas ces deux compteurs.
+- `grep -E 'Rss|AnonHugePages|HugetlbPages' /proc/$PID/smaps_rollup` : `Rss` donne le total résident (qui peut dépasser ~768 Mio si les deux phases ont réussi) ; `AnonHugePages` dit quelle part du RSS anonyme est en THP (0 si le mode global l'interdit ou si la compaction a échoué) ; `HugetlbPages` reste à 0 ici car le programme n'utilise pas `MAP_HUGETLB`, il mappe de l'anonyme avec THP. Ne confondez pas ces deux compteurs.
 - `grep -E 'thp_fault_alloc|thp_collapse_alloc|compact_stall|pgmajfault' /proc/vmstat` : comparez avant/après. Si `thp_fault_alloc` a augmenté, THP a été allouée au défaut ; si `thp_fault_fallback` augmente à la place, les tentatives ont échoué. `compact_stall` qui croît indique une compaction synchrone dans le chemin des défauts ; `pgmajfault` doit rester bas si la mémoire est suffisante (pas de swap).
 - `cat /proc/buddyinfo` : observez la colonne d'ordre 9 avant/après. Après avoir mangé 512 Mio en blocs de 2 Mio + 256 Mio, le nombre de blocs contigus d'ordre 9 chute ; c'est la preuve que l'allocation de grandes pages consomme une ressource différente des pages isolées.
 - `echo 128 | sudo tee /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages` : réserve 128 × 2 Mio = 256 Mio dans le pool hugetlb global. `grep -i huge /proc/meminfo` doit montrer `HugePages_Total: 128` et `HugePages_Free` proche de 128 (moins ce qui est déjà utilisé). Piège : si le pool ne monte pas, la mémoire est trop fragmentée (réservez tôt au boot) ou la valeur dépasse ce que le noyau peut allouer ; lisez `dmesg` et `nr_overcommit_hugepages`.

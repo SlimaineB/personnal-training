@@ -1,4 +1,4 @@
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
 Les corrigés donnent les résultats attendus et les points clés d'analyse.
 
@@ -8,42 +8,42 @@ Les corrigés donnent les résultats attendus et les points clés d'analyse.
 
 ## E.1 Repères pour les TP
 
-### TP 1 — Atelier build et DevOps (module 1)
+### TP 1 : Atelier build et DevOps (module 1)
 
 - Un build reproductible fixe les versions du compilateur, de CMake et des dépendances, utilise des options explicites et un répertoire de build propre.
 - Le preset Release active `-O2`/`-O3` et `-DNDEBUG` ; le preset ASan/UBSan utilise `-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer`.
 - La CI doit échouer sur warnings du projet, tests en échec, sanitizer en erreur et défaut de format ; le benchmark tourne sur un runner dédié avec baseline.
 - Un artefact est identifié par commit, version, hash et SBOM ; les secrets ne sont jamais dans le dépôt ni dans les logs.
 
-### TP 2 — Arène et structures compactes (module 2)
+### TP 2 : Arène et structures compactes (module 2)
 
 - L'arène pré-alloue une zone (par exemple `std::vector<std::byte>` ou `std::unique_ptr<std::byte[]>`) et distribue l'espace par `allocate<T>` avec alignement correct.
 - Vérifiez la taille, l'alignement et le débordement (`n > capacity - used`), et ne construisez que des types triviaux ou gérez explicitement la durée de vie (`std::construct_at`/`std::destroy_at`).
 - Comparez avec un `std::vector` classique : allocations, localité, temps de mise à jour, taille mémoire ; testez sous ASan/UBSan.
 - Une table plate par identifiant ou par prix évite les pointeurs et les allocations par entrée ; mesurez avant de conclure.
 
-### TP 3 — Optimisation et SIMD (module 3)
+### TP 3 : Optimisation et SIMD (module 3)
 
 - Mesurez d'abord la version scalaire, puis les variantes (cache, alignement, préchargement, SIMD) une à une.
 - La version AVX2 doit être isolée derrière une détection de support (`__builtin_cpu_supports("avx2")`) et un fallback portable ; ne compilez pas l'instruction sans cible compatible.
 - Vérifiez les résultats numériques contre la version scalaire (tolérance adaptée), testez les longueurs non multiples de la largeur SIMD et les cas vides.
 - Un `perf stat` avant/après doit montrer l'effet (instructions, branches, cache) ; un gain non reproductible n'est pas un gain.
 
-### TP 4 — Mémoire, caches et NUMA (module 4)
+### TP 4 : Mémoire, caches et NUMA (module 4)
 
 - Comparez accès contigus, accès aléatoires, structures alignées et non alignées sur une charge représentative.
 - Vérifiez la topologie avec `lscpu`/`numactl --hardware`, fixez le thread et la mémoire (`numactl --cpunodebind`, `--membind`) et mesurez les accès locaux et distants.
 - Pour le false sharing, faites varier l'espacement entre compteurs (8, 16, 64, 128 octets) et observez le temps et les compteurs `perf c2c`.
 - Expliquez les résultats par les lignes de cache, le TLB, la bande passante et les défauts de page ; ne vous limitez pas à un seul chiffre.
 
-### TP 5 — Concurrence et SPSC (module 5)
+### TP 5 : Concurrence et SPSC (module 5)
 
 - La file SPSC correcte utilise `tail`/`head` atomiques, un ordre `release` à l'écriture de l'indice et `acquire` à sa lecture, et une Capacite puissance de 2 pour l'indexation masquée.
 - Testez avec un producteur et un consommateur, vérifiez l'ordre et l'absence de perte, exécutez sous TSan et avec des charges variables.
 - Comparez mutex, SPSC et file MPMC ; mesurez latence de bout en bout, occupation et politique de saturation.
 - Ne concluez pas « lock-free = plus rapide » : sur un flux faible ou très chargé, un mutex bien conçu peut suffire.
 
-### TP 6 — Parseur, carnet et risque (module 7)
+### TP 6 : Parseur, carnet et risque (module 7)
 
 - Le parseur valide la taille minimale, la longueur déclarée, les types, les plages et l'endianness avant toute lecture ; il ne fait aucune allocation.
 - Le carnet traite doublons, gaps et snapshots ; il expose un indicateur de complétude et vérifie les invariants (prix positifs, quantités non négatives, croisement).
@@ -87,7 +87,7 @@ Le producteur écrit la donnée puis met à jour l'indice `tail` avec `release` 
 
 ### 23. `std::map` et allocations dans un parseur
 
-Chaque insertion dans `std::map` alloue un nœud, et les pointeurs entre nœuds rendent les accès dépendants et dispersés en mémoire. Dans un parseur de flux, cela ajoute un coût non borné, de la fragmentation et des pics de latence ; de plus, une allocation peut échouer ou prendre un verrou. Alternative : table plate pré-allouée (par exemple open addressing indexée par identifiant ou par prix), buffers et arènes, parseur en lecture seule sur `std::span`, et zéro allocation après démarrage. Justification : accès contigus, coût prévisible, meilleure localité et facilité de mesure.
+Chaque insertion dans `std::map` alloue un nœud, et les pointeurs entre nœuds rendent les accès dépendants et dispersés en mémoire. Dans un parseur de flux, cela ajoute un coût non borné, de la fragmentation et des pics de latence ; une allocation peut échouer ou prendre un verrou. Alternative : table plate pré-allouée (par exemple open addressing indexée par identifiant ou par prix), buffers et arènes, parseur en lecture seule sur `std::span`, et zéro allocation après démarrage. Justification : accès contigus, coût prévisible, meilleure localité et facilité de mesure.
 
 ### 24. Défenses réseaux et dépendances
 
@@ -99,7 +99,7 @@ Chaque insertion dans `std::map` alloue un nœud, et les pointeurs entre nœuds 
 
 Le snapshot donne un état de départ compact à une séquence connue et permet un redémarrage rapide ; le rejeu réapplique les événements après cette séquence pour vérifier la cohérence et compléter les données manquantes. On vérifie en comparant l'état reconstruit par rejeu au snapshot suivant (carnets, positions, ordres, séquences), en testant qu'un même flux produit le même état et en alertant sur toute divergence. Le snapshot seul peut être obsolète ou corrompu ; le rejeu seul peut être long. Les deux se contrôlent mutuellement.
 
-## E.4 Partie 3 — Décodage et validation
+## E.4 Partie 3 : Décodage et validation
 
 ### 26. Fonction `parse_update`
 
@@ -167,7 +167,7 @@ Justification : ces règles empêchent les accès hors bornes, les divisions ou 
 2. **Tronqué** : tableau de 19 octets → `TropCourt`, aucune lecture des champs.
 3. **Longueur incohérente** : 20 octets avec longueur déclarée 13 → `LongueurInvalide`. On peut ajouter un test type inconnu et un test prix négatif → `TypeInconnu`/`ValeurInvalide`.
 
-## E.5 Partie 4 — Risque et concurrence
+## E.5 Partie 4 : Risque et concurrence
 
 ### 29. Portail de risque
 
@@ -190,7 +190,7 @@ Un exemple minimal figure au module 7.4 (`check_order`). Points attendus :
 
 Recommandation : **SPSC pour transmettre les événements** entre étages (market data → stratégie → risque), car chaque étage a un propriétaire et le débit est borné ; éventuellement double buffering pour publier un snapshot agrégé (carnet) à un consommateur secondaire. Garanties nécessaires : indices atomiques, `release` à la publication, `acquire` à la lecture, un seul producteur et un seul consommateur, capacité bornée, alignement pour éviter le false sharing, tests TSan et scénarios de saturation. Un mutex peut rester acceptable hors du hot path ou pour des commandes rares.
 
-## E.6 Partie 5 — DevOps, build et diagnostic
+## E.6 Partie 5 : DevOps, build et diagnostic
 
 ### 31. Pipeline CI/CD
 

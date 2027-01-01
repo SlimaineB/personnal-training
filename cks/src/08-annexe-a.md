@@ -1,4 +1,4 @@
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 | Terme | Définition |
 |---|---|

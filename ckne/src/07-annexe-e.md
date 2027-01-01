@@ -1,8 +1,8 @@
-# Annexe E — Corrigés des TP et de l'examen blanc
+# Annexe E : Corrigés des TP et de l'examen blanc
 
 Les corrigés donnent une démarche et des commandes représentatives. Les noms d'interfaces, de contrôleurs, de CRD et les sorties exactes varient selon votre cluster : l'important est la méthode, la preuve et la vérification.
 
-## E.1 Corrigé du TP 1 — Rayons X d'un Pod, CNI, Multus et capture
+## E.1 Corrigé du TP 1 : Rayons X d'un Pod, CNI, Multus et capture
 
 ### Partie A
 
@@ -48,7 +48,7 @@ Les corrigés donnent une démarche et des commandes représentatives. Les noms 
     - `failed to create sandbox` = CNI/IPAM/noyau.
 
 
-## E.2 Corrigé du TP 2 — Publier une application, DNS et Gateway API
+## E.2 Corrigé du TP 2 : Publier une application, DNS et Gateway API
 
 ### Partie A
 
@@ -102,7 +102,7 @@ Les corrigés donnent une démarche et des commandes représentatives. Les noms 
     - Le contrôleur Gateway peut rester installé si vous en avez besoin pour d'autres TPs.
 
 
-## E.3 Corrigé du TP 3 — Egress, BGP et multi-cluster
+## E.3 Corrigé du TP 3 : Egress, BGP et multi-cluster
 
 ### Partie A
 
@@ -130,7 +130,7 @@ Avec Cilium Cluster Mesh : clusters aux CIDR disjoints, certificats partagés (o
 - Avec MCS/Submariner : `ServiceExport`/`ServiceImport`, DNS `clusterset.local`, pods `submariner-gateway`/`route-agent`/`lighthouse` en bonne santé.
 
 
-## E.4 Corrigé du TP 4 — Zéro confiance, TLS et identité
+## E.4 Corrigé du TP 4 : Zéro confiance, TLS et identité
 
 ### Partie A
 
@@ -167,7 +167,7 @@ Avec un maillage : `PeerAuthentication` en `STRICT` impose mTLS
 - Un certificat d'un autre trust domain échoue à la vérification.
 
 
-## E.5 Corrigé du TP 5 — Incidents et postmortem
+## E.5 Corrigé du TP 5 : Incidents et postmortem
 
 - **Panne DNS** : `dig` vers le Service DNS et vers l'IP du Service DNS, `/etc/resolv.conf`, logs CoreDNS, capture UDP/TCP 53. La politique bloquant 53 est visible dans les logs de refus (CNI) et le correctif est d'autoriser UDP et TCP 53 vers `kube-system`.
 - **Panne Service** : EndpointSlices vides, `kube_endpoint_address_available == 0`, selector incorrect. Preuve : `kubectl get pod -l app=web` ne retourne rien ; correctif : restaurer le selector.
@@ -177,7 +177,7 @@ Avec un maillage : `PeerAuthentication` en `STRICT` impose mTLS
 
 ## E.6 Corrigé de l'examen blanc
 
-### Partie 1 — Questions
+### Partie 1 : Questions
 
 1. Le ClusterIP est une adresse virtuelle sans interface :
     - Les paquets sont interceptés sur le nœud (iptables/nftables/eBPF) et DNATés vers une IP:port de Pod prête sélectionnée par EndpointSlice, puis routés par le CNI.
@@ -217,7 +217,7 @@ Avec un maillage : `PeerAuthentication` en `STRICT` impose mTLS
     - Confirmer avec `ip -d link`, `iflink`, `bridge link`, compteurs de l'interface, capture dans le namespace par `nsenter`.
 
 
-### Partie 2 — Exercices
+### Partie 2 : Exercices
 
 #### Exercice 1
 
@@ -336,9 +336,9 @@ TLS HTTPS :
     - Seuils à ajuster sur la baseline, alerte sur une durée (`for`) pour éviter les faux positifs.
 
 
-### Partie 3 — Cas d'incident
+### Partie 3 : Cas d'incident
 
-#### Cas A — « Le Service répond une fois sur deux »
+#### Cas A : « Le Service répond une fois sur deux »
 
 Hypothèses probables :
 
@@ -372,7 +372,7 @@ Commandes utiles :
 Un test par IP de backend et par nœud localise rapidement la couche.
 
 
-#### Cas B — « LLM lent à démarrer, rapide ensuite »
+#### Cas B : « LLM lent à démarrer, rapide ensuite »
 
 Causes côté proxy/équilibrage :
 - Buffering de réponse : le proxy attend des données avant de renvoyer.

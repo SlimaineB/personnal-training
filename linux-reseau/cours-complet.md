@@ -1,4 +1,4 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse aux **administrateurs Linux, SRE, DevOps, platform engineers, ingénieurs réseau et sécurité** qui veulent comprendre et exploiter un serveur Linux de bout en bout : système de fichiers, processus et `systemd`, privilèges et isolation, stockage et I/O, réseau du noyau, TCP/IP, DNS, TLS, filtrage, capture de paquets, performance et réponse à incident.
 
@@ -13,16 +13,16 @@ Le fil rouge : **un serveur est un système de ressources et de flux**. Un fichi
 
 | Module | Contenu | TP |
 |---|---|---|
-| **1 — Fichiers, permissions, processus et systemd** | Inodes, liens, descripteurs, permissions POSIX, ACL, umask, processus, signaux, `/proc`, unités systemd, journald | TP 1 : service durci, permissions et diagnostic d'un processus |
-| **2 — Privilèges, capabilities, namespaces et isolation** | UID/GID, sudoers, capabilities, seccomp, LSM, namespaces mnt/pid/net/user, `unshare`, `nsenter`, cgroups v2 | Atelier : isoler un processus et cartographier ses privilèges |
-| **3 — Stockage, systèmes de fichiers et I/O** | Périphériques bloc, partitions, LVM, ext4/XFS, `fstab`/systemd mount, `df`/`du`, inodes, swap/zram, page cache, `iostat`, `fio` | TP 2 : loop device, filesystem, montage persistant et I/O |
-| **4 — Réseau Linux : interfaces, namespaces, veth, bridges et routes** | `ip`, netns, veth, bridge, IP forwarding, ARP/neigh, tables de routage, `rp_filter`, policy routing | TP 3 : construire un réseau virtuel avec namespaces et bridge |
-| **5 — TCP/IP, sockets et diagnostic de flux** | Ethernet/IP/TCP, poignée de main, états `ss`, backlog, `TIME_WAIT`, buffers, congestion, MTU/MSS, `conntrack`, UDP/QUIC | TP 4 : serveur TCP, saturation contrôlée et capture |
-| **6 — DNS, TLS et HTTP de bout en bout** | Résolveur, `resolv.conf`, `systemd-resolved`, `dig`, TTL, DNSSEC, TLS 1.3, chaîne de certification, SNI/ALPN, `curl`, HTTP/2 et HTTP/3 | Atelier : diagnostiquer une panne DNS, TLS et HTTP |
-| **7 — Pare-feu, NAT, conntrack et nftables** | Modèle netfilter, hooks, tables et chaînes, `nftables`, NAT source/destination, port forwarding, zones, Docker/Kubernetes, logs et compteurs | TP 5 : filtrer et NATer un réseau de namespaces |
-| **8 — Capture, traçage et analyse réseau** | `tcpdump`, filtres BPF, `tshark`, `mtr`, `tracepath`, `socat`, `ss`, `perf`/`bpftrace`, analyse de perte, latence et retransmissions | Atelier : réduire une panne réseau à une preuve |
-| **9 — Performance réseau, tuning et exploitation** | NIC, offloads, ring buffers, IRQ/RPS/RFS, qdisc, buffers socket, sysctl, DNS cache, TLS, `NetworkManager`/`systemd-networkd`, métriques | Atelier : profil de performance et test de charge |
-| **10 — Audit, observabilité et réponse à incident** | Collecte de preuves, journald, logs structurés, métriques, alertes, runbooks, durcissement, gestion des changements, postmortem | TP 6 : audit Linux/réseau et incident simulé |
+| **1 : Fichiers, permissions, processus et systemd** | Inodes, liens, descripteurs, permissions POSIX, ACL, umask, processus, signaux, `/proc`, unités systemd, journald | TP 1 : service durci, permissions et diagnostic d'un processus |
+| **2 : Privilèges, capabilities, namespaces et isolation** | UID/GID, sudoers, capabilities, seccomp, LSM, namespaces mnt/pid/net/user, `unshare`, `nsenter`, cgroups v2 | Atelier : isoler un processus et cartographier ses privilèges |
+| **3 : Stockage, systèmes de fichiers et I/O** | Périphériques bloc, partitions, LVM, ext4/XFS, `fstab`/systemd mount, `df`/`du`, inodes, swap/zram, page cache, `iostat`, `fio` | TP 2 : loop device, filesystem, montage persistant et I/O |
+| **4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes** | `ip`, netns, veth, bridge, IP forwarding, ARP/neigh, tables de routage, `rp_filter`, policy routing | TP 3 : construire un réseau virtuel avec namespaces et bridge |
+| **5 : TCP/IP, sockets et diagnostic de flux** | Ethernet/IP/TCP, poignée de main, états `ss`, backlog, `TIME_WAIT`, buffers, congestion, MTU/MSS, `conntrack`, UDP/QUIC | TP 4 : serveur TCP, saturation contrôlée et capture |
+| **6 : DNS, TLS et HTTP de bout en bout** | Résolveur, `resolv.conf`, `systemd-resolved`, `dig`, TTL, DNSSEC, TLS 1.3, chaîne de certification, SNI/ALPN, `curl`, HTTP/2 et HTTP/3 | Atelier : diagnostiquer une panne DNS, TLS et HTTP |
+| **7 : Pare-feu, NAT, conntrack et nftables** | Modèle netfilter, hooks, tables et chaînes, `nftables`, NAT source/destination, port forwarding, zones, Docker/Kubernetes, logs et compteurs | TP 5 : filtrer et NATer un réseau de namespaces |
+| **8 : Capture, traçage et analyse réseau** | `tcpdump`, filtres BPF, `tshark`, `mtr`, `tracepath`, `socat`, `ss`, `perf`/`bpftrace`, analyse de perte, latence et retransmissions | Atelier : réduire une panne réseau à une preuve |
+| **9 : Performance réseau, tuning et exploitation** | NIC, offloads, ring buffers, IRQ/RPS/RFS, qdisc, buffers socket, sysctl, DNS cache, TLS, `NetworkManager`/`systemd-networkd`, métriques | Atelier : profil de performance et test de charge |
+| **10 : Audit, observabilité et réponse à incident** | Collecte de preuves, journald, logs structurés, métriques, alertes, runbooks, durcissement, gestion des changements, postmortem | TP 6 : audit Linux/réseau et incident simulé |
 
 Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie de sources primaires (C), un aide-mémoire de commandes (D) et les corrigés (E).
 
@@ -36,7 +36,7 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 6. **La stabilité prime sur le réglage magique.** Un `sysctl` ou un buffer plus grand ne corrige pas une fuite, une boucle de routage ou une retransmission. Mesurez avant/après, documentez et prévoyez le retour arrière.
 7. **La sécurité fait partie du diagnostic.** Un port fermé peut être normal ; un port ouvert peut être une compromission. Vérifiez les privilèges, les journaux, les règles et les accès avant de conclure.
 
-# Module 1 — Fichiers, permissions, processus et systemd
+# Module 1 : Fichiers, permissions, processus et systemd
 
 > **Objectifs**
 >
@@ -130,7 +130,7 @@ rm /tmp/a && stat -c 'inode=%i liens=%h nom=%n' /tmp/b
 
 ## 1.2 Permissions POSIX, ACL, umask et bits spéciaux
 
-Les neuf bits `rwx` s'appliquent à l'utilisateur propriétaire (`u`), au groupe propriétaire (`g`) et aux autres (`o`). Un répertoire a besoin de `x` pour être traversé, de `r` pour lister les noms et de `w` pour créer/supprimer des entrées — supprimer un fichier dépend des droits sur le répertoire, pas du fichier lui-même.
+Les neuf bits `rwx` s'appliquent à l'utilisateur propriétaire (`u`), au groupe propriétaire (`g`) et aux autres (`o`). Un répertoire a besoin de `x` pour être traversé, de `r` pour lister les noms et de `w` pour créer/supprimer des entrées, supprimer un fichier dépend des droits sur le répertoire, pas du fichier lui-même.
 
 ```bash
 umask 027
@@ -251,7 +251,7 @@ Pour un override local, utilisez `systemctl edit <unité>` qui crée `/etc/syste
 
 Journald indexe les entrées par champs (`_PID`, `_COMM`, `_SYSTEMD_UNIT`, `_BOOT_ID`, `PRIORITY`, `SYSLOG_IDENTIFIER`) : `_PID=1234` retrouve un processus même après redémarrage de l'unité, `-b` filtre le boot courant. Sans `Storage=persistent`, le journal volatil dans `/run/log/journal` disparaît au reboot. Les directives de durcissement ont des effets précis : `PrivateTmp=yes` monte un `/tmp` privé par namespace, `ProtectSystem=strict` remonte le système en lecture seule, `NoNewPrivileges=yes` pose `PR_SET_NO_NEW_PRIVS`, `MemoryDenyWriteExecute=yes` interdit via seccomp les pages écrites et exécutées.
 
-## 1.5 TP 1 — Service durci, permissions et diagnostic d'un processus
+## 1.5 TP 1 : Service durci, permissions et diagnostic d'un processus
 
 **Objectif** : créer un service non privilégié, lui donner juste les droits nécessaires, le lancer avec `systemd`, puis diagnostiquer un échec volontaire.
 
@@ -289,11 +289,11 @@ while not stop:
 
 Installez-le avec `sudo install -o root -g root -m 0755 script.py /usr/local/lib/mon-app/app.py`, puis créez `/etc/systemd/system/mon-app.service` avec la configuration de la section 1.4 adaptée à `ExecStart=/usr/bin/python3 /usr/local/lib/mon-app/app.py`. Vérifiez avec `systemd-analyze verify`, démarrez, consultez `status` et `journalctl`. Prouvez que le processus tourne en `app`, que `/var/lib/mon-app/etat.txt` est mis à jour et que `kill -TERM <MainPID>` arrête proprement le service.
 
-3. **Panne 1 — permissions**. Retirez le droit d'écriture sur `/var/lib/mon-app` (`sudo chmod 0550 /var/lib/mon-app`) et redémarrez. Relevez le message dans `journalctl`, corrigez avec `chmod 0750`, redémarrez. Expliquez pourquoi le service a échoué côté application et non côté systemd.
+3. **Panne 1 : permissions**. Retirez le droit d'écriture sur `/var/lib/mon-app` (`sudo chmod 0550 /var/lib/mon-app`) et redémarrez. Relevez le message dans `journalctl`, corrigez avec `chmod 0750`, redémarrez. Expliquez pourquoi le service a échoué côté application et non côté systemd.
 
-4. **Panne 2 — chemin protégé**. Ajoutez `ProtectSystem=strict` et essayez d'écrire dans `/etc/mon-app/etat.txt` ; observez `Read-only file system`. Déplacez la donnée dans `/var/lib/mon-app` ou ajoutez `ReadWritePaths=/etc/mon-app` en justifiant le risque. Comparez `systemd-analyze security mon-app.service` avant/après.
+4. **Panne 2 : chemin protégé**. Ajoutez `ProtectSystem=strict` et essayez d'écrire dans `/etc/mon-app/etat.txt` ; observez `Read-only file system`. Déplacez la donnée dans `/var/lib/mon-app` ou ajoutez `ReadWritePaths=/etc/mon-app` en justifiant le risque. Comparez `systemd-analyze security mon-app.service` avant/après.
 
-5. **Panne 3 — descripteurs**. Ajoutez temporairement un `ulimit -n 16` via `LimitNOFILE=16` et faites ouvrir 32 fichiers au service ; observez l'erreur. Revenez à une valeur raisonnable et expliquez pourquoi augmenter la limite sans corriger la fuite est une mauvaise réponse.
+5. **Panne 3 : descripteurs**. Ajoutez temporairement un `ulimit -n 16` via `LimitNOFILE=16` et faites ouvrir 32 fichiers au service ; observez l'erreur. Revenez à une valeur raisonnable et expliquez pourquoi augmenter la limite sans corriger la fuite est une mauvaise réponse.
 
 6. **Observation**. Pendant que le service tourne, relevez son cgroup, ses descripteurs, ses limites et ses threads :
 
@@ -334,7 +334,7 @@ ps -T -p $PID -o pid,tid,stat,wchan:24,comm
 > - **Les privilèges se réduisent** avec `systemd`, utilisateur dédié, capabilities et chemins en lecture seule ; testez avec `systemd-analyze security`.
 > - **`systemd` + `journald`** donnent l'état, le code de sortie et les logs ; diagnostiquez avant de redémarrer en boucle.
 
-# Module 2 — Privilèges, capabilities, namespaces et isolation
+# Module 2 : Privilèges, capabilities, namespaces et isolation
 
 > **Objectifs**
 >
@@ -480,7 +480,7 @@ En v2, `memory.max` et `memory.current` sont en octets, `memory.events` compte `
 
 Un cgroup est aussi une unité de comptabilité : `systemd` construit une hiérarchie `slice → scope/service` (`CPUAccounting=`, `MemoryAccounting=`, `IOAccounting=`). Un processus qui double-forke hors de son cgroup n'est plus compté, d'où `KillMode=` et les scopes transitoires (`systemd-run --scope`). Pour dimensionner `MemoryMax`, prenez le RSS sous charge, ajoutez cache de pages et tampons, puis laissez une marge ; `MemoryHigh` déclenche la réclamation avant que `MemoryMax` ne provoque l'OOM.
 
-## 2.5 Atelier pratique — cartographier et réduire les privilèges
+## 2.5 Atelier pratique : cartographier et réduire les privilèges
 
 **Objectif** : lancer un processus isolé, l'inspecter et vérifier ce qu'il peut faire.
 
@@ -546,7 +546,7 @@ getpcaps $(systemctl show -p MainPID --value mon-app.service)
 > - **Namespaces = visibilité**, **cgroups = consommation** ; les conteneurs combinent les deux avec un système de fichiers racine.
 > - **Réduire un service**, c'est mesurer ce qu'il utilise puis interdire le reste, avec des preuves avant/après.
 
-# Module 3 — Stockage, systèmes de fichiers et I/O
+# Module 3 : Stockage, systèmes de fichiers et I/O
 
 > **Objectifs**
 >
@@ -718,7 +718,7 @@ Si le disque traite 800 lectures et 1 200 écritures de 4 Kio par seconde, il fo
 
 `%util` mesure le temps où la file est non vide ; sur un NVMe ou un disque virtuel, il peut afficher 100 % avec plusieurs requêtes parallèles et du débit encore disponible. Croisez donc `r/s`, `w/s`, `rkB/s`, `wkB/s`, `await`, `aqu-sz` et la latence applicative. Dans `fio`, `--bs=4k --rw=randread --iodepth=32` teste les IOPS aléatoires, `--bs=1M --rw=write --iodepth=16` le débit séquentiel, et `--direct=1` rend la mesure reproductible.
 
-## 3.5 TP 2 — Loop device, filesystem, montage persistant et I/O
+## 3.5 TP 2 : Loop device, filesystem, montage persistant et I/O
 
 **Objectif** : créer un disque de test, le formater, le monter de façon persistante et observer les performances et l'espace.
 
@@ -808,7 +808,7 @@ rm -f /tmp/linux-lab.img
 > - **UUID/label + `fstab`/systemd mount** : testez avec `mount -a` et `findmnt`, prévoyez le retour arrière.
 > - **Mesurez l'I/O** avec `iostat -xz`, `vmstat` et un test `fio` sur un volume dédié, pas sur un fichier en cache.
 
-# Module 4 — Réseau Linux : interfaces, namespaces, veth, bridges et routes
+# Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes
 
 > **Objectifs**
 >
@@ -950,7 +950,7 @@ Un bridge Linux apprend en observant les trames : à chaque trame reçue, il enr
 
 Le chemin d'un paquet routé se décompose ainsi : décision de routage d'entrée, livraison locale si la destination est une adresse locale (table `local`, priorité 0), sinon transmission si `net.ipv4.ip_forward=1` et si la route de sortie existe, avec décrément du TTL. Les règles `ip rule` s'appliquent avant les tables : la règle 0 consulte `local`, la 32766 consulte `main`, la 32767 consulte `default` ; une règle `from 10.20.0.0/24 lookup 100` peut imposer une autre table pour une source donnée. `rp_filter=1` (strict) exige que la route de retour vers la source sorte par l'interface d'arrivée, `2` (lâche) vérifie seulement qu'une route de retour existe dans n'importe quelle interface, `0` désactive le contrôle. Sur un hôte multi-homed avec deux liens dans le même sous-réseau, le trafic retour peut emprunter le mauvais lien (asymétrie) : la strict reverse path le rejette et le client voit des réponses manquantes, alors que le `ping` sortant fonctionne.
 
-## 4.4 TP 3 — Construire un réseau virtuel avec namespaces, veth et bridge
+## 4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge
 
 **Objectif** : créer deux conteneurs-namespaces reliés par un bridge, leur donner des adresses, tester le L2 et le routage, puis observer les ralentissements et les pannes.
 
@@ -1048,7 +1048,7 @@ sudo ip link del br-b || true
 > - **Namespaces + veth + bridge** reproduisent un réseau de conteneurs sur une seule machine ; le forwarding et les routes par défaut sont deux réglages distincts.
 > - **MTU, ARP/ND et `rp_filter`** sont les causes fréquentes de pannes « invisibles » ; mesurez avant de changer une route.
 
-# Module 5 — TCP/IP, sockets et diagnostic de flux
+# Module 5 : TCP/IP, sockets et diagnostic de flux
 
 > **Objectifs**
 >
@@ -1179,7 +1179,7 @@ La quantité de données « en vol » maximale est le **produit bande passante �
 
 CUBIC adapte `cwnd` au temps écoulé depuis la dernière perte ; BBR estime débit et RTT minimal du goulot pour éviter de remplir les files. BBR aide sur les liens à forte perte ou grand BDP mais peut être plus agressif ; changez-le après mesure. Dans `ss -ti`, un `retrans` qui monte avec un `cwnd` qui s'effondre indique des pertes ; un `cwnd` élevé avec un débit faible oriente vers un `rwnd`/application lent ou une file saturée. Si `ICMP Fragmentation Needed` est filtré, le PMTUD échoue et les gros segments disparaissent (trou noir PMTU), d'où `tcp_mtu_probing`.
 
-## 5.4 TP 4 — Serveur TCP, saturation contrôlée et capture
+## 5.4 TP 4 : Serveur TCP, saturation contrôlée et capture
 
 **Objectif** : observer les états TCP, les files et les retransmissions sur une boucle locale ou deux namespaces.
 
@@ -1266,7 +1266,7 @@ sudo tcpdump -ni lo -w /tmp/tcp-9000.pcap 'tcp port 9000'
 > - **Un `send()` réussi n'est pas une livraison** : buffers, fenêtre, retransmissions et `fsync` applicatif comptent.
 > - **MTU, backlog, `rwnd` et `cwnd`** sont les réglages à vérifier avant de toucher aux `sysctl` globaux.
 
-# Module 6 — DNS, TLS et HTTP de bout en bout
+# Module 6 : DNS, TLS et HTTP de bout en bout
 
 > **Objectifs**
 >
@@ -1312,11 +1312,11 @@ HTTP requête -> proxy/serveur -> réponse -> TTFB -> total
 coût total ≈ DNS + TCP + TLS + attente serveur (+ réseau/proxy)
 ```
 
-> **En production / hedge fund** — Sur le chemin critique, on évite une résolution DNS à chaque requête : les IP sont résolues et renouvelées de façon contrôlée, le TTL est surveillé, et les clients réutilisent les connexions TCP/TLS. Les certificats, leur expiration, leur chaîne et les SAN sont supervisés ; les sessions vers la venue sont en mTLS. Un proxy ou un load balancer doit être inclus dans le budget de latence et ses timeouts documentés.
+> **En production / hedge fund** : Sur le chemin critique, on évite une résolution DNS à chaque requête : les IP sont résolues et renouvelées de façon contrôlée, le TTL est surveillé, et les clients réutilisent les connexions TCP/TLS. Les certificats, leur expiration, leur chaîne et les SAN sont supervisés ; les sessions vers la venue sont en mTLS. Un proxy ou un load balancer doit être inclus dans le budget de latence et ses timeouts documentés.
 >
-> **Erreur de débutant** — Désactiver la vérification TLS « pour que ça marche », oublier le cache négatif/positif après un changement DNS, ou conclure « DNS cassé » alors que `curl` échoue au TCP ou au TLS. Un nom résolu vers une IP ne garantit pas que le port, le certificat et le serveur HTTP répondent.
+> **Erreur de débutant** : Désactiver la vérification TLS « pour que ça marche », oublier le cache négatif/positif après un changement DNS, ou conclure « DNS cassé » alors que `curl` échoue au TCP ou au TLS. Un nom résolu vers une IP ne garantit pas que le port, le certificat et le serveur HTTP répondent.
 >
-> **À savoir expliquer** — L'ordre de diagnostic DNS → TCP → TLS → HTTP, la différence entre NXDOMAIN, SERVFAIL et timeout, le rôle de SNI, SAN, ALPN et mTLS, et pourquoi HTTP/2 peut souffrir du HOL sur une perte. Expliquez aussi pourquoi le DNS et les handshakes coûtent de la latence en production.
+> **À savoir expliquer** : L'ordre de diagnostic DNS → TCP → TLS → HTTP, la différence entre NXDOMAIN, SERVFAIL et timeout, le rôle de SNI, SAN, ALPN et mTLS, et pourquoi HTTP/2 peut souffrir du HOL sur une perte. Expliquez aussi pourquoi le DNS et les handshakes coûtent de la latence en production.
 
 Le **DNS** est une base distribuée hiérarchique : les résolveurs récursifs interrogent les serveurs racine, les TLD et les serveurs faisant autorité, puis mettent en cache les réponses pendant leur **TTL**. Sur Linux, `/etc/resolv.conf`, `nsswitch.conf` et des résolveurs locaux (systemd-resolved, dnsmasq) déterminent l'ordre de résolution ; `ndots`, les domaines de recherche et les timeouts expliquent des résolutions lentes ou inattendues. Un cache DNS peut masquer un changement ou prolonger une panne : après une migration, le TTL compte autant que l'enregistrement.
 
@@ -1378,7 +1378,7 @@ En TLS 1.3, le client envoie un `ClientHello` avec versions, part de clé éphé
 
 La validation d'un certificat cumule quatre contrôles : chaîne signée jusqu'à une racine du magasin de confiance, nom présent dans le `subjectAltName`, dates `notBefore`/`notAfter` valides, et `extendedKeyUsage` autorisant `serverAuth`. Un certificat peut être cryptographiquement sain mais refusé si l'hôte omet l'intermédiaire : `openssl s_client -showcerts` montre la chaîne et `openssl verify -CAfile` la vérifie hors ligne. Une horloge décalée donne un faux « expiré », et un SAN `www.example.com` ne couvre pas `api.example.com` malgré un `CN` court. La révocation CRL/OCSP est souvent en échec ouvert : certificats courts et rotation automatisée limitent le risque.
 
-## 6.3 HTTP en pratique : versions, proxy et timeouts
+## 6.3 HTTP : versions, proxy et timeouts
 
 `curl -v` montre la résolution, la connexion TCP, le handshake TLS, la requête et les en-têtes de réponse. Pour une URL HTTPS, `curl` utilise le proxy (`http_proxy`, `https_proxy`, `no_proxy`, `ALL_PROXY`) ou la configuration système ; un proxy mal configuré produit des erreurs `Failed to connect to ... port ...` ou des `407 Proxy Authentication Required`. Vérifiez le proxy effectif et la résolution séparément.
 
@@ -1400,7 +1400,7 @@ Codes et symptômes : `401/403` (authentification/autorisation), `404` (ressourc
 
 HTTP/1.1 réutilise une connexion keep-alive mais traite une requête à la fois. HTTP/2 multiplexe des flux, compresse les en-têtes avec HPACK et applique un contrôle de flux par flux ; une perte TCP bloque tous les flux (head-of-line). HTTP/3 déplace ce multiplexage dans QUIC sur UDP, avec des flux indépendants et des handshakes plus courts. `--resolve` force une IP sans modifier DNS pour isoler un cache ou une répartition ; `--connect-timeout` et `--max-time` bornent les phases bloquantes.
 
-## 6.4 Atelier — diagnostiquer DNS, TLS et HTTP dans l'ordre
+## 6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l'ordre
 
 **Objectif** : suivre une panne de bout en bout avec des preuves.
 
@@ -1479,7 +1479,7 @@ Dans l'atelier, commencez par vérifier que l'horloge est correcte avant d'incri
 > - **TLS vérifie une chaîne, un SAN et une date** ; `-k` ou `verify=False` masquent le problème au lieu de le résoudre.
 > - **`resolv.conf` et `nsswitch.conf`** varient selon le processus et le conteneur ; vérifiez ceux du service concerné.
 
-# Module 7 — Pare-feu, NAT, conntrack et nftables
+# Module 7 : Pare-feu, NAT, conntrack et nftables
 
 > **Objectifs**
 >
@@ -1524,11 +1524,11 @@ NAT destination           : prerouting / output
 conntrack                 : suit le flux avant les règles ; le retour est "established"
 ```
 
-> **En production / hedge fund** — Le ruleset est versionné et appliqué atomiquement, avec une politique par défaut `drop`, des règles explicites pour les flux métier et un accès de management protégé par une règle et une source précises. Les compteurs et logs limités (rate limit) servent au diagnostic sans saturer le disque ou noyer les journaux. Conntrack est dimensionné et surveillé : une table pleine fait perdre des paquets valides et peut couper les sessions de trading.
+> **En production / hedge fund** : Le ruleset est versionné et appliqué atomiquement, avec une politique par défaut `drop`, des règles explicites pour les flux métier et un accès de management protégé par une règle et une source précises. Les compteurs et logs limités (rate limit) servent au diagnostic sans saturer le disque ou noyer les journaux. Conntrack est dimensionné et surveillé : une table pleine fait perdre des paquets valides et peut couper les sessions de trading.
 >
-> **Erreur de débutant** — Faire `flush ruleset` sur une session SSH de production, croire qu'un `accept` dans `input` empêche une autre chaîne de `drop` sur le même hook, ou oublier `established,related` pour le retour. Ajouter un `log` sans limite ou un `reject` sur un flux sensible complique aussi l'incident.
+> **Erreur de débutant** : Faire `flush ruleset` sur une session SSH de production, croire qu'un `accept` dans `input` empêche une autre chaîne de `drop` sur le même hook, ou oublier `established,related` pour le retour. Ajouter un `log` sans limite ou un `reject` sur un flux sensible complique aussi l'incident.
 >
-> **À savoir expliquer** — L'ordre des hooks et des chaînes, pourquoi `ct state established,related` est indispensable mais ne remplace pas une règle `new`, la différence entre `masquerade`, `snat` et `dnat`, et comment diagnostiquer un flux bloqué sans vider le ruleset. Expliquez aussi l'effet d'un paquet asymétrique et de `rp_filter`.
+> **À savoir expliquer** : L'ordre des hooks et des chaînes, pourquoi `ct state established,related` est indispensable mais ne remplace pas une règle `new`, la différence entre `masquerade`, `snat` et `dnat`, et comment diagnostiquer un flux bloqué sans vider le ruleset. Expliquez aussi l'effet d'un paquet asymétrique et de `rp_filter`.
 
 **Netfilter** est le cadre du noyau qui place des points d'accrochage (hooks) sur le chemin d'un paquet : entrée, forwarding, sortie, pré et post-routage. **nftables** est le langage et l'outil qui programment ces hooks sous forme de tables, chaînes et règles. Une table regroupe des chaînes ; une chaîne a un type (filter, nat, route), un hook et une priorité ; les règles sont évaluées dans l'ordre et peuvent accepter, rejeter, abandonner ou sauter vers une autre chaîne. Un paquet peut traverser plusieurs hooks et plusieurs chaînes.
 
@@ -1635,7 +1635,7 @@ Quand une règle NAT s'applique, le noyau réécrit l'adresse et parfois le port
 
 `masquerade` choisit l'adresse de l'interface de sortie et alloue un port source dans la plage des ports éphémères ; en cas de collision de tuple, le noyau essaie un autre port. `snat to <ip>` fige l'adresse, utile quand la sortie doit être stable (allowlist distante), mais échoue si l'interface ou l'adresse change. Un retour mal routé est le piège principal : avec un DNAT vers un serveur interne, le serveur doit renvoyer sa réponse via le routeur NAT, sinon conntrack ne voit jamais le paquet retour et la connexion reste bloquée. Le hairpin ajoute un SNAT pour forcer ce retour par le routeur et éviter que le serveur réponde directement au client interne. En IPv6, le NAT est généralement évité au profit de préfixes routés et de NPTv6 pour la traduction de préfixe ; en IPv4, gardez la table NAT dans une chaîne `prerouting`/`postrouting` distincte du filtrage pour la lisibilité.
 
-## 7.4 TP 5 — Filtrer et NATer un réseau de namespaces
+## 7.4 TP 5 : Filtrer et NATer un réseau de namespaces
 
 **Objectif** : router deux réseaux de namespaces, n'autoriser que le nécessaire et vérifier le NAT.
 
@@ -1794,7 +1794,7 @@ Documentez chaque verdict par une preuve : règle relue, compteur, log ou captur
 > - **NAT = conntrack** : vérifiez `prerouting`/`postrouting`, le routage et le retour ; `masquerade` pour les IP dynamiques.
 > - **Ne videz jamais le ruleset en production** : isolez vos tables, appliquez de façon atomique et lisez les compteurs.
 
-# Module 8 — Capture, traçage et analyse réseau
+# Module 8 : Capture, traçage et analyse réseau
 
 > **Objectifs**
 >
@@ -1838,11 +1838,11 @@ zero window        : fenêtre annoncée 0, l'émetteur attend le réveil applica
 MTU blackhole      : handshake et petits paquets OK ; gros paquets bloqués, ICMP absent
 ```
 
-> **En production / hedge fund** — Une capture est déclenchée pour une durée et un filtre bornés, sur l'interface et le namespace réellement traversés, avec `-s` maîtrisé et un stockage chiffré à accès restreint. On croise la capture avec `ss`, les compteurs NIC/kernel et les journaux applicatifs dans la même fenêtre temporelle. Les captures peuvent contenir des données sensibles ou réglementées : rétention et effacement sont définis à l'avance.
+> **En production / hedge fund** : Une capture est déclenchée pour une durée et un filtre bornés, sur l'interface et le namespace réellement traversés, avec `-s` maîtrisé et un stockage chiffré à accès restreint. On croise la capture avec `ss`, les compteurs NIC/kernel et les journaux applicatifs dans la même fenêtre temporelle. Les captures peuvent contenir des données sensibles ou réglementées : rétention et effacement sont définis à l'avance.
 >
-> **Erreur de débutant** — Capturer tout sur toutes les interfaces sans borne, lire la charge utile sans regarder les flags, ou conclure à une perte réseau alors que la capture elle-même a droppé des paquets. Comparer deux captures avec des horloges différentes fabrique aussi de fausses latences.
+> **Erreur de débutant** : Capturer tout sur toutes les interfaces sans borne, lire la charge utile sans regarder les flags, ou conclure à une perte réseau alors que la capture elle-même a droppé des paquets. Comparer deux captures avec des horloges différentes fabrique aussi de fausses latences.
 >
-> **À savoir expliquer** — Pourquoi le point d'observation change ce que l'on voit, comment distinguer port fermé (`RST`), port filtré (silence) et application lente (zero window), et comment un MTU incohérent crée un trou noir. Expliquez aussi ce qu'un fichier pcap prouve — et ce qu'il ne prouve pas.
+> **À savoir expliquer** : Pourquoi le point d'observation change ce que l'on voit, comment distinguer port fermé (`RST`), port filtré (silence) et application lente (zero window), et comment un MTU incohérent crée un trou noir. Expliquez aussi ce qu'un fichier pcap prouve, et ce qu'il ne prouve pas.
 
 Capturer des paquets, c'est choisir un **point d'observation** : quelle interface, quel namespace, quel hook, avec quel filtre et quel horodatage. Un paquet vu sur `eth0` côté hôte n'est pas forcément le même que celui vu dans le namespace du conteneur, et une capture sur un bridge ou un tunnel montre une encapsulation différente. La **promiscuité** permet de voir le trafic qui ne vous est pas destiné sur un segment, mais elle ne garantit pas de voir tout le trafic dans un réseau commuté ou encapsulé.
 
@@ -1928,7 +1928,7 @@ sudo ss -tinp state established '( sport = :9000 or dport = :9000 )'
 
 `mtr` mesure la latence par saut ; une perte sur un routeur intermédiaire peut venir de son rate limiting ICMP alors que le trafic applicatif passe. La preuve reste la perte sur la destination et la retransmission dans la capture. `bpftrace`/`perf` observent le noyau sans copier les paquets, mais les kprobes varient selon la version et l'instrumentation coûte du CPU ; bornez les scripts et comparez à `ethtool -S` et `nstat`. Comparer deux machines exige des horloges synchronisées (NTP/chrony) ou une trace monotone locale.
 
-## 8.4 Atelier — Réduire une panne réseau à une preuve
+## 8.4 Atelier : Réduire une panne réseau à une preuve
 
 **Objectif** : produire une capture courte et une conclusion chiffrée pour trois symptômes : port fermé, perte, MTU trop faible.
 
@@ -2012,7 +2012,7 @@ Dans l'atelier, distinguez toujours une perte réelle d'une perte de capture : v
 > - **`RST` ≠ `drop`**, **retransmission ≠ perte définitive** : corrélez capture, `ss -ti` et compteurs.
 > - **Une capture est une donnée sensible** : portée, durée, stockage et suppression sont partie du diagnostic.
 
-# Module 9 — Performance réseau, tuning et exploitation
+# Module 9 : Performance réseau, tuning et exploitation
 
 > **Objectifs**
 >
@@ -2057,11 +2057,11 @@ Coût CPU : softirq, copies, checksum, offloads
 Mesure : baseline -> changer UNE variable -> delta compteurs + p50/p99 -> rollback
 ```
 
-> **En production / hedge fund** — On part toujours d'une baseline documentée (kernel, driver, firmware, CPU, gouverneur, IRQ, qdisc, buffers) puis on change une seule variable en mesurant débit, p99, pertes et CPU. Les réglages sont versionnés avec un plan de rollback ; les buffers ne sont pas « poussés au maximum » et les offloads critiques ne sont pas désactivés sans mesurer le coût CPU. Les tests loopback servent à la logique, pas à conclure sur la performance NIC.
+> **En production / hedge fund** : On part toujours d'une baseline documentée (kernel, driver, firmware, CPU, gouverneur, IRQ, qdisc, buffers) puis on change une seule variable en mesurant débit, p99, pertes et CPU. Les réglages sont versionnés avec un plan de rollback ; les buffers ne sont pas « poussés au maximum » et les offloads critiques ne sont pas désactivés sans mesurer le coût CPU. Les tests loopback servent à la logique, pas à conclure sur la performance NIC.
 >
-> **Erreur de débutant** — Copier une liste de `sysctl`, augmenter tous les buffers (bufferbloat), tester uniquement sur `lo`/`veth`, ou comparer des moyennes sur un seul essai. Désactiver un offload pour « voir les paquets » peut sature le CPU et créer la panne que l'on cherchait.
+> **Erreur de débutant** : Copier une liste de `sysctl`, augmenter tous les buffers (bufferbloat), tester uniquement sur `lo`/`veth`, ou comparer des moyennes sur un seul essai. Désactiver un offload pour « voir les paquets » peut sature le CPU et créer la panne que l'on cherchait.
 >
-> **À savoir expliquer** — Comment on identifie un goulot (CPU, IRQ, ring, fenêtre, qdisc, disque, application), pourquoi un buffer plus grand n'est pas toujours meilleur, ce que sont RSS/RPS/XPS et les offloads, et comment le BDP et le congestion control déterminent le débit. Expliquez aussi les limites d'un test loopback ou `veth`.
+> **À savoir expliquer** : Comment on identifie un goulot (CPU, IRQ, ring, fenêtre, qdisc, disque, application), pourquoi un buffer plus grand n'est pas toujours meilleur, ce que sont RSS/RPS/XPS et les offloads, et comment le BDP et le congestion control déterminent le débit. Expliquez aussi les limites d'un test loopback ou `veth`.
 
 La performance réseau se raisonne comme un **chemin** : application, socket, pile TCP/IP, qdisc, driver, NIC, PCIe, switch et réseau. Chaque étage a une capacité, une latence et des files. Un débit faible peut venir d'un CPU saturé, d'une seule file d'interruption, d'un offload mal réglé, d'un petit buffer, d'une fenêtre TCP trop petite, d'une perte ou d'une application qui traite lentement. Augmenter un paramètre sans identifier le goulot déplace souvent le problème.
 
@@ -2178,7 +2178,7 @@ Le coût CPU du handshake est loin d'être nul : un RSA-2048 signé coûte de l'
 
 Mesurez par phase plutôt que globalement : `curl -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer}'` sépare DNS, TCP, TLS et premier octet ; `ss -ti` donne `rtt`, `cwnd`, `bytes_acked` et parfois `delivery_rate`. Un `time_namelookup` élevé avec un cache vide ou un `ndots` important se corrige côté résolution (cache, `resolv.conf`, résolveur local) ; un `time_appconnect` élevé se diagnostique avec `openssl s_client -msg -state` (version, reprise, chaîne) et non en augmentant les buffers. Si IPv6 est mal routé, Happy Eyeballs attend souvent 250 ms avant de basculer en IPv4 : testez `curl -6` et `curl -4` séparément pour voir si la latence vient de là. Enfin, sur un load balancer, vérifiez que les tickets de session TLS sont partagés ou que la reprise n'est pas cassée par une rotation trop fréquente des clés : un taux de reprise nul peut expliquer une facture CPU et une latence inattendues.
 
-## 9.5 Atelier — Profil de performance et test de charge reproductible
+## 9.5 Atelier : Profil de performance et test de charge reproductible
 
 **Objectif** : comparer un débit et une latence avant/après un délai réseau et un réglage, avec des preuves.
 
@@ -2288,7 +2288,7 @@ Un test de performance se conclut toujours par : charge et nombre de flux, RTT m
 > - **Le débit d'un flux dépend de la fenêtre et du RTT** ; buffers et qdisc échangent souvent latence contre absorption des rafales.
 > - **Testez sur une topologie représentative** (namespaces pour la logique, matériel réel pour les offloads/IRQ) et documentez le retour arrière.
 
-# Module 10 — Audit, observabilité et réponse à incident
+# Module 10 : Audit, observabilité et réponse à incident
 
 > **Objectifs**
 >
@@ -2336,11 +2336,11 @@ préparation (journaux persistants, horloge, accès, procédures)
    -> postmortem (chronologie, causes systémiques, actions)
 ```
 
-> **En production / hedge fund** — Les journaux d'audit et de trading sont envoyés hors de l'hôte vers un stockage à écriture protégée, avec une horloge synchronisée et une rétention conforme. Les preuves sont copiées, hashées et consignées avant tout redémarrage ou nettoyage. Le confinement est réversible et documenté ; une intervention d'urgence utilise un compte break-glass dont l'usage est alerté et revu. Les exercices d'incident sont répétés pour mesurer le temps de détection et de collecte.
+> **En production / hedge fund** : Les journaux d'audit et de trading sont envoyés hors de l'hôte vers un stockage à écriture protégée, avec une horloge synchronisée et une rétention conforme. Les preuves sont copiées, hashées et consignées avant tout redémarrage ou nettoyage. Le confinement est réversible et documenté ; une intervention d'urgence utilise un compte break-glass dont l'usage est alerté et revu. Les exercices d'incident sont répétés pour mesurer le temps de détection et de collecte.
 >
-> **Erreur de débutant** — Redémarrer ou « nettoyer » avant de collecter, se fier uniquement à un journal local volatile, ou oublier de noter le fuseau et la source de temps. Activer une règle `auditd` sur tout le système sature le journal et masque l'événement utile ; confondre confinement et suppression fait disparaître la preuve.
+> **Erreur de débutant** : Redémarrer ou « nettoyer » avant de collecter, se fier uniquement à un journal local volatile, ou oublier de noter le fuseau et la source de temps. Activer une règle `auditd` sur tout le système sature le journal et masque l'événement utile ; confondre confinement et suppression fait disparaître la preuve.
 >
-> **À savoir expliquer** — L'ordre de volatilité des preuves, la différence entre confinement, éradication et rétablissement, comment construire une chronologie fiable avec des horloges cohérentes, et comment une piste d'audit reste intègre. Expliquez aussi pourquoi les journaux doivent être exportés et pourquoi un postmortem sans blâme produit de meilleures actions.
+> **À savoir expliquer** : L'ordre de volatilité des preuves, la différence entre confinement, éradication et rétablissement, comment construire une chronologie fiable avec des horloges cohérentes, et comment une piste d'audit reste intègre. Expliquez aussi pourquoi les journaux doivent être exportés et pourquoi un postmortem sans blâme produit de meilleures actions.
 
 **Auditer** consiste à enregistrer des événements de sécurité de façon fiable et exploitable ; **observer** consiste à mesurer l'état du système ; **répondre à un incident** consiste à détecter, qualifier, contenir, éradiquer, récupérer et apprendre. Les trois se complètent : `auditd` peut tracer les appels système et les accès aux fichiers, `journald` collecte les journaux, les métriques montrent les anomalies, et les journaux réseau/application donnent le contexte. Il faut savoir quel événement est enregistré, où, avec quel horodatage et quelle rétention.
 
@@ -2372,7 +2372,7 @@ ls -l /var/log/journal 2>/dev/null || echo "journal volatile"
 
 Par défaut, le journal peut être **volatile** (RAM) et disparaître au reboot. Pour un serveur, activez la persistance dans `/etc/systemd/journald.conf` (`Storage=persistent`) et bornez `SystemMaxUse`/`MaxRetentionSec`. Le journal n'est pas infalsifiable : un attaquant root peut le modifier ; pour un audit sérieux, exportez en continu vers un collecteur distant et activez `auditd`.
 
-### 10.1.1 Horloges, corrélation et ordre de volatilité en pratique
+### 10.1.1 Horloges, corrélation et ordre de volatilité
 
 Une chronologie fiable repose sur des horloges synchronisées. Notez le fuseau et l'heure exacte au début de la collecte (`date --iso-8601=seconds`, `timedatectl`, `chronyc tracking`), et travaillez en UTC dans le rapport. `journalctl -o short-precise` ajoute les microsecondes ; `journalctl -o json` expose `__REALTIME_TIMESTAMP` (horloge murale) et `_MONOTONIC_TIMESTAMP` (monotone depuis le boot), tandis que `_BOOT_ID`, `_PID`, `_UID`, `_SYSTEMD_UNIT` permettent de recoller les entrées. À l'intérieur d'un même boot, l'horloge monotone ordonne les événements même si NTP ajuste l'heure murale ; entre machines, seule la synchronisation NTP/chrony (idéalement à quelques millisecondes) permet de comparer, et un décalage d'horloge ou un redémarrage décale la chronologie. Si l'heure a sauté pendant l'incident, documentez l'ampleur du saut (`chronyc tracking`, `journalctl -t systemd-timesyncd`) avant de conclure qu'un événement a précédé un autre.
 
@@ -2404,7 +2404,7 @@ sudo aureport --auth --summary
 
 Une règle `-w /chemin -p wa -k clé` surveille l'inode ou le répertoire indiqué : sur un répertoire, elle voit les créations, suppressions et renommages d'entrées, mais pas le contenu de chaque fichier enfant ; pour le contenu, ciblez les fichiers ou utilisez une règle d'appel système avec `-F path=`. Les règles d'exécution (`-a always,exit -F arch=b64 -S execve,execveat -F euid=0 -k root_exec`) sont plus riches mais plus coûteuses : sans filtre, chaque processus du système génère un événement. Filtrez par `euid`, `auid` (l'UID de connexion réel, souvent `>=1000` et `!=unset` pour ignorer les démons), par chemin ou par clé, et testez le volume avant de généraliser. Attention à `arch=b64` : sur un système mixte, ajoutez `arch=b32` pour ne pas rater les binaires 32 bits, et pensez à `execveat`. Placez `-e 2` en dernière ligne pour rendre les règles immuables jusqu'au reboot ; sinon il suffit d'un `auditctl -d` pour effacer une preuve. Les règles doivent être écrites dans `/etc/audit/rules.d/*.rules` puis chargées par `augenrules --load` pour survivre au redémarrage : un `auditctl -w` tapé à la main est perdu au reboot.
 
-Le journal d'audit a ses propres limites : `auditctl -s` affiche `backlog_limit`, `lost`, `backlog` et `enabled` ; un `lost` non nul signifie que le buffer noyau a débordé et que des événements manquent, pas que le système est sain. Ordre de grandeur : 500 événements/s de 500 octets produisent 250 Ko/s, soit environ 21,6 Go par jour ; un `execve` non filtré sur un serveur occupé atteint facilement ce volume. Dans `auditd.conf`, bornez `max_log_file`, `num_logs`, `max_log_file_action`, et choisissez `space_left_action`/`disk_full_action` : arrêter l'audit, basculer en mode dégradé ou arrêter la machine sont des arbitrages de disponibilité contre preuve. Exportez vers un collecteur distant (`audispd`/plugin, syslog, SIEM) plutôt que de compter sur le seul disque local, qu'un root compromis peut modifier. Pour analyser, `ausearch -k identity -i --start today` interprète les UID et l'heure, `aureport --summary` et `aureport --failed` donnent une vue synthétique, et `ausearch -m EXECVE -i` reconstruit les arguments — mais un attaquant root peut avoir altéré le journal local : c'est encore un argument pour la copie hors machine.
+Le journal d'audit a ses propres limites : `auditctl -s` affiche `backlog_limit`, `lost`, `backlog` et `enabled` ; un `lost` non nul signifie que le buffer noyau a débordé et que des événements manquent, pas que le système est sain. Ordre de grandeur : 500 événements/s de 500 octets produisent 250 Ko/s, soit environ 21,6 Go par jour ; un `execve` non filtré sur un serveur occupé atteint facilement ce volume. Dans `auditd.conf`, bornez `max_log_file`, `num_logs`, `max_log_file_action`, et choisissez `space_left_action`/`disk_full_action` : arrêter l'audit, basculer en mode dégradé ou arrêter la machine sont des arbitrages de disponibilité contre preuve. Exportez vers un collecteur distant (`audispd`/plugin, syslog, SIEM) plutôt que de compter sur le seul disque local, qu'un root compromis peut modifier. Pour analyser, `ausearch -k identity -i --start today` interprète les UID et l'heure, `aureport --summary` et `aureport --failed` donnent une vue synthétique, et `ausearch -m EXECVE -i` reconstruit les arguments, mais un attaquant root peut avoir altéré le journal local : c'est encore un argument pour la copie hors machine.
 
 ## 10.3 Observabilité et réponse à incident
 
@@ -2435,7 +2435,7 @@ Un SLO se traduit en budget d'erreur chiffré : 99,9 % de disponibilité sur 30 
 
 Une alerte « CPU à 90 % » n'est pas actionnable : elle ne dit ni quel service souffre, ni depuis quand, ni quoi faire. Préférez un symptôme lié au SLO (taux d'erreur 5xx, latence p95, échec de certificat, saturation disque imminente) accompagné d'un runbook : quel tableau de bord ouvrir, quelle requête lancer, quel rollback ou bascule appliquer, qui appeler. Reliez chaque alerte à un propriétaire et testez-la en la déclenchant volontairement (jeu d'essai ou mode test) pour vérifier qu'elle arrive et qu'elle est comprise. Après un incident, ajoutez la détection qui aurait réduit le temps de détection, mais supprimez aussi l'alerte qui a généré du bruit sans action : le budget de temps de l'astreinte est une ressource aussi limitée que le budget d'erreur.
 
-## 10.4 TP 6 — Audit Linux/réseau et incident simulé
+## 10.4 TP 6 : Audit Linux/réseau et incident simulé
 
 **Objectif** : réaliser un audit de base, simuler un service suspect, collecter des preuves, contenir puis nettoyer.
 
@@ -2557,11 +2557,11 @@ Dans le TP 6, la collecte doit précéder le nettoyage. Le confinement prouve qu
 > - **Auditez ce qui compte** : identité, privilèges, persistance, réseau ; activez le journal persistant et exportez hors machine.
 > - **Un incident se termine par un postmortem** : chronologie, causes, actions datées, mise à jour des détections et des runbooks.
 
-# Examen final — Linux & réseau en pratique
+# Examen final : Linux & réseau
 
 **Durée conseillée** : 2 h · Partie 1 sans documents ; parties 2 et 3 avec l'accès à une machine de test ou la documentation des commandes si possible. **Corrigés détaillés en annexe E.** **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. On évalue la rigueur du diagnostic, la justification des commandes et la capacité à préserver l'existant, pas la mémorisation de options exotiques.
 
-## Partie 1 — Questions de compréhension (30 points)
+## Partie 1 : Questions de compréhension (30 points)
 
 Répondez en 3 à 6 lignes par question, avec une commande ou un mécanisme à l'appui.
 
@@ -2576,9 +2576,9 @@ Répondez en 3 à 6 lignes par question, avec une commande ou un mécanisme à l
 9. **(3 pts)** Un `tcpdump` montre un `SYN` unique sans réponse ; un autre montre un `RST` immédiat après le `SYN`. Que concluez-vous dans chaque cas ?
 10. **(3 pts)** Pourquoi `journalctl -b` ne suffit-il pas pour analyser un incident après redémarrage, et comment rendre les journaux persistants ?
 
-## Partie 2 — Analyse et exercices pratiques (30 points)
+## Partie 2 : Analyse et exercices pratiques (30 points)
 
-### Exercice 2.1 — Service systemd durci et diagnostic d'un processus (12 points)
+### Exercice 2.1 : Service systemd durci et diagnostic d'un processus (12 points)
 
 Un service `metrics-agent` tourne comme `root`, écoute sur `0.0.0.0:9100`, écrit dans `/var/lib/metrics-agent/state.db` et lit sa configuration dans `/etc/metrics-agent/config.yaml`. Le service n'est pas compromis mais expose trop de privilèges.
 
@@ -2586,7 +2586,7 @@ Un service `metrics-agent` tourne comme `root`, écoute sur `0.0.0.0:9100`, écr
 2. **(4 pts)** Comment vérifieriez-vous les privilèges effectifs du processus et ses descripteurs ouverts ? Citez les commandes et les fichiers `/proc` à consulter.
 3. **(4 pts)** Le service échoue au démarrage avec `status=226/NAMESPACE`. Proposez une démarche de diagnostic et trois causes probables liées aux directives de durcissement.
 
-### Exercice 2.2 — Routage, nftables et NAT (8 points)
+### Exercice 2.2 : Routage, nftables et NAT (8 points)
 
 Soit un routeur Linux qui relie `10.20.0.0/24` (interface `eth1`) à `10.30.0.0/24` (interface `eth0`) et doit masquer le premier réseau vers le second.
 
@@ -2608,7 +2608,7 @@ table inet lab {
 2. **(2 pts)** Quelles conditions de routage et de `sysctl` sont indispensables pour que ce schéma fonctionne ?
 3. **(3 pts)** Un client interne veut joindre le service via son adresse publique ; expliquez le problème du hairpin NAT et une règle `nftables` possible pour le corriger.
 
-### Exercice 2.3 — Enquête sur une panne de bout en bout (10 points)
+### Exercice 2.3 : Enquête sur une panne de bout en bout (10 points)
 
 Un utilisateur signale que `https://api.exemple.local/health` renvoie parfois `504` après 30 secondes, alors que le service applicatif semble « OK ». On dispose d'un accès SSH au client, au reverse proxy et au backend.
 
@@ -2616,9 +2616,9 @@ Un utilisateur signale que `https://api.exemple.local/health` renvoie parfois `5
 2. **(3 pts)** Sur le reverse proxy, `ss -tn` montre de nombreux états `SYN-SENT` vers le backend et `ss -lnt` montre une file `Recv-Q` saturée sur le port d'écoute. Interprétez et proposez deux actions.
 3. **(3 pts)** Le client reçoit `504` alors que le backend répond en 100 ms en local. Citez deux causes réseau et une cause applicative possibles, et la commande qui permet de trancher.
 
-## Partie 3 — Études de cas (40 points)
+## Partie 3 : Études de cas (40 points)
 
-### Cas 1 — « Le serveur est lent depuis la mise à jour TLS » (20 points)
+### Cas 1 : « Le serveur est lent depuis la mise à jour TLS » (20 points)
 
 Depuis le renouvellement d'un certificat et une mise à jour de configuration de reverse proxy, un site interne présente des ralentissements intermittents. Les symptômes :
 
@@ -2636,7 +2636,7 @@ Depuis le renouvellement d'un certificat et une mise à jour de configuration de
 2. **(7 pts)** Proposez un plan d'action ordonné, avec les commandes de vérification, les modifications exactes à apporter et les précautions pour ne pas interrompre les flux existants.
 3. **(7 pts)** Définissez les indicateurs et tests à mettre en place pour éviter une régression : vérification de certificat, tests de handshake, surveillance `ss`/`nft`/`ip`, test de charge, canary et retour arrière.
 
-### Cas 2 — Concevoir un bastion d'accès durci et observable (20 points)
+### Cas 2 : Concevoir un bastion d'accès durci et observable (20 points)
 
 Une équipe doit donner accès à des serveurs de production à plusieurs prestataires. Le bastion actuel est une machine unique avec un compte `admin` partagé, SSH ouvert à tous, pas de journal persistant et un script manuel de sauvegarde des logs. On demande une conception Linux/réseau réaliste pour 50 administrateurs, sans réécrire les applications.
 
@@ -2658,7 +2658,7 @@ Une équipe doit donner accès à des serveurs de production à plusieurs presta
 
 > **Consigne** : toute réponse qui recommande `flush ruleset` en production, `curl -k`, `chmod 777`, de désactiver SELinux/AppArmor ou de supprimer les journaux pour « aller plus vite » ne peut pas obtenir la note maximale.
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 | Terme | Définition opérationnelle |
 |---|---|
@@ -2699,7 +2699,7 @@ Une équipe doit donner accès à des serveurs de production à plusieurs presta
 | **Auditd** | Démon d'audit noyau traçant les événements (`execve`, accès fichiers, identités) via des règles `auditctl`/`augenrules` ; consultable avec `ausearch`/`aureport`. Ne remplace ni LSM ni collecte distante. |
 | **Chaîne de custody** | Ensemble des preuves et métadonnées (heure, source, empreinte SHA-256, personne, transferts) prouvant qu'un artefact d'incident n'a pas été modifié. |
 
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 ## B.1 Durcissement d'un serveur Linux
 
@@ -2761,7 +2761,7 @@ Une équipe doit donner accès à des serveurs de production à plusieurs presta
 
 | Champ | Contenu attendu |
 |---|---|
-| **ID / titre** | `INC-2026-001` — « 504 intermittents sur api.exemple.local » ; titre factuel, sans conclusion hâtive. |
+| **ID / titre** | `INC-2026-001` : « 504 intermittents sur api.exemple.local » ; titre factuel, sans conclusion hâtive. |
 | **Sévérité / statut** | Critique/élevée/moyenne/faible ; ouvert, contenu, éradiqué, rétabli, clôturé. |
 | **Dates** | Début, détection, confinement, rétablissement, clôture (avec fuseau). |
 | **Périmètre** | Services, machines, réseaux, utilisateurs, données touchés ; ce qui n'est **pas** touché. |
@@ -2795,7 +2795,7 @@ Une équipe doit donner accès à des serveurs de production à plusieurs presta
 - [ ] Risques identifiés et ce qui aurait été différent en production.
 - [ ] Trois enseignements ou erreurs rencontrées, avec la commande qui a permis de trancher.
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Les sources primaires (documentation du noyau, manuels, RFC, publications des éditeurs) priment sur les tutoriels et articles de blog, souvent datés ou simplifiés. Vérifiez la version et la date de chaque source.
 
@@ -2841,7 +2841,7 @@ Les sources primaires (documentation du noyau, manuels, RFC, publications des é
 
 > **Conseil de lecture** : pour chaque outil, lisez la documentation de la version installée (`--help`, changelog) et testez sur une VM jetable avant d'appliquer en production. Les commandes et options évoluent plus vite que les principes.
 
-# Annexe D — Formulaire et aide-mémoire
+# Annexe D : Formulaire et aide-mémoire
 
 ## D.1 Aide-mémoire des commandes
 
@@ -3019,11 +3019,11 @@ Le nom se résout-il ? (getent ahosts / dig)
 | Backlog par défaut | 4096 (`somaxconn`) | vérifier la valeur effective et la file applicative |
 | MTU loopback | 65536 | pas de segmentation matérielle |
 
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
 > **Avertissement** : les corrigés donnent la démarche, les invariants, les preuves attendues et les pièges. Une solution qui atteint le résultat sans nettoyage, sans preuve ni explication du risque n'est pas complète. Adaptez toujours les noms d'interfaces, versions et chemins à votre environnement de test.
 
-## E.1 TP 1 — Service durci, permissions et diagnostic
+## E.1 TP 1 : Service durci, permissions et diagnostic
 
 **Unité de référence** (`/etc/systemd/system/mon-app.service`) :
 
@@ -3068,12 +3068,12 @@ WantedBy=multi-user.target
 - `User=app`/`Group=app` suppriment le besoin de root ; `NoNewPrivileges` empêche l'escalade par SUID/capabilities ; `ProtectSystem=strict` rend `/usr`, `/etc`, `/boot` en lecture seule, donc `ReadWritePaths=/var/lib/mon-app` est indispensable pour l'état.
 - `SystemCallFilter=@system-service` peut bloquer des appels utilisés par un interpréteur ou une bibliothèque : testez, lisez `journalctl -u mon-app`, ajoutez seulement les exceptions nécessaires (`SystemCallFilter=~@...` ou liste). Ne désactivez pas tout le filtre pour un seul appel.
 - `CapabilityBoundingSet=` vide les capabilities ; si le service écoute sur un port < 1024, ajoutez uniquement `CAP_NET_BIND_SERVICE` via `AmbientCapabilities=CAP_NET_BIND_SERVICE` et `CapabilityBoundingSet=CAP_NET_BIND_SERVICE`, ou préférez un port > 1024 et un proxy.
-- **Panne 1** : `chmod 0550` supprime l'écriture pour le groupe `app` ; Python échoue à `write_text` (`PermissionError: [Errno 13]`), le service sort en erreur — systemd l'a bien lancé, c'est l'application qui échoue. `journalctl -u mon-app -p err` montre l'exception ; `namei -l /var/lib/mon-app/etat.txt` vérifie chaque composant du chemin.
+- **Panne 1** : `chmod 0550` supprime l'écriture pour le groupe `app` ; Python échoue à `write_text` (`PermissionError: [Errno 13]`), le service sort en erreur, systemd l'a bien lancé, c'est l'application qui échoue. `journalctl -u mon-app -p err` montre l'exception ; `namei -l /var/lib/mon-app/etat.txt` vérifie chaque composant du chemin.
 - **Panne 2** : `ProtectSystem=strict` donne `Read-only file system` pour `/etc/mon-app/etat.txt` ; la bonne réponse est de déplacer l'état dans `/var/lib/mon-app` (ou `StateDirectory=mon-app`) plutôt que d'ouvrir `/etc` en écriture. `ReadWritePaths=/etc/mon-app` serait un choix de dernier recours, à documenter et restreindre.
 - **Panne 3** : avec `LimitNOFILE=16`, l'ouverture du 17e fd échoue (`Too many open files`) ; `ls -l /proc/$PID/fd` montre les fd ouverts. Augmenter la limite sans corriger la fuite (fichiers non fermés, sockets oubliées) ne fait que retarder l'échec.
 - **Vérifications** : `systemd-analyze verify`, `systemd-analyze security mon-app.service`, `systemctl status`, `cat /proc/$PID/cgroup` (le PID est dans le cgroup du service), `ls -l /proc/$PID/fd`, `kill -TERM "$PID"` (arrêt propre, pas de `SIGKILL`), puis `systemctl stop` et suppression de l'unité. Le cgroup doit borner `memory.max` et `pids.max` selon la configuration.
 
-## E.2 TP 2 — Loop device, filesystem, montage persistant et I/O
+## E.2 TP 2 : Loop device, filesystem, montage persistant et I/O
 
 **Attendu** :
 
@@ -3086,7 +3086,7 @@ WantedBy=multi-user.target
 
 **Preuves** : sortie de `lsblk -f`, `findmnt`, `df -h`/`df -i` avant et après les fichiers, et une phrase expliquant pourquoi le montage manuel ne survit pas au reboot.
 
-## E.3 TP 3 — Réseau virtuel namespaces, veth, bridge
+## E.3 TP 3 : Réseau virtuel namespaces, veth, bridge
 
 **Attendu** :
 
@@ -3099,7 +3099,7 @@ WantedBy=multi-user.target
 
 **Preuves** : table des adresses, sortie de `ip route get`, `bridge link`, `ip neigh`, et explication de chaque panne provoquée.
 
-## E.4 TP 4 — TCP, files, backlog et capture
+## E.4 TP 4 : TCP, files, backlog et capture
 
 **Attendu** :
 
@@ -3111,7 +3111,7 @@ WantedBy=multi-user.target
 
 **Pièges de capture** : `-i lo` pour le loopback, `-nn` pour éviter la résolution, `-c`/`timeout` pour borner, supprimer le pcap après usage.
 
-## E.5 TP 5 — Filtrer et NATer un réseau de namespaces
+## E.5 TP 5 : Filtrer et NATer un réseau de namespaces
 
 **Attendu** :
 
@@ -3123,7 +3123,7 @@ WantedBy=multi-user.target
 
 **Preuves** : sortie HTTP 200 sur 8080, échec/timeout sur 9999, ligne du log avec l'adresse NATée, compteurs avant/après.
 
-## E.6 TP 6 — Audit et incident simulé
+## E.6 TP 6 : Audit et incident simulé
 
 **Attendu** : un rapport structuré (modèle B.4) contenant :
 
@@ -3149,7 +3149,7 @@ WantedBy=multi-user.target
 - **Module 8 (capture)** : la capture doit montrer `SYN`, `SYN-ACK`, `ACK`, requête HTTP, réponse, puis `FIN`/`ACK` (ou `RST`). Un port fermé renvoie `RST` ; un `drop` laisse des `SYN` répétés sans réponse. Les retransmissions (`tcp.analysis.retransmission`) et `ss -ti` (`retrans`) se confirment mutuellement. Une MTU trop faible fait échouer `ping -M do -s 1472` et produit un ICMP `fragmentation needed` ; si cet ICMP est filtré, la connexion se bloque après le handshake. Le rapport doit citer le fichier pcap, les numéros de paquets/heures et la conclusion, puis supprimer la capture.
 - **Module 9 (performance)** : le test `veth` + `netem delay` montre la relation `débit ≤ fenêtre / RTT` ; un RTT plus élevé réduit le débit d'un flux si la fenêtre ne change pas. Les buffers TCP ont un effet mesurable mais peuvent augmenter la latence ; les ring buffers trop grands ajoutent du bufferbloat. Sur un `veth`, les offloads/IRQ matériels ne s'appliquent pas : le test valide la pile et l'application, pas la NIC. Un rapport complet donne débit, RTT, `ss -ti`, CPU (`mpstat`), compteurs avant/après et les limites du test.
 
-## E.8 Corrigé de l'examen — Partie 1
+## E.8 Corrigé de l'examen : Partie 1
 
 1. **Fichier supprimé encore ouvert** : le nom est retiré du répertoire et le lien est décrémenté, mais l'inode et ses blocs restent alloués tant qu'un processus détient un descripteur ouvert (`/proc/PID/fd`).
     - `lsof +L1` (ou `lsof | grep deleted`) montre ces fichiers
@@ -3205,9 +3205,9 @@ WantedBy=multi-user.target
     - Rendre persistant : créer `/var/log/journal` (ou `Storage=persistent` dans `/etc/systemd/journald.conf`), `systemctl restart systemd-journald`, vérifier `journalctl --disk-usage`, borner `SystemMaxUse`/`MaxRetentionSec`, et exporter vers un collecteur distant pour résister à une compromission locale.
 
 
-## E.9 Corrigé de l'examen — Partie 2
+## E.9 Corrigé de l'examen : Partie 2
 
-### Exercice 2.1 — Service systemd durci (12 points)
+### Exercice 2.1 : Service systemd durci (12 points)
 
 ```ini
 [Unit]
@@ -3249,7 +3249,7 @@ WantedBy=multi-user.target
 - **`status=226/NAMESPACE`** : systemd n'a pas pu créer un namespace (`ProtectHome`, `PrivateTmp`, `PrivateDevices`, `ProtectKernelModules`, `RestrictNamespaces`, etc.) ou un chemin `ReadWritePaths` n'existe pas. Vérifier `systemctl status`, `journalctl -u metrics-agent`, `systemd-analyze verify`, l'existence des chemins (`/var/lib/metrics-agent` propriété de `metrics-agent`), les limites du noyau/conteneur (`unshare`, `mount`), SELinux/AppArmor, et les options incompatibles. Retirer une directive à la fois pour isoler, puis documenter le compromis ; ne pas désactiver globalement les protections.
 - **Échecs typiques** : `User=metrics-agent` inexistant (`217/USER`), `ReadWritePaths` pointant vers un chemin absent (`226/NAMESPACE`), filtre seccomp trop strict (service qui meurt sur un syscall), port 9100 correct (> 1024) sans capability nécessaire. Tester avec `systemd-analyze verify` et un démarrage manuel sous l'utilisateur.
 
-### Exercice 2.2 — Routage, nftables et NAT (8 points)
+### Exercice 2.2 : Routage, nftables et NAT (8 points)
 
 1. La règle `new` n'autorise que le premier paquet client → serveur :
     - Les paquets de retour serveur → client sont `established` et ne correspondent pas à `ip saddr 10.20.0.0/24 ...`, donc la politique `drop` les supprime.
@@ -3268,7 +3268,7 @@ WantedBy=multi-user.target
     - Documenter le coût et l'asymétrie.
 
 
-### Exercice 2.3 — Enquête sur 504 (10 points)
+### Exercice 2.3 : Enquête sur 504 (10 points)
 
 1. Séquence : **client** `getent hosts api.exemple.local` + `dig` (DNS, TTL) :
     - `ip route get <ip>` (route/interface)
@@ -3287,9 +3287,9 @@ WantedBy=multi-user.target
     - Trancher : `curl -v` local puis via l'IP du backend depuis le proxy, `ss -tn`/`ss -ti`, `tcpdump` sur le lien proxy↔backend, logs du proxy avec temps `upstream_connect`/`upstream_response`, métriques de pool.
 
 
-## E.10 Corrigé de l'examen — Partie 3
+## E.10 Corrigé de l'examen : Partie 3
 
-### Cas 1 — « Le serveur est lent depuis la mise à jour TLS » (20 points)
+### Cas 1 : « Le serveur est lent depuis la mise à jour TLS » (20 points)
 
 **Classement des symptômes** :
 
@@ -3324,7 +3324,7 @@ WantedBy=multi-user.target
 - Revue de configuration avant déploiement.
 
 
-### Cas 2 — Bastion d'accès durci et observable (20 points)
+### Cas 2 : Bastion d'accès durci et observable (20 points)
 
 **Architecture attendue** :
 

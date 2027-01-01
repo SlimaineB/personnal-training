@@ -1,4 +1,4 @@
-# Module 6 — Structure, configuration, CLI, erreurs et logs
+# Module 6 : Structure, configuration, CLI, erreurs et logs
 
 > **Objectifs**
 >
@@ -284,7 +284,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 > **À savoir expliquer** : la règle de dépendance entre `entrypoints`, `application`, `domain` et `adapters`, la différence entre `raise ... from exc` et `from None`, pourquoi les résultats machine et les logs ne partagent pas le même flux, et pourquoi un secret ne doit jamais apparaître dans un `repr`, un log ou un message d'erreur.
 
-## 6.4 Atelier — CLI configurée, erreurs et journalisation
+## 6.4 Atelier : CLI configurée, erreurs et journalisation
 
 **Objectif** : lire un fichier JSONL, valider les commandes, journaliser en JSON, retourner un résumé et un code de sortie.
 

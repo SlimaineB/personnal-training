@@ -1,4 +1,4 @@
-# Module 3 — System Hardening
+# Module 3 : System Hardening
 
 **Durée** : 4 h · **Objectif** : réduire la surface d'attaque des nœuds et des Pods : hôte minimal, identités, réseau, AppArmor, seccomp et capabilities.
 **Prérequis** : modules 1 et 2, Linux (systemd, permissions, noyau).
@@ -13,7 +13,7 @@
 > |---|---|---|
 > | **Surface d'attaque système** | Paquets, services, comptes, permissions, noyau, runtime, montages exposés | Un conteneur « minimal » sur un hôte non patché reste attaquable |
 > | **CIS / kube-bench / lynis** | Benchmarks et outils d'audit de l'hôte, du kubelet, du runtime | Un contrôle CIS n'est pas une garantie d'absence de vulnérabilité applicative |
-> | **Moindre privilège** | Chaque processus, utilisateur et conteneur ne reçoit que le nécessaire | `root` dans un conteneur n'est pas `root` sur l'hôte si namespaces et capabilities sont limités — mais reste dangereux |
+> | **Moindre privilège** | Chaque processus, utilisateur et conteneur ne reçoit que le nécessaire | `root` dans un conteneur n'est pas `root` sur l'hôte si namespaces et capabilities sont limités, mais reste dangereux |
 > | **Capabilities** | Découpage des pouvoirs de root (`NET_ADMIN`, `SYS_PTRACE`, `CHOWN`…) | `privileged: true` donne quasiment tout ; `capabilities.drop: ["ALL"]` est la base |
 > | **`allowPrivilegeEscalation`** | Empêche `no_new_privs`/setuid d'élever les privilèges | Le mettre à `false` ne suffit pas si `runAsNonRoot` est absent |
 > | **`runAsNonRoot` / UID-GID** | Interdit l'exécution en UID 0 ; fixe utilisateur/groupe et `fsGroup` | Les volumes montés peuvent rester inscriptibles ou appartenir à root |
@@ -42,9 +42,9 @@ Un nœud Kubernetes est une machine Linux complète : tout service, paquet setui
 
 Le raisonnement de départ est différent de celui d'une VM applicative. Sur un nœud, le kubelet, le runtime de conteneurs, le CNI et les agents de sécurité tournent en root ou avec des capacités élevées, et ils parlent à l'apiserver avec des identités puissantes. Les conteneurs partagent le noyau de l'hôte : une faille du noyau, un montage `hostPath`, un socket de runtime monté ou un conteneur `privileged` peut transformer une compromission applicative en compromission du nœud, puis du cluster. Réduire l'empreinte de l'hôte ne remplace pas l'isolation des Pods, mais elle réduit ce qu'un attaquant trouve une fois le nœud atteint : moins de binaires à détourner, moins de services à pivoter, moins de comptes et de clés à voler. C'est le principe de défense en profondeur : chaque couche doit supposer que la précédente peut échouer.
 
-Un nœud minimal (Talos, Bottlerocket, Flatcar, ou distribution durcie) n'a ni shell interactif ni gestionnaire de paquets ni outils de compilation, ce qui complique la vie de l'attaquant — et parfois celle de l'administrateur. Le compromis doit être explicite : sur un nœud immuable, la mise à jour passe par l'image système, le débogage par des outils hors bande ou des conteneurs éphémères, et l'accès SSH est remplacé par une API de configuration ou un accès de secours. Sur une distribution classique, l'administrateur doit compenser par une politique de paquets, un pare-feu, une gestion des comptes et une surveillance d'intégrité. Dans les deux cas, l'inventaire sert à prouver ce qui tourne réellement, pas à cocher une liste : un service désactivé au démarrage peut être réactivé par un paquet ou un script de configuration, et un port ouvert peut être créé par un composant du cluster plutôt que par un daemon système. Relisez donc l'inventaire après chaque changement majeur et comparez-le à une baseline.
+Un nœud minimal (Talos, Bottlerocket, Flatcar, ou distribution durcie) n'a ni shell interactif ni gestionnaire de paquets ni outils de compilation, ce qui complique la vie de l'attaquant, et parfois celle de l'administrateur. Le compromis doit être explicite : sur un nœud immuable, la mise à jour passe par l'image système, le débogage par des outils hors bande ou des conteneurs éphémères, et l'accès SSH est remplacé par une API de configuration ou un accès de secours. Sur une distribution classique, l'administrateur doit compenser par une politique de paquets, un pare-feu, une gestion des comptes et une surveillance d'intégrité. Dans les deux cas, l'inventaire sert à prouver ce qui tourne réellement, pas à cocher une liste : un service désactivé au démarrage peut être réactivé par un paquet ou un script de configuration, et un port ouvert peut être créé par un composant du cluster plutôt que par un daemon système. Relisez donc l'inventaire après chaque changement majeur et comparez-le à une baseline.
 
-L'accès root sur le nœud doit être traité comme un accès de secours, pas comme une méthode d'administration quotidienne. Les clés SSH doivent être nominatives, protégées par phrase de passe, restreintes par groupe et par adresse source ; `PermitRootLogin no` et `PasswordAuthentication no` suppriment les attaques par force brute. `sudo` doit être journalisé et limité aux commandes nécessaires. Les fichiers sensibles — `/etc/kubernetes/pki`, les kubeconfigs, `/etc/kubernetes/encryption-config.yaml`, les journaux d'audit, les clés SSH — doivent avoir des permissions restrictives (`600`/`700` selon le cas) et un propriétaire dédié. Le socket du runtime (`/run/containerd/containerd.sock`) est équivalent à root : ne le montez jamais dans un Pod, et vérifiez qu'aucun volume `hostPath` ne l'expose. Un contrôle utile est de lister les Pods qui montent un `hostPath` et de justifier chacun : dans un cluster bien tenu, la liste doit être courte et connue.
+L'accès root sur le nœud doit être traité comme un accès de secours, pas comme une méthode d'administration quotidienne. Les clés SSH doivent être nominatives, protégées par phrase de passe, restreintes par groupe et par adresse source ; `PermitRootLogin no` et `PasswordAuthentication no` suppriment les attaques par force brute. `sudo` doit être journalisé et limité aux commandes nécessaires. Les fichiers sensibles, `/etc/kubernetes/pki`, les kubeconfigs, `/etc/kubernetes/encryption-config.yaml`, les journaux d'audit, les clés SSH, doivent avoir des permissions restrictives (`600`/`700` selon le cas) et un propriétaire dédié. Le socket du runtime (`/run/containerd/containerd.sock`) est équivalent à root : ne le montez jamais dans un Pod, et vérifiez qu'aucun volume `hostPath` ne l'expose. Un contrôle utile est de lister les Pods qui montent un `hostPath` et de justifier chacun : dans un cluster bien tenu, la liste doit être courte et connue.
 
 ### Inventaire
 
@@ -122,7 +122,7 @@ Test de démonstration : un profil qui refuse l'écriture dans `/tmp` fait écho
 
 seccomp filtre les appels système. Kubernetes propose `RuntimeDefault` (profil par défaut du runtime, recommandé), `Unconfined`, ou un profil `Localhost` défini par un fichier JSON sur le nœud (depuis `securityContext.seccompProfile`).
 
-Le mécanisme est un filtre BPF attaché au processus par le noyau : à chaque appel système, le filtre compare le numéro d'appel (et éventuellement certains arguments scalaires) aux règles du profil et renvoie une action — `ALLOW`, `ERRNO` (l'appel échoue avec une erreur), `KILL_PROCESS`, `TRAP`, `LOG`. Le filtre s'applique au thread et est hérité par les threads et processus enfants ; il ne peut pas inspecter le contenu pointé par un argument (un chemin de fichier, un buffer), ce qui explique pourquoi seccomp ne remplace pas AppArmor ou les permissions Unix. Un profil minimal qui n'autorise que `read`, `write`, `exit`, `futex`, `mmap`, etc. bloquera rapidement une application réelle qui utilise `epoll_wait`, `socket`, `clone`, `openat` ou `getrandom` ; il faut donc construire le profil à partir d'une trace réelle (`strace`, `seccomp-tools`, `oci-seccomp-bpf-hook`), puis élargir progressivement. Le mode `SCMP_ACT_LOG` (ou `SCMP_ACT_ERRNO` avec journalisation) permet d'observer les appels qui seraient bloqués avant de passer en production ; en `RuntimeDefault`, le runtime fournit déjà un profil raisonnable qui bloque les appels dangereux (par exemple `ptrace`, `mount`, `kexec_load`, `bpf` selon version) sans exiger un JSON maison.
+Le mécanisme est un filtre BPF attaché au processus par le noyau : à chaque appel système, le filtre compare le numéro d'appel (et éventuellement certains arguments scalaires) aux règles du profil et renvoie une action, `ALLOW`, `ERRNO` (l'appel échoue avec une erreur), `KILL_PROCESS`, `TRAP`, `LOG`. Le filtre s'applique au thread et est hérité par les threads et processus enfants ; il ne peut pas inspecter le contenu pointé par un argument (un chemin de fichier, un buffer), ce qui explique pourquoi seccomp ne remplace pas AppArmor ou les permissions Unix. Un profil minimal qui n'autorise que `read`, `write`, `exit`, `futex`, `mmap`, etc. bloquera rapidement une application réelle qui utilise `epoll_wait`, `socket`, `clone`, `openat` ou `getrandom` ; il faut donc construire le profil à partir d'une trace réelle (`strace`, `seccomp-tools`, `oci-seccomp-bpf-hook`), puis élargir progressivement. Le mode `SCMP_ACT_LOG` (ou `SCMP_ACT_ERRNO` avec journalisation) permet d'observer les appels qui seraient bloqués avant de passer en production ; en `RuntimeDefault`, le runtime fournit déjà un profil raisonnable qui bloque les appels dangereux (par exemple `ptrace`, `mount`, `kexec_load`, `bpf` selon version) sans exiger un JSON maison.
 
 Avec Kubernetes, `RuntimeDefault` est le choix par défaut des Pods `restricted` et ne demande aucun fichier sur le nœud. Un profil `Localhost` doit être déposé dans le répertoire de seccomp de kubelet (souvent `/var/lib/kubelet/seccomp/`) sur chaque nœud, et référencé par un chemin relatif à ce répertoire (`profiles/deny.json`) ou absolu selon la configuration ; le Pod échoue au démarrage si le fichier est absent ou si le JSON est invalide. Le champ se pose au niveau du Pod ou du conteneur, et le conteneur écrase le Pod s'il est défini aux deux endroits. Pour vérifier le profil effectif, lisez le champ dans le manifeste, puis dans le processus (`grep Seccomp /proc/self/status` renvoie `mode 2` pour un filtre actif) et examinez les événements en cas d'échec. Attention aux images qui embarquent leur propre runtime (Java, Go avec cgo, navigateurs headless) : elles peuvent appeler des syscalls bloqués par un profil trop strict, et le symptôme est souvent un crash ou une erreur `Operation not permitted` peu explicite. Testez toujours avec les journaux de l'application et les événements d'audit avant d'imposer un profil `Localhost` à grande échelle.
 
@@ -222,7 +222,7 @@ trivy config --severity HIGH,CRITICAL manifests/
 
 Un manifeste doit être refusé s'il cumule : image `:latest` non digestée, `privileged`, `runAsUser: 0`, `allowPrivilegeEscalation` non false, absence de seccomp, capabilities non droppées, `hostPath`, limites manquantes, secrets en clair. Ces contrôles se complètent par Pod Security Standards et des politiques d'admission (module 4).
 
-## 3.6 TP 3 — Durcir les nœuds et les Pods
+## 3.6 TP 3 : Durcir les nœuds et les Pods
 
 **Objectif** : appliquer et prouver les contrôles système.
 **Durée** : 2 h. **Lab** : cluster kind (nœuds accessibles via `docker`), `kubectl`, `curl`, `openssl`, `kubesec` et `kube-linter` installés, accès root dans les nœuds kind. Utilisez le cluster du TP 1 ou créez-en un.
@@ -243,7 +243,7 @@ docker exec "$NODE" sh -c 'command -v apparmor_parser || true; command -v aa-sta
 
 Le nœud kind est un conteneur : les commandes `docker exec "$NODE" ...` simulent un accès root sur le nœud. Sur un cluster réel, remplacez-les par `sudo` sur le nœud.
 
-### Étape 1 — Inventaire de l'hôte
+### Étape 1 : Inventaire de l'hôte
 
 Exécutez un inventaire complet des services, ports, comptes privilégiés et binaires setuid :
 
@@ -275,7 +275,7 @@ docker exec "$NODE" systemctl is-active <service> || true
 
 Consignez le service, son état, sa justification et le retour arrière. Ne désactivez pas un service dont vous n'êtes pas sûr.
 
-### Étape 2 — Kubelet : port en lecture seule et accès anonyme
+### Étape 2 : Kubelet : port en lecture seule et accès anonyme
 
 Lisez la configuration effective du kubelet et les flags éventuels :
 
@@ -333,7 +333,7 @@ docker exec "$NODE" cp /root/kubelet-config.yaml.bak /var/lib/kubelet/config.yam
 docker exec "$NODE" systemctl restart kubelet
 ```
 
-### Étape 3 — Bloquer les métadonnées cloud depuis un Pod
+### Étape 3 : Bloquer les métadonnées cloud depuis un Pod
 
 Déployez un Pod de test avec `curl`, puis vérifiez le DNS et la destination IMDS avant la politique :
 
@@ -381,7 +381,7 @@ kubectl -n system-lab exec probe -- curl -skS --max-time 3 -o /dev/null \
 > **Preuve**
 > En lab sans service IMDS, le timeout avant/après ne prouve pas que la politique bloque : il indique seulement que rien ne répond. Pour une preuve réelle, faites le test dans un cluster cloud ou remplacez l'IP exclue par celle d'un serveur HTTP de test joignable depuis le Pod, vérifiez le timeout, puis remettez `169.254.169.254/32`. Expliquez la différence entre « pas de route/service » et « bloqué par politique ».
 
-### Étape 4 — seccomp : comparer sans profil et `RuntimeDefault`
+### Étape 4 : seccomp : comparer sans profil et `RuntimeDefault`
 
 Déployez deux Pods identiques, l'un sans `seccompProfile`, l'autre avec `RuntimeDefault` :
 
@@ -422,7 +422,7 @@ done
 
 Attendu : `Seccomp: 2` (filtre) pour `seccomp-default`. Pour `no-seccomp`, la valeur dépend du runtime : `0` si `Unconfined`, parfois `2` si le runtime applique son profil par défaut. Expliquez la différence entre le default du runtime et une exigence explicite du manifeste. `CapEff` donne l'ensemble effectif des capabilities (comparaison à l'étape 5).
 
-### Étape 5 — Capabilities et racine en lecture seule
+### Étape 5 : Capabilities et racine en lecture seule
 
 Déployez un Pod sans restriction de capabilities et un Pod avec `drop: [ALL]`. Utilisez volontairement root pour le second afin d'isoler l'effet des capabilities (le test `runAsNonRoot` est traité séparément) :
 
@@ -501,7 +501,7 @@ kubectl -n system-lab exec ro-root -- sh -c 'id; touch /tmp/ok && echo tmp-writa
 
 Attendu : `uid=10001`, `tmp-writable`, `root-readonly`. Si `/tmp` échoue, vérifiez que le volume est bien monté et que `fsGroup` correspond à l'UID. Testez ensuite un Pod sans le volume `emptyDir` pour constater l'échec d'écriture dans `/tmp`.
 
-### Étape 6 — AppArmor avec profil `Localhost`
+### Étape 6 : AppArmor avec profil `Localhost`
 
 Vérifiez d'abord les capacités du nœud (AppArmor peut être indisponible ou non outillé dans kind) :
 
@@ -561,7 +561,7 @@ docker exec "$NODE" dmesg | grep -i apparmor | tail -10
 
 Attendu : `tmp-denied` et `shm-writable`. Un Pod qui ne démarre pas avec `AppArmor` indique souvent un profil absent sur le nœud : vérifiez `aa-status` et le nom du profil. Si AppArmor n'est pas disponible dans kind, rendez le profil, la commande `apparmor_parser`, l'attente `aa-status`, la référence dans le Pod et la vérification `dmesg` dans votre compte rendu, sans inventer de résultat d'exécution.
 
-### Étape 7 — Analyse statique avec kubesec et kube-linter
+### Étape 7 : Analyse statique avec kubesec et kube-linter
 
 Installez les outils si nécessaire (Go requis pour `go install` ; sinon utilisez les binaires de release dans votre `PATH`) :
 

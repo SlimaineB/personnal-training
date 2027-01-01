@@ -1,4 +1,4 @@
-# Module 1 — Latence, débit et déterminisme
+# Module 1 : Latence, débit et déterminisme
 
 > **Objectifs**
 >
@@ -32,10 +32,10 @@ Le mécanisme économique derrière cette course est simple à formaliser. Le ca
 
 La latence a donc deux composantes à optimiser séparément :
 
-1. **La latence centrale** (médiane, p50) : elle reflète le coût moyen du chemin critique — nombre d'instructions, accès mémoire, appels système, copies.
-2. **La queue de latence** (p99, p99.9, p99.99, max) et le **jitter** : ils reflètent les événements rares et non déterministes — interruption, page fault, migration de tâche, compaction mémoire, TLB shootdown, lock contention, changement de fréquence, contention de bande passante.
+1. **La latence centrale** (médiane, p50) : elle reflète le coût moyen du chemin critique, nombre d'instructions, accès mémoire, appels système, copies.
+2. **La queue de latence** (p99, p99.9, p99.99, max) et le **jitter** : ils reflètent les événements rares et non déterministes, interruption, page fault, migration de tâche, compaction mémoire, TLB shootdown, lock contention, changement de fréquence, contention de bande passante.
 
-> **Piège — optimiser la moyenne**
+> **Piège : optimiser la moyenne**
 > Un benchmark qui affiche « latence moyenne : 1,8 µs » ne dit rien sur la queue. Un système peut améliorer sa moyenne en supprimant du travail sur les cas fréquents tout en dégradant les pics (par exemple en déclenchant des réveils du noyau ou des allocations sur les cas rares). Publiez toujours une distribution, au minimum p50, p99, p99.9 et max, avec le nombre d'échantillons et la durée de la mesure.
 
 ## 1.2 La chaîne tick-to-trade
@@ -170,14 +170,14 @@ Une mesure isolée ne vaut rien. Une baseline doit documenter :
 
 Le warm-up n'est pas une formalité : au premier passage, le code et les données froides paient des défauts de page, des remplissages de TLB, des chargements de lignes dans L1/L2/L3 et l'entraînement des prédicteurs de branche. Sur un banc de 20 000 itérations, les premières centaines d'itérations peuvent être deux à dix fois plus lentes et contaminer le p99 si elles sont incluses. Le nombre d'itérations de chauffe doit couvrir au moins la taille des structures utilisées et laisser les préfetcheurs stabiliser leur état. Inversement, un warm-up trop long peut masquer une pathologie réelle (par exemple une allocation paresseuse qui ne se produit qu'au premier événement) : si le comportement en production inclut des démarrages à froid ou des reprises après incident, mesurez aussi ce cas séparément. L'alternance A/B/B/A répond à un autre biais : la fréquence et la température dérivent au cours d'une session, et un run A toujours en premier peut sembler plus rapide grâce à un turbo plus élevé ou des caches plus propres. Enfin, comparez toujours la dispersion entre runs à l'écart que vous cherchez à mesurer : un gain de 5 % sur un banc dont la variabilité inter-runs est de 10 % n'est pas démontré. Pour les microbenchmarks, publiez au minimum la médiane, le p99 et l'écart entre le meilleur et le pire run dans des conditions documentées ; pour les mesures de production, conservez les histogrammes bruts afin de pouvoir recalculer les percentiles et détecter une dérive de distribution.
 
-> **Piège — le banc qui mesure le banc**
+> **Piège : le banc qui mesure le banc**
 > Un benchmark qui alloue dynamiquement, écrit sur stdout, fait des appels système ou mesure avec une horloge coûteuse sur chaque événement mesure surtout le coût de son instrumentation. Vérifiez que la latence observée ne s'effondre pas quand vous retirez l'instrumentation, et que l'ordre de grandeur est cohérent avec le nombre d'instructions et les accès mémoire attendus.
 
-## 1.6 TP 1 — Banc de mesure de latence et d'histogramme
+## 1.6 TP 1 : Banc de mesure de latence et d'histogramme
 
 **Objectif** : écrire un petit banc qui mesure la latence d'une fonction et produit un histogramme en percentiles, sur un cœur épinglé.
 
-**Étape 1 — Préparer la machine.** Vérifiez la topologie et la fréquence.
+**Étape 1 : Préparer la machine.** Vérifiez la topologie et la fréquence.
 
 ```bash
 lscpu -e
@@ -188,7 +188,7 @@ taskset -pc $$
 
 Notez un cœur isolé (par exemple le CPU 4) que vous utiliserez pour le banc. Pour un premier TP, contentez-vous d'épingler le processus avec `taskset -c 4` ; l'isolation complète sera vue au Module 6.
 
-**Étape 2 — Écrire le banc.** Le programme suivant mesure une fonction de hachage ou une somme de tableau, collecte des milliers d'échantillons et imprime un histogramme logarithmique simple.
+**Étape 2 : Écrire le banc.** Le programme suivant mesure une fonction de hachage ou une somme de tableau, collecte des milliers d'échantillons et imprime un histogramme logarithmique simple.
 
 ```cpp
 #include <x86intrin.h>
@@ -241,9 +241,9 @@ taskset -c 4 ./bench
 
 **Résultat attendu** : des valeurs de l'ordre de quelques centaines à quelques milliers de cycles selon la taille du tableau, avec un p99 proche du p50 si rien ne perturbe le banc. Si vous observez des pics à 10 000-50 000 cycles, cherchez : fréquence variable, contention, IRQ sur le cœur, migration (vérifiez avec `taskset -pc`), défauts de cache du warmup, ou compilateur qui a supprimé/transformé le travail.
 
-**Étape 3 — Faire varier la charge.** Réduisez `data.size()` à 64 puis augmentez à 1 000 000 d'éléments. Que devient la latence ? Pourquoi ? (Indice : L1/L2/L3, TLB, DRAM.)
+**Étape 3 : Faire varier la charge.** Réduisez `data.size()` à 64 puis augmentez à 1 000 000 d'éléments. Que devient la latence ? Pourquoi ? (Indice : L1/L2/L3, TLB, DRAM.)
 
-**Étape 4 — Instrumenter sans mesurer.** Enregistrez la fréquence effective avec `turbostat --show Bzy_MHz` ou `perf stat -e cycles,ref-cycles` pendant le run. Refaites le run avec le gouvernor `performance` (si vous pouvez) et comparez les cycles, pas seulement les nanosecondes.
+**Étape 4 : Instrumenter sans mesurer.** Enregistrez la fréquence effective avec `turbostat --show Bzy_MHz` ou `perf stat -e cycles,ref-cycles` pendant le run. Refaites le run avec le gouvernor `performance` (si vous pouvez) et comparez les cycles, pas seulement les nanosecondes.
 
 **Critères de réussite** : vous savez convertir cycles TSC en ns, vous avez produit un histogramme, vous avez vérifié l'épinglage et la fréquence, et vous pouvez expliquer l'écart entre deux runs.
 

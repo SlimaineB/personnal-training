@@ -1,4 +1,4 @@
-# Module 7 — Synthétique, RUM et SLO de bout en bout
+# Module 7 : Synthétique, RUM et SLO de bout en bout
 
 > **Objectifs**
 >
@@ -153,7 +153,7 @@ Le diagnostic se fait par décomposition : un LCP élevé avec un TTFB faible po
 
 Le RUM est aussi un échantillon : requêtes `sendBeacon` perdues si la page se ferme mal, scripts bloqués, consentement refusé, navigateurs anciens. Comparez le nombre de sessions RUM au nombre de requêtes serveur pour estimer la couverture, et documentez le biais plutôt que de supposer que le RUM représente tout le monde. Pour relier une interaction lente à une trace backend, le navigateur doit envoyer `traceparent` et le serveur doit l'accepter (CORS, proxy, frameworks) ; dans une SPA, instrumentez aussi les navigations et les appels fetch/XHR, pas seulement le chargement initial. Enfin, expurgez les URL et attributs avant l'envoi : un identifiant de commande, un jeton ou une adresse e-mail dans une query string se retrouve sinon dans le backend RUM, souvent avec une rétention plus longue que prévu.
 
-> **En production — hedge fund** : le RUM d'un portail client ou d'une application de trading doit être traité comme une source de données potentiellement sensible. N'envoyez ni identifiant de compte, ni ordre, ni position dans les URL ou attributs ; segmentez par région et appareil ; et ne laissez pas un script tiers bloquer le thread principal au moment d'une décision de marché.
+> **En production : hedge fund** : le RUM d'un portail client ou d'une application de trading doit être traité comme une source de données potentiellement sensible. N'envoyez ni identifiant de compte, ni ordre, ni position dans les URL ou attributs ; segmentez par région et appareil ; et ne laissez pas un script tiers bloquer le thread principal au moment d'une décision de marché.
 
 ## 7.3 SLO de bout en bout, dépendances et capacité
 
@@ -180,7 +180,7 @@ La capacité se raisonne avec la loi de Little : `concurrence = débit × latenc
 
 > **Erreur de débutant** : additionner les disponibilités comme si les dépendances étaient indépendantes, ou calculer un SLO de parcours à partir d'une source technique qui ne voit pas l'expérience utilisateur. Vérifiez l'hypothèse d'indépendance, mesurez les pannes corrélées et désignez une source de vérité.
 
-## 7.4 Atelier — Parcours utilisateur et SLO de bout en bout
+## 7.4 Atelier : Parcours utilisateur et SLO de bout en bout
 
 **Objectif** : construire un SLO crédible pour le parcours « ajout au panier » d'un site e-commerce et définir les signaux associés.
 

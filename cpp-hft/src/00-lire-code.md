@@ -1,4 +1,4 @@
-# Lire du code C/C++ — méthode et syntaxe
+# Lire du code C/C++ : méthode et syntaxe
 
 Ce chapitre préliminaire répond à une difficulté fréquente : on reconnaît un `if`, une boucle ou une fonction, mais on ne sait pas lire une ligne comme `const std::uint64_t* p = reinterpret_cast<const std::uint64_t*>(buf + 4);` ni deviner ce qu'elle fait dans un moteur HFT. L'objectif n'est pas de réécrire le langage en entier, mais de donner une **méthode de lecture** et le **vocabulaire syntaxique minimal** pour aborder les chapitres suivants sans sauter de ligne.
 

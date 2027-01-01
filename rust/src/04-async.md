@@ -1,4 +1,4 @@
-# Module 4 — Async, runtimes et I/O
+# Module 4 : Async, runtimes et I/O
 
 > **Objectifs**
 >
@@ -83,7 +83,7 @@ Le runtime n'est pas un détail interchangeable : Tokio fournit un réacteur I/O
 
 L'annulation est un autre point de conception : quand un `timeout` ou un `select!` abandonne une branche, le futur est simplement `drop`. Les destructeurs s'exécutent, mais une opération partielle (écriture commencée, transaction ouverte, fichier créé) peut rester dans un état intermédiaire. Un `TcpStream::read` annulé peut avoir consommé une partie des données ; un `write_all` annulé peut avoir écrit un préfixe. Pour les opérations critiques, préférez une tâche détachée avec un canal de résultat, une transaction idempotente, ou un protocole qui permet de reprendre. Les paniques dans une tâche `tokio::spawn` sont capturées dans le `JoinHandle` ; si vous ne l'attendez jamais, la panique peut passer inaperçue ou être seulement journalisée. Pour un serveur, surveillez les tâches, utilisez `JoinSet` pour attendre et collecter les erreurs, et prévoyez un arrêt propre sur SIGTERM : arrêter d'accepter, laisser un délai aux requêtes en cours, puis quitter.
 
-## 4.2 Tokio en pratique
+## 4.2 Tokio : utilisation
 
 ```rust
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -119,7 +119,7 @@ async fn main() -> std::io::Result<()> {
 
 - **`tokio::spawn`** : crée une tâche détachée ; une panique dans la tâche est récupérée par le `JoinHandle` (si vous l'attendez) ou journalisée par le runtime ; ne laissez pas des tâches errer sans supervision. Pour un serveur, chaque connexion = une tâche avec timeout et limites.
 - **`timeout`** : enveloppe un futur et l'annule (drop) s'il dépasse la durée. **L'annulation en Rust est coopérative** : un futur annulé est simplement drop ; les ressources sont libérées par Drop, mais une opération en cours (écriture partielle, transaction) peut être laissée dans un état intermédiaire. Concevez vos opérations pour être annulables (idempotence, transactions, pas de ressources fuitées) ou utilisez `spawn` + canal pour les opérations critiques qui doivent se terminer.
-- **`select!`** : attend le premier de plusieurs futurs ; les autres branches sont droppées (annulées) — attention aux futurs non annulables ou qui ont déjà progressé (par exemple `read` partiel). Utilisez des garde-fous (`biased;`, conditions, canaux de résultat) et testez l'annulation.
+- **`select!`** : attend le premier de plusieurs futurs ; les autres branches sont droppées (annulées), attention aux futurs non annulables ou qui ont déjà progressé (par exemple `read` partiel). Utilisez des garde-fous (`biased;`, conditions, canaux de résultat) et testez l'annulation.
 - **Canaux** : `tokio::sync::mpsc` (multi-producteur, un consommateur), `oneshot` (un message), `broadcast` (plusieurs consommateurs), `watch` (dernière valeur). Les versions `tokio::sync` sont asynchrones ; `std::sync::mpsc` bloquerait le runtime. Préférez des canaux **bornés** (`channel(capacity)`) pour la backpressure ; un canal non borné peut faire croître la mémoire sans limite.
 - **`spawn_blocking`** : pour les opérations bloquantes (fichiers, `std::sync::Mutex` long, appels FFI, calculs longs) ; Tokio les exécute dans un pool de threads dédié. Ne bloquez jamais le runtime avec `std::thread::sleep` (utilisez `tokio::time::sleep`) ou une boucle CPU longue (découpez avec `yield_now().await` ou déportez dans un pool CPU).
 - **Mutex async** : `tokio::sync::Mutex` si vous devez tenir le verrou à travers un `.await` ; sinon `std::sync::Mutex` est plus rapide et suffit (ne le tenez pas à travers `.await`). Les verrous std ne sont pas conscients du runtime ; les tenir trop longtemps bloque le worker.
@@ -155,7 +155,7 @@ Pour des tests déterministes, `tokio::test` avec `start_paused = true` et `toki
 
 > **En production / DevOps** : un serveur async se juge sur trois courbes sous charge : mémoire par connexion, latence p99 et nombre de tâches en vol. Bornez toujours la taille d'une ligne/trame, le nombre de connexions et la profondeur des canaux ; sans cela, un client lent suffit à épuiser la RAM. À l'arrêt, passez la readiness à échec, cessez d'accepter, drainez les requêtes dans le budget puis quittez : un `SIGTERM` qui tue le processus au milieu d'une écriture laisse des états partiels.
 
-## 4.4 TP 4 — Serveur TCP line-based avec limites
+## 4.4 TP 4 : Serveur TCP line-based avec limites
 
 **Objectif** : implémenter un serveur TCP qui lit des lignes, répond, et reste robuste face aux clients lents, aux lignes trop longues et aux arrêts.
 

@@ -1,4 +1,4 @@
-# Module 4 — Identité de charge avec SPIFFE/SPIRE
+# Module 4 : Identité de charge avec SPIFFE/SPIRE
 
 **Durée** : 4 h avec TP · **Objectif** : donner à chaque charge une identité cryptographique vérifiable, émise à partir de l'attestation de la plateforme, renouvelée automatiquement, et utilisable en mTLS ou en JWT sans secret statique.
 **Prérequis** : modules 1 à 3, notions de TLS/mTLS, Linux, conteneurs ou Kubernetes, lecture de HCL.
@@ -178,13 +178,13 @@ server {
 - **Audit** : activez la journalisation d'audit SPIRE si votre version la propose (`audit_log_enabled = true` dans le bloc `server`, à vérifier) et exportez les journaux vers un collecteur. Corrélez les événements d'attestation, de création d'entrée et d'éviction.
 - **Sauvegarde/DR** : sauvegardez la base du serveur et les clés de CA ; sans elles, recréer un trust domain invalide tous les SVID et impose une rotation coordonnée. Testez la restauration et la reprise des agents.
 
-## 4.7 TP 3 — SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation
+## 4.7 TP 3 : SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation
 
 **Objectif** : lancer un serveur et un agent SPIRE en local, attester l'agent avec un join token, enregistrer une charge par UID, obtenir un X.509-SVID et un JWT-SVID, vérifier l'identité, prouver qu'une autre identité n'est pas délivrée, observer la rotation, et comparer avec une identité cloud.
 
 **Prérequis** : binaires `spire-server` et `spire-agent` installés et vérifiés (release GitHub, empreinte SHA-256 contrôlée), `openssl`, `jq`, `python3`, ports locaux libres. Durée : 45 à 60 minutes. Tout se passe sous votre UID, sans root.
 
-### Étape 1 — Préparer les binaires et les répertoires
+### Étape 1 : Préparer les binaires et les répertoires
 
 ```bash
 spire-server -version
@@ -199,7 +199,7 @@ cd ~/lab-identites-pki/tp3/spire
 - Les répertoires séparent les données du serveur, de l'agent, les configurations et les preuves (SVID, JWT).
 - **Piège** : ne lancez pas deux serveurs SPIRE sur la même machine avec les mêmes sockets par défaut (`/tmp/spire-server/private/api.sock` et `/tmp/spire-agent/public/api.sock`). Vérifiez qu'aucun processus SPIRE ne tourne (`pgrep -a spire`).
 
-### Étape 2 — Configurer et démarrer le serveur
+### Étape 2 : Configurer et démarrer le serveur
 
 Créez `config/server.conf` :
 
@@ -252,7 +252,7 @@ head -2 bundle.crt
 - `spire-server bundle show` doit afficher un certificat PEM ; c'est le bundle initial que l'agent utilisera pour vérifier le serveur.
 - **Piège** : si le socket n'apparaît pas, lisez `server.log`. Les causes fréquentes sont un répertoire de données non accessible, un port occupé ou une erreur de syntaxe HCL.
 
-### Étape 3 — Configurer, attester et démarrer l'agent
+### Étape 3 : Configurer, attester et démarrer l'agent
 
 Créez `config/agent.conf` :
 
@@ -301,7 +301,7 @@ test -n "$AGENT_ID" || { echo "Agent non attesté"; exit 1; }
 - `spire-server agent list` doit montrer l'agent attesté ; `AGENT_ID` récupère son SPIFFE ID réel, qui servira de `parentID` aux entrées de charge. Ne codez pas en dur l'identifiant du join token : le serveur en génère un.
 - **Piège** : un token déjà utilisé ou expiré fait échouer l'attestation. Consultez `agent.log` et `server.log`. En production, un join token ne doit jamais être réutilisé et l'attestation doit reposer sur la plateforme (IID cloud, TPM, PSAT Kubernetes).
 
-### Étape 4 — Enregistrer la charge et obtenir un X.509-SVID
+### Étape 4 : Enregistrer la charge et obtenir un X.509-SVID
 
 ```bash
 spire-server entry create \
@@ -333,7 +333,7 @@ openssl verify -CAfile x509/bundle.0.pem x509/svid.0.pem
 - `openssl x509` doit montrer `URI:spiffe://example.org/workload/payments` dans les SAN ; c'est l'identité à utiliser pour l'autorisation. La vérification avec le bundle doit renvoyer `OK`.
 - **Piège** : l'identité est dans l'URI SAN, pas dans le CN. Si votre application extrait le CN pour autoriser, elle n'utilise pas SPIFFE correctement. Vérifiez aussi que la clé privée `x509/svid.0.key` a des permissions restrictives (`chmod 600` si nécessaire ; SPIRE les crée normalement en 0600).
 
-### Étape 5 — JWT-SVID, validation et test négatif
+### Étape 5 : JWT-SVID, validation et test négatif
 
 ```bash
 spire-agent api fetch jwt -audience payments.lab.internal > jwt/jwt.txt
@@ -360,7 +360,7 @@ spire-agent api fetch jwt -spiffeID spiffe://example.org/workload/other \
 - La dernière commande demande un JWT pour l'identité `other` que votre processus n'est pas autorisé à obtenir : elle doit échouer (`no identity issued` ou refus équivalent). C'est la preuve que l'attestation et les entrées limitent l'émission.
 - **Piège** : un JWT-SVID est un jeton porteur. Ne le loguez pas, ne le mettez pas dans une URL, et utilisez des audiences distinctes par service destinataire. En production, préférez mTLS lorsque c'est possible et gardez des TTL de quelques minutes.
 
-### Étape 6 — Observer la rotation et tester l'éviction
+### Étape 6 : Observer la rotation et tester l'éviction
 
 ```bash
 SERIAL1=$(openssl x509 -in x509/svid.0.pem -noout -serial)
@@ -380,7 +380,7 @@ openssl x509 -in x509-rot/svid.0.pem -noout -dates -serial
 - **Test négatif de révocation** : après avoir noté les identifiants, vous pouvez évincer l'agent avec `spire-server agent evict -spiffeID "$AGENT_ID"`. L'agent ne peut plus obtenir de nouveaux SVID ; les SVID déjà émis restent valides jusqu'à leur expiration (120 s ici), ce qui illustre pourquoi les TTL courts sont essentiels. Après éviction, un nouveau `spire-agent run` avec un nouveau join token serait nécessaire (ne le faites qu'en fin de TP, ou dans un second terminal, car l'agent existant s'arrêtera de synchroniser).
 - **Piège** : la rotation n'est pas instantanée pour les applications qui ont copié le certificat ; elles doivent recharger le fichier ou utiliser la Workload API en continu.
 
-### Étape 7 — Comparer avec une identité cloud (exercice guidé)
+### Étape 7 : Comparer avec une identité cloud (exercice guidé)
 
 Sans créer de ressources cloud, rédigez un tableau comparatif pour un service `payments` déployé sur EKS, GKE et Azure Kubernetes Service :
 

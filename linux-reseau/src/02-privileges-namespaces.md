@@ -1,4 +1,4 @@
-# Module 2 — Privilèges, capabilities, namespaces et isolation
+# Module 2 : Privilèges, capabilities, namespaces et isolation
 
 > **Objectifs**
 >
@@ -144,7 +144,7 @@ En v2, `memory.max` et `memory.current` sont en octets, `memory.events` compte `
 
 Un cgroup est aussi une unité de comptabilité : `systemd` construit une hiérarchie `slice → scope/service` (`CPUAccounting=`, `MemoryAccounting=`, `IOAccounting=`). Un processus qui double-forke hors de son cgroup n'est plus compté, d'où `KillMode=` et les scopes transitoires (`systemd-run --scope`). Pour dimensionner `MemoryMax`, prenez le RSS sous charge, ajoutez cache de pages et tampons, puis laissez une marge ; `MemoryHigh` déclenche la réclamation avant que `MemoryMax` ne provoque l'OOM.
 
-## 2.5 Atelier pratique — cartographier et réduire les privilèges
+## 2.5 Atelier pratique : cartographier et réduire les privilèges
 
 **Objectif** : lancer un processus isolé, l'inspecter et vérifier ce qu'il peut faire.
 

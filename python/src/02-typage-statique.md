@@ -1,4 +1,4 @@
-# Module 2 — Typage statique et contrats
+# Module 2 : Typage statique et contrats
 
 > **Objectifs**
 >
@@ -271,7 +271,7 @@ Les exceptions doivent être traitées comme des dettes datées : un `cast(T, va
 
 > **À savoir expliquer** : la différence entre `Literal`, `NewType`, `Annotated`, `TypedDict` et `Protocol`, pourquoi `Any` est contagieux alors qu'`object` oblige à vérifier, et pourquoi le rétrécissement (`isinstance`, `is not None`) ne fonctionne que sur les tests compris par le vérificateur.
 
-## 2.4 TP 2 — Contrats typés et protocoles
+## 2.4 TP 2 : Contrats typés et protocoles
 
 **Objectif** : modéliser une commande, un statut et un dépôt avec des types précis, puis vérifier le comportement à l'exécution.
 

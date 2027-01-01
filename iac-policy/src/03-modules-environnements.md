@@ -1,4 +1,4 @@
-# Module 3 — Modules, environnements et state avancé
+# Module 3 : Modules, environnements et state avancé
 
 > **Objectifs**
 >
@@ -252,7 +252,7 @@ Le choix du pattern d'environnement détermine l'isolation, la lisibilité et le
 | Duplication | Quelques fichiers de root | Aucune | Plus de dépôts à coordonner |
 | Adapté à | dev/staging/prod, conformité, séparation forte | copies éphémères, tenants, prévisualisations | très grande organisation, équipes autonomes |
 
-Les **workspaces** sont pratiques pour des environnements jetables ou des copies d'un même ensemble (prévisualisation de branche, tenant identique), pas pour séparer la production d'un fonds. Un workspace ne change ni le backend physique ni les droits IAM : tous les états sont dans le même bucket et accessibles avec le même rôle si vous ne séparez pas les identités. De plus, la variable `terraform.workspace` crée des comportements cachés : le même code se comporte différemment selon le workspace courant, ce qui complique la revue et les tests.
+Les **workspaces** sont pratiques pour des environnements jetables ou des copies d'un même ensemble (prévisualisation de branche, tenant identique), pas pour séparer la production d'un fonds. Un workspace ne change ni le backend physique ni les droits IAM : tous les états sont dans le même bucket et accessibles avec le même rôle si vous ne séparez pas les identités. La variable `terraform.workspace` crée des comportements cachés : le même code se comporte différemment selon le workspace courant, ce qui complique la revue et les tests.
 
 ```bash
 # Commandes de manipulation des workspaces (à titre de comparaison)
@@ -375,13 +375,13 @@ import {
 
 Après un import, vérifiez le plan : les attributs non représentables dans le code peuvent proposer des modifications que vous devez relire.
 
-## 3.4 TP 2 — Modules, environnements, état chiffré et tests
+## 3.4 TP 2 : Modules, environnements, état chiffré et tests
 
 **Objectif** : construire un module `release_bundle`, deux environnements `dev` et `prod` avec états séparés, chiffrer l'état OpenTofu en local (ou configurer un backend distant verrouillé en variante), tester le module et démontrer une migration `moved`.
 
 **Prérequis** : `tofu` 1.7+ pour le chiffrement d'état, `jq`. Avec Terraform, le chiffrement natif n'existe pas : réalisez le TP avec un backend local et ajoutez la configuration S3 commentée comme modèle pour un compte de lab ; ne stockez aucun secret réel dans un état local non chiffré.
 
-### Étape 1 — Créer l'arborescence et le module
+### Étape 1 : Créer l'arborescence et le module
 
 ```bash
 mkdir -p tp2-modules/modules/release_bundle/tests \
@@ -438,7 +438,7 @@ cd ../..
 
 **Résultat attendu** : les deux scénarios passent ; le premier crée temporairement les fichiers puis les détruit, le second vérifie que la validation de `env` rejette `qa`. Avec Terraform, utilisez `terraform test -verbose` (vérifiez que `expect_failures` est supporté par votre version ; sinon, testez la validation manuellement). Si le test laisse des fichiers `generated-*` dans le module, supprimez-les et vérifiez pourquoi le destroy du test n'a pas eu lieu.
 
-### Étape 2 — Créer les environnements et chiffrer l'état
+### Étape 2 : Créer les environnements et chiffrer l'état
 
 Créez `envs/dev/main.tf` et `envs/prod/main.tf` sur le modèle de 3.1, en changeant `env = "dev"` / `env = "prod"`, les noms de sorties et éventuellement les valeurs par défaut. Créez `envs/dev/encryption.tf` et `envs/prod/encryption.tf` avec le bloc de chiffrement OpenTofu de 3.3.2. Pour Terraform, omettez `encryption.tf` et créez un commentaire avec le backend S3 de 3.3.1 comme modèle.
 
@@ -479,7 +479,7 @@ cd ../..
 
 **Résultat attendu** : deux répertoires avec deux états distincts ; les noms de release diffèrent ; aucune ressource partagée entre les deux états. Vérifiez que les sorties de `dev` ne sont pas accessibles depuis `prod` et que les fichiers `generated-*` ne se mélangent pas.
 
-### Étape 3 — Migration `moved` et lecture du plan
+### Étape 3 : Migration `moved` et lecture du plan
 
 Dans le module, renommez `local_file "release_manifest"` en `local_file "manifest_v2"` et mettez à jour toutes les références (`outputs.tf` et `main.tf`). Ajoutez le bloc de migration dans `modules/release_bundle/migration.tf` :
 
@@ -509,7 +509,7 @@ cd ../..
 
 **Lecture pas à pas** : après migration, `tofu state list` affiche `module.bundle.local_file.manifest_v2` et ne montre plus l'ancienne adresse. Conservez le bloc `moved` dans le code tant que des états (dev, prod, autres workspaces) n'ont pas tous été migrés ; vous pourrez le supprimer ensuite après vérification.
 
-### Étape 4 — Versions et preuve
+### Étape 4 : Versions et preuve
 
 ```bash
 cd envs/dev

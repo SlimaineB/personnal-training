@@ -1,4 +1,4 @@
-# Module 3 — Market data, multicast et carnets d'ordres
+# Module 3 : Market data, multicast et carnets d'ordres
 
 > **Objectifs**
 >
@@ -44,11 +44,11 @@ carnet :  état valide              état valide      GAP détecté
                               puis appliquer >= 104              (interdire la décision)
 ```
 
-> **En production / hedge fund** — Un moteur de carnet valide le flux avant d'appliquer chaque incrément : numéro attendu, version de schéma, prix en entiers, quantités positives, cohérence croisée. En cas de gap, il peut basculer sur une source B, demander un snapshot, ou marquer le symbole comme non tradable. Les snapshots et incréments sont journalisés avec leur séquence pour permettre un rejeu exact et une analyse post-incident.
+> **En production / hedge fund** : Un moteur de carnet valide le flux avant d'appliquer chaque incrément : numéro attendu, version de schéma, prix en entiers, quantités positives, cohérence croisée. En cas de gap, il peut basculer sur une source B, demander un snapshot, ou marquer le symbole comme non tradable. Les snapshots et incréments sont journalisés avec leur séquence pour permettre un rejeu exact et une analyse post-incident.
 >
-> **Erreur de débutant** — Appliquer les messages dès qu'ils arrivent même si la séquence a sauté, utiliser des flottants pour les prix, ou reconstruire le carnet uniquement à partir d'incréments sans snapshot initial. On obtient un carnetqui « a l'air » normal mais dont le meilleur prix est faux.
+> **Erreur de débutant** : Appliquer les messages dès qu'ils arrivent même si la séquence a sauté, utiliser des flottants pour les prix, ou reconstruire le carnet uniquement à partir d'incréments sans snapshot initial. On obtient un carnetqui « a l'air » normal mais dont le meilleur prix est faux.
 >
-> **À savoir expliquer** — Pourquoi snapshot et incréments vont ensemble, comment on détecte et récupère un gap, la différence entre MBP et MBO, l'effet de la conflation, et pourquoi un carnet croisé ou périmé doit bloquer la décision. Expliquez aussi le compromis multicast (scalabilité, perte) vs TCP (fiabilité, sessions).
+> **À savoir expliquer** : Pourquoi snapshot et incréments vont ensemble, comment on détecte et récupère un gap, la différence entre MBP et MBO, l'effet de la conflation, et pourquoi un carnet croisé ou périmé doit bloquer la décision. Expliquez aussi le compromis multicast (scalabilité, perte) vs TCP (fiabilité, sessions).
 
 Le **market data** décrit l'état du marché : meilleures limites (best bid/ask), profondeur, trades, volumes, statuts de session, indices et données de référence. Les venues diffusent souvent un **snapshot** initial puis des **incréments** numérotés. L'abonné doit appliquer les incréments dans l'ordre, détecter les gaps et récupérer un snapshot si nécessaire. Un carnet reconstruit à partir d'un flux incomplet est un carnet faux, même si les messages reçus sont valides.
 
@@ -168,7 +168,7 @@ Chaque événement devrait porter au moins : timestamp **venue** (source), times
 
 L'**âge actionnable** est l'écart entre le dernier événement reçu pour un symbole et l'instant présent (ou l'instant de décision). Un âge élevé peut être normal sur un symbole peu liquide ; il faut donc une politique par symbole et par régime de marché, avec des seuils d'alerte et de blocage. Comparez aussi l'âge du carnet à la vitesse du marché : si le prix bouge plus vite que votre temps de traitement, votre carnet est structurellement en retard, même s'il est « à jour » à quelques millisecondes près.
 
-## 3.2 TP 3 — Reconstruire un carnet
+## 3.2 TP 3 : Reconstruire un carnet
 
 **Objectif** : appliquer des événements synthétiques, calculer le meilleur bid/ask et le spread, puis détecter un trou de séquence.
 
@@ -218,7 +218,7 @@ print(f"gap={gap} etat={'INCOMPLET' if gap else 'OK'}")
 
 **Résultat attendu** : `best_bid=10010 best_ask=10050 spread_cents=40`, les niveaux bid `[(10010, 150), (10000, 200)]`, ask `[(10050, 90)]`, `gap=(7, 7) etat=INCOMPLET`. Le gap est détecté avant d'appliquer l'événement 8 ; le carnet ne doit pas être utilisé pour décider.
 
-### Complément — carnet MBO, exécution partielle et détection d'incohérence
+### Complément : carnet MBO, exécution partielle et détection d'incohérence
 
 ```python
 from __future__ import annotations

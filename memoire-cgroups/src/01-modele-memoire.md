@@ -1,4 +1,4 @@
-# Module 1 — Modèle mémoire Linux et comptabilité
+# Module 1 : Modèle mémoire Linux et comptabilité
 
 > **Objectifs**
 >
@@ -238,7 +238,7 @@ Un `free -h` affichera `used` élevé et `free` faible alors que `MemAvailable` 
 
 **OOM score** : chaque processus a un `oom_score` (0-1000) calculé par le noyau à partir de la mémoire utilisée, de l'âge, du `oom_score_adj` (-1000 à 1000) et d'autres facteurs. Le noyau choisit en priorité les processus au score élevé dans le cgroup ou le nœud qui subit l'OOM. `oom_score_adj=-1000` protège un processus de l'OOM global (pas des OOM de cgroup où la hiérarchie et `memory.oom.group` s'appliquent, et pas d'un `SIGKILL` explicite) ; à réserver à des processus réellement critiques, car un service protégé qui consomme trop peut faire tuer les autres. `choom -p <pid> -n <adj>`, `/proc/<pid>/oom_score`.
 
-## 1.4 TP 1 — Mesurer et attribuer la mémoire d'un processus
+## 1.4 TP 1 : Mesurer et attribuer la mémoire d'un processus
 
 **Objectif** : observer l'évolution de la mémoire d'un programme, distinguer les types de pages, et comparer RSS, PSS, USS et la vue cgroup.
 

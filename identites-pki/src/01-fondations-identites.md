@@ -1,6 +1,6 @@
-# Module 1 — Fondations des identités et du contrôle d'accès
+# Module 1 : Fondations des identités et du contrôle d'accès
 
-**Durée** : 3 h · **Objectif** : poser un vocabulaire et des modèles solides — identité, authentification, autorisation, secrets, cycle de vie, menace — avant d'entrer dans PKI, Vault, SPIFFE et OIDC.
+**Durée** : 3 h · **Objectif** : poser un vocabulaire et des modèles solides (identité, authentification, autorisation, secrets, cycle de vie, menace) avant d'entrer dans PKI, Vault, SPIFFE et OIDC.
 **Prérequis** : Linux, réseau TCP/IP, notions de TLS, cloud IAM de base, lecture de JSON/YAML.
 
 ## 1.0 Comprendre les concepts
@@ -199,7 +199,7 @@ Les pratiques minimales attendues :
 <details>
 <summary>Réponses</summary>
 
-1. **Authentification** : prouver l'identité (mot de passe + WebAuthn). **Autorisation** : décider de l'action (le rôle `trader` peut lire les positions de son desk, pas celles d'un autre). **Audit** : enregistrer l'action (qui a modifié une limite de risque à quelle heure). Défaillances : AuthN — un compte partagé sans MFA permet l'usurpation ; AuthZ — une API vérifie le jeton mais pas le rôle, donc tout porteur lit les positions ; Audit — les actions d'administration ne sont pas journalisées, rendant l'enquête impossible.
+1. **Authentification** : prouver l'identité (mot de passe + WebAuthn). **Autorisation** : décider de l'action (le rôle `trader` peut lire les positions de son desk, pas celles d'un autre). **Audit** : enregistrer l'action (qui a modifié une limite de risque à quelle heure). Défaillances : AuthN (un compte partagé sans MFA permet l'usurpation ; AuthZ) une API vérifie le jeton mais pas le rôle, donc tout porteur lit les positions ; Audit, les actions d'administration ne sont pas journalisées, rendant l'enquête impossible.
 
 2. Un certificat prouve la détention d'une clé privée et son émission par une CA de confiance, ainsi que sa validité et ses usages. Il ne dit pas si le sujet est autorisé à appeler cette API, ni sur quelles données. Il faut en plus : vérifier la chaîne, la date, le SAN/hôte, l'EKU (clientAuth/serverAuth), la révocation ou la durée courte, puis appliquer une politique d'autorisation (rôle, scope, mTLS + ACL, politique applicative) et journaliser.
 

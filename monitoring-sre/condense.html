@@ -4,312 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Version condensée de Monitoring &amp; SRE en pratique, édition décembre 2026.">
-<title>Version condensée — Monitoring &amp; SRE en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>Monitoring &amp; SRE : version condensée (2 à 4 h)</title>
+<meta name="description" content="Version condensée de Monitoring &amp; SRE : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/monitoring-sre/condense.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Monitoring &amp; SRE : version condensée (2 à 4 h)">
+<meta property="og:description" content="Version condensée de Monitoring &amp; SRE : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/monitoring-sre/condense.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Monitoring &amp; SRE : version condensée (2 à 4 h)">
+<meta name="twitter:description" content="Version condensée de Monitoring &amp; SRE : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=50585b1eb0">
+<script src="../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Monitoring & SRE : version condensée", "description": "Version condensée de Monitoring & SRE : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/condense.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/condense.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Monitoring & SRE", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}, {"@type": "ListItem", "position": 3, "name": "Version condensée", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/condense.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
-  <a class="topbar-brand" href="../index.html">Monitoring &amp; SRE en pratique <small>édition 2026</small></a>
+  <a class="topbar-brand" href="../index.html">Monitoring &amp; SRE <small>édition 2026</small></a>
   <div class="topbar-actions">
     <a class="btn" href="../index.html">Tous les cours</a>
     <a class="btn" href="index.html">Par chapitre</a>
@@ -319,7 +35,7 @@ body.drawer-open{overflow:hidden}
 </nav>
 <div class="page">
   <main class="content chapter-page">
-<h1 id="version-condensee-monitoring-sre-en-pratique">Version condensée — Monitoring &amp; SRE en pratique</h1>
+<h1 id="version-condensee-monitoring-sre">Version condensée : Monitoring &amp; SRE</h1>
 <p>Ce document propose un parcours essentiel de 2 à 4 heures pour acquérir les fondations du monitoring et du SRE sans lire les dix modules dans leur intégralité. Chaque chapitre condense un module du cours, conserve les idées, formules, exemples et pièges les plus utiles, puis renvoie au développement complet pour les cas pratiques et les travaux dirigés.</p>
 <h2 id="1-fiabilite-objectifs-et-budget-derreur">1. Fiabilité, objectifs et budget d'erreur</h2>
 <h3 id="11-une-fiabilite-jugee-par-lutilisateur">1.1 Une fiabilité jugée par l'utilisateur</h3>
@@ -340,16 +56,16 @@ body.drawer-open{overflow:hidden}
 <p>Le <strong>burn rate</strong> mesure la vitesse de consommation du budget par rapport au rythme normal. Un burn rate de 1 consomme exactement le budget sur la fenêtre du SLO ; un burn rate de 10 l'épuise en un dixième de la fenêtre. La formule utile est <code>burn_rate = taux d'échec observé / taux d'échec autorisé</code>. Pour un SLO de 99,9 %, un taux d'erreur de 1 % donne un burn de 10, et une panne totale donne un burn de 1 000. La part du budget mensuel consommée par une fenêtre se calcule par <code>burn_rate × durée_fenêtre / durée_SLO</code>. Ainsi, un burn de 14,4 pendant une heure consomme <code>14,4 × 1 / 720 = 2 %</code> du budget mensuel ; un burn de 6 pendant six heures en consomme 5 % ; un burn de 1 pendant trois jours en consomme 10 %.</p>
 <p>Les alertes multi-fenêtres exploitent cette arithmétique. On combine un seuil élevé sur une fenêtre courte (panne aiguë) et un seuil plus modéré sur une fenêtre longue (dégradation lente), souvent avec un ET logique et une condition de volume minimal. Pour un SLO de 99,9 %, la combinaison classique « burn 14,4 sur 5 minutes et 1 heure » vise environ 2 % du budget en une heure, tandis qu'un seuil plus bas sur 6 heures et 24 heures attrape les dérives sournoises. Pour un SLO de 99,95 %, le budget tombe à 21,6 minutes et un burn de 14,4 correspond à 0,72 % d'erreurs observées, pas 1,44 %. Les seuils se déduisent du budget et de la vitesse d'épuisement, ils ne se devinent pas.</p>
 <p>La <strong>politique d'erreur</strong> rend le budget opérationnel. Elle dit ce qui se passe lorsque le budget est presque épuisé : geler les changements non urgents, renforcer l'astreinte, revoir les alertes, ouvrir un postmortem, voire prioriser la fiabilité sur les nouvelles fonctionnalités. Elle doit être écrite, approuvée par la direction et connue des équipes produit ; sinon le budget reste un chiffre décoratif que l'on contourne à la première échéance commerciale. Elle prévoit aussi les exceptions (incident de sécurité, obligation légale, correction critique) et la manière de les documenter. Un budget sans conséquence est un indicateur de plus, pas un outil de décision.</p>
-<blockquote>
-<p><strong>Piège — diviser avant d'agréger et ignorer le volume.</strong> Calculer un ratio d'erreur instance par instance puis faire la moyenne donne le même poids à une instance qui traite dix requêtes et à une autre qui en traite dix mille. Agrégez d'abord numérateur et dénominateur, puis divisez. Ajoutez un garde-fou de volume : deux erreurs sur dix requêtes produisent un ratio spectaculaire mais non significatif. Enfin, ne comparez pas un burn calculé sur une fenêtre courte à un budget exprimé sur une autre fenêtre sans convertir.</p>
+<blockquote class="piege">
+<p><strong>Piège : diviser avant d'agréger et ignorer le volume.</strong> Calculer un ratio d'erreur instance par instance puis faire la moyenne donne le même poids à une instance qui traite dix requêtes et à une autre qui en traite dix mille. Agrégez d'abord numérateur et dénominateur, puis divisez. Ajoutez un garde-fou de volume : deux erreurs sur dix requêtes produisent un ratio spectaculaire mais non significatif. Enfin, ne comparez pas un burn calculé sur une fenêtre courte à un budget exprimé sur une autre fenêtre sans convertir.</p>
 </blockquote>
 <p><a href="cours-complet.html#13-budget-derreur-et-politique-derreur">Approfondir : budget d'erreur, burn rate et politique →</a></p>
 <h3 id="14-choisir-les-bons-signaux-symptome-cause-et-capacite">1.4 Choisir les bons signaux : symptôme, cause et capacité</h3>
 <p>Les <strong>golden signals</strong> donnent une grille de lecture pour tout service : latence (combien de temps pour servir une requête), trafic (combien de demandes), erreurs (quelle proportion échoue) et saturation (quelle ressource approche de sa limite). La méthode <strong>RED</strong> (<em>Rate, Errors, Duration</em>) décline cette grille du point de vue des requêtes et des API. La méthode <strong>USE</strong> (<em>Utilization, Saturation, Errors</em>) décrit une ressource : processeur, mémoire, disque, réseau, pool de connexions. Les trois grilles se complètent : le SLO et les alertes primaires s'appuient sur les symptômes, tandis que le diagnostic et la capacité s'appuient sur USE et les signaux internes.</p>
 <p>La distinction <strong>symptôme / cause / capacité</strong> détermine qui est réveillé. Un symptôme (latence dégradée, taux d'échec, parcours cassé, budget qui brûle) décrit l'impact utilisateur et justifie une page. Une cause (processeur à 90 %, mémoire élevée, pool saturé, disque presque plein) explique le pourquoi et ne doit réveiller que si elle annonce une panne imminente et actionnable. Un signal de capacité (tendance, temps avant saturation, quota) se traite en ticket. Un processeur à 90 % avec un service qui répond normalement n'est pas un incident client ; un disque qui sera plein dans une heure est une page ; un disque à 80 % stable est un ticket. Cette discipline évite de noyer l'astreinte sous des alertes techniques sans conséquence visible.</p>
-<p>Certains signaux sont <strong>avancés</strong> : la profondeur d'une file et le temps d'attente montent avant que le p99 ne se dégrade, tandis que les erreurs et le p99 confirment l'impact avec du retard. Les <strong>événements de changement</strong> — déploiements, migrations, bascules de configuration, expiration de certificat — expliquent une grande partie des incidents et doivent apparaître sur les tableaux de bord au même titre que les courbes. Les <strong>métriques métier</strong> (commandes confirmées, paiements réussis, fichiers traités, tickets clos) sont souvent les meilleurs signaux de bout en bout : une chute de 30 % des commandes par rapport à la même heure la semaine précédente révèle un paiement cassé alors que les codes HTTP restent verts.</p>
+<p>Certains signaux sont <strong>avancés</strong> : la profondeur d'une file et le temps d'attente montent avant que le p99 ne se dégrade, tandis que les erreurs et le p99 confirment l'impact avec du retard. Les <strong>événements de changement</strong> : déploiements, migrations, bascules de configuration, expiration de certificat : expliquent une grande partie des incidents et doivent apparaître sur les tableaux de bord au même titre que les courbes. Les <strong>métriques métier</strong> (commandes confirmées, paiements réussis, fichiers traités, tickets clos) sont souvent les meilleurs signaux de bout en bout : une chute de 30 % des commandes par rapport à la même heure la semaine précédente révèle un paiement cassé alors que les codes HTTP restent verts.</p>
 <p>Un exemple chiffré rassemble ces idées. Un service de paiement reçoit 1 000 requêtes par seconde, vise 99,9 % de succès sur trente jours et 99 % des requêtes sous 500 ms. Un déploiement provoque 5 % d'erreurs pendant 20 minutes : le burn rate vaut 50, soit <code>50 × 20 / 43 200 ≈ 2,3 %</code> du budget mensuel. L'alerte se déclenche, le tableau de bord isole <code>POST /pay</code>, la trace révèle un timeout aval, et le rollback rétablit le service.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 La fiabilité se définit du point de vue de l'utilisateur, pas de l'état des machines. Un SLI précis, un SLO atteignable et un budget d'erreur accompagné d'une politique écrite forment le socle de la décision. On alerte sur les symptômes et le burn rate, on diagnostique avec les causes et les ressources, et on planifie avec les signaux de capacité.</p>
 </blockquote>
@@ -373,11 +89,11 @@ La fiabilité se définit du point de vue de l'utilisateur, pas de l'état des m
 <p>Les règles doivent être du <strong>code</strong> : versionnées, revues et testées. L'outil <code>promtool</code> vérifie la syntaxe des fichiers et permet d'écrire des tests unitaires de règles avec des séries d'entrée et des résultats attendus à des instants donnés. Un test typique vérifie qu'une alerte ne se déclenche pas sur un pic court, qu'elle se déclenche après la durée <code>for</code> lorsque le seuil est franchi, et qu'elle se résout quand le signal revient. Testez aussi les cas limites : absence de données, volume très faible, label manquant, division par zéro. Une règle YAML valide n'est pas une règle qui notifie la bonne personne au bon moment.</p>
 <p>Quelques pièges reviennent souvent. Utiliser <code>for: 0</code> sur un signal bruité provoque des tempêtes. Oublier de convertir les unités (fraction vs pourcentage) décale les seuils d'un facteur 100. Écrire une expression qui scanne trente jours d'historique toutes les minutes sature le moteur pendant un incident. Mettre un identifiant unique dans un label d'alerte empêche le groupement et multiplie les notifications. Enfin, considérer qu'une règle silencieuse est une règle saine : une alerte qui ne s'est jamais déclenchée depuis six mois mérite une revue, car elle est peut-être cassée, ou inutile.</p>
 <p><a href="cours-complet.html#23-recording-rules-alerting-rules-et-tests">Approfondir : recording rules, alerting rules et tests →</a></p>
-<h3 id="24-mettre-promql-en-pratique-et-eviter-les-pieges">2.4 Mettre PromQL en pratique et éviter les pièges</h3>
+<h3 id="24-utiliser-promql-et-eviter-les-pieges">2.4 Utiliser PromQL et éviter les pièges</h3>
 <p>Le TP du module propose de calculer des débits, des ratios et des quantiles d'histogramme sur des données de production synthétiques. L'ordre de travail recommandé est toujours le même : formuler la question en français, identifier la métrique et les labels, choisir la fenêtre, agréger au bon niveau, puis vérifier le résultat sur un cas connu. Par exemple, pour « quel est le taux d'erreur 5xx du service de paiement sur cinq minutes ? », on écrit <code>sum(rate(http_requests_total{service="pay",code=~"5.."}[5m])) / sum(rate(http_requests_total{service="pay"}[5m]))</code>. Le dénominateur inclut tous les codes, y compris les 2xx et 3xx, et les timeouts si une métrique dédiée existe.</p>
 <p>Un <strong>quantile d'histogramme</strong> se calcule et s'interprète avec prudence. <code>histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service="api"}[5m])))</code> donne une estimation du 95e centile, interpolée à l'intérieur du bucket concerné. Le résultat est approximatif : des buckets trop larges lissent la distribution, et des buckets mal choisis autour du SLO rendent la mesure inutile. Vérifiez que le dénominateur (<code>_count</code>) est cohérent et que le volume est suffisant ; un p95 calculé sur cinq requêtes n'a pas de valeur statistique. Comparez aussi la moyenne et le p50 : sur 1 000 requêtes dont 950 à 100 ms et 50 à 3 s, la moyenne vaut 245 ms, le p50 vaut 100 ms et le p95 vaut 3 s. Un p50 rassurant peut masquer une queue lente.</p>
 <p>Le dépannage PromQL suit une démarche simple. Si une requête ne renvoie rien, vérifiez le nom de la métrique, les labels et la plage : un label mal orthographié ou une série expirée donne un résultat vide. Si les valeurs semblent trop basses, vérifiez l'unité et la fenêtre. Si le résultat contient trop de séries, ajoutez une agrégation et réduisez les labels. Si le moteur ralentit, raccourcissez la plage, filtrez plus tôt, évitez les regex larges et pré-calculez avec une recording rule. Enfin, n'oubliez pas que la qualité d'un tableau de bord dépend de la qualité des métriques exposées : PromQL ne peut pas inventer un label qui n'existe pas.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Un compteur se lit avec <code>rate()</code>, une jauge avec <code>delta()</code>, un histogramme avec <code>histogram_quantile()</code> après agrégation des buckets. La cardinalité se maîtrise à la source ; les ratios s'agrègent avant division ; les règles se testent comme du code. Une requête ou une alerte posée sur une plage trop large coûte cher sans rien apporter.</p>
 </blockquote>
@@ -401,11 +117,11 @@ Un compteur se lit avec <code>rate()</code>, une jauge avec <code>delta()</code>
 <p>Le <strong>dimensionnement des files et des collecteurs</strong> est un point de panne fréquent. Pour Prometheus, un million de séries à 3,5 Ko pèsent environ 3,5 Go de head, avant les buffers de requête et le runtime : un nœud prévu pour deux millions de séries doit être dimensionné bien au-delà de 7 Go. Côté remote write, si les nouvelles données arrivent à 66 667 échantillons par seconde et que le backend n'en accepte que 20 000, l'arriéré croît de 46 667 par seconde ; une file de 5 millions se remplit en 107 secondes. Augmenter la file sans borne retarde seulement la détection de la perte et consomme la mémoire. Surveillez la profondeur de file, le timestamp du dernier envoi et les erreurs du backend.</p>
 <p>Pour OpenTelemetry Collector, <code>memory_limiter</code> fixe une limite souple et une limite dure qui doivent rester sous la limite du conteneur, avec une marge pour le runtime ; <code>batch</code> garde des données en mémoire jusqu'à un seuil de taille ou de temps ; <code>sending_queue</code> et <code>retry_on_failure</code> bornent les tentatives. Un collecteur tué par OOM avant que le limiteur n'agisse perd ses données ; un <code>max_elapsed_time</code> trop long retarde la détection d'une panne aval. Le <code>tail_sampling</code> exige une décision cohérente par trace : derrière un équilibreur naïf qui répartit les spans d'une même trace entre plusieurs réplicas, les décisions deviennent incohérentes et les traces incomplètes. Utilisez un exportateur qui route par <code>trace_id</code> ou une passerelle unique correctement dimensionnée.</p>
 <p>Pour Loki et Tempo, les labels de flux doivent rester très peu cardinalux ; les identifiants vont dans le corps ou les métadonnées structurées. Limitez la taille des chunks, la rétention, le parallélisme des requêtes et les plages maximales par utilisateur. Pour tous les composants, isolez les collecteurs des charges applicatives saturées, surveillez disque, IOPS, DNS et fichiers ouverts, et testez les montées en charge. Un collecteur qui partage un nœud saturé peut perdre des données même avec une configuration correcte.</p>
-<blockquote>
-<p><strong>Piège — agrandir la file au lieu de corriger la cause.</strong> Une file remote write ou OTel qui grossit signale un aval trop lent, une cardinalité excessive ou une panne réseau. Doubler la file achète du temps mais masque le problème et retarde l'alerte. Corrigez d'abord la source ou le backend, puis dimensionnez la file avec une borne et une alerte sur son remplissage.</p>
+<blockquote class="piege">
+<p><strong>Piège : agrandir la file au lieu de corriger la cause.</strong> Une file remote write ou OTel qui grossit signale un aval trop lent, une cardinalité excessive ou une panne réseau. Doubler la file achète du temps mais masque le problème et retarde l'alerte. Corrigez d'abord la source ou le backend, puis dimensionnez la file avec une borne et une alerte sur son remplissage.</p>
 </blockquote>
 <p><a href="cours-complet.html#33-tuning-capacite-et-fiabilite-du-pipeline">Approfondir : tuning, capacité et fiabilité du pipeline →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Le pull simplifie la découverte et le débogage ; le push répond aux contraintes réseau et aux jobs batch, mais transfère la responsabilité de la livraison. Prometheus stocke en blocs immuables après un WAL en mémoire ; le dimensionnement part des séries actives, de l'intervalle et de la rétention. Réduire le volume à la source avant d'ajouter des ressources, et toujours connaître le budget de latence entre une panne et sa notification.</p>
 </blockquote>
@@ -420,22 +136,22 @@ Le pull simplifie la découverte et le débogage ; le push répond aux contraint
 <p>Trois modèles d'achat structurent les arbitrages. L'<strong>open source auto-hébergé</strong> offre le contrôle, la portabilité et une licence logicielle nulle, mais transfère à l'équipe l'exploitation, les montées de version, la sécurité, la haute disponibilité et l'astreinte de la plateforme. Le <strong>SaaS</strong> transfère une partie de l'exploitation, monte en charge facilement, mais ajoute un coût à l'usage, une dépendance réseau et des questions de confidentialité, de localisation et de sortie. Le <strong>cloud natif</strong> est intégré à l'environnement et simple à démarrer, mais devient souvent coûteux à fort volume et complique le multi-cloud.</p>
 <p>Le <strong>TCO</strong> (<em>Total Cost of Ownership</em>, coût total de possession) dépasse la facture mensuelle. Il additionne l'ingestion, le stockage, les requêtes, les licences ou sièges, le calcul, le personnel d'exploitation, la formation, les intégrations, le temps de migration et le coût d'un incident causé par un outil mal configuré. Un outil gratuit peut coûter cher en temps d'ingénieur ; un SaaS apparemment cher peut économiser une astreinte de plateforme. Le TCO se calcule sur trois ans, avec des hypothèses explicites et contestables. On distingue aussi les coûts fixes (machines, abonnements), les coûts variables (Go ingérés, séries actives, requêtes, rétention) et les coûts humains (exploitation, formation, migration). Plus la plateforme est auto-hébergée, plus la part humaine est visible ; plus elle est managée, plus le coût marginal suit le volume.</p>
 <p>Un exemple chiffré du TP illustre la sensibilité. Pour 200 000 séries actives, 40 Go de logs par jour et 10 Go de traces par jour, une hypothèse d'auto-hébergement combine 1 500 USD de machines par mois, un stockage à 0,08 USD par Go et par mois sur trois mois de rétention, et 0,25 équivalent temps plein (ETP) à 9 000 USD par mois, soit environ 4 110 USD mensuels. L'offre SaaS additionne un abonnement de 500 USD, les métriques à 0,10 USD pour 100 séries (200 USD), les logs à 0,30 USD par Go (360 USD), les traces à 0,20 USD par Go (60 USD) et 0,05 ETP résiduel (450 USD), soit environ 1 570 USD mensuels. Sur trente-six mois, l'écart atteint 91 440 USD en faveur du SaaS dans ces hypothèses. Doublez la cardinalité ou les logs et l'arbitrage peut basculer : le but n'est pas de mémoriser un gagnant, mais de rendre les hypothèses visibles.</p>
-<p>Les modèles de prix réagissent différemment à la densité. Un tarif par hôte est simple mais défavorable avec les conteneurs et les microservices, où le nombre d'hôtes ne reflète plus le volume. Un tarif par série encourage à maîtriser la cardinalité, mais 200 hôtes à 25 USD coûtent 5 000 USD quel que soit le nombre de conteneurs, tandis que 500 000 séries à 0,10 USD pour 100 séries coûtent 500 USD et 2 millions de séries coûtent 2 000 USD sans hôte supplémentaire. Un tarif par siège ne bouge pas avec le volume mais limite l'accès des développeurs. Demandez toujours un devis sur trois scénarios — nominal, pic, croissance — et vérifiez les dépassements, minimums contractuels et conditions de rétention.</p>
+<p>Les modèles de prix réagissent différemment à la densité. Un tarif par hôte est simple mais défavorable avec les conteneurs et les microservices, où le nombre d'hôtes ne reflète plus le volume. Un tarif par série encourage à maîtriser la cardinalité, mais 200 hôtes à 25 USD coûtent 5 000 USD quel que soit le nombre de conteneurs, tandis que 500 000 séries à 0,10 USD pour 100 séries coûtent 500 USD et 2 millions de séries coûtent 2 000 USD sans hôte supplémentaire. Un tarif par siège ne bouge pas avec le volume mais limite l'accès des développeurs. Demandez toujours un devis sur trois scénarios (nominal, pic, croissance) et vérifiez les dépassements, minimums contractuels et conditions de rétention.</p>
 <p><a href="cours-complet.html#43-cout-licences-verrouillage-et-migration">Approfondir : coût, licences, verrouillage et migration →</a></p>
 <h3 id="43-construire-une-grille-de-selection-et-mener-un-pilote">4.3 Construire une grille de sélection et mener un pilote</h3>
 <p>Une grille utile combine des <strong>critères éliminatoires</strong> et des <strong>critères pondérés</strong>. Les éliminatoires s'appliquent avant tout calcul : conformité et localisation des données, intégration avec l'identité (SSO, SAML, OIDC), contrôle d'accès, support de la stack technique, rétention requise, API et infrastructure-as-code, possibilité d'exporter les données. Un seul « non » écarte l'option, car une bonne note de fonctionnalités ne compense pas un risque bloquant. Les critères pondérés couvrent la couverture fonctionnelle, le coût à trois ans, la charge d'exploitation, la performance à votre cardinalité, la sécurité, la portabilité, l'expérience utilisateur et la qualité du support. Des poids indicatifs : coût à trois ans 20 %, couverture 15 %, exploitation 15 %, performance et limites 15 %, sécurité et conformité 15 %, portabilité et sortie 10 %, expérience utilisateur 10 %.</p>
 <p>La grille ne vaut que si elle est testée. Faites varier les poids les plus contestés et observez si le classement s'inverse : un choix qui bascule pour cinq points de pondération relève de l'arbitrage politique plus que du calcul. Séparez les critères <strong>mesurés pendant le pilote</strong> des critères <strong>promis par le fournisseur</strong>. Un pilote utile dure quatre à six semaines, sur des données réelles anonymisées et avec les requêtes et alertes de l'équipe. Mesurez le nombre de séries réellement ingérées, la latence p95 des requêtes de diagnostic, le temps nécessaire pour créer et tester une alerte, la précision des alertes, le temps de migration d'un dashboard et le délai de réponse du support. Impliquez les personnes qui seront d'astreinte : un outil que les développeurs n'utilisent pas ne réduira pas le MTTR.</p>
 <p>Le cas d'usage prioritaire guide le reste. Si l'objectif est de réduire le MTTR d'un parcours critique, les critères sont la rapidité de recherche, la corrélation entre métriques, logs et traces, la qualité de l'alerting et la facilité de diagnostic à trois heures du matin. Si l'objectif est la conformité, les critères sont la résidence des données, l'audit, la rétention et la sortie. Écrivez une recommandation d'une page : contexte, critères éliminatoires, résultats du pilote, coût à trois ans, risques résiduels, clause de sortie et date de réexamen. Une décision documentée survit aux changements d'équipe et permet de mesurer plus tard si le pari était bon.</p>
-<blockquote>
-<p><strong>Piège — confondre démonstration et preuve.</strong> Une démo montre des fonctionnalités sur un jeu de données propre et petit. Votre production a une cardinalité irrégulière, des pics, des logs mal structurés, des identifiants dans les URL et des équipes pressées. Seul un pilote sur vos volumes et vos requêtes révèle les limites réelles. De même, ne comparez pas un prix public par hôte à un prix par Go sans convertir vos volumes dans le même modèle.</p>
+<blockquote class="piege">
+<p><strong>Piège : confondre démonstration et preuve.</strong> Une démo montre des fonctionnalités sur un jeu de données propre et petit. Votre production a une cardinalité irrégulière, des pics, des logs mal structurés, des identifiants dans les URL et des équipes pressées. Seul un pilote sur vos volumes et vos requêtes révèle les limites réelles. De même, ne comparez pas un prix public par hôte à un prix par Go sans convertir vos volumes dans le même modèle.</p>
 </blockquote>
 <p><a href="cours-complet.html#42-construire-une-grille-de-selection">Approfondir : construire une grille de sélection →</a></p>
 <h3 id="44-verrouillage-migration-et-strategie-de-sortie">4.4 Verrouillage, migration et stratégie de sortie</h3>
 <p>Le <strong>verrouillage</strong> (<em>lock-in</em>) peut être technique (format propriétaire, API spécifique), opérationnel (runbooks, compétences, habitudes) ou commercial (contrat, remises, engagement). Les standards ouverts réduisent le risque mais ne l'éliminent pas : OpenTelemetry standardise le transport, PromQL est largement compatible, mais les dashboards, les règles d'alerte, les intégrations d'incident et les modèles de permissions restent souvent spécifiques. Une stratégie de sortie crédible comprend l'export périodique des données, la documentation des schémas, un format de règles lisible, des tests de restauration et une procédure de migration. Sans test de restauration, la stratégie de sortie reste théorique.</p>
-<p>La migration se fait par <strong>coexistence</strong>, pas par big-bang. On inventorie les cas d'usage, les alertes et les propriétaires ; on déploie la nouvelle plateforme en double collecte ; on compare les alertes et les coûts ; on migre d'abord les signaux critiques ; on forme les équipes ; puis on décommissionne l'ancien outil. Cette approche permet de comparer les alertes réelles avant de couper, et de revenir en arrière si un parcours régresse. Un « lift and shift » qui recopie les mêmes mauvaises alertes dans un outil plus cher ne résout rien. Mesurez l'issue — bruit, couverture, MTTR, coût, charge d'astreinte — plutôt que le pourcentage de migration.</p>
+<p>La migration se fait par <strong>coexistence</strong>, pas par big-bang. On inventorie les cas d'usage, les alertes et les propriétaires ; on déploie la nouvelle plateforme en double collecte ; on compare les alertes et les coûts ; on migre d'abord les signaux critiques ; on forme les équipes ; puis on décommissionne l'ancien outil. Cette approche permet de comparer les alertes réelles avant de couper, et de revenir en arrière si un parcours régresse. Un « lift and shift » qui recopie les mêmes mauvaises alertes dans un outil plus cher ne résout rien. Mesurez l'issue (bruit, couverture, MTTR, coût, charge d'astreinte) plutôt que le pourcentage de migration.</p>
 <p>La migration d'un monitoring legacy (Zabbix, Nagios, scripts maison) suit la même logique. De nombreux inventaires de métriques et d'alertes sont obsolètes : le passage est l'occasion de supprimer les alertes jamais actionnables, de normaliser les noms de services et d'introduire des SLO. En contrepartie, certains contrôles historiques (certificats, sauvegardes, équipements réseau) ne doivent pas disparaître sans successeur. Cartographiez les responsabilités et vérifiez la parité fonctionnelle avant de décommissionner.</p>
 <p>En production, le contexte métier impose des contraintes supplémentaires. Pour un acteur de marché, une alerte qui arrive après la séance ou un tableau de bord qui met trente secondes à s'afficher n'est pas exploitable. Exigez du pilote des mesures de latence à votre cardinalité, un test de bascule vers l'outil de secours et une estimation du coût d'une minute d'indisponibilité. Pour une entreprise régulée, la localisation des données, les sous-traitants, les clauses de sortie et la capacité à prouver l' intégrité des journaux d'audit pèsent autant que les fonctionnalités.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Il n'existe pas de meilleur outil universel, seulement un meilleur compromis pour une taille, une équipe, une stack, un budget et des obligations. Évaluez les fonctions séparément, partez d'un cas d'usage, appliquez d'abord les critères éliminatoires, mesurez pendant un pilote sur vos données réelles, calculez un TCO à trois ans et préparez une sortie testée.</p>
 </blockquote>
@@ -445,7 +161,7 @@ Il n'existe pas de meilleur outil universel, seulement un meilleur compromis pou
 <p>Le dimensionnement se calcule à partir du débit et de la taille moyenne. Un service à 500 requêtes par seconde qui écrit une ligne de 400 octets par requête produit 200 Ko par seconde, soit environ 17,3 Go par jour avant compression. Avec un facteur de compression de 4 sur du texte structuré et redondant, cela fait environ 4,3 Go par jour, soit 60 Go sur quatorze jours. Diviser la verbosité par deux ou échantillonner les logs de debug réduit la facture proportionnellement. Attention au coût caché du parsing et de l'indexation : un champ extrait dynamiquement à chaque requête consomme du processeur à chaque recherche ; un index trop large ralentit l'ingestion et multiplie l'espace disque.</p>
 <p>Le modèle de données des systèmes de logs (Loki, Elasticsearch, etc.) influence la cardinalité. Dans Loki, un <strong>flux</strong> est un ensemble de lignes partageant les mêmes labels ; un label à forte cardinalité comme <code>trace_id</code>, <code>user_id</code> ou une URL complète crée un flux par valeur et fait exploser l'index. Les identifiants doivent vivre dans le <strong>corps</strong> du log ou dans des métadonnées structurées, pas dans les labels de flux. La <strong>rétention</strong> et le cycle de vie (ILM pour Elasticsearch) distinguent le stockage chaud, tiède et froid ; les logs opérationnels peuvent être conservés quatorze à trente jours, tandis que les logs d'audit exigent une durée conforme, une intégrité et un accès restreint. Séparez ces deux familles dès la conception : un journal d'audit noyé dans les logs applicatifs ne prouve rien.</p>
 <p>La <strong>redaction</strong> des données sensibles se fait à la source. Un filtre par expression régulière sur le message brut donne un faux sentiment de sécurité : il rate le JSON <code>"password": "..."</code>, les valeurs encodées en URL ou en base64, les en-têtes <code>Authorization</code>, les cookies, les jetons en paramètre de requête et les requêtes SQL complètes. La bonne approche est structurelle : ne journalisez pas les corps sensibles, utilisez une liste blanche de champs autorisés, masquez ou hachez les identifiants, tronquez les chaînes longues et appliquez la redaction dans le SDK, le collecteur et le backend. Testez avec de faux secrets canaris en intégration et vérifiez qu'ils n'apparaissent ni dans le stockage ni dans les tableaux de bord.</p>
-<p>Les <strong>événements</strong> — déploiements, changements de configuration, expirations de certificat, bascules de trafic — complètent les logs. Horodatés dans le même référentiel temporel que les métriques et les traces, ils transforment une courbe en chronologie d'incident. Les logs d'audit (qui a fait quoi, quand, sur quelle ressource) servent à la sécurité et à la conformité : ils ont leur propre pipeline, leur rétention et leurs contrôles d'accès.</p>
+<p>Les <strong>événements</strong> (déploiements, changements de configuration, expirations de certificat, bascules de trafic) complètent les logs. Horodatés dans le même référentiel temporel que les métriques et les traces, ils transforment une courbe en chronologie d'incident. Les logs d'audit (qui a fait quoi, quand, sur quelle ressource) servent à la sécurité et à la conformité : ils ont leur propre pipeline, leur rétention et leurs contrôles d'accès.</p>
 <p><a href="cours-complet.html#51-logs-structure-retention-et-cout">Approfondir : logs, structure, rétention et coût →</a></p>
 <h3 id="52-traces-spans-et-propagation-du-contexte">5.2 Traces, spans et propagation du contexte</h3>
 <p>Une <strong>trace</strong> est un arbre de <strong>spans</strong>. Chaque span décrit une opération : nom, service, début, durée, statut, attributs (méthode HTTP, code de statut, requête bases de données expurgée) et événements. Un span enfant représente un appel ou un traitement déclenché par le parent ; le <strong>span racine</strong> couvre la requête entière. Le <strong>contexte de trace</strong> se propage via les en-têtes W3C <code>traceparent</code> et <code>tracestate</code>, qui transportent le <code>trace_id</code>, le <code>span_id</code> et le parent. L'instrumentation automatique d'OpenTelemetry couvre de nombreux frameworks HTTP, gRPC, SQL et clients de files, mais elle doit être complétée par des attributs métier et une propagation correcte à travers les proxys, les files et les frontières asynchrones.</p>
@@ -459,8 +175,8 @@ Il n'existe pas de meilleur outil universel, seulement un meilleur compromis pou
 <p>Un flame graph se lit de bas en haut. La largeur d'une barre représente la proportion du temps ou des allocations, pas une durée absolue ; l'axe horizontal est fusionné et généralement trié par ordre alphabétique, pas chronologique. Une barre large en bas indique une fonction fréquemment exécutée ; une pile profonde indique une chaîne d'appels. Comparez les profils avant et après un déploiement : un profil différentiel met en évidence les fonctions qui gagnent ou perdent des échantillons. Sans symboles (binaire strippé, code généré à la volée, JIT), le profil reste difficile à exploiter : conservez les symboles ou l'accès aux sources. Les profils doivent aussi être corrélés aux traces et aux métriques pour relier une régression CPU à un déploiement ou à une route précise.</p>
 <p>La <strong>corrélation</strong> est le cœur de l'observabilité. Un log structuré contient un <code>trace_id</code> ; un span contient des attributs et des événements d'erreur ; une métrique d'histogramme porte un exemplar ; un profil est lié à un span par le contexte. Les <strong>événements</strong> de déploiement et de changement donnent la dimension temporelle. Sans ces liens, chaque signal reste une énigme séparée et l'enquête prend des heures. La corrélation se prépare avant l'incident : choisir les identifiants, propager le contexte dans les appels, normaliser les noms de services et les niveaux de log, documenter les sources et tester les jointures.</p>
 <p>L'enquête type part du symptôme, descend dans la trace, ouvre les logs du span en cause puis le profil si nécessaire. Par exemple, un p99 qui passe de 300 ms à 2 secondes : l'exemplar ouvre une trace où <code>payments/authorize</code> dure 1 600 ms, les logs montrent un timeout vers un service tiers, et le profil révèle la saturation d'un pool de connexions. Chaque étape réduit l'hypothèse ; l'objectif est de rendre cette chaîne possible avec un volume maîtrisé.</p>
-<blockquote>
-<p><strong>Piège — tracer tout ou échantillonner les erreurs.</strong> Tracer 100 % des requêtes coûte cher et sature le stockage ; échantillonner uniquement en tête élimine justement les traces des erreurs rares. Combinez un taux de base faible avec un échantillonnage en queue pour les erreurs et les lenteurs. Vérifiez aussi que le <code>trace_id</code> des logs retrouve bien la trace correspondante.</p>
+<blockquote class="piege">
+<p><strong>Piège : tracer tout ou échantillonner les erreurs.</strong> Tracer 100 % des requêtes coûte cher et sature le stockage ; échantillonner uniquement en tête élimine justement les traces des erreurs rares. Combinez un taux de base faible avec un échantillonnage en queue pour les erreurs et les lenteurs. Vérifiez aussi que le <code>trace_id</code> des logs retrouve bien la trace correspondante.</p>
 </blockquote>
 <p><a href="cours-complet.html#53-profiling-continu-et-evenements">Approfondir : profilage continu et événements →</a></p>
 <h3 id="54-methode-denquete-et-pieges-de-la-correlation">5.4 Méthode d'enquête et pièges de la corrélation</h3>
@@ -469,7 +185,7 @@ Il n'existe pas de meilleur outil universel, seulement un meilleur compromis pou
 <p>Les pièges de rétention et de coût comptent autant. Conserver tous les logs de debug et toutes les traces pendant un an est rarement soutenable ; ne garder que des moyennes agrégées rend le diagnostic impossible. La bonne combinaison est une rétention courte pour le détail, longue pour les agrégats et les événements, un échantillonnage qui préserve les erreurs et les requêtes lentes, et une redaction à la source.</p>
 <p>Le TP du module illustre l'analyse d'une trace de commande. On reconstruit l'arbre à partir d'une liste plate de spans, on identifie le chemin critique, on compte les erreurs et on relie une ligne de log à un span par <code>trace_id</code> et <code>span_id</code>. L'exercice met en évidence que le span racine peut être OK alors que trois spans enfants sont en erreur, et que la latence vient de l'autorisation de paiement et de son retry. La leçon pratique : toujours vérifier la cohérence des statuts le long du chemin critique et ne pas se fier au seul résultat racine.</p>
 <p><a href="cours-complet.html#54-tp-5-analyser-une-trace-et-correler-des-logs">Approfondir : analyser une trace et corréler des logs →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Les logs structurés portent le contexte, les traces relient les opérations, les profils montrent où le code consomme son temps et les événements expliquent les changements. La valeur naît de leurs liens (<code>trace_id</code>, <code>span_id</code>, exemplars) et d'une discipline de rétention : assez de détail pour diagnostiquer, pas tout conserver pour toujours.</p>
 </blockquote>
@@ -485,21 +201,21 @@ Les logs structurés portent le contexte, les traces relient les opérations, le
 <p>Les alertes primaires reposent sur des <strong>symptômes</strong> : taux d'erreur élevé, latence dégradée, parcours indisponible, budget d'erreur consommé trop vite, ou absence de données quand un heartbeat est attendu. Les alertes de <strong>cause</strong> (CPU, mémoire, redémarrage, disque) servent au diagnostic, à la capacité ou à l'avertissement ; elles ne réveillent que si elles annoncent une panne imminente et actionnable. Un disque à 85 % peut être un ticket ; un disque qui sera plein dans une heure est une page. Une règle de burn rate multi-fenêtres combine un seuil élevé sur une fenêtre courte et un seuil modéré sur une fenêtre longue, avec un ET logique et un garde-fou de volume. Pour un SLO de 99,9 %, un burn de 14,4 sur 5 minutes et 1 heure consomme environ 2 % du budget mensuel ; un seuil plus bas sur 6 heures et 24 heures attrape les dérives lentes. Les seuils se calculent à partir du budget et de la fenêtre, puis se testent sur l'historique.</p>
 <p><strong>Alertmanager</strong> reçoit les alertes de Prometheus et gère le <strong>groupement</strong>, le <strong>routage</strong>, l'<strong>inhibition</strong> et les <strong>silences</strong>. Le groupement (<code>group_by</code>) regroupe les alertes partageant des labels, par exemple <code>alertname</code> et <code>service</code>, pour qu'une panne multi-instances produise une notification plutôt que cinquante. Le routage est un arbre : la première route dont les matchers sont vrais l'emporte, sauf si elle porte <code>continue: true</code>. Une route large placée en premier avale donc les routes spécifiques ; les regex sont ancrées, donc <code>service=~"api"</code> ne correspond pas à <code>api-v2</code>. L'inhibition masque une alerte cible quand une source plus grave est active pour le même service, par exemple <code>ServiceDown</code> qui masque <code>HighLatency</code> et <code>HighErrorRate</code>. Les labels listés dans <code>equal</code> doivent exister des deux côtés et avoir la même valeur, sinon l'inhibition ne s'applique pas.</p>
 <p>Les réglages temporels contrôlent le bruit et le rappel. <code>group_wait</code> retarde le premier envoi d'un nouveau groupe pour laisser d'autres alertes le rejoindre ; <code>group_interval</code> s'applique entre deux lots d'un groupe déjà notifié ; <code>repeat_interval</code> rappelle une alerte toujours active. Un <code>repeat_interval</code> court transforme une panne de deux heures en dizaines de rappels ; trop long, il laisse une panne sans rappel. Les <strong>silences</strong> doivent avoir une durée, un auteur, un motif et une date de fin : un silence permanent est une alerte supprimée que personne n'assume. En haute disponibilité, plusieurs instances Alertmanager partagent silences et journal de notifications par gossip ; un cluster mal appairé peut produire des doublons ou perdre un silence. Testez la chaîne complète avec <code>amtool check-config</code>, <code>amtool config routes test</code> et un webhook de test, y compris les cas limites (label manquant, silence expiré, source qui se résout avant la cible).</p>
-<blockquote>
-<p><strong>Piège — alerter sur la cause et oublier le volume.</strong> Un CPU à 90 % sans impact utilisateur ne justifie pas une page ; une seule erreur sur dix requêtes crée un ratio énorme mais non significatif. Ajoutez un volume minimal et un garde-fou sur le dénominateur. Vérifiez aussi que le dénominateur inclut les timeouts et exclut les mêmes sondes de santé que le SLO.</p>
+<blockquote class="piege">
+<p><strong>Piège : alerter sur la cause et oublier le volume.</strong> Un CPU à 90 % sans impact utilisateur ne justifie pas une page ; une seule erreur sur dix requêtes crée un ratio énorme mais non significatif. Ajoutez un volume minimal et un garde-fou sur le dénominateur. Vérifiez aussi que le dénominateur inclut les timeouts et exclut les mêmes sondes de santé que le SLO.</p>
 </blockquote>
 <p><a href="cours-complet.html#62-alerting-symptomes-slo-et-alertmanager">Approfondir : alerting, symptômes, SLO et Alertmanager →</a></p>
 <h3 id="63-astreinte-soutenable-incident-et-postmortem">6.3 Astreinte soutenable, incident et postmortem</h3>
 <p>Une <strong>astreinte</strong> est une organisation : rotation primaire et secondaire, passation, escalade, accès aux outils, documentation, budget de temps et reconnaissance. Une astreinte soutenable se pilote avec quelques ratios. Pour une équipe de six ingénieurs et quinze pages par semaine, cela fait 2,5 pages par personne et par semaine ; si 30 % tombent hors heures ouvrées, environ 4,5 pages nocturnes ou de week-end pour l'équipe. Si la moitié de ces pages ne conduit à aucune action, le bruit devient un risque : les gens coupent les notifications ou acquittent machinalement. Suivez le nombre de pages par rotation, la part d'alertes actionnables, le délai d'acquittement, le taux d'escalade et le temps passé sur incident. Fixez une cible de qualité, par exemple moins de cinq pages par semaine et plus de 80 % d'alertes actionnables, et corrigez les alertes qui la ratent lors de la revue d'astreinte.</p>
-<p>La <strong>passation</strong> est un artefact court et daté : incidents ouverts, silences actifs avec leur expiration, risques connus, changements planifiés, actions de postmortem en retard et liens utiles. « Regarde Slack » n'est pas une passation. Pendant un incident majeur, définissez les rôles : un <strong>commandant d'incident</strong> qui coordonne, décide, timeboxe les hypothèses et protège l'équipe de la pression externe ; un <strong>responsable communication</strong> qui informe les parties prenantes ; des <strong>opérations techniques</strong> qui investiguent et agissent ; un <strong>scribe</strong> qui note la chronologie, les décisions et les pistes écartées. Un canal unique et des mises à jour factuelles à intervalle régulier — impact, services touchés, début, mesures en cours, prochaine mise à jour — évitent les promesses intenables et les doublons d'effort.</p>
+<p>La <strong>passation</strong> est un artefact court et daté : incidents ouverts, silences actifs avec leur expiration, risques connus, changements planifiés, actions de postmortem en retard et liens utiles. « Regarde Slack » n'est pas une passation. Pendant un incident majeur, définissez les rôles : un <strong>commandant d'incident</strong> qui coordonne, décide, timeboxe les hypothèses et protège l'équipe de la pression externe ; un <strong>responsable communication</strong> qui informe les parties prenantes ; des <strong>opérations techniques</strong> qui investiguent et agissent ; un <strong>scribe</strong> qui note la chronologie, les décisions et les pistes écartées. Un canal unique et des mises à jour factuelles à intervalle régulier (impact, services touchés, début, mesures en cours, prochaine mise à jour) évitent les promesses intenables et les doublons d'effort.</p>
 <p>Le <strong>postmortem sans blâme</strong> analyse le système. Il contient un résumé, l'impact (utilisateurs, revenus, conformité), la chronologie, les causes contributives, ce qui a bien fonctionné, ce qui a manqué et des actions préventives avec propriétaire et échéance. Les causes contributives sont multiples : un déploiement, une configuration, une alerte manquante, une procédure ambiguë, une dépendance, une charge. Remplacez « X a oublié » par « aucun garde-fou n'a détecté que la nouvelle route n'émettait pas de métrique d'erreur ». Le postmortem sans blâme n'exonère pas de la responsabilité de corriger : la confiance permet de déclarer une erreur tôt, la rigueur impose que les correctifs soient livrés.</p>
-<p>Le suivi se mesure : délai médian de clôture des actions, taux d'actions en retard, taux de récidive. Un postmortem dont les actions dorment six mois est un document décoratif. Les actions doivent être vérifiables — ajouter un test de règle d'alerte, publier un runbook testé, activer une analyse canari — et non des intentions. Un incident sans action est un incident qui se reproduira.</p>
+<p>Le suivi se mesure : délai médian de clôture des actions, taux d'actions en retard, taux de récidive. Un postmortem dont les actions dorment six mois est un document décoratif. Les actions doivent être vérifiables (ajouter un test de règle d'alerte, publier un runbook testé, activer une analyse canari) et non des intentions. Un incident sans action est un incident qui se reproduira.</p>
 <p><a href="cours-complet.html#63-astreinte-incident-et-postmortem">Approfondir : astreinte, incident et postmortem →</a></p>
 <h3 id="64-revue-dune-alerte-et-pieges-de-lastreinte">6.4 Revue d'une alerte et pièges de l'astreinte</h3>
 <p>La revue d'une alerte se fait avec une grille simple. Quel est le symptôme observé et quel impact utilisateur annonce-t-il ? Qui est propriétaire et qui est réveillé ? Existe-t-il un runbook avec des commandes testées, un dashboard filtré et un critère de résolution ? L'action attendue est-elle claire en moins d'une minute de lecture ? L'alerte s'est-elle déjà déclenchée sans action ? Les seuils et les fenêtres sont-ils justifiés par le budget d'erreur ou par l'historique ? Une alerte qui échoue à plusieurs de ces questions doit être corrigée, déclassée en ticket ou supprimée.</p>
 <p>Les pièges de configuration sont fréquents. Un <code>repeat_interval</code> trop court noie l'astreinte ; trop long, il laisse une panne sans rappel. Une route trop large placée avant les autres masque les alertes spécifiques. Une inhibition fondée sur un label absent ne s'applique jamais. Un silence sans date de fin reste actif des mois. Un <code>group_by</code> trop fin empêche de regrouper les instances d'un même service. Un <code>group_by</code> trop large mélange des alertes sans rapport. Un receiver par défaut qui pointe vers une boîte non lue transforme l'alerting en théâtre. Testez les routes et les inhibitions avec des exemples réels avant de déployer.</p>
 <p>La culture compte autant que la configuration. Une astreinte qui épuise les équipes produit des erreurs, des départs et une culture de silence. Le droit de dire « cette alerte est mauvaise » doit être explicite, et la revue d'astreinte doit déboucher sur des suppressions ou des corrections. Les pages nocturnes doivent être rares et justifiées par un impact réel. Les alertes de capacité et les tickets se traitent en heures ouvrées, pas à trois heures du matin. Enfin, les runbooks doivent être testés pendant les périodes calmes, pas découverts pendant l'incident.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Un dashboard répond à une question pour un public ; une alerte déclenche une action précise avec un propriétaire, un runbook et un critère de fin. On page sur les symptômes et le burn rate, Alertmanager regroupe, route, inhibe et trace les silences, et l'astreinte reste soutenable grâce à des revues régulières et des postmortems dont les actions sont réellement suivies.</p>
 </blockquote>
@@ -525,15 +241,15 @@ Un dashboard répond à une question pour un public ; une alerte déclenche une 
 <p>Les <strong>dépendances</strong> compliquent le calcul. Si un parcours traverse cinq services en série dont chacun tient 99,95 %, le produit naïf donne <code>0,9995^5 ≈ 0,9975</code>, soit 99,75 %, qui consomme environ 108 minutes de budget sur trente jours : la cible de 99,9 % est intenable sans redondance, repli ou dégradation contrôlée. À l'inverse, pour viser 99,9 % avec cinq composants supposés indépendants, il faut environ 99,98 % par composant (43,2 / 5 ≈ 8,6 minutes de budget chacun). Ces calculs supposent l'indépendance, hypothèse souvent fausse : un même déploiement, une même zone ou un même DNS peut faire échouer plusieurs composants ensemble. Le budget est une enveloppe d'arbitrage : réservez par exemple 20 à 30 % au code et aux aléas inconnus, puis allouez le reste aux dépendances critiques. Un cache ou un mode lecture seule change la disponibilité effective : mesurez le parcours, pas la somme des composants.</p>
 <p>Les timeouts et les retries se paient aussi. Quatre appels séquentiels avec un timeout de 800 ms peuvent cumuler 3,2 secondes avant toute réponse d'erreur : si le SLO de latence est de 3 secondes, parallélisez, réduisez un timeout ou abandonnez une étape non critique. Deux retries sur un service à 99,9 % donnent un échec à <code>0,001^3</code> seulement si les pannes sont indépendantes et si le retry atteint une autre instance ; quand le backend entier est tombé, les retries aggravent l'incident. Utilisez un budget de retries, un backoff avec jitter, un disjoncteur et un test de charge en surcharge.</p>
 <p>La <strong>capacité</strong> se raisonne par la <strong>loi de Little</strong> : <code>concurrence = débit × latence</code>. À 1 000 requêtes par seconde et 200 ms de latence, 200 requêtes sont en cours ; si la base ralentit à 1 seconde, le même débit exige 1 000 requêtes concurrentes. Si le pool de connexions ou de threads est limité à 200, les files s'allongent, la latence augmente et le système s'effondre même si le processeur n'est pas à 100 %. Mesurez la capacité au p99 du SLO, pas au débit maximal d'un test vide, et gardez une marge de 30 à 50 % au-dessus du pic. Une capacité de 1 500 requêtes par seconde pour un pic de 1 000 offre un facteur 1,5 ; avec une croissance de 10 % par mois, la saturation arrive à <code>ln(1,5) / ln(1,10) ≈ 4,3</code> mois. Si le provisionnement prend six semaines, le travail doit commencer avant que la marge soit nulle.</p>
-<blockquote>
-<p><strong>Piège — fabriquer un SLO avec une source qui ne voit pas l'expérience.</strong> Un SLO calculé sur les seules requêtes backend peut rester vert alors que le frontend est inutilisable ou que le paiement échoue pour une population. De même, additionner les disponibilités comme si les dépendances étaient indépendantes donne une fausse précision. Désignez la source de vérité, vérifiez les pannes corrélées et mesurez le parcours réel.</p>
+<blockquote class="piege">
+<p><strong>Piège : fabriquer un SLO avec une source qui ne voit pas l'expérience.</strong> Un SLO calculé sur les seules requêtes backend peut rester vert alors que le frontend est inutilisable ou que le paiement échoue pour une population. De même, additionner les disponibilités comme si les dépendances étaient indépendantes donne une fausse précision. Désignez la source de vérité, vérifiez les pannes corrélées et mesurez le parcours réel.</p>
 </blockquote>
 <p><a href="cours-complet.html#73-slo-de-bout-en-bout-dependances-et-capacite">Approfondir : SLO de bout en bout, dépendances et capacité →</a></p>
 <h3 id="74-construire-un-slo-de-parcours-et-lexploiter">7.4 Construire un SLO de parcours et l'exploiter</h3>
 <p>La démarche tient en six étapes : nommer le parcours et son critère de succès ; choisir un SLI de succès et un SLI de latence ; choisir la source et documenter ses biais ; fixer fenêtre et cible à partir de l'historique ; écrire la politique d'erreur avec seuils de burn rate et actions ; mesurer et revoir chaque trimestre. Chaque étape produit un artefact vérifiable : fiche de parcours, formules, arbre de dépendances, règles testées et propriétaire.</p>
 <p>Prenons le parcours « ajout au panier » : chargement de la page produit (frontend et CDN), appel <code>GET /product/:id</code> (catalogue), appel <code>POST /cart/items</code> (panier), écriture en base, confirmation affichée. Les sources disponibles sont Prometheus/Grafana, un RUM, une sonde synthétique navigateur et des traces OpenTelemetry. Le SLI de succès peut être « proportion de sessions où les cinq étapes aboutissent sans erreur technique sur trente jours » ; le SLI de latence, « p95 du temps entre le clic et la confirmation, inférieur à deux secondes ». La source de vérité pour le succès peut être la métrique métier ou le RUM, tandis que les traces servent au diagnostic. Les alertes combinent une page pour une panne aiguë (burn élevé sur 5 minutes et 1 heure) et un ticket pour une dérive lente (burn modéré sur 6 heures et 24 heures). L'arbre de dépendances inclut le CDN, le catalogue, le panier, la base et la confirmation, avec un budget indicatif et un scénario de dégradation partielle. Les sondes de santé, le trafic de test et les comptes internes s'excluent de la même manière du numérateur et du dénominateur, et les retries ne transforment pas un échec utilisateur en succès.</p>
 <p><a href="cours-complet.html#74-atelier-parcours-utilisateur-et-slo-de-bout-en-bout">Approfondir : atelier parcours utilisateur et SLO de bout en bout →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Le synthétique donne une référence externe, le RUM mesure l'expérience réelle avec ses biais, les métriques et traces assurent le diagnostic interne. Un SLO de parcours relie ces sources, désigne une vérité unique pour le budget et se complète par une analyse des dépendances, des timeouts, des retries et de la marge de capacité.</p>
 </blockquote>
@@ -564,11 +280,11 @@ Le synthétique donne une référence externe, le RUM mesure l'expérience réel
 <p>Optimisez dans cet ordre : réduire la plage, filtrer tôt avec des labels indexés, agréger tôt, pré-calculer avec des recording rules, mettre en cache au niveau de Grafana ou du moteur. Par exemple, <code>sum by (service) (rate(http_requests_total{path=~".*"}[30d]))</code> scanne une regex large sur une longue plage, tandis que <code>sum by (service) (rate(http_requests_total{env="prod",code=~"5.."}[5m]))</code> filtre des labels précis sur une fenêtre adaptée. Évitez les panneaux qui recalculent plusieurs fois la même requête, mutualisez les variables et limitez <code>max_data_points</code>. Un panneau qui renvoie 5 000 séries coûte cher à interroger et à rendre : agrégez par service, route ou code.</p>
 <p>Les <strong>recording rules</strong> déplacent le calcul hors des requêtes interactives : une règle qui calcule toutes les 30 secondes un ratio d'erreurs par service permet à plusieurs panneaux et alertes de lire une série agrégée au lieu de la recalculer sur toutes les instances. Le prix est une latence d'évaluation (jusqu'à 30 secondes), une série supplémentaire par label et un risque de cardinalité si le <code>by (...)</code> est trop fin. N'enregistrez pas une règle que personne ne lit et surveillez les évaluations échouées : une règle cassée rend la série absente sans nécessairement casser le tableau de bord.</p>
 <p>La méthode de test compte autant que l'optimisation. Utilisez le corpus réel des requêtes des tableaux de bord. Rejouez panneaux, règles et alertes sur une copie de données ou un environnement de charge, mesurez latence p95/p99, processeur, mémoire et séries balayées, puis comparez avant/après. Vérifiez l'équivalence fonctionnelle, déployez la recording rule avant de basculer les tableaux de bord et prévoyez un retour arrière : une optimisation qui change discrètement un calcul de SLO ou un seuil d'alerte est un incident en préparation. Choisissez la résolution la plus grossière acceptable, limitez les rafraîchissements et supprimez les panneaux jamais consultés ; un dashboard qui met trente secondes à s'afficher pendant un incident ne sera pas utilisé.</p>
-<blockquote>
-<p><strong>Piège — optimiser sans vérifier les consommateurs.</strong> Supprimer un label ou une métrique peut casser silencieusement une jointure, une alerte ou un panneau. Ajouter une recording rule peut doubler la cardinalité si le <code>by</code> est trop fin. Réduire la rétention des logs ne réduit pas la facture d'ingestion. Avant chaque changement, identifiez les consommateurs, mesurez la ligne de base, testez l'équivalence et prévoyez un retour arrière.</p>
+<blockquote class="piege">
+<p><strong>Piège : optimiser sans vérifier les consommateurs.</strong> Supprimer un label ou une métrique peut casser silencieusement une jointure, une alerte ou un panneau. Ajouter une recording rule peut doubler la cardinalité si le <code>by</code> est trop fin. Réduire la rétention des logs ne réduit pas la facture d'ingestion. Avant chaque changement, identifiez les consommateurs, mesurez la ligne de base, testez l'équivalence et prévoyez un retour arrière.</p>
 </blockquote>
 <p><a href="cours-complet.html#84-optimiser-les-requetes-et-les-dashboards">Approfondir : optimiser les requêtes et les dashboards →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Le tuning commence par le diagnostic et la mesure. La cardinalité se calcule par produit des labels et se réduit à la source ; les files et les collecteurs se dimensionnent avec des bornes ; les requêtes se raccourcissent, se filtrent tôt et se pré-calculent. Chaque changement doit être mesuré avant/après et testé pour son équivalence, car une optimisation peut casser une alerte sans erreur visible.</p>
 </blockquote>
@@ -596,12 +312,12 @@ Le tuning commence par le diagnostic et la mesure. La cardinalité se calcule pa
 <p>Un modèle de coût lisible sépare les postes. Prenons une facture mensuelle de 12 000 USD répartie en ingestion 6 600, stockage 1 440, traces 2 160, licences 1 200 et exploitation 600, pour 20 millions de transactions par mois. Le coût par transaction vaut <code>12 000 / 20 000 000 = 0,0006</code> USD, soit 0,60 USD pour 1 000 transactions. Si le trafic augmente de 30 % et la facture de 60 %, le coût par transaction devient <code>0,0006 × 1,60 / 1,30 = 0,000738</code> USD, soit environ +23 % : la hausse ne vient pas seulement du volume, mais aussi d'une dérive de cardinalité, de rétention ou de configuration. De même, des logs à 500 Go par mois qui croissent de 15 % par mois atteignent <code>500 × 1,15^6 ≈ 1 157</code> Go au sixième mois, plus du double. Une prévision à trois mois doit intégrer cette pente, pas seulement le mois courant.</p>
 <p>L'<strong>allocation</strong> utilise des labels stables (<code>team</code>, <code>service</code>, <code>env</code>) et une règle documentée pour les coûts partagés, par exemple la plateforme centrale répartie au prorata de l'ingestion ou des séries actives. Le <strong>showback</strong> informe les équipes sans les punir ; le <strong>chargeback</strong> impute réellement le coût et peut créer une incitation perverse à couper la télémétrie utile ou à cacher des données dans un autre compte. Quel que soit le mode, mesurez la part non attribuée : au-delà de 5 ou 10 %, les décisions d'optimisation deviennent difficiles. Rendez visible, pour chaque équipe, son top 5 des métriques par séries, des services par Go de logs et des traces par volume, avec propriétaire et dernière utilisation. Les budgets prévisionnels sont des garde-fous : alertes à 50 %, 80 % et 100 %, quotas pour les environnements de test souvent oubliés, expiration des données de debug et processus d'approbation pour les nouveaux signaux à forte cardinalité.</p>
 <p>Les leviers peuvent avoir des effets inattendus. Diminuer la rétention des logs ne réduit pas la facture d'ingestion, seulement le stockage. Déplacer vers le froid rallonge les requêtes pendant un incident. Réduire uniformément l'échantillonnage des traces peut supprimer les traces d'erreur : préférez l'échantillonnage en queue. Couper les logs d'audit ou les traces d'incident transfère le coût vers le risque et la conformité. Un double agent, un tableau de bord qui interroge trente jours toutes les dix secondes ou des index jamais lus coûtent sans créer de valeur.</p>
-<p>Les indicateurs combinent coût et valeur : coût par service, par transaction, par utilisateur, par Go ingéré, par série active, part du budget, prévision à trois mois, mais aussi MTTR, couverture des alertes et incidents évités. Un coût qui augmente avec le trafic peut être sain si le coût unitaire diminue ; s'il croît plus vite que le trafic, il signale une dérive. Chaque action — supprimer <code>user_id</code>, échantillonner les succès, raccourcir la rétention du debug, migrer vers le froid, renégocier — a un gain estimé, un effort, un risque et un plan de vérification.</p>
-<blockquote>
-<p><strong>Piège — couper uniformément pour tenir un budget.</strong> Réduire la rétention, l'échantillonnage ou les logs sans regarder ce qui disparaît peut augmenter le MTTR ou violer une obligation. Supprimez d'abord les signaux jamais consultés et la cardinalité inutile ; échantillonnez les succès, jamais les erreurs ; mesurez l'effet sur la fiabilité et la conformité. Un budget qui dégrade la sécurité n'est pas une économie.</p>
+<p>Les indicateurs combinent coût et valeur : coût par service, par transaction, par utilisateur, par Go ingéré, par série active, part du budget, prévision à trois mois, mais aussi MTTR, couverture des alertes et incidents évités. Un coût qui augmente avec le trafic peut être sain si le coût unitaire diminue ; s'il croît plus vite que le trafic, il signale une dérive. Chaque action, supprimer <code>user_id</code>, échantillonner les succès, raccourcir la rétention du debug, migrer vers le froid, renégocier, a un gain estimé, un effort, un risque et un plan de vérification.</p>
+<blockquote class="piege">
+<p><strong>Piège : couper uniformément pour tenir un budget.</strong> Réduire la rétention, l'échantillonnage ou les logs sans regarder ce qui disparaît peut augmenter le MTTR ou violer une obligation. Supprimez d'abord les signaux jamais consultés et la cardinalité inutile ; échantillonnez les succès, jamais les erreurs ; mesurez l'effet sur la fiabilité et la conformité. Un budget qui dégrade la sécurité n'est pas une économie.</p>
 </blockquote>
 <p><a href="cours-complet.html#93-finops-de-lobservabilite">Approfondir : FinOps de l'observabilité →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Une plateforme d'observabilité est à la fois un actif critique et un centre de coûts. Protégez les données et les accès dès la conception (authentification, RBAC, mTLS, isolation, redaction, audit), documentez propriété et rétention dans un catalogue vivant, et pilotez le coût par la valeur et la conception plutôt que par des coupes budgétaires aveugles.</p>
 </blockquote>
@@ -621,12 +337,12 @@ Une plateforme d'observabilité est à la fois un actif critique et un centre de
 <p><a href="cours-complet.html#102-fiabilite-proactive-game-days-chaos-capacite-changements">Approfondir : fiabilité proactive, game days, chaos, capacité et changements →</a></p>
 <h3 id="103-fiabilite-proactive-game-days-chaos-capacite-et-changements">10.3 Fiabilité proactive : game days, chaos, capacité et changements</h3>
 <p>La fiabilité ne s'améliore pas seulement en réagissant. Les <strong>game days</strong> font pratiquer la réponse à incident dans un cadre contrôlé : panne simulée, rôle de commandant, communication, runbooks, chronologie, debrief. Ils révèlent les runbooks obsolètes, les alertes manquantes et les dépendances cachées. Commencez petit : un scénario, un environnement de test, un objectif clair, des actions datées.</p>
-<p>Le <strong>chaos engineering</strong> introduit volontairement des perturbations contrôlées (latence réseau, perte de paquets, arrêt d'une instance, saturation processeur, erreur d'une dépendance). Il exige une hypothèse falsifiable — « si une zone tombe, le paiement reste au-dessus de 99,5 % avec un p99 sous deux secondes » —, un périmètre, des indicateurs d'état stationnaire, une durée, des conditions d'arrêt et un retour arrière. Les garde-fous sont concrets : budget d'erreur disponible, absence de pic commercial, astreinte prévenue, bouton d'arrêt testé, limite de dégâts et surveillance du SLO. Un chaos mal borné peut provoquer une panne réelle : tuer des pods en boucle déclenche des retries en cascade, couper le DNS affecte le plan de contrôle. Le chaos vérifie les hypothèses de bascule ; il ne remplace pas la conception de la redondance.</p>
+<p>Le <strong>chaos engineering</strong> introduit volontairement des perturbations contrôlées (latence réseau, perte de paquets, arrêt d'une instance, saturation processeur, erreur d'une dépendance). Il exige une hypothèse falsifiable (« si une zone tombe, le paiement reste au-dessus de 99,5 % avec un p99 sous deux secondes »), un périmètre, des indicateurs d'état stationnaire, une durée, des conditions d'arrêt et un retour arrière. Les garde-fous sont concrets : budget d'erreur disponible, absence de pic commercial, astreinte prévenue, bouton d'arrêt testé, limite de dégâts et surveillance du SLO. Un chaos mal borné peut provoquer une panne réelle : tuer des pods en boucle déclenche des retries en cascade, couper le DNS affecte le plan de contrôle. Le chaos vérifie les hypothèses de bascule ; il ne remplace pas la conception de la redondance.</p>
 <p>La <strong>capacité</strong> se planifie par goulot, pas par moyenne. À 1 000 requêtes par seconde et 200 ms de latence, 200 requêtes sont en cours ; à 3× le trafic, il en faut 600. Huit instances avec 50 connexions chacune en offrent 400 : le pool sature avant le processeur, les files s'allongent et la latence dépasse le SLO alors que les dashboards processeur restent verts. Un test de charge monte jusqu'à deux ou trois fois le pic attendu et mesure le p99, les erreurs, les files et la première ressource saturée. À 60 % d'utilisation et 10 % de croissance par mois, le seuil de 100 % arrive à <code>ln(100 / 60) / ln(1,10) ≈ 5,4</code> mois : si le provisionnement prend six semaines, il faut commencer maintenant. Une alerte de capacité donne le temps avant saturation : un disque à 80 % stable est un ticket, un disque qui se remplit en quatre heures est une page.</p>
 <p>La <strong>gestion des changements</strong> réduit les incidents : déploiements progressifs (canari, bleu/vert), feature flags, tests automatisés, rollback rapide, fenêtres de changement, séparation infrastructure/code et observabilité immédiate après déploiement. Intégrez les événements de déploiement aux tableaux de bord et comparez les SLO avant/après. Le changement n'est pas l'ennemi ; l'ennemi est le changement non observé et non réversible.</p>
 <p>Le canari a une taille d'échantillon. À 100 requêtes par seconde dont 5 % au canari, soit 5 requêtes par seconde pendant quinze minutes, on obtient <code>5 × 900 = 4 500</code> requêtes. Avec 0,1 % d'erreur de base, on attend 4,5 erreurs ; une régression à 1 % en produit 45, détectable ; à 0,2 %, elle en produit 9, difficile à distinguer de la variance. Allongez la durée, augmentez la part de trafic ou testez par paliers avec des critères de burn rate. Comparez le canari à une base contemporaine et non au trafic d'hier : une panne générale ou une charge saisonnière trompe la comparaison. Un rollback automatique sur un seuil de burn rate et un volume minimal protège la majorité des utilisateurs.</p>
-<blockquote>
-<p><strong>Piège — lancer du chaos ou un canari sans garde-fous.</strong> Un exercice sans hypothèse, sans périmètre, sans budget d'erreur disponible et sans bouton d'arrêt testé n'est pas une expérience, c'est un incident. Un canari trop petit ou trop court ne distingue pas une régression modérée du bruit. Définissez les seuils, la durée, la base de comparaison et le retour arrière avant de commencer.</p>
+<blockquote class="piege">
+<p><strong>Piège : lancer du chaos ou un canari sans garde-fous.</strong> Un exercice sans hypothèse, sans périmètre, sans budget d'erreur disponible et sans bouton d'arrêt testé n'est pas une expérience, c'est un incident. Un canari trop petit ou trop court ne distingue pas une régression modérée du bruit. Définissez les seuils, la durée, la base de comparaison et le retour arrière avant de commencer.</p>
 </blockquote>
 <p><a href="cours-complet.html#103-maturite-toil-et-feuille-de-route">Approfondir : maturité, toil et feuille de route →</a></p>
 <h3 id="104-maturite-toil-et-feuille-de-route">10.4 Maturité, toil et feuille de route</h3>
@@ -634,17 +350,17 @@ Une plateforme d'observabilité est à la fois un actif critique et un centre de
 <p>Le <strong>toil</strong> se mesure avant d'automatiser. Quarante redémarrages manuels par semaine à quinze minutes valent 10 heures par semaine ; pour une équipe de six personnes à 40 heures, cela représente <code>10 / 240 ≈ 4,2 %</code> de la capacité, avant les relances, demandes d'accès, créations de dashboards et renouvellements de certificats. Un script qui élimine ces 10 heures demande par exemple 40 heures de construction : retour sur investissement en quatre semaines (<code>40 / 10</code>), sans compter la maintenance. Classez les tâches par volume, risque et vérifiabilité ; bornez les tentatives, ajoutez backoff, disjoncteur, audit, alerte de répétition et mode manuel. Gardez le jugement humain pour les actions irréversibles.</p>
 <p>Les <strong>indicateurs</strong> combinent fiabilité et livraison : disponibilité et budgets d'erreur, MTTD et MTTR par sévérité, pages par astreinte, part d'alertes actionnables, incidents récurrents, temps de rétablissement des déploiements, taux d'échec des changements, coût par transaction. Choisissez peu d'indicateurs, avec une définition stable et une cible reliée à une décision. Passer de 12 à 3 minutes de MTTD, de 15 à 5 pages par semaine, de 55 à 85 % d'alertes actionnables et de 30 à 80 % d'actions closes à temps constitue un programme vérifiable. Évitez les cibles par personne et les comparaisons entre équipes aux périmètres différents ; supprimer des alertes fait baisser les pages mais peut augmenter le MTTD.</p>
 <p>Une <strong>feuille de route de six mois</strong> se construit à partir de preuves, pas d'envies d'outils. Évaluez chaque domaine (observabilité, incident, changements, capacité, sécurité, coût, apprentissage) : les SLO existent-ils et sont-ils utilisés ? les runbooks sont-ils testés ? les actions de postmortem sont-elles suivies ? les déploiements sont-ils réversibles ? les coûts sont-ils attribués ? Choisissez trois priorités à fort impact, par exemple fiabiliser SLO et alertes actionnables, déployer canari et rollback automatique sur les parcours critiques, suivre les actions de postmortem et réduire le toil de restauration. Chaque priorité a un propriétaire, des jalons à un, trois et six mois, un indicateur et un risque.</p>
-<p>La <strong>migration</strong> d'un monitoring historique (Zabbix, Nagios, scripts maison) se fait par coexistence : inventaire des cas d'usage et des alertes, cartographie des propriétaires, migration des signaux critiques, comparaison des alertes, double collecte, formation, puis décommissionnement. Ne migrez pas pour la mode : identifiez les problèmes concrets (bruit, coût, couverture, MTTR) et mesurez l'amélioration. Un grand remplacement transporte souvent les mauvaises alertes dans un outil plus cher. Mesurez l'issue — bruit, couverture, MTTR, coût, charge d'astreinte — pas le pourcentage de migration.</p>
-<blockquote>
+<p>La <strong>migration</strong> d'un monitoring historique (Zabbix, Nagios, scripts maison) se fait par coexistence : inventaire des cas d'usage et des alertes, cartographie des propriétaires, migration des signaux critiques, comparaison des alertes, double collecte, formation, puis décommissionnement. Ne migrez pas pour la mode : identifiez les problèmes concrets (bruit, coût, couverture, MTTR) et mesurez l'amélioration. Un grand remplacement transporte souvent les mauvaises alertes dans un outil plus cher. Mesurez l'issue (bruit, couverture, MTTR, coût, charge d'astreinte) pas le pourcentage de migration.</p>
+<blockquote class="piege">
 <p><strong>Erreur de débutant :</strong> transformer le modèle de maturité en score à maximiser, ou automatiser une tâche avant de mesurer son volume et son risque. Un niveau supérieur qui supprime des alertes utiles, ignore les actions de postmortem ou augmente le toil de maintenance n'est pas une amélioration.</p>
 <p><strong>À retenir</strong>
-La maturité SRE se reconnaît à la capacité à détecter vite, rétablir vite, apprendre et réduire le toil. Les outils comptent, mais ce sont les boucles de décision — SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif — qui transforment une plateforme de monitoring en pratique de fiabilité durable.</p>
+La maturité SRE se reconnaît à la capacité à détecter vite, rétablir vite, apprendre et réduire le toil. Les outils comptent, mais ce sont les boucles de décision (SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif) qui transforment une plateforme de monitoring en pratique de fiabilité durable.</p>
 </blockquote>
 <p><a href="cours-complet.html#104-atelier-retour-dincident-et-plan-de-maturite">Approfondir : atelier retour d'incident et plan de maturité →</a></p>
 <h2 id="parcours-de-revision">Parcours de révision</h2>
 <p>Ce condensé se lit en 2 à 4 heures de la façon suivante. <strong>Première heure : les objectifs et les signaux.</strong> Lisez les chapitres 1, 2 et 3, puis reformulez à voix haute la différence entre SLI, SLO et SLA, le calcul d'un budget d'erreur et la différence entre symptôme, cause et capacité. Sachez expliquer pourquoi un compteur se lit avec <code>rate()</code>, pourquoi un histogramme s'agrège avant <code>histogram_quantile()</code>, et comment un scrape, une règle et Alertmanager s'additionnent dans le délai de notification.</p>
 <p><strong>Deuxième heure : la collecte et le diagnostic.</strong> Parcourez les chapitres 4, 5 et 6. Pour un service imaginaire, dessinez la chaîne collecte → stockage → requête → alerte, puis décrivez ce que vous regardez dans les logs, les traces et les profils. Vérifiez que vous savez expliquer pull et push, le WAL et les blocs de deux heures, le <code>traceparent</code>, l'échantillonnage en queue et la différence entre <code>group_wait</code>, <code>group_interval</code> et <code>repeat_interval</code>.</p>
-<p><strong>Troisième heure : l'expérience utilisateur et le coût.</strong> Lisez les chapitres 7, 8 et 9. Refaites le calcul des dépendances en série (<code>0,9995^5 ≈ 0,9975</code>), le calcul de cardinalité (produit des labels) et le coût par transaction. Expliquez ce que chaque source — synthétique, RUM, métriques serveur, métriques métier — peut prouver et ne peut pas prouver. Décrivez trois contrôles de sécurité du pipeline et deux leviers FinOps qui ne dégradent pas la fiabilité.</p>
+<p><strong>Troisième heure : l'expérience utilisateur et le coût.</strong> Lisez les chapitres 7, 8 et 9. Refaites le calcul des dépendances en série (<code>0,9995^5 ≈ 0,9975</code>), le calcul de cardinalité (produit des labels) et le coût par transaction. Expliquez ce que chaque source (synthétique, RUM, métriques serveur, métriques métier) peut prouver et ne peut pas prouver. Décrivez trois contrôles de sécurité du pipeline et deux leviers FinOps qui ne dégradent pas la fiabilité.</p>
 <p><strong>Quatrième heure : les opérations et la restitution.</strong> Lisez le chapitre 10, puis rédigez en dix lignes un mini-scénario : un déploiement dégrade le paiement, le burn rate déclenche une page, le commandant coordonne, le rollback rétablit, le postmortem produit deux actions vérifiables. Terminez par la liste des dix choses ci-dessous et vérifiez que vous pouvez expliquer chaque point avec un exemple chiffré.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -697,7 +413,7 @@ La maturité SRE se reconnaît à la capacité à détecter vite, rétablir vite
 <li><strong>La fiabilité est une boucle</strong> : SLO, budget d'erreur, postmortem sans blâme avec actions suivies, game days, changements progressifs et réduction mesurée du toil transforment le monitoring en pratique durable.</li>
 </ol>
   </main>
-  <p class="print-hint"><strong>Monitoring &amp; SRE en pratique &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
+  <p class="print-hint"><strong>Monitoring &amp; SRE &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

@@ -1,4 +1,4 @@
-# Module 3 — Stockage, systèmes de fichiers et I/O
+# Module 3 : Stockage, systèmes de fichiers et I/O
 
 > **Objectifs**
 >
@@ -170,7 +170,7 @@ Si le disque traite 800 lectures et 1 200 écritures de 4 Kio par seconde, il fo
 
 `%util` mesure le temps où la file est non vide ; sur un NVMe ou un disque virtuel, il peut afficher 100 % avec plusieurs requêtes parallèles et du débit encore disponible. Croisez donc `r/s`, `w/s`, `rkB/s`, `wkB/s`, `await`, `aqu-sz` et la latence applicative. Dans `fio`, `--bs=4k --rw=randread --iodepth=32` teste les IOPS aléatoires, `--bs=1M --rw=write --iodepth=16` le débit séquentiel, et `--direct=1` rend la mesure reproductible.
 
-## 3.5 TP 2 — Loop device, filesystem, montage persistant et I/O
+## 3.5 TP 2 : Loop device, filesystem, montage persistant et I/O
 
 **Objectif** : créer un disque de test, le formater, le monter de façon persistante et observer les performances et l'espace.
 

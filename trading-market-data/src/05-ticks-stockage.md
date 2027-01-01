@@ -1,4 +1,4 @@
-# Module 5 — Stockage et traitement des ticks
+# Module 5 : Stockage et traitement des ticks
 
 > **Objectifs**
 >
@@ -47,11 +47,11 @@ venues -> collecteur -> normalisation (schéma, UTC, prix en ticks)
                                    (données immuables, version de schéma enregistrée)
 ```
 
-> **En production / hedge fund** — Le stockage de ticks est un actif de conformité et de recherche : schéma versionné, identifiant d'événement, unités documentées, partitionnement revu pour éviter les petits fichiers, et données source immuables. Un incident de pipeline se diagnostique en comparant les offsets Kafka, les fichiers Parquet et les agrégats ; la quarantaine isole les enregistrements invalides sans arrêter tout le flux.
+> **En production / hedge fund** : Le stockage de ticks est un actif de conformité et de recherche : schéma versionné, identifiant d'événement, unités documentées, partitionnement revu pour éviter les petits fichiers, et données source immuables. Un incident de pipeline se diagnostique en comparant les offsets Kafka, les fichiers Parquet et les agrégats ; la quarantaine isole les enregistrements invalides sans arrêter tout le flux.
 >
-> **Erreur de débutant** — Stocker les prix en flottants, omettre la timezone ou la séquence, configurer Kafka en at-least-once sans déduplication, ou rejouer un fichier modifié sur place. Un VWAP sans définition de fenêtre ni contrôle de doublons n'est pas reproductible.
+> **Erreur de débutant** : Stocker les prix en flottants, omettre la timezone ou la séquence, configurer Kafka en at-least-once sans déduplication, ou rejouer un fichier modifié sur place. Un VWAP sans définition de fenêtre ni contrôle de doublons n'est pas reproductible.
 >
-> **À savoir expliquer** — Pourquoi Parquet est colonnaire et immutable, comment Kafka garantit (ou non) l'ordre et la livraison, la différence entre timestamp événement et ingestion, et comment on rend un rejeu déterministe. Expliquez aussi comment on calcule un VWAP et pourquoi le choix de la partition affecte l'ordre.
+> **À savoir expliquer** : Pourquoi Parquet est colonnaire et immutable, comment Kafka garantit (ou non) l'ordre et la livraison, la différence entre timestamp événement et ingestion, et comment on rend un rejeu déterministe. Expliquez aussi comment on calcule un VWAP et pourquoi le choix de la partition affecte l'ordre.
 
 Un **tick** est un événement de marché horodaté : trade, mise à jour de carnet, statut, référence. Un schéma minimal contient : venue, symbole, type d'événement, timestamp de venue, timestamp de réception, séquence, prix, quantité, side, identifiant d'événement et version de schéma. Les timestamps doivent avoir une timezone explicite (UTC) et une unité documentée (nanosecondes, microsecondes ou millisecondes). Un tick sans séquence ni source est difficile à dédupliquer et à rejouer.
 
@@ -197,7 +197,7 @@ Un **registre de schémas** (par exemple compatible Avro/Protobuf/JSON Schema) i
 
 Le **lineage** relie chaque table à ses sources, transformations et versions de code : d'où vient ce chiffre, quel changement l'a affecté, que rejouer après correction ? Le **catalogue** documente propriétaire, schéma, sensibilité, fréquence, SLO et contacts. Classez, minimisez et tracez l'accès aux données personnelles ; une donnée de marché peut aussi révéler positions ou stratégies et mérite le même contrôle d'accès.
 
-## 5.2 TP 5 — Écrire, relire et agréger des ticks
+## 5.2 TP 5 : Écrire, relire et agréger des ticks
 
 **Objectif** : créer un DataFrame de ticks, l'écrire en Parquet partitionné, le relire et calculer un VWAP par symbole.
 
@@ -250,7 +250,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 **Résultat attendu** : `lignes=5 partitions=['date=2026-12-24']`, les colonnes incluent `notional_cents`, puis `AAPL: ticks=3 qty=350 vwap=100.1429` et `MSFT: ticks=2 qty=30 vwap=200.0667`. Les valeurs exactes dépendent de la définition du VWAP et de la fenêtre.
 
-### Complément — déduplication, quarantaine et VWAP reproductible
+### Complément : déduplication, quarantaine et VWAP reproductible
 
 ```python
 from __future__ import annotations

@@ -4,308 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Version condensée de Sécurité runtime &amp; observabilité eBPF en pratique, édition décembre 2026.">
-<title>Version condensée — Sécurité runtime &amp; observabilité eBPF en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>Sécurité runtime &amp; observabilité eBPF : version condensée (2 à 4 h)</title>
+<meta name="description" content="Version condensée de Sécurité runtime &amp; observabilité eBPF : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/condense.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Sécurité runtime &amp; observabilité eBPF : version condensée (2 à 4 h)">
+<meta property="og:description" content="Version condensée de Sécurité runtime &amp; observabilité eBPF : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/condense.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Sécurité runtime &amp; observabilité eBPF : version condensée (2 à 4 h)">
+<meta name="twitter:description" content="Version condensée de Sécurité runtime &amp; observabilité eBPF : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=50585b1eb0">
+<script src="../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Sécurité runtime & observabilité eBPF : version condensée", "description": "Version condensée de Sécurité runtime & observabilité eBPF : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/condense.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/condense.html", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Sécurité runtime & observabilité eBPF", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}, {"@type": "ListItem", "position": 3, "name": "Version condensée", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/condense.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
@@ -319,7 +35,7 @@ body.drawer-open{overflow:hidden}
 </nav>
 <div class="page">
   <main class="content chapter-page">
-<h1 id="version-condensee-securite-runtime-observabilite-ebpf">Version condensée — Sécurité runtime &amp; observabilité eBPF</h1>
+<h1 id="version-condensee-securite-runtime-observabilite-ebpf">Version condensée : Sécurité runtime &amp; observabilité eBPF</h1>
 <p>Ce parcours essentiel se lit en 2 à 4 heures : il condense les huit modules du cours en gardant les mécanismes, les réflexes d'exploitation et les pièges qui reviennent en production. Chaque chapitre résume un module et renvoie, près des concepts clés, aux sections détaillées du cours complet pour les schémas, les TP et les corrigés.</p>
 <h2 id="1-fondations-ebpf-le-noyau-comme-capteur-programmable">1. Fondations eBPF : le noyau comme capteur programmable</h2>
 <h3 id="11-ce-que-ebpf-apporte-et-ce-quil-ne-promet-pas">1.1 Ce que eBPF apporte, et ce qu'il ne promet pas</h3>
@@ -330,7 +46,7 @@ body.drawer-open{overflow:hidden}
 <p><a href="cours-complet.html#11-pourquoi-ebpf-pour-la-securite-et-lobservabilite">Approfondir : Pourquoi eBPF pour la sécurité et l'observabilité →</a></p>
 <p><a href="cours-complet.html#16-verifier-privileges-et-limites">Approfondir : Verifier, privilèges et limites →</a></p>
 <h3 id="12-anatomie-dune-instrumentation-agent-maps-et-cycle-de-vie">1.2 Anatomie d'une instrumentation : agent, maps et cycle de vie</h3>
-<p>Un programme eBPF n'est pas lancé par le shell comme un binaire ordinaire. Un <strong>agent en espace utilisateur</strong> — <code>bpftool</code>, <code>bpftrace</code>, BCC, une bibliothèque libbpf, Falco ou Tetragon — prépare le programme, crée les structures partagées, demande au noyau de le charger, récupère un descripteur ou un lien, l'attache au hook choisi, puis consomme les résultats. Le noyau vérifie le programme avant de l'exécuter et peut le compiler à la volée. Quand l'agent s'arrête, ses descripteurs sont fermés et les sondes sont généralement détachées ; si un programme a été épinglé dans <code>bpffs</code> ou référencé par un autre composant, il peut survivre plus longtemps, d'où l'importance de savoir ce que l'on a chargé et de nettoyer uniquement ses propres outils.</p>
+<p>Un programme eBPF n'est pas lancé par le shell comme un binaire ordinaire. Un <strong>agent en espace utilisateur</strong>, <code>bpftool</code>, <code>bpftrace</code>, BCC, une bibliothèque libbpf, Falco ou Tetragon, prépare le programme, crée les structures partagées, demande au noyau de le charger, récupère un descripteur ou un lien, l'attache au hook choisi, puis consomme les résultats. Le noyau vérifie le programme avant de l'exécuter et peut le compiler à la volée. Quand l'agent s'arrête, ses descripteurs sont fermés et les sondes sont généralement détachées ; si un programme a été épinglé dans <code>bpffs</code> ou référencé par un autre composant, il peut survivre plus longtemps, d'où l'importance de savoir ce que l'on a chargé et de nettoyer uniquement ses propres outils.</p>
 <p>Les <strong>maps</strong> sont la mémoire partagée entre le noyau et l'espace utilisateur, et entre programmes eBPF. Leur type détermine le coût et le comportement. Un tableau (<code>ARRAY</code>) offre un accès direct à index fixe, pratique pour des compteurs simples, mais une entrée partagée peut devenir un point de contention sur un chemin chaud. Une table de hachage (<code>HASH</code>) accepte des clés dynamiques, avec un coût de calcul et un dimensionnement à prévoir. Les variantes <strong>per-CPU</strong> donnent une copie par cœur : l'écriture ne se dispute plus entre processeurs, mais l'agent doit agréger les valeurs à la lecture. Une table <strong>LRU</strong> évince les entrées les moins récemment utilisées, utile pour suivre des flux ou des sockets, au prix de la perte silencieuse d'anciennes entrées. Un tableau associatif de programmes (<code>PROG_ARRAY</code>) permet des tail calls pour chaîner des traitements, avec une profondeur limitée.</p>
 <p>Le <strong>ring buffer</strong> (<code>BPF_MAP_TYPE_RINGBUF</code>, noyau 5.8 ou plus) est la file circulaire partagée qui transporte des événements du noyau vers l'agent. Contrairement aux anciens buffers perf par cœur, il évite une copie par processeur et ordonne la consommation, mais il reste fini. Si le producteur écrit plus vite que l'agent ne lit, les événements en trop sont abandonnés. Ce point revient dans tous les modules : une alerte absente peut signifier « rien ne s'est passé » ou « le buffer était plein ». Sans compteur de pertes et sans surveillance de la santé de l'agent, l'absence de preuve n'est pas une preuve d'absence.</p>
 <p>Les <strong>tracepoints</strong> sont des points de trace déclarés par le noyau, avec un format exposé dans tracefs : ils sont stables et peu coûteux, mais ne montrent que les champs prévus par leur interface. Un <strong>kprobe</strong> s'attache dynamiquement à l'entrée d'une fonction noyau, un <strong>kretprobe</strong> à son retour : plus flexible, il dépend d'un nom de symbole et d'une signature qui peuvent changer entre versions ou architectures, et son coût est généralement supérieur. Un <strong>uprobe</strong> vise une fonction d'espace utilisateur dans un binaire ou une bibliothèque ; il faut le bon binaire, le bon symbole ou offset, et les runtimes à compilation juste-à-temps compliquent l'exercice. Un <strong>LSM</strong> (<em>Linux Security Module</em>) s'attache aux hooks de contrôle d'accès du noyau et permet de refuser une opération, à condition que le noyau et la configuration l'autorisent. <strong>XDP</strong> et <strong>tc</strong> traitent les paquets très tôt dans le datapath ; <strong>cgroup</strong> attache des programmes à un groupe de processus, ce qui donne une portée naturelle par conteneur ou service pour certains hooks.</p>
@@ -345,9 +61,9 @@ body.drawer-open{overflow:hidden}
 <p><a href="cours-complet.html#15-btf-et-co-re-portabilite-des-programmes">Approfondir : BTF et CO-RE, portabilité des programmes →</a></p>
 <h3 id="14-premiers-reflexes-mesure-et-pieges-de-laboratoire">1.4 Premiers réflexes, mesure et pièges de laboratoire</h3>
 <p>Le premier réflexe d'un ingénieur qui découvre eBPF est souvent de brancher une sonde sur l'appel système le plus général possible « pour tout voir ». C'est le meilleur moyen d'obtenir un terminal saturé, un CPU qui grimpe et une conclusion erronée selon laquelle eBPF serait intrinsèquement lourd. Le coût dominant est presque toujours le volume d'événements et leur mise en forme, pas le programme noyau lui-même. Une sonde qui produit 20 000 événements par seconde vers un agent qui sérialise du JSON et écrit sur disque coûte bien plus cher dans l'espace utilisateur que dans le noyau. Le remède est méthodique : commencer par un compteur ou un histogramme, filtrer par processus ou par cgroup dans le programme, vérifier la sortie attendue, puis élargir progressivement.</p>
-<p>Le deuxième réflexe consiste à vouloir tout mesurer en une fois. Une démarche saine sépare le coût du hook, celui du programme, celui du transport et celui de l'agent. Pour mesurer l'impact d'une sonde, on exécute une charge de référence reproductible — par exemple 200 000 ouvertures de fichier ou une boucle de requêtes locales — plusieurs fois sans instrumentation, puis avec instrumentation, en comparant la médiane et le p99, pas seulement la moyenne. On vérifie aussi le nombre d'événements produits et les compteurs de pertes. Une variation de moyenne imperceptible peut cacher une dégradation marquée de la queue de latence, et sur un moteur de trading c'est la queue qui coûte en slippage.</p>
+<p>Le deuxième réflexe consiste à vouloir tout mesurer en une fois. Une démarche saine sépare le coût du hook, celui du programme, celui du transport et celui de l'agent. Pour mesurer l'impact d'une sonde, on exécute une charge de référence reproductible (par exemple 200 000 ouvertures de fichier ou une boucle de requêtes locales) plusieurs fois sans instrumentation, puis avec instrumentation, en comparant la médiane et le p99, pas seulement la moyenne. On vérifie aussi le nombre d'événements produits et les compteurs de pertes. Une variation de moyenne imperceptible peut cacher une dégradation marquée de la queue de latence, et sur un moteur de trading c'est la queue qui coûte en slippage.</p>
 <p>Le troisième réflexe concerne le nettoyage. Un laboratoire doit rester propre : on arrête ses propres outils, on supprime ses propres politiques et on vérifie que ses sondes ont disparu. Supprimer un programme inconnu vu dans <code>bpftool prog list</code> est dangereux : il peut porter une politique réseau, le load-balancer de services ou un capteur de sécurité partagé. La bonne pratique est de nommer clairement ses objets, de documenter la commande qui les crée et celle qui les retire, et de vérifier l'état après le retrait. En production, ce réflexe devient une exigence de changement : une politique ou une sonde oubliée est une dette de sécurité et une source de coût invisible.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 eBPF installe des capteurs vérifiés dans le noyau, mais le coût dépend du hook, de la fréquence et du volume transporté. Choisissez le hook le plus stable qui répond à la question, filtrez et agrégez au plus près de l'événement, testez le chargement sur le noyau cible, surveillez les pertes et ne touchez jamais aux programmes que vous n'avez pas chargés.</p>
 </blockquote>
@@ -376,7 +92,7 @@ eBPF installe des capteurs vérifiés dans le noyau, mais le coût dépend du ho
 <p>La méthode de mesure minimale tient en cinq gestes : définir une charge de référence reproductible, mesurer sans instrumentation, mesurer avec, comparer médiane et p99 sur plusieurs essais, vérifier les compteurs de pertes. On choisit ensuite les hooks selon le besoin : tracepoint ou hook de sécurité pour l'exécution de processus, LSM ou tracepoint filtré pour les fichiers sensibles, événement de connexion ou Hubble pour le réseau, histogramme noyau pour la latence d'ordonnancement. On évite <code>sys_enter</code> universel, les impressions par événement et les sondes sur des fonctions chaudes sans filtre. Enfin, on surveille les pertes : ring buffer plein, CPU saturé, agent bloqué ou sortie standard lente. Un agent qui tombe ne rejoue pas les événements manqués ; c'est pourquoi la piste d'audit ne doit pas dépendre d'une seule source volatile.</p>
 <p><a href="cours-complet.html#24-cout-choix-des-hooks-et-budget-de-performance">Approfondir : Coût, choix des hooks et budget de performance →</a></p>
 <p>Un budget de performance se négocie avec des chiffres, pas avec des intentions. Sur un nœud de trading, on peut fixer par exemple un surcoût p99 inférieur à quelques dizaines de microsecondes sur les appels du chemin critique, un CPU agent sous un pourcentage convenu, zéro perte sur les sources critiques et un volume SIEM borné. Ces seuils sont signés par la plateforme, la sécurité et le trading, puis vérifiés à chaque changement de règle ou de version. Le tableau de bord correspondant montre le coût, les pertes, la couverture et le SLO ; il est revu en comité de risque. Sans cette boucle, l'observabilité dérive vers l'accumulation d'agents et de règles que personne n'ose plus retirer.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 L'observabilité eBPF est sélective : des agrégats peu coûteux pour la tendance, des événements ciblés pour la preuve, et une corrélation par pod UID, cgroup et fenêtre UTC. Le coût se mesure par étage, du hook à l'agent ; les pertes se surveillent ; Hubble voit le réseau et les verdicts, pas les fichiers ni les processus.</p>
 </blockquote>
@@ -405,7 +121,7 @@ L'observabilité eBPF est sélective : des agrégats peu coûteux pour la tendan
 <h3 id="34-passage-a-lechelle-et-pieges-de-deploiement">3.4 Passage à l'échelle et pièges de déploiement</h3>
 <p>À l'échelle d'un cluster, trois facteurs déterminent la fiabilité de Falco : la stabilité de la sonde sur les noyaux présents, la qualité des règles et la capacité du pipeline d'alertes. La sonde doit être testée sur chaque version de noyau et de runtime ; un pod qui redémarre en boucle ou qui n'arrive pas à charger son programme eBPF crée un angle mort silencieux si personne ne surveille les DaemonSets. Les règles doivent être versionnées dans un dépôt, revues comme du code et déployées avec des tests. Le pipeline doit absorber les pics sans bloquer l'agent : une sortie standard lue par un collecteur lent peut remplir le buffer et provoquer des pertes, alors même que le noyau et le CPU semblent sains.</p>
 <p><a href="cours-complet.html#34-tp-3-falco-sur-kind-shell-dans-un-conteneur-regle-et-exception">Approfondir : TP 3, Falco sur kind, shell dans un conteneur, règle et exception →</a></p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Falco observe et alerte ; il ne bloque pas. Une règle se prouve par un test positif, un test négatif et un test voisin ; une exception est étroite, nommée, datée et révisée. Surveillez la sonde, les règles chargées, les pertes et les champs réellement enrichis, sans jamais désactiver une détection pour faire taire un faux positif.</p>
 </blockquote>
@@ -436,13 +152,13 @@ Falco observe et alerte ; il ne bloque pas. Une règle se prouve par un test pos
 <p>Falco et Tetragon ne sont pas concurrents mais complémentaires. Falco apporte un ruleset large prêt à l'emploi, des macros et des exceptions lisibles, et une intégration SIEM mature ; il excelle comme filet de détection comportementale. Tetragon apporte des politiques déclaratives, des hooks précis, une conscience Kubernetes native et des actions dans le noyau ; il excelle pour les contrôles ciblés à forte valeur et l'enforcement gradué. Utiliser les deux sur le même hook sans coordination cumule les coûts et les événements ; il faut arbitrer les sources, éviter les doublons et mesurer. Pour chaque contrôle, exiger un test positif, un test négatif, un test de non-régression et une procédure de désactivation testée.</p>
 <p><a href="cours-complet.html#44-kubernetes-awareness-limites-et-cout">Approfondir : Kubernetes awareness, limites et coût →</a></p>
 <p>Le TP du module résume la démarche : installer Tetragon sur un cluster de laboratoire, observer des exécutions, des accès fichiers et des connexions avec des politiques en <code>Post</code>, puis appliquer un <code>Sigkill</code> ou un <code>Override</code> sur un processus de test, prouver le cas positif et le cas négatif, vérifier le nettoyage. L'intérêt du TP n'est pas d'accumuler des politiques, mais de vivre le cycle complet : écrire, observer, mesurer, cibler, agir, prouver, revenir en arrière. C'est ce cycle qui distingue un contrôle de sécurité maîtrisé d'une collection de règles dangereuses.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Tetragon déclare des politiques dans Kubernetes mais les exécute dans le noyau. <code>Post</code> observe, <code>Sigkill</code> et <code>Signal</code> tuent ou signalent sans annuler ce qui a commencé, <code>Override</code> remplace un retour seulement sur les hooks compatibles. Commencez toujours par observer, ciblez étroitement, testez les cas positif, négatif et voisin, et préparez la désactivation avant d'activer.</p>
 </blockquote>
 <h2 id="5-cilium-controler-le-reseau-par-identite">5. Cilium : contrôler le réseau par identité</h2>
 <h3 id="51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</h3>
-<p>Cilium est un <strong>CNI</strong> (<em>Container Network Interface</em>) Kubernetes piloté par eBPF. Il remplace ou complète le réseau par défaut, attache des programmes au <strong>datapath</strong> — le chemin des paquets entre interfaces, sockets et services — et gère les identités, les politiques, le load-balancing, le chiffrement et l'observabilité réseau. Il ne se limite pas à un pare-feu de pods : avec l'option de remplacement de kube-proxy, les Services sont résolus dans le datapath et le socket load-balancer local évite un aller-retour réseau. Cette puissance a un prix : une configuration erronée du remplacement de kube-proxy ou une politique trop large peut couper le trafic légitime, y compris l'accès des pods à l'API Kubernetes si les paramètres du serveur d'API sont mal renseignés.</p>
+<p>Cilium est un <strong>CNI</strong> (<em>Container Network Interface</em>) Kubernetes piloté par eBPF. Il remplace ou complète le réseau par défaut, attache des programmes au <strong>datapath</strong> (le chemin des paquets entre interfaces, sockets et services) et gère les identités, les politiques, le load-balancing, le chiffrement et l'observabilité réseau. Il ne se limite pas à un pare-feu de pods : avec l'option de remplacement de kube-proxy, les Services sont résolus dans le datapath et le socket load-balancer local évite un aller-retour réseau. Cette puissance a un prix : une configuration erronée du remplacement de kube-proxy ou une politique trop large peut couper le trafic légitime, y compris l'accès des pods à l'API Kubernetes si les paramètres du serveur d'API sont mal renseignés.</p>
 <p>Le datapath reçoit les paquets sur les interfaces virtuelles des pods, applique les programmes eBPF de politique et de routage, éventuellement chiffre, puis transmet vers le nœud suivant ou la destination. Le mode de transport peut être un tunnel de type VXLAN ou Geneve, simple mais qui réduit le MTU, ou un routage natif selon l'environnement. L'agent Cilium charge les programmes, remplit les maps avec les endpoints, les identités et les Services, et applique les politiques au plus près du paquet. L'identité n'est pas l'adresse IP : c'est un entier dérivé des labels d'un endpoint. Un pod recréé avec les mêmes labels conserve la même identité, ce qui rend les politiques stables malgré le recyclage des adresses. Modifier un label change l'identité et donc l'effet des politiques.</p>
 <p>L'analogie est celle d'un bâtiment dont chaque porte vérifie un badge, pas une adresse postale. Le badge est l'identité dérivée des labels ; les portes sont les politiques ; le videur contrôle le badge et le port en L3/L4, ou lit le formulaire pour n'accepter qu'une requête HTTP précise en L7. Hubble est la caméra des portes : il montre les passages et les refus, mais pas les fichiers ni les processus. Sur un hedge fund, une politique réseau bien conçue protège le moteur d'ordres et les services de données ; une politique trop large laisse fuiter des jetons ; une politique mal testée coupe la salle de marché. Les exigences sont donc les mêmes qu'ailleurs : identités stables, listes blanches testées, sorties contrôlées, chiffrement inter-nœuds, preuves exportées et retour arrière testé.</p>
 <p>Les vérifications de base tiennent en quelques commandes. <code>cilium status</code> confirme l'état de l'agent, de l'opérateur et de Hubble, ainsi que le chiffrement s'il est actif. <code>cilium config view</code> montre les options effectives : remplacement de kube-proxy, tunnel, chiffrement, Hubble. La liste des endpoints Cilium indique l'adresse, l'identité et l'état de préparation ; un endpoint non prêt signale un problème d'allocation d'adresses, de route ou d'agent. Un pod <code>Running</code> ne prouve pas que le datapath est sain : il faut vérifier ces trois couches et, si possible, un test de flux positif et négatif. Enfin, un changement de CNI en production est un projet en soi ; documenter le datapath, les options et la version cible fait partie de la préparation.</p>
@@ -465,7 +181,7 @@ Tetragon déclare des politiques dans Kubernetes mais les exécute dans le noyau
 <p>Les limites de Hubble sont structurantes : dépendance à Cilium comme CNI, absence de vision fichiers et processus, absence de payload par défaut, buffer de flux fini avec pertes possibles en rafale. Pour l'exploitation, on exporte les métriques de flux, de paquets, de DNS, de HTTP et de refus, on échantillonne les flux à fort volume, on conserve plus longtemps les refus et les flux vers les segments sensibles, et on restreint l'accès aux métadonnées L7. Sur une plateforme multi-tenant, les flux doivent être attribués au bon tenant et les accès filtrés : un flux L7 peut contenir des données client ou des en-têtes d'authentification. Hubble n'est pas une archive ; c'est un capteur dont la preuve doit être collectée et protégée si elle doit servir à un audit ou à une enquête.</p>
 <p><a href="cours-complet.html#55-hubble-voir-prouver-exporter">Approfondir : Hubble, voir, prouver, exporter →</a></p>
 <p>Le TP du module met tout cela en pratique sur un cluster à deux nœuds : observation des flux, politique L3/L4, règle L7 et DNS, preuve d'un refus dans Hubble, puis option de chiffrement WireGuard. Le point pédagogique central n'est pas la syntaxe YAML mais la méthode de preuve : un flux légitime passe avant et après la politique, un flux interdit est refusé avec un verdict visible, et le retour arrière est testé. Une politique réseau qui n'est jamais éprouvée par un cas négatif n'est qu'une intention de sécurité.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Cilium filtre le réseau par identité dérivée des labels, pas par adresse IP. Sélectionner un endpoint en entrée ou en sortie bascule cette direction en liste blanche ; les politiques se cumulent. L7, DNS et FQDN sont des couches distinctes, le chiffrement de lien n'est pas du mTLS, et Hubble prouve les flux et les refus mais ne voit ni fichiers ni processus.</p>
 </blockquote>
@@ -493,7 +209,7 @@ Cilium filtre le réseau par identité dérivée des labels, pas par adresse IP.
 <p>Une règle d'or résume la graduation : ne tuez pas un processus si préserver la preuve et couper le réseau suffisent ; ne laissez pas une exfiltration continuer le temps de « tout collecter ». Le bon palier dépend de la vitesse de l'attaque, de la sensibilité de l'actif et de la qualité des preuves déjà collectées. Une décision de confinement doit être prise avec des seuils connus d'avance, par un rôle identifié, et consignée avec l'heure UTC, l'acteur, l'action, la source et le fichier de preuve. Le <strong>runbook</strong> versionne la procédure : triage, rôles, critères de sortie, collecte, confinement, éradication, restauration, post-mortem. Un runbook jamais rejoué en exercice ne résiste pas à trois heures du matin.</p>
 <p><a href="cours-complet.html#65-confinement-kill-switch-chronologie-et-runbooks">Approfondir : Confinement, kill switch, chronologie et runbooks →</a></p>
 <p>Un incident de trading se joue en minutes : une politique de quarantaine prête, un canal de communication hors bande, un journal de décisions horodaté, une personne habilitée à décider et une procédure de retour arrière. Le TP du module simule une chaîne d'attaque avec vol de jeton et tentative d'exfiltration, déclenche Falco, Tetragon et Hubble, collecte les preuves, confine sans détruire le pod, puis rédige un rapport en UTC. C'est l'occasion de vérifier que les capteurs se complètent, que les alertes sont dédupliquées, que la preuve de refus est exportée et que le confinement peut être levé proprement. Un exercice réussi n'est pas celui où tout s'arrête, c'est celui où l'on peut expliquer ce qui s'est passé, ce qui a été prouvé et ce qui reste incertain.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 La détection se construit par scénarios et par corrélation, pas par un outil unique. Corrélez sur pod UID, cgroup, identifiant d'exécution et fenêtre UTC, en séparant les faits et en signalant les lacunes. Collectez avant de supprimer, confinez par paliers, testez le kill switch et écrivez une chronologie vérifiable.</p>
 </blockquote>
@@ -508,7 +224,7 @@ La détection se construit par scénarios et par corrélation, pas par un outil 
 <p>Le ring buffer est une file circulaire partagée entre le noyau et l'agent. Si le producteur écrit plus vite que le consommateur ne lit, des événements sont abandonnés et ne sont jamais rejoués. Le dimensionnement de base part du débit : événements par seconde multipliés par la taille moyenne d'un événement. Pour 20 000 événements de 250 octets, on obtient 5 Mo/s ; pour 5 000 événements de 800 octets, 4 Mo/s. On ajoute ensuite la marge de rafale, le nombre de consommateurs, la latence de parsing et d'enrichissement, et le temps de réveil de l'agent. Un buffer géant ne remplace pas un bon filtrage : la mémoire noyau est limitée et coûteuse, et un producteur trop rapide finira par la remplir.</p>
 <p>Les symptômes orientent le diagnostic. Des compteurs de pertes non nuls signalent un agent trop lent, un buffer trop petit ou une rafale : il faut filtrer au hook, optimiser l'agent, augmenter le buffer avec mesure ou paralléliser la consommation. Un CPU agent élevé avec des pertes nulles indique plutôt des filtres trop larges ou des hooks trop chauds : on réduit la portée, on échantillonne ou on supprime les doublons. Une latence applicative en dents de scie évoque une contention d'ordonnanceur, d'IRQ ou de cache : on vérifie le p99, les IRQ et l'affinité. Une mémoire noyau qui monte signale des maps non bornées ou des clés uniques : on passe à des maps LRU, on agrège et on borne les clés. Un enrichissement lent pointe vers l'API Kubernetes ou un cache inefficace : on ajoute un cache local, une file de secours et une limitation de débit.</p>
 <p><a href="cours-complet.html#72-ring-buffer-pertes-devenements-et-dimensionnement">Approfondir : Ring buffer, pertes d'événements et dimensionnement →</a></p>
-<p>La preuve de perte ne se contente pas d'un tableau de bord au vert. On injecte une rafale contrôlée, on compare le nombre d'événements émis par un compteur de référence et le nombre reçu par l'agent, alors que l'agent est chargé. On documente le taux de perte et la latence d'export. En production, toute perte non nulle sur une source critique — lecture de jeton, exécution, refus réseau — doit alerter ; pour les sources volumineuses, l'échantillonnage est acceptable s'il est explicite, décidé et documenté. Une perte silencieuse est plus dangereuse qu'une panne visible, car elle laisse croire que le contrôle fonctionne. C'est pourquoi un SLO de perte complète un SLO de disponibilité : un agent peut être « disponible » et perdre la moitié des événements.</p>
+<p>La preuve de perte ne se contente pas d'un tableau de bord au vert. On injecte une rafale contrôlée, on compare le nombre d'événements émis par un compteur de référence et le nombre reçu par l'agent, alors que l'agent est chargé. On documente le taux de perte et la latence d'export. En production, toute perte non nulle sur une source critique (lecture de jeton, exécution, refus réseau) doit alerter ; pour les sources volumineuses, l'échantillonnage est acceptable s'il est explicite, décidé et documenté. Une perte silencieuse est plus dangereuse qu'une panne visible, car elle laisse croire que le contrôle fonctionne. C'est pourquoi un SLO de perte complète un SLO de disponibilité : un agent peut être « disponible » et perdre la moitié des événements.</p>
 <p>Un calcul simple montre l'importance des rafales. Si un buffer de 64 Mo absorbe 5 Mo/s, il tient environ 12,8 secondes à débit constant. Une rafale à 50 Mo/s le remplit en 1,3 seconde. Si l'agent met plusieurs secondes à se réveiller, à parser ou à joindre le SIEM, la perte est inévitable. La bonne réponse combine donc plusieurs leviers : filtrer dans le noyau, agréger avant transport, réduire la taille des événements, dimensionner le buffer selon la rafale et non la moyenne, surveiller les drops et prévoir une file locale de secours pour l'export. Aucun de ces leviers ne dispense de mesurer après changement.</p>
 <h3 id="73-cpu-pinning-isolation-et-stabilite-du-chemin-critique">7.3 CPU, pinning, isolation et stabilité du chemin critique</h3>
 <p>La latence d'un moteur de trading dépend de la stabilité du cœur qui exécute le thread critique. Les interruptions réseau, les threads de noyau, les migrations, les voisins hyperthreads et les agents de sécurité peuvent créer du jitter. Un programme eBPF s'exécute dans le contexte du processus ou du noyau au moment du hook : sur un chemin chaud, il s'ajoute directement au thread critique. Les agents de collecte, eux, tournent sur des cœurs choisis ; s'ils partagent un cœur avec la stratégie, la contention revient. Le <strong>CPU pinning</strong> ou l'assignation à des cœurs dédiés, les <strong>cpusets</strong>, l'affinité des IRQ et l'isolation des cœurs sont donc des sujets de performance de première classe, pas des détails de tuning.</p>
@@ -522,7 +238,7 @@ La détection se construit par scénarios et par corrélation, pas par un outil 
 <p><a href="cours-complet.html#75-deploiement-progressif-slo-et-cout">Approfondir : Déploiement progressif, SLO et coût →</a></p>
 <p>Le coût ne s'arrête pas au CPU : il faut estimer le débit SIEM, le stockage chaud et froid, la bande passante et le temps d'investigation. À 1 Ko par événement et 1 000 événements par seconde, on dépasse 86 Go par jour avant indexation et réplication ; à 5 000 événements par seconde de 800 octets, on approche 345 Go par jour. La bonne réponse n'est pas seulement d'acheter du disque : il faut filtrer au bon endroit, agréger, séparer les classes de rétention et archiver compressé. Une règle qui produit cinquante alertes par jour pour aucun vrai positif coûte plus cher qu'elle ne protège, surtout si elle consomme l'attention de l'astreinte. À l'inverse, couper la collecte des sources critiques pour tenir un budget est un risque, pas une économie.</p>
 <p>Les exigences de conformité comme DORA et NIS2 rejoignent l'exploitation : maîtrise des changements, journalisation, preuve de surveillance, gestion des incidents et des tiers. Il faut documenter la rétention validée par la conformité, l'usage de l'UTC et de NTP, les accès, l'intégrité et les tests de restauration. Un budget de performance par charge, signé par la plateforme, la sécurité et le trading, est un outil de gouvernance : toute règle qui le dépasse passe en revue ou est désactivée, et un tableau de bord unique montre coût, pertes, couverture et SLO. C'est ce contrat explicite qui permet de dire non à l'accumulation d'instruments sans valeur.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Le coût d'eBPF dépend d'abord du hook et de la fréquence, puis du transport et de l'agent. Un ring buffer plein perd des événements sans le dire : mesurez les pertes, dimensionnez la rafale et alertez sur les sources critiques. Isolez les cœurs, surveillez IRQ et hyperthreads, et déployez par paliers avec des critères de sortie et un retour arrière testé.</p>
 </blockquote>
@@ -540,9 +256,9 @@ Le coût d'eBPF dépend d'abord du hook et de la fréquence, puis du transport e
 <h3 id="83-pipeline-de-collecte-normalisation-et-correlation-dalertes">8.3 Pipeline de collecte, normalisation et corrélation d'alertes</h3>
 <p>Le pipeline reçoit des événements hétérogènes : JSON Falco, JSON Tetragon, flux Hubble, audit Kubernetes, métriques. Il doit produire des alertes dédupliquées, enrichies, attribuées à un tenant et horodatées en UTC. La règle d'or est que l'événement brut est conservé dans le lac et que l'alerte est une vue dérivée et rejouable. Chaque événement normalisé porte au minimum l'heure UTC au format ISO 8601, le tenant, le cluster, le namespace, l'UID de pod, le conteneur, le nœud, le processus ou l'identifiant d'exécution, la source, la sévérité, la règle et une référence à l'événement brut. L'adresse IP et le nom de pod sont des attributs secondaires, car ils se recyclent ; les clés de jointure sont l'UID de pod, le cgroup et l'identifiant d'exécution.</p>
 <p>Le collecteur local assure la réception, la masquage, la mise en lots et une file de secours. Un limiteur de mémoire protège le nœud : un collecteur qui consomme la mémoire d'un serveur de trading provoque plus de dégâts que l'événement manqué. La suppression d'attributs sensibles doit être revue : certains arguments sont nécessaires à l'investigation, et une masquage trop large détruit la preuve. Préférez une masquage ciblée, documentée, et une file disque avec rotation et surveillance de l'espace. Le collecteur exporte vers une passerelle par zone qui authentifie, attribue le tenant, limite le débit, met en tampon et relaie vers le SIEM. Surveillez les métriques d'acceptation, d'envoi, d'échec et de taille de file : une file qui grandit avec un taux d'échec non nul annonce une perte.</p>
-<p>La corrélation combine plusieurs signaux dans une fenêtre temporelle. Un shell suspect suivi d'une sortie réseau sur deux minutes peut déclencher une alerte haute ; un vol de jeton réunissant audit Kubernetes, lecture de fichier et appel inhabituel sur cinq minutes peut déclencher une alerte critique ; un mouvement latéral sur dix minutes s'évalue par rapport à la ligne de base et à l'identité ; une exfiltration sur quinze minutes combine DNS/HTTP, volume sortant et accès aux secrets. La déduplication utilise une clé stable — règle, UID de pod, processus, fenêtre — et un score de risque qui combine confiance de la source, gravité de la règle, sensibilité de l'actif et comportement de l'identité. Une alerte non attribuée à un propriétaire n'existe pas.</p>
+<p>La corrélation combine plusieurs signaux dans une fenêtre temporelle. Un shell suspect suivi d'une sortie réseau sur deux minutes peut déclencher une alerte haute ; un vol de jeton réunissant audit Kubernetes, lecture de fichier et appel inhabituel sur cinq minutes peut déclencher une alerte critique ; un mouvement latéral sur dix minutes s'évalue par rapport à la ligne de base et à l'identité ; une exfiltration sur quinze minutes combine DNS/HTTP, volume sortant et accès aux secrets. La déduplication utilise une clé stable (règle, UID de pod, processus, fenêtre) et un score de risque qui combine confiance de la source, gravité de la règle, sensibilité de l'actif et comportement de l'identité. Une alerte non attribuée à un propriétaire n'existe pas.</p>
 <p><a href="cours-complet.html#83-pipeline-de-collecte-normalisation-et-correlation-dalertes">Approfondir : Pipeline de collecte, normalisation et corrélation d'alertes →</a></p>
-<p>Le routage suit une matrice de sévérité : critique pour une page immédiate et un canal hors bande, haute pour un ticket prioritaire, moyenne pour une revue quotidienne, basse pour un agrégat. Ne confondez pas « aucune alerte » et « aucun événement » : interrogez le volume par source et le heartbeat des capteurs. Ajoutez une alerte de perte ou de « dead man's switch » sur chaque source critique, un plafond de débit par tenant et un chemin de secours local chiffré. Les événements critiques — exécution dans un pod de trading, accès aux secrets, changement de politique réseau — ne doivent jamais être échantillonnés à la baisse sans décision signée. Un pipeline qui tombe pendant une séance de marché est un incident en soi, avec un runbook et une communication dédiée.</p>
+<p>Le routage suit une matrice de sévérité : critique pour une page immédiate et un canal hors bande, haute pour un ticket prioritaire, moyenne pour une revue quotidienne, basse pour un agrégat. Ne confondez pas « aucune alerte » et « aucun événement » : interrogez le volume par source et le heartbeat des capteurs. Ajoutez une alerte de perte ou de « dead man's switch » sur chaque source critique, un plafond de débit par tenant et un chemin de secours local chiffré. Les événements critiques (exécution dans un pod de trading, accès aux secrets, changement de politique réseau) ne doivent jamais être échantillonnés à la baisse sans décision signée. Un pipeline qui tombe pendant une séance de marché est un incident en soi, avec un runbook et une communication dédiée.</p>
 <h3 id="84-retention-cout-slo-hadr-et-preuves-daudit">8.4 Rétention, coût, SLO, HA/DR et preuves d'audit</h3>
 <p>La rétention se décide par classe de données, pas par commodité. Les preuves d'incident, paquets d'incident, chronologies UTC, hashes et décisions, suivent une politique légale et réglementaire souvent pluriannuelle et sont conservées dans une archive immuable avec copie hors site. Les alertes et cas SIEM se gardent un à trois ans selon les obligations, dans un SIEM chaud puis une archive. Les événements runtime critiques, exécutions suspectes, accès secrets, refus réseau et changements de politique, se gardent de quatre-vingt-dix jours à un an, avec une période chaude de quelques jours à un mois. Les événements volumineux et les métriques suivent des durées plus courtes, avec agrégats et échantillons. Les métriques et SLO se gardent au moins treize mois pour couvrir la saisonnalité.</p>
 <p>Le coût se calcule en volume brut journalier : débit d'événements par seconde multiplié par la taille moyenne et par 86 400. Cinq mille événements par seconde de 800 octets représentent environ 345 Go par jour avant indexation et réplication ; avec trois réplicas et trente jours chauds, le stockage devient vite majeur. Les leviers sont le filtrage au bon endroit, l'agrégation, la séparation des classes, l'archivage compressé et la suppression des règles sans valeur. Ajoutez le coût CPU, la bande passante, les licences SIEM et le temps d'investigation. Un événement sans propriétaire ni requête d'usage est un coût pur. À l'inverse, couper la collecte des sources critiques pour tenir un budget est un risque à documenter et à faire accepter, pas une économie silencieuse.</p>
@@ -550,8 +266,8 @@ Le coût d'eBPF dépend d'abord du hook et de la fréquence, puis du transport e
 <p>Les SLO de sécurité mesurent ce que le métier attend : détecter, alerter et prouver. Un SLO de disponibilité de collecte vise par exemple 99,9 % par mois avec heartbeat par source critique. Un SLO de perte d'événements critiques vise moins de 0,01 % avec alerte sur toute perte. Un SLO de latence de détection vise moins de soixante secondes pour les alertes critiques et moins de cinq minutes pour les hautes. Un SLO de notification vise moins de deux minutes pour les critiques. Un SLO de fraîcheur des politiques vise moins de quinze minutes entre commit approuvé et application. Un SLO de faux positifs vise moins de 20 % d'alertes haute gravité classées faux positifs. Chaque SLO a une fenêtre, une source de mesure, un propriétaire et une action si le budget d'erreur est consommé.</p>
 <p>La haute disponibilité s'applique à chaque étage : capteurs par nœud en DaemonSet, collecteurs avec file disque locale, passerelle OTel multi-réplique, SIEM répliqué, contrôleur GitOps en HA, métriques avec stockage distant. Les scénarios de reprise après sinistre incluent la perte d'un nœud de trading, la panne d'une zone, la saturation du SIEM, la corruption d'un index, la suppression accidentelle d'un namespace, une politique Cilium bloquant le cluster, une montée de version incompatible et la perte du contrôleur GitOps. Pour chacun, on connaît la détection, la décision, le contournement, la restauration, la validation fonctionnelle et la communication. Les RPO et RTO sont définis par criticité et validés par la direction des risques. Une sauvegarde jamais restaurée n'est qu'une hypothèse ; la restauration se teste dans un environnement isolé, avec vérification des preuves, des hashes et de l'horodatage UTC.</p>
 <p>Les preuves d'audit ne répondent pas à « avez-vous un outil ? » mais à « montrez-moi que le contrôle a fonctionné pendant la période, sur les systèmes concernés, et que vous pouvez le prouver ». Le dossier comprend l'inventaire et la couverture des actifs, les politiques réseau versionnées et leurs tests, les règles de détection et leurs tests, les cas d'incident avec chronologie UTC, la maîtrise des changements, l'intégrité et la disponibilité des journaux, la gestion des accès, les preuves de formation et d'exercice. Chaque paquet porte la source, la commande ou l'export, l'heure UTC, l'opérateur, le hash SHA-256, la taille, l'emplacement d'archive, le niveau d'accès et la durée de conservation. Un manifeste de preuve lui-même conservé et signé permet de vérifier l'intégrité.</p>
-<p>Enfin, le déploiement suit des paliers réversibles. On installe d'abord les capacités de preuve et de mesure — Cilium/Hubble, collecte, métriques, sauvegardes — avant d'activer des blocages. Puis on déploie les capteurs en observation, on branche la corrélation et le SIEM, on généralise par vagues, et on n'active l'enforcement que sur un périmètre étroit revu, avec double validation. Les critères de retour arrière sont objectifs : perte d'événements critique, dépassement du budget de latence ou de CPU, flux métier coupé, erreur de chargement BPF, faux positifs incontrôlés, corruption d'événements ou SIEM indisponible. Le retour arrière se décide vite, se documente et n'efface pas les journaux déjà collectés. Un plan non chronométré n'est pas un plan : testez-le en laboratoire et mesurez le temps de reprise.</p>
-<blockquote>
+<p>Enfin, le déploiement suit des paliers réversibles. On installe d'abord les capacités de preuve et de mesure (Cilium/Hubble, collecte, métriques, sauvegardes) avant d'activer des blocages. Puis on déploie les capteurs en observation, on branche la corrélation et le SIEM, on généralise par vagues, et on n'active l'enforcement que sur un périmètre étroit revu, avec double validation. Les critères de retour arrière sont objectifs : perte d'événements critique, dépassement du budget de latence ou de CPU, flux métier coupé, erreur de chargement BPF, faux positifs incontrôlés, corruption d'événements ou SIEM indisponible. Le retour arrière se décide vite, se documente et n'efface pas les journaux déjà collectés. Un plan non chronométré n'est pas un plan : testez-le en laboratoire et mesurez le temps de reprise.</p>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 Un namespace n'est pas une frontière de sécurité. La plateforme combine politiques as code, tests positif/négatif/voisin, normalisation UTC, déduplication et preuves hashées. La rétention est une décision de risque et de coût ; les SLO de perte, de latence et de couverture complètent la disponibilité. Chaque étage doit avoir une HA, un RPO/RTO et un retour arrière testés.</p>
 </blockquote>
@@ -599,14 +315,14 @@ Un namespace n'est pas une frontière de sécurité. La plateforme combine polit
 </tbody>
 </table></div>
 <p><strong>Questions de contrôle.</strong> Sauriez-vous expliquer sans notes : pourquoi un tracepoint est souvent préférable à un kprobe sur une fonction chaude ; pourquoi CO-RE ne garantit pas la stabilité d'un symbole ; pourquoi une alerte absente ne prouve rien sans compteur de pertes ; pourquoi Falco ne bloque pas ; pourquoi <code>Sigkill</code> n'annule pas une écriture commencée ; pourquoi une politique Cilium qui sélectionne un endpoint en entrée refuse le reste ; pourquoi une règle DNS n'autorise pas l'accès TCP ; pourquoi deux capteurs sur le même <code>execve</code> ne font pas deux faits ; pourquoi la moyenne de latence masque le p99 ; pourquoi un namespace n'est pas une frontière de sécurité complète.</p>
-<p><strong>Exercice de synthèse.</strong> Sur un laboratoire jetable, choisissez un scénario — lecture d'un secret par un processus inattendu ou sortie réseau non autorisée — puis écrivez la règle Falco, la politique Tetragon ou Cilium, le test positif, le test négatif, la preuve Hubble ou Tetragon, la commande de désactivation et la ligne de chronologie UTC. Chronométrez le retour arrière. Si vous pouvez refaire cet exercice sans aide, vous maîtrisez l'essentiel du cours.</p>
+<p><strong>Exercice de synthèse.</strong> Sur un laboratoire jetable, choisissez un scénario (lecture d'un secret par un processus inattendu ou sortie réseau non autorisée) puis écrivez la règle Falco, la politique Tetragon ou Cilium, le test positif, le test négatif, la preuve Hubble ou Tetragon, la commande de désactivation et la ligne de chronologie UTC. Chronométrez le retour arrière. Si vous pouvez refaire cet exercice sans aide, vous maîtrisez l'essentiel du cours.</p>
 <h2 id="si-vous-ne-retenez-que-dix-choses">Si vous ne retenez que dix choses</h2>
 <ol>
 <li><strong>eBPF est un capteur programmable du noyau</strong>, pas une sécurité gratuite : le coût dépend du hook, de la fréquence, du transport et de l'agent.</li>
 <li><strong>Choisissez le hook le plus stable</strong> qui répond à la question ; filtrez et agrégez dans le noyau, testez le chargement sur chaque noyau cible.</li>
 <li><strong>BTF et CO-RE adaptent les types</strong>, pas la sémantique des hooks : un champ supprimé ou une fonction renommée fait échouer le chargement.</li>
 <li><strong>Maps et ring buffer sont finis</strong> : une alerte absente peut être un événement perdu ; surveillez les drops, les heartbeats et la santé des agents.</li>
-<li><strong>Corrélez par identité stable</strong> — UID de pod, cgroup, identifiant d'exécution, fenêtre UTC — et non par PID, nom de pod ou IP seuls.</li>
+<li><strong>Corrélez par identité stable</strong> (UID de pod, cgroup, identifiant d'exécution, fenêtre UTC) et non par PID, nom de pod ou IP seuls.</li>
 <li><strong>Falco détecte et alerte</strong>, il ne bloque pas ; une exception est un trou documenté, étroit, daté, testé avec un cas voisin.</li>
 <li><strong>Tetragon observe puis agit</strong> : <code>Post</code> n'arrête rien, <code>Sigkill</code> n'annule pas une opération commencée, <code>Override</code> dépend du hook et du noyau.</li>
 <li><strong>Cilium contrôle par identité issue des labels</strong> ; une politique sélectionne une direction en liste blanche, et L7, DNS, chiffrement de lien et mTLS sont des couches distinctes.</li>
@@ -614,7 +330,7 @@ Un namespace n'est pas une frontière de sécurité. La plateforme combine polit
 <li><strong>Mesurez et prouvez</strong> : p99, pertes, coût, SLO, tests positif/négatif/voisin, rétention et retour arrière testé valent mieux qu'une promesse d'outil.</li>
 </ol>
   </main>
-  <p class="print-hint"><strong>Sécurité runtime & observabilité eBPF en pratique &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
+  <p class="print-hint"><strong>Sécurité runtime & observabilité eBPF &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

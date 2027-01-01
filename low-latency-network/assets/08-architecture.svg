@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7c86"/>
+    </marker>
+    <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="4" y="4" width="892" height="372" rx="18" fill="#fbfdff" stroke="#d9e0ea"/>
+
+  <rect x="24" y="136" width="104" height="70" rx="11" fill="#f3f0fb" stroke="#b8a8e0"/>
+  <text x="76" y="166" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3f3170">Bourse</text>
+  <text x="76" y="186" text-anchor="middle" font-size="10.5" fill="#5d537f">matching</text>
+
+  <g font-size="12.5" font-weight="700" fill="#12304f">
+    <rect x="178" y="62" width="132" height="58" rx="10" fill="#eef8f8" stroke="#9fd6da"/>
+    <text x="244" y="86" text-anchor="middle">Switch A</text>
+    <text x="244" y="104" text-anchor="middle" font-size="10" font-weight="400" fill="#596579">chemin actif</text>
+
+    <rect x="178" y="222" width="132" height="58" rx="10" fill="#f3f6f9" stroke="#c3ccd8"/>
+    <text x="244" y="246" text-anchor="middle">Switch B</text>
+    <text x="244" y="264" text-anchor="middle" font-size="10" font-weight="400" fill="#596579">chemin de secours</text>
+
+    <rect x="346" y="62" width="132" height="58" rx="10" fill="#eef8f8" stroke="#9fd6da"/>
+    <text x="412" y="86" text-anchor="middle">NIC A</text>
+    <text x="412" y="104" text-anchor="middle" font-size="10" font-weight="400" fill="#596579">RSS + ring</text>
+
+    <rect x="346" y="222" width="132" height="58" rx="10" fill="#f3f6f9" stroke="#c3ccd8"/>
+    <text x="412" y="246" text-anchor="middle">NIC B</text>
+    <text x="412" y="264" text-anchor="middle" font-size="10" font-weight="400" fill="#596579">chaude, prête</text>
+  </g>
+
+  <rect x="640" y="74" width="236" height="170" rx="14" fill="#e8f0fb" stroke="#a8c2e6"/>
+  <text x="758" y="100" text-anchor="middle" font-size="13.5" font-weight="700" fill="#12304f">Cœur isolé + application</text>
+  <rect x="662" y="114" width="92" height="42" rx="8" fill="#fff" stroke="#a8c2e6"/>
+  <text x="708" y="139" text-anchor="middle" font-size="10.5" fill="#1f3a5f">Décision</text>
+  <rect x="762" y="114" width="92" height="42" rx="8" fill="#fff" stroke="#a8c2e6"/>
+  <text x="808" y="139" text-anchor="middle" font-size="10.5" fill="#1f3a5f">Risque</text>
+  <path d="M754,135 L760,135" stroke="#0e7c86" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="678" y="176" width="160" height="44" rx="8" fill="#eef8f2" stroke="#1f7a4d"/>
+  <text x="758" y="203" text-anchor="middle" font-size="11.5" font-weight="700" fill="#145c39">Ordre sortant</text>
+  <text x="758" y="228" text-anchor="middle" font-size="10" fill="#596579">budget total mesuré de bout en bout</text>
+
+  <path d="M128,162 C150,162 156,104 176,96" fill="none" stroke="#0e7c86" stroke-width="2.2" marker-end="url(#a)"/>
+  <path d="M128,180 C150,180 156,238 176,246" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#am)"/>
+
+  <g stroke="#0e7c86" stroke-width="2.2" marker-end="url(#a)">
+    <line x1="312" y1="90" x2="342" y2="90"/>
+    <line x1="478" y1="90" x2="508" y2="90"/>
+  </g>
+  <g stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#am)">
+    <line x1="312" y1="250" x2="342" y2="250"/>
+    <line x1="478" y1="250" x2="508" y2="250"/>
+  </g>
+  <path d="M478,106 C590,110 600,170 636,170" fill="none" stroke="#0e7c86" stroke-width="2.2" marker-end="url(#a)"/>
+  <path d="M478,266 C590,262 600,182 636,182" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#am)"/>
+
+  <rect x="508" y="132" width="52" height="44" rx="8" fill="#fff7e8" stroke="#e2b264"/>
+  <text x="534" y="150" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8a5a00">Ring</text>
+  <text x="534" y="164" text-anchor="middle" font-size="9.5" fill="#8a5a00">unique</text>
+  <path d="M508,150 L478,110" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M508,166 L478,236" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <text x="244" y="38" text-anchor="middle" font-size="10.5" fill="#596579">domaines de panne distincts (alimentation, switch, NIC)</text>
+  <text x="412" y="304" text-anchor="middle" font-size="10.5" fill="#596579">bascule manuelle ou surveillée : à répéter</text>
+
+  <rect x="24" y="316" width="852" height="42" rx="10" fill="#f3f0fb" stroke="#b8a8e0" stroke-dasharray="6 4"/>
+  <text x="450" y="342" text-anchor="middle" font-size="11.5" fill="#3f3170">Plan de management séparé : kernel, PTP, logs, capture — jamais sur le chemin critique.</text>
+</svg>

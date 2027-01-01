@@ -4,308 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Version condensée de Trading &amp; Market Data Infrastructure en pratique, édition décembre 2026.">
-<title>Version condensée — Trading &amp; Market Data Infrastructure en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>Trading &amp; Market Data Infrastructure : version condensée (2 à 4 h)</title>
+<meta name="description" content="Version condensée de Trading &amp; Market Data Infrastructure : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/trading-market-data/condense.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Trading &amp; Market Data Infrastructure : version condensée (2 à 4 h)">
+<meta property="og:description" content="Version condensée de Trading &amp; Market Data Infrastructure : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/trading-market-data/condense.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Trading &amp; Market Data Infrastructure : version condensée (2 à 4 h)">
+<meta name="twitter:description" content="Version condensée de Trading &amp; Market Data Infrastructure : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=50585b1eb0">
+<script src="../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Trading & Market Data Infrastructure : version condensée", "description": "Version condensée de Trading & Market Data Infrastructure : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/condense.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/trading-market-data/condense.html", "isPartOf": {"@type": "Course", "name": "Trading & Market Data Infrastructure", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Trading & Market Data Infrastructure", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/"}, {"@type": "ListItem", "position": 3, "name": "Version condensée", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/condense.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
@@ -319,7 +35,7 @@ body.drawer-open{overflow:hidden}
 </nav>
 <div class="page">
   <main class="content chapter-page">
-<h1 id="version-condensee-trading-market-data-infrastructure">Version condensée — Trading &amp; Market Data Infrastructure</h1>
+<h1 id="version-condensee-trading-market-data-infrastructure">Version condensée : Trading &amp; Market Data Infrastructure</h1>
 <p>Ce parcours essentiel se lit en 2 à 4 heures : chaque chapitre condense un module du cours, en présente les définitions, les mécanismes, les analogies et les pièges, puis renvoie au cours complet pour approfondir. Pour chaque notion, le lien placé près du concept concerné pointe vers la section précise correspondante.</p>
 <h2 id="1-panorama-du-trading-et-de-linfrastructure">1. Panorama du trading et de l'infrastructure</h2>
 <h3 id="11-le-vocabulaire-qui-structure-tout-le-reste">1.1 Le vocabulaire qui structure tout le reste</h3>
@@ -329,7 +45,7 @@ body.drawer-open{overflow:hidden}
 <p><a href="cours-complet.html#10-comprendre-les-concepts">Approfondir : vocabulaire et microstructure →</a></p>
 <h3 id="12-deux-chemins-separes-market-data-et-order-entry">1.2 Deux chemins séparés : market data et order entry</h3>
 <p>Un système de trading n'est pas un tuyau unique. Il relie deux familles de flux aux propriétés opposées. Le <strong>market data</strong> est le plus souvent diffusé en <strong>multicast</strong> (un émetteur envoie un paquet à un groupe d'abonnés) vers de nombreux consommateurs : c'est un flux descendant, tolérant à une architecture de diffusion large, mais où la perte de paquets et la récupération deviennent des problèmes applicatifs. L'<strong>order entry</strong> est au contraire une session point à point, authentifiée et séquencée, entre la passerelle et la venue : c'est un flux montant où chaque message a une conséquence financière. Le market data peut être perdu puis récupéré par snapshot ; un ordre ne se « rattrape » pas par un simple retry aveugle.</p>
-<p>Cette asymétrie explique les choix d'architecture. Le chemin market data privilégie la bande passante, la localité et la latence de propagation ; le chemin ordre privilégie la fiabilité, l'identification stable et la traçabilité. Une passerelle qui traite les deux avec le même modèle de session ou le même mécanisme de retry commet une erreur de conception. De même, la colocation a un sens seulement si l'ensemble de la chaîne — propagation, ingestion, décision, risque, sortie — est mesuré : un étage à 5 ms annule le bénéfice d'un maillon à 5 µs.</p>
+<p>Cette asymétrie explique les choix d'architecture. Le chemin market data privilégie la bande passante, la localité et la latence de propagation ; le chemin ordre privilégie la fiabilité, l'identification stable et la traçabilité. Une passerelle qui traite les deux avec le même modèle de session ou le même mécanisme de retry commet une erreur de conception. De même, la colocation a un sens seulement si l'ensemble de la chaîne (propagation, ingestion, décision, risque, sortie) est mesuré : un étage à 5 ms annule le bénéfice d'un maillon à 5 µs.</p>
 <pre><code class="language-text">venue --market data--&gt; réception -&gt; décodage -&gt; carnet -&gt; signal
                                                   |
                                             décision de trading
@@ -342,7 +58,7 @@ order entry -&gt; contrôles pré-trade -&gt; session venue -&gt; ordre
 </code></pre>
 <p>Chaque flèche de ce schéma correspond à un composant qui a un état, un budget de latence et un mode de panne. Un bon réflexe consiste à dessiner ce schéma pour chaque stratégie, puis à annoter chaque flèche avec son protocole, sa séquence, son horodatage et son propriétaire. Les confusions les plus fréquentes naissent là : comparer un délai de bout en bout mesuré sur le market data à un accusé d'ordre mesuré sur une autre horloge, ou croire qu'un carnet valide il y a une seconde est encore exploitable.</p>
 <h3 id="13-microstructure-types-dordres-et-venues">1.3 Microstructure, types d'ordres et venues</h3>
-<p>La <strong>microstructure</strong> étudie la façon dont le mécanisme d'appariement transforme les intentions en prix et en exécutions. Deux notions comptent pour l'ingénieur : la <strong>priorité</strong> (prix d'abord, puis temps d'arrivée, parfois taille ou contrepartie) et la <strong>sélection adverse</strong> (le fournisseur de liquidité risque d'être exécuté précisément quand le prix va bouger contre lui). La <strong>liquidité cachée</strong> — icebergs, ordres pegged, dark pools — montre que le carnet visible n'est qu'une partie de l'offre. La <strong>fragmentation</strong> répartit cette liquidité entre plusieurs venues, et le <strong>routage intelligent</strong> (Smart Order Router, SOR) la choisit selon le prix, la taille, les frais et la latence. Un ordre routé sur plusieurs venues n'est pas atomique : un reliquat peut rester non couvert, c'est le <strong>risque de legging</strong>.</p>
+<p>La <strong>microstructure</strong> étudie la façon dont le mécanisme d'appariement transforme les intentions en prix et en exécutions. Deux notions comptent pour l'ingénieur : la <strong>priorité</strong> (prix d'abord, puis temps d'arrivée, parfois taille ou contrepartie) et la <strong>sélection adverse</strong> (le fournisseur de liquidité risque d'être exécuté précisément quand le prix va bouger contre lui). La <strong>liquidité cachée</strong> : icebergs, ordres pegged, dark pools : montre que le carnet visible n'est qu'une partie de l'offre. La <strong>fragmentation</strong> répartit cette liquidité entre plusieurs venues, et le <strong>routage intelligent</strong> (Smart Order Router, SOR) la choisit selon le prix, la taille, les frais et la latence. Un ordre routé sur plusieurs venues n'est pas atomique : un reliquat peut rester non couvert, c'est le <strong>risque de legging</strong>.</p>
 <p>Les types d'ordres forment un catalogue de sémantiques à connaître avant d'écrire un seul contrôle :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -401,8 +117,8 @@ order entry -&gt; contrôles pré-trade -&gt; session venue -&gt; ordre
 <p>La <strong>latence</strong> se décompose en étages : propagation réseau, pile noyau et ingestion, décodage, mise à jour du carnet, décision, contrôle de risque, sérialisation, envoi, appariement chez la venue, retour de l'exécution. Chaque étage a une médiane et une <strong>queue</strong> (p99, p99.9) très différentes : un budget qui ne regarde que la moyenne masque les incidents qui coûtent de l'argent. Les <strong>horloges</strong> sont l'autre source d'erreur majeure. NTP (Network Time Protocol) donne une précision de l'ordre de la milliseconde à la dizaine de millisecondes ; PTP (Precision Time Protocol, IEEE 1588) atteint la submicroseconde en colocation avec un grandmaster dédié et des commutateurs compatibles. Soustraire un horodatage de venue d'un horodatage local sans bornage de l'offset mesure surtout l'écart d'horloge. Enfin, l'<strong>âge</strong> d'une donnée compte autant que son exactitude : un prix juste mais vieux de 500 ms peut être plus dangereux qu'une absence de prix.</p>
 <h3 id="15-capacite-conformite-et-cout-operationnel">1.5 Capacité, conformité et coût opérationnel</h3>
 <p>Le <strong>modèle de capacité</strong> répond à une question simple : combien de messages par seconde, combien de symboles, combien de gigaoctets par jour, avec quelle marge pour les rafales ? On le construit en partant du nombre de symboles suivis, du taux de messages par symbole en régime nominal et en pic (ouverture, clôture, annonce macroéconomique), du taux de rafale, puis en dimensionnant chaque étage : réception réseau, décodage, carnet, stockage, réplication, requêtes analytiques. Le <strong>budget de latence</strong> se fait dans l'autre sens : on fixe le p99 cible de bout en bout, puis on le répartit entre étages et on vérifie chaque étage par la mesure. Un budget sans mesure n'est qu'un vœu.</p>
-<p>La <strong>conformité</strong> n'est pas un module ajouté à la fin : c'est un produit du système. Les régimes varient selon la juridiction — en Europe, MiFID II / MiFIR encadrent la meilleure exécution, la transparence, la déclaration des transactions, la conservation et la synchronisation des horloges, avec des précisions opérationnelles dans les normes techniques RTS (Regulatory Technical Standards) ; aux États-Unis, la Reg NMS structure la fragmentation et la Rule 15c3-5 impose des contrôles pré-trade pour l'accès direct au marché. Le socle commun est toujours le même : chaque ordre, amendement, annulation, rejet et changement de configuration doit être horodaté, attribuable et conservé dans un journal protégé contre l'altération. Un système rapide mais non auditable est inutilisable en production.</p>
-<p>Enfin, le <strong>coût total de possession</strong> (TCO, Total Cost of Ownership) dépasse la facture des serveurs : colocation, fibres, alimentation, refroidissement, licences de données, stockage des ticks, observabilité, environnements de recette, astreinte et audits. La question n'est jamais « quelle est la latence la plus faible ? » mais « quelle latence est nécessaire pour la valeur créée, et à quel coût durable ? ». Une architecture hybride — recherche et backtests dans le cloud, exécution et market data critique en colocation — est souvent le compromis raisonnable, à condition de documenter les domaines de défaillance et de tester la cohérence des sessions lors des bascules.</p>
+<p>La <strong>conformité</strong> n'est pas un module ajouté à la fin : c'est un produit du système. Les régimes varient selon la juridiction, en Europe, MiFID II / MiFIR encadrent la meilleure exécution, la transparence, la déclaration des transactions, la conservation et la synchronisation des horloges, avec des précisions opérationnelles dans les normes techniques RTS (Regulatory Technical Standards) ; aux États-Unis, la Reg NMS structure la fragmentation et la Rule 15c3-5 impose des contrôles pré-trade pour l'accès direct au marché. Le socle commun est toujours le même : chaque ordre, amendement, annulation, rejet et changement de configuration doit être horodaté, attribuable et conservé dans un journal protégé contre l'altération. Un système rapide mais non auditable est inutilisable en production.</p>
+<p>Enfin, le <strong>coût total de possession</strong> (TCO, Total Cost of Ownership) dépasse la facture des serveurs : colocation, fibres, alimentation, refroidissement, licences de données, stockage des ticks, observabilité, environnements de recette, astreinte et audits. La question n'est jamais « quelle est la latence la plus faible ? » mais « quelle latence est nécessaire pour la valeur créée, et à quel coût durable ? ». Une architecture hybride (recherche et backtests dans le cloud, exécution et market data critique en colocation) est souvent le compromis raisonnable, à condition de documenter les domaines de défaillance et de tester la cohérence des sessions lors des bascules.</p>
 <pre><code class="language-bash"># Exemple de vérification minimale d'une synchronisation d'horloge
 chronyc tracking        # dérive et offset NTP
 timedatectl status      # état de la synchronisation système
@@ -416,8 +132,8 @@ timedatectl status      # état de la synchronisation système
 <li>Oublier qu'une <strong>venue</strong> peut suspendre un instrument, élargir ses bandes de prix ou purger des ordres en fin de séance : le statut de session est une donnée de trading à part entière.</li>
 <li>Dessiner une architecture sans annoter les <strong>budgets de latence</strong>, les modes de panne et les propriétaires : le schéma devient une illustration, pas un document de conception.</li>
 </ul>
-<blockquote>
-<p><strong>À retenir</strong> — Un système de trading relie deux flux asymétriques : un market data diffusé et reconstructible, un order entry authentifié et non idempotent par nature. Le vocabulaire (carnet, spread, liquidité, tick, slippage, TCA) fixe les exigences techniques ; la microstructure et les types d'ordres dictent les contrôles ; la latence n'a de sens que décomposée et mesurée sur des horloges cohérentes ; et la conformité fait partie du produit, pas de l'emballage.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Un système de trading relie deux flux asymétriques : un market data diffusé et reconstructible, un order entry authentifié et non idempotent par nature. Le vocabulaire (carnet, spread, liquidité, tick, slippage, TCA) fixe les exigences techniques ; la microstructure et les types d'ordres dictent les contrôles ; la latence n'a de sens que décomposée et mesurée sur des horloges cohérentes ; et la conformité fait partie du produit, pas de l'emballage.</p>
 </blockquote>
 <p><a href="cours-complet.html#11-modele-de-capacite">Approfondir : modèle de capacité →</a>
 <a href="cours-complet.html#12-tp-1-modele-de-flux-et-budget">Approfondir : TP 1 et budget de latence →</a></p>
@@ -501,8 +217,8 @@ timedatectl status      # état de la synchronisation système
 <li><strong>Oublier de persister</strong> les compteurs de séquence et les correspondances d'identifiants avant l'envoi : un redémarrage suffit à créer un trou ou un doublon.</li>
 <li><strong>Croire qu'un schéma SBE récent peut lire un flux ancien</strong> sans gestion de version : le résultat est une valeur fausse, pas une erreur.</li>
 </ul>
-<blockquote>
-<p><strong>À retenir</strong> — FIX est un protocole texte lisible, mais sa difficulté réside dans la session : séquences, heartbeats, resend, déduplication persistante. SBE, ITCH et OUCH sont compacts et rapides mais sensibles au schéma, à l'endianness et aux offsets ; un octet décalé fabrique un prix plausible. ITCH diffuse le market data, OUCH porte les ordres. La sécurité des sessions et les tests d'interopérabilité font partie du contrat de production, pas d'une étape optionnelle.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : FIX est un protocole texte lisible, mais sa difficulté réside dans la session : séquences, heartbeats, resend, déduplication persistante. SBE, ITCH et OUCH sont compacts et rapides mais sensibles au schéma, à l'endianness et aux offsets ; un octet décalé fabrique un prix plausible. ITCH diffuse le market data, OUCH porte les ordres. La sécurité des sessions et les tests d'interopérabilité font partie du contrat de production, pas d'une étape optionnelle.</p>
 </blockquote>
 <h2 id="3-market-data-multicast-et-carnets-dordres">3. Market data, multicast et carnets d'ordres</h2>
 <h3 id="31-snapshot-increments-et-sequence-la-mecanique-de-synchronisation">3.1 Snapshot, incréments et séquence : la mécanique de synchronisation</h3>
@@ -514,7 +230,7 @@ carnet:    valide       valide      valide      GAP détecté
                        geler la décision, marquer INCOMPLET,
                        demander un snapshot ou un replay, reprendre &gt;= 104
 </code></pre>
-<p>Le <strong>replay</strong> (rediffusion d'un flux ou d'un historique) sert à la fois à récupérer et à tester. Un snapshot de secours — un snapshot plus ancien complété par le journal local des incréments — est souvent plus rapide et plus fiable qu'un snapshot à chaud en pleine rafale. Conservez donc un journal local numéroté et sachez jusqu'où vous pouvez remonter. Le piège classique est de reconstruire le carnet uniquement à partir d'incréments depuis le démarrage : sans snapshot initial, l'état de départ est faux, et rien ne le signale.</p>
+<p>Le <strong>replay</strong> (rediffusion d'un flux ou d'un historique) sert à la fois à récupérer et à tester. Un snapshot de secours (un snapshot plus ancien complété par le journal local des incréments) est souvent plus rapide et plus fiable qu'un snapshot à chaud en pleine rafale. Conservez donc un journal local numéroté et sachez jusqu'où vous pouvez remonter. Le piège classique est de reconstruire le carnet uniquement à partir d'incréments depuis le démarrage : sans snapshot initial, l'état de départ est faux, et rien ne le signale.</p>
 <p><a href="cours-complet.html#31-sequences-gaps-et-recuperation">Approfondir : séquences, gaps et récupération →</a></p>
 <h3 id="32-canaux-protocoles-et-types-de-flux">3.2 Canaux, protocoles et types de flux</h3>
 <p>Un flux de production combine plusieurs <strong>canaux</strong> qui n'ont ni la même cadence, ni la même sémantique, ni le même mode de défaillance. Les confondre conduit à des erreurs subtiles : mélanger des trades confl atés avec des incréments complets fausse un VWAP ; ignorer un flux de statut de session conduit à envoyer un ordre sur un marché en pause.</p>
@@ -572,7 +288,7 @@ carnet:    valide       valide      valide      GAP détecté
 </tr>
 </tbody>
 </table></div>
-<p>Le choix du protocole n'est pas neutre : <strong>FIX</strong> convient aux snapshots et aux flux lents, <strong>SBE</strong> aux flux binaires à schéma, <strong>ITCH</strong> ou des protocoles propriétaires au multicast haut débit, <strong>WebSocket/HTTP</strong> à la distribution externe et aux tableaux de bord. Un flux WebSocket pratique pour un écran n'a pas sa place dans le chemin de décision d'une stratégie sensible à la latence. Les contraintes contractuelles — droits de redistribution, niveau de service, capacité de rejeu, observabilité — pèsent autant que la performance brute. Vérifiez aussi les <strong>licences</strong> : un flux acheté pour l'affichage n'est pas toujours utilisable pour du trading automatisé ou revendu. L'<strong>équité d'accès</strong> et les règles de marché (limites de débit, bandes de prix, disjoncteurs) font partie du contrat au même titre que la spécification technique.</p>
+<p>Le choix du protocole n'est pas neutre : <strong>FIX</strong> convient aux snapshots et aux flux lents, <strong>SBE</strong> aux flux binaires à schéma, <strong>ITCH</strong> ou des protocoles propriétaires au multicast haut débit, <strong>WebSocket/HTTP</strong> à la distribution externe et aux tableaux de bord. Un flux WebSocket pratique pour un écran n'a pas sa place dans le chemin de décision d'une stratégie sensible à la latence. Les contraintes contractuelles : droits de redistribution, niveau de service, capacité de rejeu, observabilité : pèsent autant que la performance brute. Vérifiez aussi les <strong>licences</strong> : un flux acheté pour l'affichage n'est pas toujours utilisable pour du trading automatisé ou revendu. L'<strong>équité d'accès</strong> et les règles de marché (limites de débit, bandes de prix, disjoncteurs) font partie du contrat au même titre que la spécification technique.</p>
 <p><a href="cours-complet.html#30-comprendre-les-concepts">Approfondir : canaux et protocoles →</a></p>
 <h3 id="33-multicast-adhesion-pertes-et-observabilite">3.3 Multicast : adhésion, pertes et observabilité</h3>
 <p>Le <strong>multicast IP</strong> permet à un émetteur de diffuser un paquet vers un groupe d'abonnés sans dupliquer le trafic à la source. L'adhésion se fait côté hôte par <strong>IGMP</strong> (Internet Group Management Protocol) en IPv4, ou MLD en IPv6, et dans le réseau par <strong>PIM</strong> (Protocol Independent Multicast) qui construit l'arbre de distribution. Les routeurs ne dupliquent les paquets que vers les branches où des récepteurs sont inscrits. C'est efficace pour l'émetteur, mais cela crée des modes de panne spécifiques.</p>
@@ -634,8 +350,8 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <li><strong>Basculer entre sources sans hystérésis</strong> : oscillations, carnets mélangés, décisions instables.</li>
 <li><strong>Ignorer les messages de statut de session</strong> : un carnet correct pendant une pause ou un halt n'autorise pas l'envoi.</li>
 </ul>
-<blockquote>
-<p><strong>À retenir</strong> — Un carnet valide est un triplet (snapshot, incréments, séquence) reconstruit de façon atomique. Un seul gap suffit à rendre l'état suspect : on gèle la décision, on récupère, on reprend à la bonne séquence. Le multicast est économique mais non fiable par construction ; la conflation détruit de l'information ; MBO donne le détail au prix du volume. La qualité se mesure (gaps, fraîcheur, drops) et l'arbitrage de sources obéit à une politique explicite, jamais à l'improvisation.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Un carnet valide est un triplet (snapshot, incréments, séquence) reconstruit de façon atomique. Un seul gap suffit à rendre l'état suspect : on gèle la décision, on récupère, on reprend à la bonne séquence. Le multicast est économique mais non fiable par construction ; la conflation détruit de l'information ; MBO donne le détail au prix du volume. La qualité se mesure (gaps, fraîcheur, drops) et l'arbitrage de sources obéit à une politique explicite, jamais à l'improvisation.</p>
 </blockquote>
 <h2 id="4-order-entry-gateways-et-controles-de-risque">4. Order entry, gateways et contrôles de risque</h2>
 <h3 id="41-la-passerelle-idempotente-et-le-cycle-de-vie-de-lordre">4.1 La passerelle idempotente et le cycle de vie de l'ordre</h3>
@@ -731,10 +447,10 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 </tr>
 </tbody>
 </table></div>
-<p>La chaîne doit avoir un <strong>ordre documenté</strong> : validation syntaxique, tick et lot, instrument et session, quantité, prix, notionnel, position projetée, débit, crédit, kill switch. Cet ordre influence les motifs de rejet et la charge ; il doit être testé et versionné. Les limites et seuils se déploient comme du code, avec revue, approbation et traçabilité ; toute exception est tracée et expire. Un contrôle qui échoue renvoie un motif clair et laisse l'état inchangé — jamais « on envoie pour voir ».</p>
+<p>La chaîne doit avoir un <strong>ordre documenté</strong> : validation syntaxique, tick et lot, instrument et session, quantité, prix, notionnel, position projetée, débit, crédit, kill switch. Cet ordre influence les motifs de rejet et la charge ; il doit être testé et versionné. Les limites et seuils se déploient comme du code, avec revue, approbation et traçabilité ; toute exception est tracée et expire. Un contrôle qui échoue renvoie un motif clair et laisse l'état inchangé, jamais « on envoie pour voir ».</p>
 <h3 id="43-throttles-fat-finger-et-bandes-de-prix">4.3 Throttles, fat finger et bandes de prix</h3>
 <p>Les <strong>throttles</strong> limitent le débit à plusieurs granularités : global, par session, par compte, par symbole, par type de message. Un <strong>token bucket</strong> (seau à jetons) ou une <strong>fenêtre glissante</strong> lisse les rafales tout en autorisant une capacité de burst. Le throttle s'applique avant l'envoi réseau, avec une file bornée et une politique explicite quand elle est pleine : rejet immédiat, attente avec timeout, ou priorisation. Attention aux interactions : un throttle par processus ne protège pas la venue si plusieurs instances partagent la même session ; un throttle trop serré empêche parfois de réduire une position risquée. Distinguez les messages <strong>critiques</strong> (annulation, kill switch) et <strong>best-effort</strong> (nouveaux ordres) : réservez une voie ou un quota aux annulations. Un throttle invisible est un risque caché ; mesurez rejets et temps d'attente.</p>
-<p>Le <strong>fat finger</strong> est une erreur de saisie ou de paramétrage : quantité en trop, prix décalé d'une décimale, mauvaise devise, mauvais instrument, mauvais côté. Les contrôles efficaces se cumulent : écart au <strong>prix de référence</strong> (best bid/ask, dernier trade, VWAP, moyenne), au-delà d'un seuil en ticks ou en pourcentage ; <strong>notionnel</strong> et taille relative à la liquidité ou au volume de la journée ; <strong>cohérence côté-prix</strong> (un achat très au-dessus du marché, une vente très en dessous) ; <strong>double validation</strong> (four-eyes) au-delà d'un seuil ; <strong>kill switch automatique</strong> si le taux de rejets, la volatilité ou les pertes dépassent un seuil. Un contrôle trop laxiste laisse passer une perte massive ; trop strict, il rejette des ordres légitimes. Calibrez par instrument et par régime de marché, testez sur des scénarios historiques et tracez toute dérogation. Les règles de la venue — tick size (pas de cotation), lot size (quantité minimale), <strong>bandes de prix</strong> dynamiques, <strong>post-only</strong> qui rejette s'il croise, IOC/FOK, stop — doivent être vérifiées avant l'envoi : une mauvaise gestion des arrondis ou d'un rejet post-only en boucle transforme une stratégie en générateur de messages.</p>
+<p>Le <strong>fat finger</strong> est une erreur de saisie ou de paramétrage : quantité en trop, prix décalé d'une décimale, mauvaise devise, mauvais instrument, mauvais côté. Les contrôles efficaces se cumulent : écart au <strong>prix de référence</strong> (best bid/ask, dernier trade, VWAP, moyenne), au-delà d'un seuil en ticks ou en pourcentage ; <strong>notionnel</strong> et taille relative à la liquidité ou au volume de la journée ; <strong>cohérence côté-prix</strong> (un achat très au-dessus du marché, une vente très en dessous) ; <strong>double validation</strong> (four-eyes) au-delà d'un seuil ; <strong>kill switch automatique</strong> si le taux de rejets, la volatilité ou les pertes dépassent un seuil. Un contrôle trop laxiste laisse passer une perte massive ; trop strict, il rejette des ordres légitimes. Calibrez par instrument et par régime de marché, testez sur des scénarios historiques et tracez toute dérogation. Les règles de la venue : tick size (pas de cotation), lot size (quantité minimale), <strong>bandes de prix</strong> dynamiques, <strong>post-only</strong> qui rejette s'il croise, IOC/FOK, stop, doivent être vérifiées avant l'envoi : une mauvaise gestion des arrondis ou d'un rejet post-only en boucle transforme une stratégie en générateur de messages.</p>
 <h3 id="44-credit-kill-switch-securite-et-reconciliation">4.4 Crédit, kill switch, sécurité et réconciliation</h3>
 <p>Le <strong>contrôle de crédit</strong> pré-trade vérifie que l'ordre peut être exécuté sans dépasser les limites du compte : pouvoir d'achat, marge intraday, exposition nette et brute, concentration, limites de perte. Il utilise la position projetée et, pour les dérivés, le notionnel, la marge requise, les sensibilités (delta, gamma, vega) et des scénarios de stress. Les pièges sont la valorisation retardée (un prix périmé sous-estime le risque), les positions non rapprochées, les devises multiples et les limites partagées entre stratégies. Le calcul doit rester cohérent avec le moteur de risque officiel ; conservez un snapshot des entrées (prix, position, limites) pour chaque décision.</p>
 <p>Le <strong>kill switch</strong> est un arrêt d'urgence des nouveaux ordres. Il doit être <strong>indépendant</strong> du composant de trading : chemin, processus, autorisation et stockage distincts, testé régulièrement, avec un état visible et partagé entre nœuds. Il laisse passer les annulations, les interrogations de statut et la réconciliation. Un kill switch qui vit dans le même processus que la stratégie peut être désactivé par la même panne ou la même compromission. La <strong>sécurité de la passerelle</strong> suit la même logique : moindre privilège (une stratégie n'envoie que sur ses instruments et comptes), authentification forte des opérateurs, séparation des rôles, revue à quatre yeux pour les limites sensibles, secrets dans un coffre et jamais dans le code ou les logs, messages protégés en intégrité et confidentialité, mode dégradé sûr si le risque devient indisponible (refuser les nouveaux ordres plutôt que continuer sans contrôle).</p>
@@ -749,8 +465,8 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <li><strong>Placer le kill switch dans le processus fautif</strong> ou derrière une seule identité compromise.</li>
 <li><strong>Corriger un écart de position sans trace</strong> ou effacer les journaux pour « repartir propre ».</li>
 </ul>
-<blockquote>
-<p><strong>À retenir</strong> — Un ordre est un contrat identifié : <code>ClOrdID</code> stable, persistance avant envoi, état local explicite, timeout égale état inconnu et non échec. Les contrôles pré-trade s'appliquent avant l'envoi, dans un ordre déterministe, sur la position projetée, et refusent en cas de doute. Le kill switch et le risque sont des actifs de sécurité indépendants du chemin de décision ; la réconciliation et les preuves sont permanentes, pas des rattrapages.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Un ordre est un contrat identifié : <code>ClOrdID</code> stable, persistance avant envoi, état local explicite, timeout égale état inconnu et non échec. Les contrôles pré-trade s'appliquent avant l'envoi, dans un ordre déterministe, sur la position projetée, et refusent en cas de doute. Le kill switch et le risque sont des actifs de sécurité indépendants du chemin de décision ; la réconciliation et les preuves sont permanentes, pas des rattrapages.</p>
 </blockquote>
 <h2 id="5-stockage-et-traitement-des-ticks">5. Stockage et traitement des ticks</h2>
 <h3 id="51-le-tick-comme-contrat-de-donnees">5.1 Le tick comme contrat de données</h3>
@@ -822,8 +538,8 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <li><strong>Rejouer un fichier modifié sur place</strong> ou sans version de code : le rejeu n'est plus une preuve.</li>
 <li><strong>Supprimer les violations en silence</strong> : volumes et VWAP faussés sans explication.</li>
 </ul>
-<blockquote>
-<p><strong>À retenir</strong> — Un tick est un contrat versionné : identifiant d'événement, unités entières, horodatages explicités et séquence. Parquet est colonnaire et immutable ; le partitionnement accélère mais fragmente, donc compactez et dimensionnez la rétention. Kafka garantit ce que sa configuration et le sink permettent : raisonnez de bout en bout et dédupliquez par identifiant stable. Un VWAP reproductible exige une définition écrite (événements, fenêtre, timestamp, corrections), et un rejeu n'est déterministe que si toutes les entrées et versions sont figées et isolées.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Un tick est un contrat versionné : identifiant d'événement, unités entières, horodatages explicités et séquence. Parquet est colonnaire et immutable ; le partitionnement accélère mais fragmente, donc compactez et dimensionnez la rétention. Kafka garantit ce que sa configuration et le sink permettent : raisonnez de bout en bout et dédupliquez par identifiant stable. Un VWAP reproductible exige une définition écrite (événements, fenêtre, timestamp, corrections), et un rejeu n'est déterministe que si toutes les entrées et versions sont figées et isolées.</p>
 </blockquote>
 <p><a href="cours-complet.html#51-schema-qualite-et-rejeu">Approfondir : 5.1 Schéma, qualité et rejeu →</a></p>
 <h2 id="6-temps-et-latence-de-bout-en-bout">6. Temps et latence de bout en bout</h2>
@@ -974,8 +690,8 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <li><strong>Inclure le démarrage dans le SLO</strong> ou, à l'inverse, le masquer sans le mesurer séparément.</li>
 <li><strong>Oublier le coût de l'instrumentation</strong> et comparer des essais avec des outils différents.</li>
 </ul>
-<blockquote>
-<p><strong>À retenir</strong> — Tick-to-trade, tick-to-ack, round-trip et ingestion mesurent des choses différentes : nommez les points de capture et ne mélangez jamais deux domaines d'horloge sans borne d'offset. Mesurez en charge ouverte, corrigez le coordinated omission, conservez les queues par histogrammes et publiez toujours <code>n</code>, la charge et le protocole. Un SLO se rattache à une décision métier via son budget d'erreur ; la loi de Little et les tests par paliers dimensionnent files et marge. Une latence faible sur des données fausses n'a aucune valeur.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Tick-to-trade, tick-to-ack, round-trip et ingestion mesurent des choses différentes : nommez les points de capture et ne mélangez jamais deux domaines d'horloge sans borne d'offset. Mesurez en charge ouverte, corrigez le coordinated omission, conservez les queues par histogrammes et publiez toujours <code>n</code>, la charge et le protocole. Un SLO se rattache à une décision métier via son budget d'erreur ; la loi de Little et les tests par paliers dimensionnent files et marge. Une latence faible sur des données fausses n'a aucune valeur.</p>
 </blockquote>
 <p><a href="cours-complet.html#62-tp-6-latence-tick-to-trade">Approfondir : TP 6, calculer les latences et percentiles →</a></p>
 <h2 id="7-deploiement-et-exploitation">7. Déploiement et exploitation</h2>
@@ -1032,7 +748,7 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <p>La <strong>dérive de configuration</strong> se détecte en comparant périodiquement l'état observé (fichiers, variables, limites, version de schéma, secrets référencés) au dépôt et à l'artefact déployé. Toute modification manuelle en production doit être interdite ou passer par une procédure d'urgence tracée qui ramène un changement dans le dépôt sous 24 heures. Un système qui a divergé de sa source de vérité ne peut plus être reproduit ni rollbacké de façon fiable.</p>
 <p><a href="cours-complet.html#72-atelier-valider-un-plan-de-deploiement">Approfondir : validité d'un plan de déploiement →</a></p>
 <h3 id="72-configuration-versionnee-secrets-et-rotation">7.2 Configuration versionnée, secrets et rotation</h3>
-<p>La <strong>configuration</strong> est un artefact de code : elle vit dans Git, passe par revue, possède une version ou un hash, et est référencée au déploiement. Séparez les couches — valeurs par défaut non sensibles, valeurs par environnement, surcharges explicites et références de secrets — et rendez la précédence déterministe et testée. Refusez les champs inconnus, les types implicites, les valeurs vides et les noms ambigus : une faute de frappe sur un nom de venue ou un symbole doit échouer au démarrage, pas produire un comportement silencieux. Validez aussi les plages (tailles de file, timeouts, débits maximaux) et les cohérences croisées (symboles déclarés, limites par stratégie, devise de compte, secret référencé présent).</p>
+<p>La <strong>configuration</strong> est un artefact de code : elle vit dans Git, passe par revue, possède une version ou un hash, et est référencée au déploiement. Séparez les couches (valeurs par défaut non sensibles, valeurs par environnement, surcharges explicites et références de secrets) et rendez la précédence déterministe et testée. Refusez les champs inconnus, les types implicites, les valeurs vides et les noms ambigus : une faute de frappe sur un nom de venue ou un symbole doit échouer au démarrage, pas produire un comportement silencieux. Validez aussi les plages (tailles de file, timeouts, débits maximaux) et les cohérences croisées (symboles déclarés, limites par stratégie, devise de compte, secret référencé présent).</p>
 <p>Au démarrage, journalisez sans les valeurs sensibles le hash de configuration, la version du code et de l'artefact, l'environnement, les sessions et les limites chargées. Conservez un <strong>snapshot immuable</strong> de la configuration active avec chaque session pour l'audit et le rejeu. Un changement à chaud compare l'ancienne et la nouvelle configuration, rejette les changements de schéma incompatibles et trace qui a modifié quoi, quand et pourquoi. Les <strong>feature flags</strong> (interrupteurs de fonctionnalité) restent typés, peu nombreux, journalisés et supprimés après stabilisation : un flag oublié devient une configuration cachée non testée. Enfin, les limites de risque ne doivent jamais être modifiables par le processus de trading lui-même : utilisez un magasin en lecture seule mis à jour par un contrôleur séparé, avec approbation et journal.</p>
 <p>Les <strong>secrets</strong> (clés FIX, certificats, mots de passe, jetons, clés de chiffrement) ne doivent apparaître ni dans Git, ni dans une image, ni dans un fichier en clair, ni dans les logs, ni dans la ligne de commande. Préférez un coffre avec authentification forte, identités de service et secrets dynamiques à durée courte ; le processus récupère une référence au démarrage et le coffre journalise chaque accès. La <strong>rotation</strong> se prépare avec un mécanisme de double secret : l'ancien et le nouveau sont valides pendant une fenêtre de grâce, les connexions existantes vivent avec l'ancien jusqu'à leur renouvellement, les nouvelles utilisent le nouveau. Validez le nouveau secret par un test de connexion avant de révoquer l'ancien, surveillez les erreurs d'authentification pendant la bascule et raccourcissez les caches au-delà de la fenêtre. En urgence, une révocation immédiate doit être possible, suivie d'un redémarrage propre des sessions.</p>
 <p>Un secret compromis ne se « rotationne » pas seul : il faut révoquer, rechercher les usages anormaux, vérifier l'intégrité des ordres et des journaux, puis documenter l'incident. Pour les accès humains, exigez MFA (authentification multifacteur), sessions nominatives à durée limitée et journal d'audit. Les accès de secours (<em>break-glass</em>) sont rangés dans un coffre à usage exceptionnel, déclenchent une alerte, exigent une justification et expirent automatiquement. Un compte partagé rend l'attribution impossible et constitue un constat d'audit majeur. Séparez aussi les secrets de build et de déploiement des secrets de trading : un pipeline compromis ne doit pas pouvoir ouvrir une session d'ordres.</p>
@@ -1043,8 +759,8 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <p>Les <strong>critères d'ouverture</strong> forment une liste ordonnée avec un responsable : connectivité et authentification, snapshot et rattrapage, vérification de l'horloge et de l'offset, hash de configuration, positions et ordres ouverts, test du kill switch, alertes vertes, stockage et rétention, fenêtre approuvée. Les <strong>critères de fermeture</strong> sont symétriques : plus de nouveaux ordres, annulation ou conservation explicite des ordres ouverts, attente des accusés et exécutions, réconciliation finale, sauvegarde des journaux, arrêt ordonné des consommateurs, contrôle des positions. Un feu vert automatique accélère la routine mais ne remplace pas une revue humaine pour un changement majeur, une nouvelle venue ou une modification de risque.</p>
 <p><a href="cours-complet.html#b2-checklist-avant-ouverture">Approfondir : checklist avant ouverture →</a></p>
 <h3 id="74-changement-observabilite-et-alertes-actionnables">7.4 Changement, observabilité et alertes actionnables</h3>
-<p>Classez les <strong>changements</strong> : standard (procédure éprouvée, risque faible, pré-autorisée), normal (revue et approbation, fenêtre planifiée), urgent (incident en cours, approbation réduite, post-revue obligatoire). Chaque changement porte un identifiant, un objectif, un périmètre, une analyse de risque, un plan de test, un plan de rollback, une fenêtre, des communications avant/pendant/après et des preuves. Les périodes sensibles — ouverture, clôture, annonces macroéconomiques, pics de volatilité — sont des <strong>fenêtres gelées</strong> : un changement non urgent n'y est pas autorisé. La communication vise les bonnes parties (trading, risque, exploitation, conformité, parfois la venue) sur un canal unique, avec un responsable et un format court : quoi, impact, heure, action attendue. Pendant le changement, publiez l'état (en cours, vérifié, terminé, annulé) et les métriques clés ; après, archivez le compte rendu et mettez à jour runbook et inventaire.</p>
-<p>L'<strong>observabilité</strong> combine métriques, logs structurés, traces et événements d'audit. Les métriques couvrent les signaux d'or — latence, trafic, erreurs, saturation — plus les signaux propres au trading : fraîcheur, gaps, séquences, positions, ordres ouverts, rejets, accusés manquants, offset d'horloge, état du kill switch. Les logs sont structurés (clé/valeur ou JSON), horodatés avec leur domaine et corrélés par <code>ClOrdID</code>, <code>OrderID</code> et identifiant de session. Séparez les logs de debug des <strong>journaux d'audit</strong> : l'audit doit être fiable, protégé en intégrité, conservé selon la politique et ne pas dépendre d'un échantillonnage. Contrôlez la cardinalité : un label par <code>ClOrdID</code> ou par prix fait exploser la mémoire du système de métriques ; gardez les identifiants dans les logs et des agrégats dans les métriques.</p>
+<p>Classez les <strong>changements</strong> : standard (procédure éprouvée, risque faible, pré-autorisée), normal (revue et approbation, fenêtre planifiée), urgent (incident en cours, approbation réduite, post-revue obligatoire). Chaque changement porte un identifiant, un objectif, un périmètre, une analyse de risque, un plan de test, un plan de rollback, une fenêtre, des communications avant/pendant/après et des preuves. Les périodes sensibles : ouverture, clôture, annonces macroéconomiques, pics de volatilité : sont des <strong>fenêtres gelées</strong> : un changement non urgent n'y est pas autorisé. La communication vise les bonnes parties (trading, risque, exploitation, conformité, parfois la venue) sur un canal unique, avec un responsable et un format court : quoi, impact, heure, action attendue. Pendant le changement, publiez l'état (en cours, vérifié, terminé, annulé) et les métriques clés ; après, archivez le compte rendu et mettez à jour runbook et inventaire.</p>
+<p>L'<strong>observabilité</strong> combine métriques, logs structurés, traces et événements d'audit. Les métriques couvrent les signaux d'or (latence, trafic, erreurs, saturation) plus les signaux propres au trading : fraîcheur, gaps, séquences, positions, ordres ouverts, rejets, accusés manquants, offset d'horloge, état du kill switch. Les logs sont structurés (clé/valeur ou JSON), horodatés avec leur domaine et corrélés par <code>ClOrdID</code>, <code>OrderID</code> et identifiant de session. Séparez les logs de debug des <strong>journaux d'audit</strong> : l'audit doit être fiable, protégé en intégrité, conservé selon la politique et ne pas dépendre d'un échantillonnage. Contrôlez la cardinalité : un label par <code>ClOrdID</code> ou par prix fait exploser la mémoire du système de métriques ; gardez les identifiants dans les logs et des agrégats dans les métriques.</p>
 <p>Chaque <strong>alerte</strong> a un propriétaire, un seuil justifié, une fenêtre, un runbook, un canal et un test périodique. Distinguez les alertes <strong>symptôme</strong> (p99 dégradé, gap non récupéré, position divergente), qui déclenchent l'action, des alertes <strong>cause</strong> (CPU, file, GC, offset PTP), qui orientent le diagnostic. Testez les alertes en injectant des pannes : une alerte jamais déclenchée n'est pas une preuve. Surveillez aussi la supervision elle-même (métriques absentes, collecte en retard), car une panne silencieuse de l'observabilité est un angle mort.</p>
 <h3 id="75-rollback-reprise-et-capacite">7.5 Rollback, reprise et capacité</h3>
 <p>Le <strong>rollback</strong> se décide sur des critères prédéfinis : hausse des rejets, latence hors SLO, écart de réconciliation, erreur de session, comportement anormal des ordres. Le <strong>roll-forward</strong> (correctif immédiat) peut être préférable si le retour arrière est plus risqué, mais il se décide consciemment. Un rollback réussi suppose : artefact précédent conservé et signé, configuration précédente versionnée, schéma de données compatible ou migration réversible, ordres en vol traités, positions réconciliées, producteurs et consommateurs en versions compatibles. Pour un système à état, un rollback ne doit pas remettre un carnet ancien face à un flux nouveau sans resynchronisation. Testez le rollback à chaque version majeure et périodiquement, dans un scénario réaliste (session ouverte, ordres en vol, gap en cours, position non réconciliée), chronométrez-le et conservez la trace comme preuve d'acceptation.</p>
@@ -1060,8 +776,8 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <li><strong>Canary sans plafond de risque</strong>, ou mode ombre qui vole les messages de la production.</li>
 <li><strong>Alerte sans propriétaire ni runbook</strong>, métrique à cardinalité explosive, supervision non surveillée.</li>
 </ul>
-<blockquote>
-<p><strong>À retenir</strong> — Un déploiement est un changement contrôlé : artefact construit une fois et promu par digest, configuration versionnée et validée, secrets uniquement dans un coffre et rotationnés par double secret. La parité recette-production porte sur les contrats et les versions, pas sur les valeurs. Ombre puis canary borné, sondes business et critères d'ouverture ordonnés avant d'envoyer le premier ordre. Observabilité actionnable, fenêtres gelées et rollback testé avec RTO/RPO et capacité chiffrés : un changement réussi est aussi un runbook et un inventaire à jour.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Un déploiement est un changement contrôlé : artefact construit une fois et promu par digest, configuration versionnée et validée, secrets uniquement dans un coffre et rotationnés par double secret. La parité recette-production porte sur les contrats et les versions, pas sur les valeurs. Ombre puis canary borné, sondes business et critères d'ouverture ordonnés avant d'envoyer le premier ordre. Observabilité actionnable, fenêtres gelées et rollback testé avec RTO/RPO et capacité chiffrés : un changement réussi est aussi un runbook et un inventaire à jour.</p>
 </blockquote>
 <p><a href="cours-complet.html#70-comprendre-les-concepts">Approfondir : 7.0 Comprendre les concepts →</a></p>
 <h2 id="8-resilience-incident-et-conformite">8. Résilience, incident et conformité</h2>
@@ -1145,7 +861,7 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <h3 id="82-reconnexion-resynchronisation-et-ordre-inconnu">8.2 Reconnexion, resynchronisation et ordre inconnu</h3>
 <p>La <strong>reconnexion</strong> se déroule en phases contrôlées. D'abord <strong>détecter</strong> la perte et geler les nouveaux envois pour la session concernée. Ensuite <strong>authentifier</strong> et rétablir la session en vérifiant les séquences attendues ; en cas de trou, demander un <em>resend</em> ou décider d'une resynchronisation complète selon la politique. Puis <strong>réconcilier les ordres</strong> : lister les ordres ouverts et ceux dont l'accusé est inconnu à partir des journaux locaux et des identifiants client, interroger la venue (statut par <code>ClOrdID</code>, <code>OrderID</code>, exécutions), et ne jamais réémettre un ordre inconnu sous un nouvel identifiant. Enfin <strong>reconstruire le carnet</strong> par snapshot suivi du replay des incréments, vérifier séquence et fraîcheur, et seulement alors réautoriser les décisions.</p>
 <p>L'<strong>ordre inconnu</strong> est le cas critique : son état final (accepté, rejeté, exécuté) n'est pas confirmé. Un <em>timeout</em> ne signifie pas « ordre non envoyé », il signifie « état inconnu ». La règle est absolue : ne pas réémettre à l'aveugle, mais interroger la venue et attendre la réconciliation. Un ordre renvoyé avec un nouveau <code>ClOrdID</code> peut doubler la position. L'<strong>idempotence</strong> repose sur des identifiants stables et un cache persistant : <code>ClOrdID</code> généré avant l'envoi et jamais régénéré lors d'un retry, mapping <code>ClOrdID -&gt; OrderID</code>, journal d'état par ordre avec ses transitions, et réponse à un doublon comme un accusé de l'ordre existant. Un cache uniquement en mémoire disparaît au redémarrage : persistez-le ou prenez l'identifiant de la venue comme source de vérité.</p>
-<p>Un retry doit avoir une politique explicite : nombre maximal, backoff avec <em>jitter</em>, fenêtre de validité, et arrêt sur erreur de validation — un rejet métier n'est pas un timeout. Pour les flux de market data, la <strong>resynchronisation</strong> gère la combinaison snapshot + incréments : demander un snapshot avec son numéro de séquence, mettre en tampon les incréments reçus pendant la récupération, appliquer ceux postérieurs au snapshot, détecter les trous et marquer le carnet invalide jusqu'à complétude. Un snapshot ancien appliqué sans tampon perd les mises à jour intermédiaires ; un snapshot récent appliqué sans contrôle de séquence peut créer un état incohérent. Si le snapshot est indisponible, choisissez explicitement entre attendre avec backoff ou arrêter la stratégie : ne continuez jamais sur un carnet marqué incomplet.</p>
+<p>Un retry doit avoir une politique explicite : nombre maximal, backoff avec <em>jitter</em>, fenêtre de validité, et arrêt sur erreur de validation, un rejet métier n'est pas un timeout. Pour les flux de market data, la <strong>resynchronisation</strong> gère la combinaison snapshot + incréments : demander un snapshot avec son numéro de séquence, mettre en tampon les incréments reçus pendant la récupération, appliquer ceux postérieurs au snapshot, détecter les trous et marquer le carnet invalide jusqu'à complétude. Un snapshot ancien appliqué sans tampon perd les mises à jour intermédiaires ; un snapshot récent appliqué sans contrôle de séquence peut créer un état incohérent. Si le snapshot est indisponible, choisissez explicitement entre attendre avec backoff ou arrêter la stratégie : ne continuez jamais sur un carnet marqué incomplet.</p>
 <p><a href="cours-complet.html#b3-runbook-dincident-ordre-inconnu">Approfondir : runbook de l'incident « ordre inconnu » →</a></p>
 <h3 id="83-reconciliation-et-preuves-exploitables">8.3 Réconciliation et preuves exploitables</h3>
 <p>La <strong>réconciliation</strong> compare au moins quatre sources : les journaux locaux d'ordres et de décisions, les accusés et exécutions de la venue, les positions et soldes du compte, et les enregistrements de compensation ou de back-office. Elle tourne au démarrage, après chaque reconnexion et à cadence régulière. Les écarts peuvent porter sur une quantité, un prix, un statut, des frais, un horodatage ou un identifiant ; chacun reçoit un statut (ouvert, expliqué, corrigé, accepté avec justification), un propriétaire, une échéance et une preuve. Une réconciliation automatique peut proposer une correction, mais une correction de position financière est validée par un humain autorisé et tracée. Un contrôle de complétude qui ne compare que les totaux peut masquer deux erreurs qui se compensent : comparez aussi les ensembles d'identifiants et les transitions d'état.</p>
@@ -1155,7 +871,7 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <p>Un incident de trading se pilote avec des rôles explicites, même en petite équipe. Le <strong>commandant d'incident</strong> coordonne, décide et arbitre ; il ne fait pas le diagnostic technique en parallèle. L'<strong>officier technique</strong> (ou les experts par composant) investigue et propose des actions. Le <strong>responsable communication</strong> prépare les messages vers le trading, le risque, la direction, la conformité et éventuellement la venue. Le <strong>scribe</strong> tient une chronologie horodatée des faits, hypothèses, décisions, actions et preuves. En incident prolongé, prévoyez une relève et un journal de passation. L'objectif n'est pas la bureaucratie : c'est d'éviter les décisions contradictoires et les actions non tracées.</p>
 <p>Les communications sont courtes, factuelles et datées : état actuel, impact connu ou estimé, actions en cours, prochaine mise à jour, demande éventuelle. Ne présentez jamais une hypothèse non vérifiée comme un fait, et distinguez la communication interne de la communication réglementaire ou client, qui suit ses propres procédures et délais. Conservez les messages dans le dossier d'incident, car ils font partie des preuves. Pour tout incident touchant ordres, positions ou données personnelles, vérifiez auprès de la conformité l'obligation de notification et le délai applicable.</p>
 <p>La <strong>sévérité</strong> reflète l'impact réel et potentiel : perte financière, exposition non maîtrisée, ordres non réconciliés, données de marché invalides exploitées, indisponibilité d'une venue, atteinte à la sécurité ou à la conformité. Un score automatique comme celui de l'atelier est une aide, pas un jugement : une même panne peut passer de SEV3 à SEV1 quand on découvre que des stratégies ont tradé sur un carnet faux. Pour chaque niveau, définissez délai de prise en charge, autorité décisionnelle, canal, fréquence de communication, obligation de post-mortem et de notification.</p>
-<p>La <strong>chronologie</strong> d'incident inclut au minimum : détection (heure, source, première alerte), qualification (impact, périmètre, sévérité), confinement (kill switch, gel), diagnostic (hypothèses, preuves), correction (changement, validation), réconciliation (ordres, positions, soldes, sign-off), reprise (critères, heure) et clôture (leçons, actions). Notez les temps d'horloge et leur domaine, conservez les timestamps bruts, et attribuez chaque décision à un acteur avec l'information dont il disposait — cela distingue une erreur de jugement d'un défaut de procédure ou de donnée. Le <strong>post-mortem</strong> est sans blâme mais exigeant sur les faits : que s'est-il passé, pourquoi les contrôles n'ont-ils pas détecté ou contenu plus tôt, quel a été l'impact chiffré, quelles hypothèses étaient fausses, quelles actions corrigent la cause et lesquelles améliorent détection ou impact. Chaque action a un propriétaire, une échéance, un critère de vérification et un suivi ; « faire plus attention » n'est pas une action. Ajoutez des tests de non-régression : scénario de chaos, test de reconnexion, alerte injectée, exercice de rollback.</p>
+<p>La <strong>chronologie</strong> d'incident inclut au minimum : détection (heure, source, première alerte), qualification (impact, périmètre, sévérité), confinement (kill switch, gel), diagnostic (hypothèses, preuves), correction (changement, validation), réconciliation (ordres, positions, soldes, sign-off), reprise (critères, heure) et clôture (leçons, actions). Notez les temps d'horloge et leur domaine, conservez les timestamps bruts, et attribuez chaque décision à un acteur avec l'information dont il disposait : cela distingue une erreur de jugement d'un défaut de procédure ou de donnée. Le <strong>post-mortem</strong> est sans blâme mais exigeant sur les faits : que s'est-il passé, pourquoi les contrôles n'ont-ils pas détecté ou contenu plus tôt, quel a été l'impact chiffré, quelles hypothèses étaient fausses, quelles actions corrigent la cause et lesquelles améliorent détection ou impact. Chaque action a un propriétaire, une échéance, un critère de vérification et un suivi ; « faire plus attention » n'est pas une action. Ajoutez des tests de non-régression : scénario de chaos, test de reconnexion, alerte injectée, exercice de rollback.</p>
 <p><a href="cours-complet.html#82-atelier-qualifier-un-incident">Approfondir : qualifier un incident et choisir les actions immédiates →</a></p>
 <h3 id="85-exemple-chiffre-et-pieges">8.5 Exemple chiffré et pièges</h3>
 <p>Prenons un incident concret. À 09:31:12, la séquence du flux d'un symbole passe de 4 812 à 4 815 : trois messages manquent. Le détecteur marque le carnet incomplet et gèle les décisions pour ce symbole en 40 ms (MTTD local). Un snapshot est demandé ; il arrive à 09:31:12,480 avec la séquence 4 820. Les incréments reçus pendant l'attente (4 815 à 4 820) sont tamponnés puis appliqués après le snapshot. À 09:31:12,512 le carnet est cohérent et frais, la reprise est autorisée. Impact : aucune décision sur 0,5 s pour un symbole, zéro ordre émis sur un état incomplet. Contre-exemple : si le système avait continué à trader pendant 500 ms à 10 ordres/s sur un carnet faux, il aurait pu envoyer 5 ordres sur des prix erronés, chacun ensuite à réconcilier et potentiellement à corriger.</p>
@@ -1169,8 +885,8 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <li><strong>Basculer automatiquement sans fencing</strong> : split-brain et double envoi sur le même compte.</li>
 <li><strong>Déclarer l'incident terminé dès que le prix revient</strong>, sans réconciliation ni sign-off.</li>
 </ul>
-<blockquote>
-<p><strong>À retenir</strong> — Chaque défaillance a un détecteur, une réponse automatique bornée et une décision humaine ; le split-brain se prévient par quorum et fencing. Un timeout est un état inconnu : on interroge et on réconcilie, on ne réémet jamais à l'aveugle. La réconciliation compare journaux, venue, positions et compensation, et toute correction financière est validée et tracée. Les preuves se conservent en ajout seul avec chaîne de conservation ; l'incident se pilote avec un commandant, une chronologie, une sévérité réévaluée et un post-mortem avec actions vérifiables.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Chaque défaillance a un détecteur, une réponse automatique bornée et une décision humaine ; le split-brain se prévient par quorum et fencing. Un timeout est un état inconnu : on interroge et on réconcilie, on ne réémet jamais à l'aveugle. La réconciliation compare journaux, venue, positions et compensation, et toute correction financière est validée et tracée. Les preuves se conservent en ajout seul avec chaîne de conservation ; l'incident se pilote avec un commandant, une chronologie, une sévérité réévaluée et un post-mortem avec actions vérifiables.</p>
 </blockquote>
 <p><a href="cours-complet.html#81-reconciliation-preuves-et-incident">Approfondir : 8.1 Réconciliation, preuves et incident →</a></p>
 <h2 id="9-securite-des-systemes-de-trading">9. Sécurité des systèmes de trading</h2>
@@ -1240,7 +956,7 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <p>Un modèle de menace se lit par <strong>scénarios</strong> : « un attaquant obtient un accès en lecture au dépôt ; peut-il modifier un artefact déployé ? », « un fournisseur de market data est compromis ; peut-il envoyer un ordre ? », « un opérateur de supervision peut-il désactiver le risk ? ». Pour chaque scénario, identifiez les contrôles qui cassent la chaîne et ceux qui ne font que ralentir. Un contrôle ni testé ni surveillé n'est pas une garantie.</p>
 <h3 id="92-sessions-identites-validation-des-messages-et-anti-rejeu">9.2 Sessions, identités, validation des messages et anti-rejeu</h3>
 <p>Une session de trading doit être <strong>nominative pour le service</strong> : une identité par stratégie, par environnement et si possible par venue, jamais un compte partagé. Authentifiez mutuellement les parties lorsque le protocole le permet (<strong>mTLS</strong>, TLS mutuel où chaque côté présente un certificat), chiffrez le transport si le réseau n'est pas physiquement dédié, et restreignez les sources par adresse ou attestation d'identité. Les clés et certificats ont une durée de vie courte et se renouvellent sans interruption. Côté FIX, vérifiez <code>SenderCompID</code>, <code>TargetCompID</code>, séquences, <code>SendingTime</code> avec une tolérance de dérive, <code>PossDupFlag</code> et <code>OrigSendingTime</code> ; refusez les messages trop anciens ou trop futurs et journalisez le rejet sans divulguer de secret.</p>
-<p>La <strong>validation des messages</strong> s'effectue avant tout effet de bord : schéma, types, bornes, champs obligatoires, taille maximale, cohérence croisée (symbole autorisé pour le compte, quantité multiple du lot, prix multiple du tick, devise, côté), et refus des champs inconnus selon la politique. Un message syntaxiquement valide mais absurde métier — prix à zéro, quantité négative, notionnel énorme, instrument non autorisé — doit être rejeté par le pré-trade, pas par la venue. L'<strong>injection</strong> peut venir d'un champ texte, d'un identifiant, d'une désérialisation ou d'un parseur : pas d'évaluation dynamique, taille de message bornée, et les erreurs de parsing sont traitées comme des événements de sécurité.</p>
+<p>La <strong>validation des messages</strong> s'effectue avant tout effet de bord : schéma, types, bornes, champs obligatoires, taille maximale, cohérence croisée (symbole autorisé pour le compte, quantité multiple du lot, prix multiple du tick, devise, côté), et refus des champs inconnus selon la politique. Un message syntaxiquement valide mais absurde métier : prix à zéro, quantité négative, notionnel énorme, instrument non autorisé : doit être rejeté par le pré-trade, pas par la venue. L'<strong>injection</strong> peut venir d'un champ texte, d'un identifiant, d'une désérialisation ou d'un parseur : pas d'évaluation dynamique, taille de message bornée, et les erreurs de parsing sont traitées comme des événements de sécurité.</p>
 <p>Contrôlez le <strong>débit et la répétition</strong> : quota par session et par stratégie, limite de messages par seconde, détection des rafales anormales, protection contre le rejeu par séquence et idempotence. Une session compromise peut envoyer des ordres parfaitement valides : la détection repose alors sur le comportement (volume, instruments, horaires, prix, annulations) et sur la capacité à révoquer vite l'identité. Prévoyez une procédure de <strong>révocation de session</strong> : couper l'identité, invalider les clés, annuler les ordres ouverts via un canal séparé, réconcilier et préserver les preuves.</p>
 <p><a href="cours-complet.html#b6-checklist-de-securite-avant-session">Approfondir : checklist de sécurité avant session →</a></p>
 <h3 id="93-secrets-acces-durgence-segmentation-et-kill-switch">9.3 Secrets, accès d'urgence, segmentation et kill switch</h3>
@@ -1268,8 +984,8 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <li><strong>Dépendance ou artefact non signé</strong> déployé sans vérification de digest ni SBOM.</li>
 <li><strong>Rotationner un secret avant d'avoir collecté les preuves</strong>, ou ne jamais tester détections et alertes.</li>
 </ul>
-<blockquote>
-<p><strong>À retenir</strong> — Le modèle de menace part des actifs (ordres, positions, secrets, risk, kill switch, artefacts) et des traversées de frontières. Identités séparées par stratégie et environnement, mTLS, validation stricte avant tout effet de bord, anti-rejeu par séquence et idempotence. Secrets dans un coffre avec rotation et accès d'urgence tracé ; moindre privilège et segmentation jusqu'aux services ; kill switch et risk indépendants et testés. Protégez la chaîne de build et les fournisseurs, détectez par le comportement et la corrélation, et en incident : contenir, préserver les preuves avant de restaurer.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Le modèle de menace part des actifs (ordres, positions, secrets, risk, kill switch, artefacts) et des traversées de frontières. Identités séparées par stratégie et environnement, mTLS, validation stricte avant tout effet de bord, anti-rejeu par séquence et idempotence. Secrets dans un coffre avec rotation et accès d'urgence tracé ; moindre privilège et segmentation jusqu'aux services ; kill switch et risk indépendants et testés. Protégez la chaîne de build et les fournisseurs, détectez par le comportement et la corrélation, et en incident : contenir, préserver les preuves avant de restaurer.</p>
 </blockquote>
 <p><a href="cours-complet.html#92-atelier-auditer-une-configuration">Approfondir : audit d'une configuration de sécurité →</a></p>
 <h2 id="10-projet-reel-et-runbook">10. Projet réel et runbook</h2>
@@ -1339,7 +1055,7 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <p>Une <strong>migration</strong> (nouvelle passerelle, nouveau format, nouveau stockage, nouvelle venue) se fait par étapes réversibles : préparer les deux chemins, exécuter en parallèle ou en ombre, comparer, basculer un périmètre limité, étendre, puis décommissionner. Le <strong>cutover</strong> prévoit fenêtre, gel des changements, communication, plan de retour arrière et réconciliation post-bascule. Si deux systèmes peuvent envoyer des ordres, un seul doit y être autorisé pour chaque compte à tout instant, avec un fencing vérifiable. La migration de données suit <strong>expand/contract</strong> : ajouter le nouveau schéma sans casser les lecteurs, écrire dans les deux formats pendant une période, migrer par lots avec reprise et contrôle de comptage, basculer la lecture, puis retirer l'ancien format après vérification. Le décommissionnement révoque les identifiants, archive ou supprime les données selon la rétention, et met à jour inventaire, runbooks, alertes et tests : un ancien système oublié avec une connexion active est une porte dérobée.</p>
 <h3 id="105-cout-exploitabilite-et-pieges-du-projet">10.5 Coût, exploitabilité et pièges du projet</h3>
 <p>Le <strong>TCO</strong> (coût total de possession) dépasse la facture de calcul : stockage des ticks et des journaux, réplication, bande passante et multicast, licences, environnements de recette, observabilité, coffre et HSM, audits, astreinte et coût des incidents. Modélisez le coût unitaire (par gigaoctet ingéré, par million de messages, par symbole, par ordre) et vérifiez qu'il reste compatible avec la valeur de la stratégie. Une rétention trop longue sans compression ni archivage coûte plus que la valeur des données ; trop courte, elle empêche rejeu et conformité. La <strong>capacité</strong> se dimensionne avec les pics, les réplicas, les snapshots, les compactions, les rejeux et la marge d'exploitation ; n'oubliez pas les rafales (réindexation, rattrapage après panne, rejeu de plusieurs jours). Pour chaque composant, sachez quel est le premier goulot d'étranglement et quelle action le soulage : horizontal, vertical, archivage ou réduction de périmètre.</p>
-<p>L'<strong>exploitabilité</strong> se conçoit dès l'architecture : journaux structurés, métriques, traces, sondes de santé, commandes de diagnostic, sauvegarde et restauration, drainage, moyen de désactiver proprement un composant. Un système sans mode lecture seule ni moyen de geler une stratégie individuellement oblige à des arrêts brutaux. Un <strong>Operational Readiness Review</strong> avant mise en production vérifie : runbook testé, astreinte formée, alertes acquittées, accès contrôlés, sauvegardes restaurées, rollback exercé. Le go/no-go est une décision nommée, horodatée et documentée, fondée sur les preuves et les risques résiduels — pas sur une démonstration.</p>
+<p>L'<strong>exploitabilité</strong> se conçoit dès l'architecture : journaux structurés, métriques, traces, sondes de santé, commandes de diagnostic, sauvegarde et restauration, drainage, moyen de désactiver proprement un composant. Un système sans mode lecture seule ni moyen de geler une stratégie individuellement oblige à des arrêts brutaux. Un <strong>Operational Readiness Review</strong> avant mise en production vérifie : runbook testé, astreinte formée, alertes acquittées, accès contrôlés, sauvegardes restaurées, rollback exercé. Le go/no-go est une décision nommée, horodatée et documentée, fondée sur les preuves et les risques résiduels, pas sur une démonstration.</p>
 <h3 id="pieges-frequents-du-projet">Pièges fréquents du projet</h3>
 <ul>
 <li><strong>Livrer seulement du code</strong> : ni dossier de conception, ni contrats versionnés, ni runbook exécutable.</li>
@@ -1349,18 +1065,18 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 <li><strong>Cutover sans fencing</strong> : deux systèmes autorisés à envoyer sur le même compte.</li>
 <li><strong>Ancien système encore connecté</strong> après décommissionnement, credentials non révoqués.</li>
 </ul>
-<blockquote>
-<p><strong>À retenir</strong> — Un système de trading se livre avec son dossier de conception, ses contrats et ADR, ses exigences chiffrées et ses preuves traçables. Un critère d'acceptation est observable et reproductible ; une preuve est liée à une version de code, de configuration et de données. Le rejeu n'est déterministe que si toutes les entrées — ticks, carnets, référentiels, versions — sont figées. Le runbook se construit par symptôme, se teste par un tiers et se versionne ; cutover, migration et décommissionnement sont réversibles, avec un seul émetteur d'ordres par compte. Le TCO et l'exploitabilité font partie de la conception, pas de l'après-coup.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Un système de trading se livre avec son dossier de conception, ses contrats et ADR, ses exigences chiffrées et ses preuves traçables. Un critère d'acceptation est observable et reproductible ; une preuve est liée à une version de code, de configuration et de données. Le rejeu n'est déterministe que si toutes les entrées (ticks, carnets, référentiels, versions) sont figées. Le runbook se construit par symptôme, se teste par un tiers et se versionne ; cutover, migration et décommissionnement sont réversibles, avec un seul émetteur d'ordres par compte. Le TCO et l'exploitabilité font partie de la conception, pas de l'après-coup.</p>
 </blockquote>
 <p><a href="cours-complet.html#102-atelier-valider-les-preuves-finales">Approfondir : valider les preuves finales et rendre un verdict →</a></p>
 <p><a href="cours-complet.html#b5-checklist-de-mise-en-production">Approfondir : checklist de mise en production →</a></p>
 <h2 id="parcours-de-revision">Parcours de révision</h2>
 <p>Ce parcours relit le condensé en quatre temps, du vocabulaire vers la preuve opérationnelle. Il ne remplace pas les TP ni les ateliers du cours complet, mais il permet de vérifier qu'aucune notion n'est laissée de côté.</p>
 <ol>
-<li><strong>Jour 1 — flux et protocoles (chapitres 1 à 4).</strong> Redessinez de mémoire le schéma market data / order entry en annotant chaque flèche (protocole, séquence, horodatage, propriétaire, mode de panne). Révisez FIX, SBE, ITCH et OUCH, séquences et gaps, reconstruction du carnet (snapshot + incréments) et cycle de vie d'un ordre avec <code>ClOrdID</code> stable. Terminez par les contrôles pré-trade : lequel refuse plutôt que de laisser passer dans le doute ?</li>
-<li><strong>Jour 2 — données et temps (chapitres 5 et 6).</strong> Écrivez un schéma de tick minimal avec unités et version ; expliquez pourquoi Parquet est colonnaire et immutable, comment Kafka garantit la durabilité, pourquoi un rejeu exige des versions figées. Refaites un VWAP à trois trades. Décomposez un tick-to-trade par étage, nommez les domaines d'horloge, expliquez le coordinated omission, un budget d'erreur (99 % sur 30 jours) et la loi de Little.</li>
-<li><strong>Jour 3 — exploitation, résilience, sécurité (chapitres 7 à 9).</strong> Récitez la chaîne de promotion (artefact signé, configuration, secrets, ombre, canary, readiness, ouverture) et les conditions d'un rollback testé. Pour cinq pannes (session perdue, gap, timeout, position divergente, risk indisponible), donnez détecteur, réponse bornée et décision humaine. Construisez un modèle de menace et associez chaque menace à un contrôle et à une détection ; rappelez fencing, coffre, moindre privilège et kill switch indépendant.</li>
-<li><strong>Jour 4 — projet et preuves (chapitre 10) + oral.</strong> Remplissez la matrice exigence → test → preuve → version sur un scénario de bout en bout. Expliquez comment vous prouvez latence, intégrité du carnet, reconnexion sans doublon, réconciliation et rollback. Terminez par les dix idées ci-dessous sans regarder le texte.</li>
+<li><strong>Jour 1 : flux et protocoles (chapitres 1 à 4).</strong> Redessinez de mémoire le schéma market data / order entry en annotant chaque flèche (protocole, séquence, horodatage, propriétaire, mode de panne). Révisez FIX, SBE, ITCH et OUCH, séquences et gaps, reconstruction du carnet (snapshot + incréments) et cycle de vie d'un ordre avec <code>ClOrdID</code> stable. Terminez par les contrôles pré-trade : lequel refuse plutôt que de laisser passer dans le doute ?</li>
+<li><strong>Jour 2 : données et temps (chapitres 5 et 6).</strong> Écrivez un schéma de tick minimal avec unités et version ; expliquez pourquoi Parquet est colonnaire et immutable, comment Kafka garantit la durabilité, pourquoi un rejeu exige des versions figées. Refaites un VWAP à trois trades. Décomposez un tick-to-trade par étage, nommez les domaines d'horloge, expliquez le coordinated omission, un budget d'erreur (99 % sur 30 jours) et la loi de Little.</li>
+<li><strong>Jour 3 : exploitation, résilience, sécurité (chapitres 7 à 9).</strong> Récitez la chaîne de promotion (artefact signé, configuration, secrets, ombre, canary, readiness, ouverture) et les conditions d'un rollback testé. Pour cinq pannes (session perdue, gap, timeout, position divergente, risk indisponible), donnez détecteur, réponse bornée et décision humaine. Construisez un modèle de menace et associez chaque menace à un contrôle et à une détection ; rappelez fencing, coffre, moindre privilège et kill switch indépendant.</li>
+<li><strong>Jour 4 : projet et preuves (chapitre 10) + oral.</strong> Remplissez la matrice exigence → test → preuve → version sur un scénario de bout en bout. Expliquez comment vous prouvez latence, intégrité du carnet, reconnexion sans doublon, réconciliation et rollback. Terminez par les dix idées ci-dessous sans regarder le texte.</li>
 </ol>
 <p>Le réflexe transversal à conserver : pour chaque affirmation technique, demandez « quelle preuve, quelle version, quel mode de panne et quelle conséquence financière ? ». Cette question unique relie les dix modules.</p>
 <h2 id="si-vous-ne-retenez-que-dix-choses">Si vous ne retenez que dix choses</h2>
@@ -1378,7 +1094,7 @@ cat /proc/net/igmp              # adhésions IGMP vues par le noyau
 </ol>
 <p>Relisez ces dix points avant les TP et les ateliers : ils constituent la grille de lecture commune du panorama, des protocoles, du market data, de l'order entry, du stockage, de la latence, du déploiement, de la résilience, de la sécurité et du projet final.</p>
   </main>
-  <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure en pratique &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
+  <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

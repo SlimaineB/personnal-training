@@ -1,4 +1,4 @@
-# Module 6 — Conteneurs et Kubernetes : de l'image à l'exécution
+# Module 6 : Conteneurs et Kubernetes : de l'image à l'exécution
 
 > **Objectifs**
 >
@@ -370,7 +370,7 @@ Le contrôleur d'admission reçoit le Pod **avant** son enregistrement dans etcd
 
 Argo CD et Flux appliquent l'état déclaré du dépôt Git dans le cluster. Ils deviennent donc une cible de premier ordre : qui contrôle le dépôt (ou la clé du cluster) contrôle la production.
 
-Le modèle de menace de GitOps est celui d'une chaîne de confiance qui traverse trois domaines : le dépôt et ses auteurs, le contrôleur GitOps et ses identifiants, l'API server et l'admission. Un attaquant qui obtient un commit sur le dépôt de déploiement — via un compte de mainteneur, une PR approuvée trop vite ou une clé de déploiement — peut créer un Pod privilégié ou modifier une politique. Le contrôleur GitOps, lui, possède un compte de service souvent large dans le cluster ; s'il est compromis, il applique tout ce que l'attaquant veut, même sans accès au dépôt. La réconciliation ajoute un risque de « dérive invisible » : une modification manuelle dans le cluster est soit écrasée (ce qui casse des procédures non documentées), soit conservée si le contrôleur ne la gère pas, et dans les deux cas l'écart entre Git et la réalité peut devenir une porte d'entrée. Enfin, l'admission reste dans le chemin : un manifeste malveillant dans Git ne doit pas pouvoir créer un Pod privilégié ou utiliser une image non signée. C'est pourquoi les politiques d'admission et les règles d'approbation des dépôts de déploiement sont complémentaires, et pourquoi l'auto-réparation doit être couplée à une alerte sur les changements inattendus.
+Le modèle de menace de GitOps est celui d'une chaîne de confiance qui traverse trois domaines : le dépôt et ses auteurs, le contrôleur GitOps et ses identifiants, l'API server et l'admission. Un attaquant qui obtient un commit sur le dépôt de déploiement (via un compte de mainteneur, une PR approuvée trop vite ou une clé de déploiement) peut créer un Pod privilégié ou modifier une politique. Le contrôleur GitOps, lui, possède un compte de service souvent large dans le cluster ; s'il est compromis, il applique tout ce que l'attaquant veut, même sans accès au dépôt. La réconciliation ajoute un risque de « dérive invisible » : une modification manuelle dans le cluster est soit écrasée (ce qui casse des procédures non documentées), soit conservée si le contrôleur ne la gère pas, et dans les deux cas l'écart entre Git et la réalité peut devenir une porte d'entrée. Enfin, l'admission reste dans le chemin : un manifeste malveillant dans Git ne doit pas pouvoir créer un Pod privilégié ou utiliser une image non signée. C'est pourquoi les politiques d'admission et les règles d'approbation des dépôts de déploiement sont complémentaires, et pourquoi l'auto-réparation doit être couplée à une alerte sur les changements inattendus.
 
 - **Séparer les dépôts** : dépôt applicatif ≠ dépôt de configuration/manifests ≠ dépôt de politiques. Credentials et accès distincts par environnement.
 - **Argo CD** : SSO et RBAC granulaires, `admin.enabled: false`, suppression des comptes par défaut, `AppProject` avec sources, destinations et namespaces autorisés, restriction des `clusterResourceWhitelist`, désactivation des ressources `ApplicationSet` non contrôlées, mises à jour régulières (les versions d'Argo CD ont eu des CVE critiques, notamment des contournements de permissions).
@@ -485,16 +485,16 @@ Les contrôles de configuration et l'admission ne suffisent pas : une image conf
 
 **Lecture d'une alerte** : `Shell interactif dans un conteneur (user=root container=app image=... digest=sha256:... namespace=app pod=app-... cmd=sh parent=containerd-shim)` indique un shell lancé dans un conteneur. Est-ce un `kubectl exec` légitime de débogage, un job de maintenance, ou une intrusion ? L'alerte seule ne le dit pas : corrélez avec les journaux d'audit Kubernetes (`pods/exec`), l'identité qui a exécuté la commande, et le comportement qui suit (lecture de secrets, connexions sortantes, téléchargement). Une règle « shell » en `Notice` est un signal ; le passage à l'action dépend de la politique de l'organisation.
 
-> **Risque 2026 — un scanneur dans le cluster**
+> **Risque 2026 : un scanneur dans le cluster**
 > Les charges malveillantes modernes ciblent la CI (vol de jetons, exfiltration de secrets) et les développeurs (scripts d'installation). Côté Kubernetes, les événements à surveiller en priorité sont : processus inattendus dans un conteneur, accès aux secrets et aux variables d'environnement, appels à l'API server depuis un Pod applicatif, résolution DNS anormale, connexions sortantes vers des destinations inconnues, montages de volumes sensibles, création de Pods depuis un ServiceAccount applicatif. Pour une réponse structurée, voir le Module 8.
 
-## 6.8 TP 6 — Cluster durci de bout en bout
+## 6.8 TP 6 : Cluster durci de bout en bout
 
 **Objectif** : appliquer les contrôles de bout en bout sur un cluster local et vérifier chaque refus (admission, réseau, RBAC, jeton, runtime).
 
 **Prérequis** : `minikube` (driver Docker), `kubectl`, `helm`, `cosign` et l'image signée du TP 5 (ou une image équivalente). Le CNI doit appliquer les NetworkPolicy : `minikube --cni=calico` est utilisé ici. Avec `kind`, le CNI par défaut n'applique pas les NetworkPolicy ; installez Calico/Cilium ou sautez l'étape réseau.
 
-### Étape 1 — Cluster et namespace (15 min)
+### Étape 1 : Cluster et namespace (15 min)
 
 ```bash
 minikube start --cni=calico --driver=docker \
@@ -521,7 +521,7 @@ echo "$DIGEST"
 # cosign sign --yes --key ../tp5/cosign.key --tlog-upload=false --allow-insecure-registry "localhost:5000/app@${DIGEST}"
 ```
 
-### Étape 2 — Prouver le refus PSS (20 min)
+### Étape 2 : Prouver le refus PSS (20 min)
 
 ```bash
 kubectl apply -n app -f - <<'EOF'
@@ -594,7 +594,7 @@ kubectl get pod app -n app -o jsonpath='{.spec.containers[0].image}{"\n"}'
 
 **Résultat attendu** : le Pod devient `Ready`. S'il reste en `ImagePullBackOff`, le registre n'est pas joignable depuis minikube ou l'insecure-registry n'est pas pris en compte : voir le dépannage.
 
-### Étape 3 — Vérifier le jeton et le RBAC (15 min)
+### Étape 3 : Vérifier le jeton et le RBAC (15 min)
 
 ```bash
 kubectl exec -n app app -- sh -c 'ls -la /var/run/secrets/kubernetes.io/serviceaccount 2>&1 || true'
@@ -612,7 +612,7 @@ kubectl auth can-i --list --as=system:serviceaccount:app:app -n app
 
 Ajoutez ensuite un `Role`/`RoleBinding` de lecture des Pods à ce SA et montrez que `can-i list pods` devient `yes`, tandis que `get secrets` reste `no`. Comprenez pourquoi `create pods` est presque équivalent à `cluster-admin` dans un namespace : un Pod créé peut monter n'importe quel ServiceAccount du namespace, y compris un SA plus privilégié.
 
-### Étape 4 — Réseau : refus par défaut et autorisation explicite (20 min)
+### Étape 4 : Réseau : refus par défaut et autorisation explicite (20 min)
 
 ```bash
 kubectl apply -n app -f - <<'EOF'
@@ -679,7 +679,7 @@ kubectl exec -n app client -- curl -sS --max-time 3 -o /dev/null -w '%{http_code
 
 **Résultat attendu** : timeout sans autorisation, code HTTP sans erreur de connexion après autorisation. Si le premier `curl` réussit avant toute politique, votre CNI n'applique pas les NetworkPolicy : vérifiez Calico/Cilium.
 
-### Étape 5 — Admission Kyverno : digest et signature (30 min)
+### Étape 5 : Admission Kyverno : digest et signature (30 min)
 
 Installez Kyverno (version épinglée, par exemple via Helm) puis appliquez la politique. Pour le TP, utilisez la clé publique du TP 5 ; en production, remplacez par `keyless` avec l'identité de votre workflow de release.
 
@@ -725,7 +725,7 @@ Testez :
 
 **Résultat attendu (refus)** : `admission webhook "validate.kyverno.svc-fail" denied the request: ... image signature verification failed` ou un message de politique `L'image doit être référencée par un digest sha256`. Vérifiez les logs Kyverno en cas d'erreur de clé ou d'accès au registre.
 
-### Étape 6 — Posture et runtime (35 min)
+### Étape 6 : Posture et runtime (35 min)
 
 **kube-bench** (exécuté comme Job, version épinglée) :
 
@@ -766,7 +766,7 @@ kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco --tail=50 | grep 
 
 **Résultat attendu** : une ligne d'alerte contenant `Shell interactif`, le namespace `app`, le pod `app`, l'image et le digest, la commande `sh` et le processus parent. Si aucun événement n'apparaît, vérifiez que le driver Falco fonctionne (`kubectl logs` du pod Falco), que l'image du conteneur est bien celle de `app` et que vous avez utilisé `-it` (TTY). Rédigez la première étape de réponse : corréler avec l'audit Kubernetes `pods/exec` pour savoir qui a lancé le shell et depuis quelle identité.
 
-### Étape 7 — Optionnel : GitOps (20 min)
+### Étape 7 : Optionnel : GitOps (20 min)
 
 Installez Argo CD (version épinglée), désactivez l'admin local, configurez SSO ou un compte RBAC en lecture seule, créez un `AppProject` limité au namespace `app` et vérifiez qu'un manifeste qui cible `kube-system` ou une ressource hors périmètre est refusé à la synchronisation. Vérifiez aussi que les manifests référencent des digests et que la politique d'admission s'applique aux Pods créés par Argo CD (même chemin d'admission que les Pods manuels).
 

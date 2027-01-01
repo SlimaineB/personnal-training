@@ -1,4 +1,4 @@
-# Module 7 — Performance, faible latence et exploitation en production
+# Module 7 : Performance, faible latence et exploitation en production
 
 ## 7.0 Comprendre les concepts
 

@@ -1,4 +1,4 @@
-# Annexe D — Formulaire et aide-mémoire
+# Annexe D : Formulaire et aide-mémoire
 
 ## D.1 Formules utiles
 
@@ -64,7 +64,7 @@ curl -sS --max-time 30 http://localhost:11434/v1/chat/completions \
   -H 'Content-Type: application/json' --data-binary @/tmp/request.json | jq '.choices[0].message.content'
 ```
 
-**PromQL — exemples à adapter aux noms de métriques**
+**PromQL : exemples à adapter aux noms de métriques**
 
 ```promql
 # Taux d'échec et burn rate sur 5 min pour un SLO de 99,9 %

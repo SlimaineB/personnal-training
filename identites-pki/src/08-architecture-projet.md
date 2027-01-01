@@ -1,4 +1,4 @@
-# Module 8 — Architecture de plateforme et projet final
+# Module 8 : Architecture de plateforme et projet final
 
 ## 8.0 Comprendre les concepts
 
@@ -136,17 +136,17 @@ Pour une plateforme Kubernetes, répartissez les responsabilités ainsi :
 
 > **Erreur de débutant** : dessiner une architecture avec de nombreux composants (SPIRE, Vault, Keycloak, cert-manager, SIEM) sans définir qui émet quelle identité, pour combien de temps, vers quelle audience et avec quel mode de panne. Un schéma n'est pas une architecture de sécurité tant que chaque flux n'a pas d'identité, de politique, de preuve d'audit et de procédure de révocation associées. Commencez par un périmètre pilote, testez les refus et la rotation, puis élargissez.
 
-## 8.5 TP 6 — Projet final : plateforme de données de marché
+## 8.5 TP 6 : Projet final : plateforme de données de marché
 
 ### Objectif et prérequis
 
 **Objectif** : assembler dans un laboratoire une plateforme minimale mais réaliste : une API de positions exige à la fois une identité de charge mTLS (certificat avec URI SAN SPIFFE émis par une PKI interne) et un jeton utilisateur OIDC valide avec la bonne audience ; les positions sont chiffrées par enveloppe avec Transit ; les accès sont audités ; des tests négatifs prouvent les refus ; un dossier d'architecture et un runbook d'incident sont livrés.
 
-**Choix de laboratoire** : pour rester exécutable sur un poste, le certificat de charge est émis par la PKI OpenBao avec un URI SAN `spiffe://hedgefund.lab/...`. En production, remplacez cette émission par SPIRE (module 4) ou une autorité équivalente : le contrôle côté API — vérifier l'URI SAN et la chaîne — reste le même. `curl` joue le rôle de la passerelle ; dans une vraie plateforme, le gateway obtient son certificat via SPIRE/agent et relaie l'identité utilisateur.
+**Choix de laboratoire** : pour rester exécutable sur un poste, le certificat de charge est émis par la PKI OpenBao avec un URI SAN `spiffe://hedgefund.lab/...`. En production, remplacez cette émission par SPIRE (module 4) ou une autorité équivalente : le contrôle côté API (vérifier l'URI SAN et la chaîne) reste le même. `curl` joue le rôle de la passerelle ; dans une vraie plateforme, le gateway obtient son certificat via SPIRE/agent et relaie l'identité utilisateur.
 
 **Prérequis** : Docker, `curl`, `jq`, `openssl`, Python 3 (`venv`), `PyJWT[crypto]` ; ports 8080, 8081, 8210, 8443 libres. Durée : 90 à 120 minutes. Données et secrets factices uniquement.
 
-### Étape 1 — Démarrer OpenBao et préparer PKI, Transit et audit
+### Étape 1 : Démarrer OpenBao et préparer PKI, Transit et audit
 
 ```bash
 mkdir -p ~/tp6-plateforme && cd ~/tp6-plateforme
@@ -212,7 +212,7 @@ bao6 audit list
 
 **Lecture pas à pas** : la PKI interne génère une racine auto-signée et trois rôles. Chaque rôle n'autorise qu'un URI SAN précis, ce qui applique le moindre privilège à l'émission : un service compromis ne peut pas demander le certificat d'un autre. Les certificats ont une durée d'une heure, avec un SAN DNS pour joindre le service et, pour l'API, le SAN IP `127.0.0.1` utilisé par `curl` ; la chaîne complète est concaténée pour le serveur TLS. `transit/keys/positions` crée une KEK AES-256-GCM. L'audit fichier local est activé pour le laboratoire ; en production, envoyez-le vers un stockage immuable. Vérifiez les empreintes, dates et SAN : `openssl x509 -in gateway.crt -noout -dates -ext subjectAltName` et `openssl x509 -in api.crt -noout -ext subjectAltName` (l'API doit présenter `IP Address:127.0.0.1` et son URI).
 
-### Étape 2 — Chiffrer les positions avec enveloppe et jeton Transit restreint
+### Étape 2 : Chiffrer les positions avec enveloppe et jeton Transit restreint
 
 ```bash
 cat > positions-decrypt.hcl <<'HCL'
@@ -259,7 +259,7 @@ bao6_as "$API_TRANSIT_TOKEN" write -field=ciphertext transit/encrypt/positions \
 
 Attendu : `api-transit.token` ne permet que `transit/decrypt/positions` ; la tentative d'encrypt avec ce jeton échoue en 403. La DEK en clair est détruite après enveloppement ; seules la DEK enveloppée et les données chiffrées restent sur disque. Le jeton Transit est un secret de service : il est stocké dans un fichier local pour le lab, à remplacer en production par une auth de charge (AppRole/Kubernetes/SPIFFE fédéré) et une injection mémoire.
 
-### Étape 3 — Démarrer Keycloak et obtenir un jeton utilisateur OIDC
+### Étape 3 : Démarrer Keycloak et obtenir un jeton utilisateur OIDC
 
 ```bash
 docker run --name keycloak-tp6 -d -p 8080:8080 \
@@ -322,7 +322,7 @@ jq -r .access_token tokens.json > user.jwt
 jq '{token_type, expires_in, error, error_description}' tokens.json
 ```
 
-### Étape 4 — Écrire et lancer l'API de positions
+### Étape 4 : Écrire et lancer l'API de positions
 
 ```bash
 python3 -m venv .venv-tp6
@@ -436,7 +436,7 @@ cat api.log
 
 **Lecture pas à pas** : le serveur TLS exige un certificat client signé par la CA interne (`CERT_REQUIRED`) et TLS 1.3. Le handler extrait l'URI SAN du certificat client et n'accepte que `market-gateway`. Il valide ensuite le Bearer JWT avec le JWKS Keycloak, l'émetteur, l'audience `positions-api` et les dates. Enfin, il demande à OpenBao de déchiffrer la DEK avec le jeton Transit restreint, puis déchiffre les positions en AES-GCM avec l'AAD. Les deux preuves sont indépendantes : un jeton valide sans bon certificat échoue, et un bon certificat sans jeton valide échoue.
 
-### Étape 5 — Appel nominal et tests négatifs
+### Étape 5 : Appel nominal et tests négatifs
 
 ```bash
 CURL_TLS=(--cacert pki-ca.pem --cert gateway.crt --key gateway.key)
@@ -482,7 +482,7 @@ kill "$WRONG_PID"
 
 Attendus : (1) erreur TLS de curl (handshake ou certificat requis), pas de réponse JSON ; (2) `403 workload_identity_not_allowed` ; (3) `401 missing_bearer` ; (4) `401 invalid_token` ; (5) `401 invalid_token` avec un motif d'audience dans `api-wrong-aud.log`. Les refus sont visibles dans `api.log` (motifs) et, pour l'audit OpenBao, dans le journal du conteneur.
 
-### Étape 6 — Rotation et audit
+### Étape 6 : Rotation et audit
 
 Simulez une rotation de la KEK Transit sans coupure :
 
@@ -510,7 +510,7 @@ docker exec openbao-tp6 tail -n 5 /tmp/openbao-audit.log | jq -c '{type, path:.r
 
 Attendu : `latest_version` vaut 2 ; le journal d'audit montre les appels `transit/decrypt/positions` et les refus d'encrypt avec le jeton API. En production, ces journaux partent vers le SIEM et l'alerte porte sur les refus répétés et les rotations non planifiées.
 
-### Étape 7 — Livrables d'architecture et runbook
+### Étape 7 : Livrables d'architecture et runbook
 
 Rédigez `architecture.md` (une à deux pages) avec les rubriques suivantes :
 

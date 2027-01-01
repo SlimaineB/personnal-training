@@ -1,4 +1,4 @@
-# Module 4 — Panorama des outils du marché
+# Module 4 : Panorama des outils du marché
 
 > **Objectifs**
 >
@@ -113,12 +113,12 @@ Les modèles de prix réagissent différemment à la densité et à la cardinali
 
 Le **verrouillage** peut être technique (format propriétaire, API spécifique), opérationnel (runbooks et compétences) ou commercial (contrat, remise). OpenTelemetry, PromQL, OTLP et les formats ouverts réduisent le risque mais ne l'éliminent pas : les dashboards, règles d'alerte et intégrations restent souvent spécifiques. Prévoyez une stratégie de sortie : export périodique des données, documentation des schémas, tests de restauration et de migration. Pour un changement d'outil, procédez par coexistence : double collecte, comparaison des coûts et des alertes, migration progressive des dashboards, puis coupure.
 
-> **En production — hedge fund** : un incident de marché ne tolère pas un tableau de bord qui met 30 secondes à répondre ni une alerte qui arrive après la séance. Exigez du pilote des mesures de latence de requête à votre cardinalité, un test de bascule vers l'outil de secours, et une estimation explicite du coût d'une minute d'indisponibilité avant de choisir une plateforme managée ou auto-hébergée.
+> **En production : hedge fund** : un incident de marché ne tolère pas un tableau de bord qui met 30 secondes à répondre ni une alerte qui arrive après la séance. Exigez du pilote des mesures de latence de requête à votre cardinalité, un test de bascule vers l'outil de secours, et une estimation explicite du coût d'une minute d'indisponibilité avant de choisir une plateforme managée ou auto-hébergée.
 
-> **Piège — comparer des prix qui ne mesurent pas la même chose**
+> **Piège : comparer des prix qui ne mesurent pas la même chose**
 > Un SaaS « tout inclus » peut sembler moins cher qu'une pile open source si l'on oublie le temps d'exploitation, ou plus cher si l'on oublie les remises et l'optimisation de la cardinalité. Comparez toujours le **coût total par service et par mois**, à volume et rétention égaux, avec une hypothèse explicite sur le temps d'astreinte et d'administration.
 
-## 4.4 TP 4 — Matrice de choix et TCO
+## 4.4 TP 4 : Matrice de choix et TCO
 
 **Objectif** : construire une matrice de décision et calculer un TCO simplifié sur 36 mois pour deux scénarios.
 

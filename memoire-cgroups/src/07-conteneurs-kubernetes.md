@@ -1,4 +1,4 @@
-# Module 7 — Conteneurs, Kubernetes et isolation mémoire
+# Module 7 : Conteneurs, Kubernetes et isolation mémoire
 
 > **Objectifs**
 >

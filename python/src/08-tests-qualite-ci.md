@@ -1,4 +1,4 @@
-# Module 8 — Tests, qualité et CI/CD
+# Module 8 : Tests, qualité et CI/CD
 
 > **Objectifs**
 >
@@ -270,7 +270,7 @@ Séparez les suites par **marqueurs** (`unit`, `integration`, `slow`) et exécut
 
 > **À savoir expliquer** : ce que mesure réellement la couverture et ce qu'elle ne prouve pas, la différence entre fake, stub, spy et mock, pourquoi un test dépendant de l'ordre ou de l'horloge devient fragile, et pourquoi la CI doit utiliser le lockfile et un environnement neuf.
 
-## 8.3 TP 6 — Suite de tests, qualité et CI
+## 8.3 TP 6 : Suite de tests, qualité et CI
 
 **Objectif** : écrire une suite `unittest` exécutable sans dépendance externe, couvrir les cas nominaux et limites, utiliser un mock pour une frontière, et fournir la configuration qualité/CI.
 

@@ -1,4 +1,4 @@
-# Module 3 — Dataclasses et modèles de domaine
+# Module 3 : Dataclasses et modèles de domaine
 
 > **Objectifs**
 >
@@ -272,7 +272,7 @@ Le passage de Pydantic au domaine n'est pas un simple `MyDataclass(**model.model
 
 > **À savoir expliquer** : ce que le décorateur génère (`__init__`, `__repr__`, `__eq__`), ce que `slots=True` supprime, pourquoi `frozen=True` est une immutabilité superficielle, et quand choisir `replace`, `NamedTuple`, `attrs` ou Pydantic.
 
-## 3.4 TP 3 — Domaine commande et lignes de commande
+## 3.4 TP 3 : Domaine commande et lignes de commande
 
 **Objectif** : modéliser une commande immuable avec lignes, invariants, total et remise, sans dépendance externe.
 

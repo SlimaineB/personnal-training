@@ -1,4 +1,4 @@
-# Module 10 — Opérations SRE et maturité
+# Module 10 : Opérations SRE et maturité
 
 > **Objectifs**
 >
@@ -101,7 +101,7 @@ Un exercice de chaos se définit comme une expérience falsifiable : hypothèse 
 
 Le canari a lui aussi une taille d'échantillon. À 100 requêtes par seconde dont 5 % envoyées au canari, soit 5 rps pendant 15 minutes, on obtient `5 × 900 = 4 500` requêtes. Avec un taux d'erreur de base de 0,1 %, on attend 4,5 erreurs ; une régression à 1 % en produit 45, détectable ; une régression à 0,2 % en produit 9, difficile à distinguer de la variance. Pour détecter une fausse route subtile, allongez la durée, augmentez la part de trafic, ou testez par paliers avec des critères de burn rate plutôt qu'un simple seuil sur un compteur. Attention à comparer le canari à une base contemporaine (même heure, même mélange de clients) et non au trafic d'hier : une panne générale ou une charge saisonnière trompe la comparaison. Un rollback automatique sur un seuil de burn rate et un nombre minimal de requêtes protège la majorité des utilisateurs ; une durée de canari qui expose 5 % du trafic à une régression coûteuse doit être un choix explicite, arbitré avec le budget d'erreur.
 
-> **En production — hedge fund** : les fenêtres de marché imposent des contraintes plus strictes que la moyenne : change freeze pendant l'ouverture, capacité testée pour les pics de volatilité, bascule vers un mode dégradé qui préserve l'exécution et le risque avant le confort. Un incident de place ou un fournisseur de données indisponible doit avoir un runbook testé, un propriétaire de la décision et un critère explicite d'arrêt des stratégies concernées.
+> **En production : hedge fund** : les fenêtres de marché imposent des contraintes plus strictes que la moyenne : change freeze pendant l'ouverture, capacité testée pour les pics de volatilité, bascule vers un mode dégradé qui préserve l'exécution et le risque avant le confort. Un incident de place ou un fournisseur de données indisponible doit avoir un runbook testé, un propriétaire de la décision et un critère explicite d'arrêt des stratégies concernées.
 
 ## 10.3 Maturité, toil et feuille de route
 
@@ -109,11 +109,11 @@ Un modèle de maturité utile comporte quelques niveaux, par exemple :
 
 | Niveau | Caractéristiques | Prochains pas typiques |
 |---|---|---|
-| **0 — Réactif** | Alertes sur les ressources, pas de SLO, astreinte non structurée, logs dispersés | Définir les services critiques, un premier SLO, centraliser les logs et les alertes |
-| **1 — Établi** | SLO de base, runbooks, astreinte formalisée, dashboards par service | Réduire la cardinalité, alertes SLO, postmortems systématiques |
-| **2 — Proactif** | Budgets d'erreur utilisés, tests de charge, game days, automatisation des runbooks | Capacité prévisionnelle, chaos contrôlé, FinOps, SLO par parcours |
-| **3 — Optimisé** | Fiabilité intégrée au produit, toil faible, décisions pilotées par la fiabilité | Amélioration continue, innovation fiable, benchmark interne |
-| **4 — Apprenant** | Culture d'apprentissage, anticipation des risques, résilience organisationnelle | Maintien, transfert de connaissances, adaptation aux nouveaux risques |
+| **0 : Réactif** | Alertes sur les ressources, pas de SLO, astreinte non structurée, logs dispersés | Définir les services critiques, un premier SLO, centraliser les logs et les alertes |
+| **1 : Établi** | SLO de base, runbooks, astreinte formalisée, dashboards par service | Réduire la cardinalité, alertes SLO, postmortems systématiques |
+| **2 : Proactif** | Budgets d'erreur utilisés, tests de charge, game days, automatisation des runbooks | Capacité prévisionnelle, chaos contrôlé, FinOps, SLO par parcours |
+| **3 : Optimisé** | Fiabilité intégrée au produit, toil faible, décisions pilotées par la fiabilité | Amélioration continue, innovation fiable, benchmark interne |
+| **4 : Apprenant** | Culture d'apprentissage, anticipation des risques, résilience organisationnelle | Maintien, transfert de connaissances, adaptation aux nouveaux risques |
 
 Le **toil** se mesure : temps passé sur des tâches manuelles répétitives, fréquence, nombre de personnes, automatisable ou non. Classez les tâches et attaquez d'abord celles à fort volume et faible risque. Un runbook automatisable peut devenir un script testé, un job d'auto-remédiation ou une alerte enrichie. Automatisez avec prudence : une automatisation qui redémarre des services en boucle peut aggraver une panne ; prévoyez des limites, des kill switches et des logs d'audit.
 
@@ -129,7 +129,7 @@ Choisissez peu d'indicateurs, avec une définition stable et une cible reliée �
 
 Une feuille de route de six mois se construit à partir des preuves, pas des envies d'outils. Évaluez chaque domaine (observabilité, gestion d'incident, changements, capacité, sécurité et coût, apprentissage) avec des preuves concrètes : les SLO existent-ils et sont-ils utilisés ? les runbooks sont-ils testés ? les postmortems ont-ils des actions suivies ? les déploiements sont-ils réversibles ? les coûts sont-ils attribués ? Le niveau de maturité n'est pas un score à maximiser ; c'est un diagnostic pour choisir trois priorités à fort impact. Par exemple : 1) fiabiliser les SLO et les alertes actionnables, 2) déployer canari et rollback automatique sur les parcours critiques, 3) instaurer le suivi des actions de postmortem et réduire le toil de restauration. Chaque priorité a un propriétaire, un jalon à 1, 3 et 6 mois, un indicateur et un risque (charge de l'astreinte, migration en cours, pression produit, dette technique). Pour un monitoring legacy, migrez par coexistence et comparez les alertes avant de couper l'ancien ; un big-bang « lift and shift » transporte souvent les mauvaises alertes dans un outil plus cher. Mesurez l'issue (bruit, couverture, MTTR, coût, charge d'astreinte), pas le pourcentage de migration.
 
-## 10.4 Atelier — Retour d'incident et plan de maturité
+## 10.4 Atelier : Retour d'incident et plan de maturité
 
 **Contexte** : un incident de 45 minutes a touché le paiement d'un site e-commerce. Un déploiement a introduit une régression dans le calcul des frais de port, les erreurs 500 ont augmenté avec 12 minutes de retard à la détection, l'astreinte a reçu 60 alertes dont beaucoup de doublons, le runbook de rollback était obsolète et le postmortem précédent sur un sujet similaire n'avait pas eu d'actions suivies.
 
@@ -155,4 +155,4 @@ Une feuille de route de six mois se construit à partir des preuves, pas des env
 5. Pourquoi les actions de postmortem sans propriétaire ni échéance sont-elles presque toujours inutiles ?
 
 > **À retenir**
-> La maturité SRE se reconnaît à la capacité à **détecter vite, rétablir vite, apprendre et réduire le toil**. Les outils comptent, mais ce sont les boucles de décision — SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif — qui transforment une plateforme de monitoring en pratique de fiabilité durable.
+> La maturité SRE se reconnaît à la capacité à **détecter vite, rétablir vite, apprendre et réduire le toil**. Les outils comptent, mais ce sont les boucles de décision (SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif) qui transforment une plateforme de monitoring en pratique de fiabilité durable.

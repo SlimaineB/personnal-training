@@ -1,4 +1,4 @@
-# Module 7 — Décodage binaire, carnet et risque
+# Module 7 : Décodage binaire, carnet et risque
 
 > **Objectifs**
 >
@@ -224,7 +224,7 @@ int main() {
 
 Le kill switch doit être testé périodiquement et en conditions réelles : il doit bloquer les nouveaux ordres tout en permettant les annulations et la réconciliation. Un ordre déjà envoyé peut être en vol : le risque doit être idempotent et l'état réconcilié auprès de la bourse. Les erreurs de risque doivent être journalisées de manière bornée (compteurs, échantillonnage) sans jamais bloquer le hot path.
 
-## 7.5 TP 6 — Parseur, carnet et portail de risque
+## 7.5 TP 6 : Parseur, carnet et portail de risque
 
 **Objectif** : construire un pipeline complet, sans allocation pendant le traitement, qui lit un flux binaire synthétique, met à jour un carnet et vérifie les ordres.
 

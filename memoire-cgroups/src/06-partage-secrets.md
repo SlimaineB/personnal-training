@@ -1,4 +1,4 @@
-# Module 6 — Mémoire partagée, tmpfs, shmem et secrets
+# Module 6 : Mémoire partagée, tmpfs, shmem et secrets
 
 > **Objectifs**
 >
@@ -105,7 +105,7 @@ Un secret (clé, mot de passe, jeton, certificat privé) peut fuiter par :
 
 **Zswap/zram** déduisent/compressent aussi, mais au niveau du swap ; voir Module 2.
 
-## 6.5 Atelier pratique — segment partagé et inspection
+## 6.5 Atelier pratique : segment partagé et inspection
 
 Le programme suivant crée un segment POSIX de 1 MiB, l'écrit, le verrouille partiellement avec `mlock`, puis un processus fils relit et modifie la même zone. Les deux processus restent vivants 20 secondes pour permettre d'inspecter `/proc` et `/dev/shm`.
 

@@ -1,6 +1,6 @@
-# Avant-propos — CKS, mode d'emploi
+# Avant-propos : CKS, mode d'emploi
 
-Ce cours prépare à la certification **CKS — Certified Kubernetes Security Specialist**, délivrée par la CNCF et la Linux Foundation. C'est un examen **pratique de 2 heures**, proctorisé, sur un cluster réel : il faut durcir, corriger, isoler, auditer et détecter, pas réciter.
+Ce cours prépare à la certification **CKS : Certified Kubernetes Security Specialist**, délivrée par la CNCF et la Linux Foundation. C'est un examen **pratique de 2 heures**, proctorisé, sur un cluster réel : il faut durcir, corriger, isoler, auditer et détecter, pas réciter.
 
 Le CKS s'adresse aux administrateurs Kubernetes, SRE, platform engineers et security engineers qui savent déjà exploiter un cluster. **Le CKA est obligatoire** : il faut avoir passé et réussi le CKA avant de tenter le CKS (le CKA n'a pas besoin d'être encore valide). Le CKS est valable **2 ans**, coûte **445 USD** avec un retake inclus, et donne accès à deux tentatives de simulateur Killer.sh de 36 heures. La certification s'appuie sur Kubernetes **v1.37** selon la page Linux Foundation consultée en décembre 2026 ; les mises à jour sont trimestrielles.
 
@@ -13,12 +13,12 @@ Les poids publiés varient légèrement entre la page CNCF (10 / 15 / 15), la pa
 
 | Domaine | Poids retenu | Contenu principal |
 |---|---|---|
-| **1 — Cluster Setup** | **15 %** | NetworkPolicy, CIS benchmark, Ingress TLS, métadonnées des nœuds, vérification des binaires, Pod Security Standards, secrets, isolation, chiffrement Pod-à-Pod |
-| **2 — Cluster Hardening** | **15 %** | RBAC, ServiceAccounts, accès à l'API, mises à niveau et vulnérabilités |
-| **3 — System Hardening** | **10 %** | Empreinte de l'hôte, moindre privilège, exposition réseau, AppArmor, seccomp |
-| **4 — Minimize Microservice Vulnerabilities** | **20 %** | Pod Security Standards, secrets, isolation multi-tenant et sandbox, chiffrement Pod-à-Pod |
-| **5 — Supply Chain Security** | **20 %** | Images minimales, SBOM, CI/CD, dépôts de confiance, Signature/cosign, analyse statique |
-| **6 — Monitoring, Logging and Runtime Security** | **20 %** | Analyse comportementale, détection de menaces, investigation, immutabilité, audit Kubernetes |
+| **1 : Cluster Setup** | **15 %** | NetworkPolicy, CIS benchmark, Ingress TLS, métadonnées des nœuds, vérification des binaires, Pod Security Standards, secrets, isolation, chiffrement Pod-à-Pod |
+| **2 : Cluster Hardening** | **15 %** | RBAC, ServiceAccounts, accès à l'API, mises à niveau et vulnérabilités |
+| **3 : System Hardening** | **10 %** | Empreinte de l'hôte, moindre privilège, exposition réseau, AppArmor, seccomp |
+| **4 : Minimize Microservice Vulnerabilities** | **20 %** | Pod Security Standards, secrets, isolation multi-tenant et sandbox, chiffrement Pod-à-Pod |
+| **5 : Supply Chain Security** | **20 %** | Images minimales, SBOM, CI/CD, dépôts de confiance, Signature/cosign, analyse statique |
+| **6 : Monitoring, Logging and Runtime Security** | **20 %** | Analyse comportementale, détection de menaces, investigation, immutabilité, audit Kubernetes |
 
 ## Ce que l'examen attend vraiment
 
@@ -33,21 +33,21 @@ Les poids publiés varient légèrement entre la page CNCF (10 / 15 / 15), la pa
 
 | Module | Contenu | TP |
 |---|---|---|
-| **1 — Cluster Setup** | NetworkPolicy, CIS, TLS Ingress, métadonnées, binaires, Pod Security, secrets, isolation, chiffrement Pod-à-Pod | TP 1 : socle sécurisé |
-| **2 — Cluster Hardening** | RBAC, ServiceAccounts, accès API, mises à niveau, vulnérabilités | TP 2 : durcir les identités et l'API |
-| **3 — System Hardening** | Hôte minimal, IAM, exposition réseau, AppArmor, seccomp | TP 3 : durcir les nœuds et les Pods |
-| **4 — Microservice Vulnerabilities** | PSS avancé, secrets, isolation, sandbox, chiffrement | TP 4 : charges compromises et isolation |
-| **5 — Supply Chain Security** | Images, SBOM, signature, registres, analyse statique, admission | TP 5 : chaîne logistique de bout en bout |
-| **6 — Monitoring, Logging, Runtime** | Falco, audit, investigation, immutabilité, réponse | TP 6 : détecter et répondre |
+| **1 : Cluster Setup** | NetworkPolicy, CIS, TLS Ingress, métadonnées, binaires, Pod Security, secrets, isolation, chiffrement Pod-à-Pod | TP 1 : socle sécurisé |
+| **2 : Cluster Hardening** | RBAC, ServiceAccounts, accès API, mises à niveau, vulnérabilités | TP 2 : durcir les identités et l'API |
+| **3 : System Hardening** | Hôte minimal, IAM, exposition réseau, AppArmor, seccomp | TP 3 : durcir les nœuds et les Pods |
+| **4 : Microservice Vulnerabilities** | PSS avancé, secrets, isolation, sandbox, chiffrement | TP 4 : charges compromises et isolation |
+| **5 : Supply Chain Security** | Images, SBOM, signature, registres, analyse statique, admission | TP 5 : chaîne logistique de bout en bout |
+| **6 : Monitoring, Logging, Runtime** | Falco, audit, investigation, immutabilité, réponse | TP 6 : détecter et répondre |
 
 Les corrigés sont en **annexe E**. L'examen blanc de 2 heures est en fin de parcours ; les annexes A à D fournissent glossaire, checklists, modèles YAML, sources et aide-mémoire.
 
 ## Sources de référence
 
-- CNCF — CKS : https://www.cncf.io/training/certification/cks/
-- Linux Foundation — CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/
+- CNCF : CKS : https://www.cncf.io/training/certification/cks/
+- Linux Foundation : CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/
 - Curriculum CKS : https://github.com/cncf/curriculum
-- Documentation Kubernetes — Security : https://kubernetes.io/docs/concepts/security/
+- Documentation Kubernetes : Security : https://kubernetes.io/docs/concepts/security/
 - Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/
 - RBAC : https://kubernetes.io/docs/reference/access-authn-authz/rbac/
 - Audit : https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/

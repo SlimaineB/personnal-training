@@ -1,4 +1,4 @@
-# Module 1 — Fondations SRE et monitoring
+# Module 1 : Fondations SRE et monitoring
 
 > **Objectifs**
 >
@@ -84,7 +84,7 @@ Un **SLO** doit être atteignable et significatif. On commence par observer la f
 
 Un **SLA** est un contrat externe : il définit les engagements, les exclusions, les mesures et les pénalités. Il ne doit jamais être plus ambitieux que le SLO interne, car l'équipe a besoin d'une marge pour absorber les incidents et les imprévus. Un SLA sans mesure partagée ni historique fiable est un risque juridique et opérationnel.
 
-> **Piège — le SLO qui ment**
+> **Piège : le SLO qui ment**
 > Un SLO calculé sur les seules requêtes reçues par l'application ignore les utilisateurs qui n'arrivent jamais à se connecter (DNS, TLS, load balancer, réseau). Un SLO qui exclut les timeouts, les erreurs 5xx ou les réponses lentes transforme le tableau de bord en illusion. Mesurez au point où l'utilisateur rencontre le service, ou combinez plusieurs points de mesure.
 
 ### 1.2.1 Dérouler un SLI jusqu'à la formule
@@ -122,7 +122,7 @@ Il faut aussi mesurer les **événements de changement** : déploiements, migrat
 
 Un **signal de symptôme** (latence, erreurs, échec de parcours, budget) décrit l'impact et justifie une page. Un **signal de cause** (CPU, mémoire, pool, disque, dépendance) explique le pourquoi et ne réveille que s'il annonce une panne imminente et actionnable. Un **signal de capacité** (tendance, temps avant saturation, quota) se traite en ticket. Dans une file, profondeur et temps d'attente augmentent avant le p99 : ce sont des signaux avancés ; erreurs et p99 sont retardés et confirment l'impact. Une chute de 30 % des commandes par rapport à la même heure la semaine précédente révèle enfin un paiement cassé alors que les codes HTTP restent verts. Le diagnostic remonte cette chaîne sans quitter le tableau de bord : quel signal a dérivé d'abord, quelle ressource s'est saturée, quel changement coïncide.
 
-## 1.5 TP 1 — Définir SLI, SLO et politique d'erreur
+## 1.5 TP 1 : Définir SLI, SLO et politique d'erreur
 
 **Objectif** : calculer des SLI, un budget d'erreur et un burn rate sur des données de production synthétiques, puis proposer une politique d'erreur.
 

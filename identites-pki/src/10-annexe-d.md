@@ -1,8 +1,8 @@
-# Annexe D — Aide-mémoire des commandes
+# Annexe D : Aide-mémoire des commandes
 
 Cet aide-mémoire regroupe les commandes utilisées dans le cours. Les chemins, noms de fichiers et options varient selon les versions et les systèmes : vérifiez avec `--help` ou `--version` avant de copier en production. Sauf mention contraire, les exemples sont destinés à un laboratoire local et ne contiennent aucun secret réel.
 
-## D.1 OpenSSL — certificats, TLS, mTLS, révocation
+## D.1 OpenSSL : certificats, TLS, mTLS, révocation
 
 ```bash
 # Versions et aide
@@ -60,7 +60,7 @@ openssl verify -CAfile root.crt -untrusted intermediate.crt \
 
 **Note versions** : pour la vérification hors ligne, `openssl verify` utilise `-CRLfile`. Pour `s_server`/`s_client`, les options CRL peuvent s'appeler `-CRL <fichier>` et `-crl_check` selon la version (OpenSSL 3.0.2 notamment) ; vérifiez `openssl s_client -help | grep -i crl` et adaptez. Ne désactivez jamais la vérification pour « faire passer » un test.
 
-## D.2 Vault / OpenBao — secrets, politiques, Transit, PKI
+## D.2 Vault / OpenBao : secrets, politiques, Transit, PKI
 
 ```bash
 export VAULT_ADDR=http://127.0.0.1:8200

@@ -4,308 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Annexe A — Glossaire — IaC &amp; Policy as Code en pratique, édition décembre 2026.">
-<title>Annexe A — Glossaire — IaC &amp; Policy as Code en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>Annexe A : Glossaire | IaC &amp; Policy as Code</title>
+<meta name="description" content="Annexe A : Glossaire (IaC &amp; Policy as Code) : Glossaire des termes employés dans le cours. Les définitions sont orientées pratique ; les nuances importantes…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-a.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Annexe A : Glossaire | IaC &amp; Policy as Code">
+<meta property="og:description" content="Annexe A : Glossaire (IaC &amp; Policy as Code) : Glossaire des termes employés dans le cours. Les définitions sont orientées pratique ; les nuances importantes…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-a.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Annexe A : Glossaire | IaC &amp; Policy as Code">
+<meta name="twitter:description" content="Annexe A : Glossaire (IaC &amp; Policy as Code) : Glossaire des termes employés dans le cours. Les définitions sont orientées pratique ; les nuances importantes…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=50585b1eb0">
+<script src="../../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Annexe A : Glossaire", "description": "Annexe A : Glossaire (IaC & Policy as Code) : Glossaire des termes employés dans le cours. Les définitions sont orientées pratique ; les nuances importantes…", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-a.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-a.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IaC & Policy as Code", "item": "https://slimaineb.github.io/personnal-training/iac-policy/"}, {"@type": "ListItem", "position": 3, "name": "Annexe A : Glossaire", "item": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-a.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <div class="progress" id="progress" aria-hidden="true"></div>
@@ -326,7 +42,7 @@ body.drawer-open{overflow:hidden}
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
   </div>
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
-<li><a href="avant-propos.html">Avant-propos — IaC &amp; Policy as Code en pratique</a>
+<li><a href="avant-propos.html">Avant-propos : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
 <li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
 <li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
@@ -336,7 +52,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#sources-primaires-et-bibliographie">Sources primaires et bibliographie</a></li>
 </ul>
 </li>
-<li><a href="module-01.html">Module 1 — Fondations de l&#x27;Infrastructure as Code</a>
+<li><a href="module-01.html">Module 1 : Fondations de l&#x27;Infrastructure as Code</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-du-script-a-la-plateforme-declarative">1.1 Du script à la plateforme déclarative</a></li>
@@ -348,88 +64,88 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-01.html#17-quiz">1.7 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-02.html">Module 2 — OpenTofu/Terraform : HCL, état et cycle de vie</a>
+<li><a href="module-02.html">Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</a>
 <ul class="toc-sub">
 <li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-opentofu-et-terraform-deux-implementations-un-heritage-commun">2.1 OpenTofu et Terraform : deux implémentations, un héritage commun</a></li>
 <li><a href="module-02.html#22-hcl-variables-locals-outputs-et-data-sources">2.2 HCL : variables, locals, outputs et data sources</a></li>
 <li><a href="module-02.html#23-cycle-de-vie-init-validate-plan-apply-destroy">2.3 Cycle de vie : init, validate, plan, apply, destroy</a></li>
-<li><a href="module-02.html#24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 — Projet local : cycle complet, drift et état</a></li>
+<li><a href="module-02.html#24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 : Projet local : cycle complet, drift et état</a></li>
 <li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-03.html">Module 3 — Modules, environnements et state avancé</a>
+<li><a href="module-03.html">Module 3 : Modules, environnements et state avancé</a>
 <ul class="toc-sub">
 <li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-concevoir-des-modules-reutilisables">3.1 Concevoir des modules réutilisables</a></li>
 <li><a href="module-03.html#32-environnements-repertoires-workspaces-ou-stacks">3.2 Environnements : répertoires, workspaces ou stacks</a></li>
 <li><a href="module-03.html#33-etat-avance-backend-distant-verrouillage-et-chiffrement">3.3 État avancé : backend distant, verrouillage et chiffrement</a></li>
-<li><a href="module-03.html#34-tp-2-modules-environnements-etat-chiffre-et-tests">3.4 TP 2 — Modules, environnements, état chiffré et tests</a></li>
+<li><a href="module-03.html#34-tp-2-modules-environnements-etat-chiffre-et-tests">3.4 TP 2 : Modules, environnements, état chiffré et tests</a></li>
 <li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-04.html">Module 4 — Sécuriser la chaîne IaC</a>
+<li><a href="module-04.html">Module 4 : Sécuriser la chaîne IaC</a>
 <ul class="toc-sub">
 <li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-modele-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</a></li>
 <li><a href="module-04.html#42-secrets-et-etat-ce-qui-fuit-ou-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</a></li>
 <li><a href="module-04.html#43-oidc-en-ci-identites-courtes-et-roles-separes">4.3 OIDC en CI : identités courtes et rôles séparés</a></li>
 <li><a href="module-04.html#44-plan-approbation-apply-et-derive">4.4 Plan, approbation, apply et dérive</a></li>
-<li><a href="module-04.html#45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 — Pipeline local sécurisé : plan, approbation, apply, drift, audit</a></li>
+<li><a href="module-04.html#45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</a></li>
 <li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-05.html">Module 5 — OPA et Rego : politiques et tests</a>
+<li><a href="module-05.html">Module 5 : OPA et Rego : politiques et tests</a>
 <ul class="toc-sub">
 <li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-opa-et-rego-mecanismes-et-style">5.1 OPA et Rego : mécanismes et style</a></li>
 <li><a href="module-05.html#52-politiques-pour-iac-ce-quon-verifie-et-a-quel-etage">5.2 Politiques pour IaC : ce qu&#x27;on vérifie et à quel étage</a></li>
 <li><a href="module-05.html#53-opa-cli-conftest-et-integration-ci">5.3 OPA CLI, Conftest et intégration CI</a></li>
-<li><a href="module-05.html#54-tp-4-politiques-oparego-pour-terraform-et-kubernetes">5.4 TP 4 — Politiques OPA/Rego pour Terraform et Kubernetes</a></li>
+<li><a href="module-05.html#54-tp-4-politiques-oparego-pour-terraform-et-kubernetes">5.4 TP 4 : Politiques OPA/Rego pour Terraform et Kubernetes</a></li>
 <li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-06.html">Module 6 — OPA Gatekeeper pour Kubernetes</a>
+<li><a href="module-06.html">Module 6 : OPA Gatekeeper pour Kubernetes</a>
 <ul class="toc-sub">
 <li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="module-06.html#61-architecture-et-cycle-de-vie-dune-politique">6.1 Architecture et cycle de vie d&#x27;une politique</a></li>
 <li><a href="module-06.html#62-audit-enforcement-et-exploitation">6.2 Audit, enforcement et exploitation</a></li>
-<li><a href="module-06.html#63-tp-5-gatekeeper-labels-images-audit-et-exemption">6.3 TP 5 — Gatekeeper : labels, images, audit et exemption</a></li>
+<li><a href="module-06.html#63-tp-5-gatekeeper-labels-images-audit-et-exemption">6.3 TP 5 : Gatekeeper : labels, images, audit et exemption</a></li>
 <li><a href="module-06.html#64-quiz">6.4 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-07.html">Module 7 — Kyverno : politiques Kubernetes natives</a>
+<li><a href="module-07.html">Module 7 : Kyverno : politiques Kubernetes natives</a>
 <ul class="toc-sub">
 <li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
 <li><a href="module-07.html#71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</a></li>
 <li><a href="module-07.html#72-exceptions-rapports-et-exploitation">7.2 Exceptions, rapports et exploitation</a></li>
-<li><a href="module-07.html#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 — Kyverno : valider, muter, générer, exempter et observer</a></li>
+<li><a href="module-07.html#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</a></li>
 <li><a href="module-07.html#74-quiz">7.4 Quiz</a></li>
 </ul>
 </li>
-<li><a href="module-08.html">Module 8 — Projet : plateforme IaC et politiques en production</a>
+<li><a href="module-08.html">Module 8 : Projet : plateforme IaC et politiques en production</a>
 <ul class="toc-sub">
 <li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
 <li><a href="module-08.html#81-architecture-cible">8.1 Architecture cible</a></li>
 <li><a href="module-08.html#82-cycle-de-vie-des-politiques-et-des-exceptions">8.2 Cycle de vie des politiques et des exceptions</a></li>
-<li><a href="module-08.html#83-projet-final-helios-plateforme-iac-et-politiques-pour-un-fonds">8.3 Projet final — « Helios » : plateforme IaC et politiques pour un fonds</a></li>
+<li><a href="module-08.html#83-projet-final-helios-plateforme-iac-et-politiques-pour-un-fonds">8.3 Projet final : « Helios » : plateforme IaC et politiques pour un fonds</a></li>
 <li><a href="module-08.html#84-operations-derive-incidents-et-amelioration-continue">8.4 Opérations : dérive, incidents et amélioration continue</a></li>
 <li><a href="module-08.html#85-maturite-et-feuille-de-route">8.5 Maturité et feuille de route</a></li>
 <li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
 </ul>
 </li>
-<li><a href="examen.html">Examen final — IaC &amp; Policy as Code</a>
+<li><a href="examen.html">Examen final : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-a-connaissances-20-points">Partie A — Connaissances (20 points)</a></li>
-<li><a href="examen.html#partie-b-analyse-terraform-20-points">Partie B — Analyse Terraform (20 points)</a></li>
-<li><a href="examen.html#partie-c-politique-rego-et-tests-20-points">Partie C — Politique Rego et tests (20 points)</a></li>
-<li><a href="examen.html#partie-d-politiques-kubernetes-20-points">Partie D — Politiques Kubernetes (20 points)</a></li>
-<li><a href="examen.html#partie-e-cas-dincident-20-points">Partie E — Cas d&#x27;incident (20 points)</a></li>
+<li><a href="examen.html#partie-a-connaissances-20-points">Partie A : Connaissances (20 points)</a></li>
+<li><a href="examen.html#partie-b-analyse-terraform-20-points">Partie B : Analyse Terraform (20 points)</a></li>
+<li><a href="examen.html#partie-c-politique-rego-et-tests-20-points">Partie C : Politique Rego et tests (20 points)</a></li>
+<li><a href="examen.html#partie-d-politiques-kubernetes-20-points">Partie D : Politiques Kubernetes (20 points)</a></li>
+<li><a href="examen.html#partie-e-cas-dincident-20-points">Partie E : Cas d&#x27;incident (20 points)</a></li>
 </ul>
 </li>
-<li><a href="#top">Annexe A — Glossaire</a>
+<li><a href="#top">Annexe A : Glossaire</a>
 </li>
-<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
 <li><a href="annexe-b.html#b1-checklist-de-revue-dune-pull-request-iac">B.1 Checklist de revue d&#x27;une pull request IaC</a></li>
 <li><a href="annexe-b.html#b2-checklist-de-mise-en-production-dune-plateforme-iac">B.2 Checklist de mise en production d&#x27;une plateforme IaC</a></li>
@@ -442,7 +158,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b9-matrice-raci-type">B.9 Matrice RACI type</a></li>
 </ul>
 </li>
-<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
 <li><a href="annexe-c.html#c1-iac-opentofu-et-terraform">C.1 IaC : OpenTofu et Terraform</a></li>
 <li><a href="annexe-c.html#c2-politiques-opa-rego-et-conftest">C.2 Politiques : OPA, Rego et Conftest</a></li>
@@ -452,7 +168,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#c6-lecture-recommandee">C.6 Lecture recommandée</a></li>
 </ul>
 </li>
-<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
 <li><a href="annexe-d.html#d1-opentofu-terraform">D.1 OpenTofu / Terraform</a></li>
 <li><a href="annexe-d.html#d2-opa-rego-et-conftest">D.2 OPA, Rego et Conftest</a></li>
@@ -461,23 +177,23 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d5-kubernetes-git-et-audit">D.5 Kubernetes, Git et audit</a></li>
 </ul>
 </li>
-<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 — Cycle local, drift et état</a></li>
-<li><a href="annexe-e.html#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 — Modules, environnements, état chiffré et tests</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pipeline-local-securise">E.3 TP 3 — Pipeline local sécurisé</a></li>
-<li><a href="annexe-e.html#e4-tp-4-politiques-oparego">E.4 TP 4 — Politiques OPA/Rego</a></li>
-<li><a href="annexe-e.html#e5-tp-5-gatekeeper">E.5 TP 5 — Gatekeeper</a></li>
-<li><a href="annexe-e.html#e6-tp-6-kyverno-120">E.6 TP 6 — Kyverno 1.20</a></li>
-<li><a href="annexe-e.html#e7-examen-final-corrige-et-bareme">E.7 Examen final — corrigé et barème</a></li>
+<li><a href="annexe-e.html#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</a></li>
+<li><a href="annexe-e.html#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</a></li>
+<li><a href="annexe-e.html#e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</a></li>
+<li><a href="annexe-e.html#e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</a></li>
+<li><a href="annexe-e.html#e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</a></li>
+<li><a href="annexe-e.html#e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</a></li>
+<li><a href="annexe-e.html#e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe A — Glossaire</span></p>
-<h1 id="annexe-a-glossaire">Annexe A — Glossaire</h1>
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe A : Glossaire</span></p>
+<h1 id="annexe-a-glossaire">Annexe A : Glossaire</h1>
 <p>Glossaire des termes employés dans le cours. Les définitions sont orientées pratique ; les nuances importantes sont signalées dans la colonne « Piège ».</p>
 <div class="table-wrap"><table>
 <thead>
@@ -750,65 +466,10 @@ body.drawer-open{overflow:hidden}
 </tr>
 </tbody>
 </table></div>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="examen.html"><small>Chapitre précédent</small>← Examen final — IaC &amp; Policy as Code</a><a class="next" href="annexe-b.html"><small>Chapitre suivant</small>Annexe B — Checklists et modèles →</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="examen.html"><small>Chapitre précédent</small>← Examen final : IaC &amp; Policy as Code</a><a class="next" href="annexe-b.html"><small>Chapitre suivant</small>Annexe B : Checklists et modèles →</a></nav>
   </main>
-  <p class="print-hint"><strong>IaC & Policy as Code en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+  <p class="print-hint"><strong>IaC & Policy as Code &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
-<script>
-(function () {
-  var doc = document.documentElement;
-  var bar = document.getElementById('progress');
-  var toTop = document.getElementById('toTop');
-  function onScroll() {
-    var max = doc.scrollHeight - doc.clientHeight;
-    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
-    if (bar) bar.style.transform = 'scaleX(' + p + ')';
-    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
-  }
-  window.addEventListener('scroll', onScroll, {passive: true});
-  onScroll();
-
-  var box = document.querySelector('.toc-box');
-  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
-
-  var btn = document.getElementById('menuBtn');
-  var drawer = document.getElementById('tocDrawer');
-  var overlay = document.getElementById('drawerOverlay');
-  var closeBtn = document.getElementById('closeDrawer');
-  var target = document.getElementById('drawerToc');
-  var src = document.querySelector('.toc-box .toc-list');
-  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
-
-  function openDrawer() {
-    if (!drawer) return;
-    drawer.classList.add('open');
-    drawer.setAttribute('aria-hidden', 'false');
-    if (overlay) overlay.classList.add('show');
-    if (btn) btn.setAttribute('aria-expanded', 'true');
-    document.body.classList.add('drawer-open');
-  }
-  function closeDrawer() {
-    if (!drawer) return;
-    drawer.classList.remove('open');
-    drawer.setAttribute('aria-hidden', 'true');
-    if (overlay) overlay.classList.remove('show');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('drawer-open');
-  }
-  if (btn) btn.addEventListener('click', openDrawer);
-  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-  if (overlay) overlay.addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeDrawer();
-  });
-  if (target) target.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('a')) closeDrawer();
-  });
-  window.addEventListener('resize', function () {
-    if (window.innerWidth > 900) closeDrawer();
-  });
-})();
-</script>
 </body>
 </html>

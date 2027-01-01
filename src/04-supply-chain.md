@@ -1,9 +1,9 @@
-# Module 5 — Supply chain : SBOM, VEX, provenance et signature
+# Module 5 : Supply chain : SBOM, VEX, provenance et signature
 
 > **Objectifs**
 >
 > - Choisir un format et une stratégie SBOM adaptés (CycloneDX 1.7, SPDX 3.0.1) et produire des SBOM de qualité, reliés aux artefacts réellement livrés.
-> - Distinguer SBOM, VEX, provenance, signature, attestation et niveaux SLSA, et savoir ce que chacun prouve — ou ne prouve pas.
+> - Distinguer SBOM, VEX, provenance, signature, attestation et niveaux SLSA, et savoir ce que chacun prouve, ou ne prouve pas.
 > - Exploiter un SBOM en cas de nouvelle CVE : inventaire, priorisation, décision, preuve.
 > - Comprendre SLSA v1.2 (Build Track et Source Track) et produire des attestations vérifiables.
 > - Mettre en œuvre Sigstore/cosign en keyless et avec clé, avec des politiques de vérification strictes côté consommateur.
@@ -280,7 +280,7 @@ Le consommateur ne se contente pas de lire ce JSON : il vérifie la signature, l
 
 Le format DSSE (Dead Simple Signing Envelope) explique pourquoi l'attestation n'est pas simplement un JSON signé : le payload est encodé et la signature porte sur le type de payload et sa représentation canonique, ce qui évite les attaques de re-sérialisation. Pour un vérificateur, trois questions sont indépendantes. La signature est-elle valide et émise par une clé attendue ? Le sujet correspond-il au digest réellement déployé ? Les faits du prédicat correspondent-ils à la politique (dépôt, branche, builder) ? Une réponse positive aux trois ne dit rien de la propreté du code exécuté pendant le build ; elle dit que ce builder a produit cet artefact à partir de ces entrées déclarées. C'est pourquoi SLSA L2, que GitHub fournit souvent par défaut, protège contre la modification de la provenance après le build mais pas contre un workflow compromise ni contre une dépendance malveillante. L3 ajoute l'isolation et la protection de la clé de signature pendant le build ; il reste nécessaire de contrôler le contenu (SBOM, scan, revue, tests) et les entrées autorisées (code de PR, cache, images de base). En pratique, exigez dans la politique du consommateur le dépôt et le workflow exacts, et non le simple fait qu'une attestation existe.
 
-> **Piège — provenance et build sain**
+> **Piège : provenance et build sain**
 > TanStack (mai 2026), AsyncAPI (juillet 2026) et LiteLLM (octobre 2026) ont montré que des paquets publiés avec une provenance **valide** peuvent contenir du code malveillant : le workflow de release lui-même a été détourné (PR privilégiée, cache empoisonné, jeton d'un mainteneur, dépôt factice), ou la charge utile est téléchargée à l'exécution (IPFS). SLSA L2 prouve la signature de la provenance, pas la propreté du build. Pour s'en rapprocher, il faut l'isolation L3, des workflows verrouillés, l'absence de code non fiable dans le contexte de release, et la vérification par le consommateur.
 
 ## 5.5 Signer et vérifier avec Sigstore
@@ -331,13 +331,13 @@ gh attestation verify oci://ghcr.io/acme/app@${DIGEST} --repo acme/app
 
 **Intégrité des mises à jour** : au-delà des artefacts, pensez **TUF** (The Update Framework) pour la distribution des mises à jour (résistance à la substitution de clés et au rollback), et aux mécanismes de mise à jour sécurisée de vos agents, opérateurs Kubernetes et images système.
 
-## 5.6 TP 5 — De l'image au consommateur qui vérifie
+## 5.6 TP 5 : De l'image au consommateur qui vérifie
 
 **Objectif** : produire une chaîne complète SBOM → signature → attestation → vérification → décision, et constater l'échec d'une vérification en cas de substitution.
 
 **Prérequis** : Docker, un registre local (`registry:2` sur `localhost:5000`), `syft`, `grype`, `cosign`, `jq`, `crane` (optionnel). Aucune connexion à un registre public n'est nécessaire ; le keyless est traité en variante.
 
-### Étape 1 — Construire et pousser une image (15 min)
+### Étape 1 : Construire et pousser une image (15 min)
 
 ```bash
 mkdir -p tp5 && cd tp5
@@ -353,7 +353,7 @@ echo "$DIGEST" | tee digest.txt
 # sha256:... (64 caractères hexadécimaux)
 ```
 
-### Étape 2 — SBOM et scan à partir du SBOM (20 min)
+### Étape 2 : SBOM et scan à partir du SBOM (20 min)
 
 ```bash
 docker save localhost:5000/app:v1 -o image.tar
@@ -372,7 +372,7 @@ grype "sbom:sbom.cdx.json" -o table
 
 **Résultat attendu** : Grype affiche le tableau des vulnérabilités (colonnes NAME, INSTALLED, FIXED-IN, TYPE, VULNERABILITY, SEVERITY). Les nombres varient avec la date de la base ; l'important est de vérifier que le SBOM contient bien les paquets OS de l'image, pas seulement le `Dockerfile`. Si Grype ne remonte rien, vérifiez que la base a bien été téléchargée et que le SBOM n'est pas vide.
 
-### Étape 3 — Signer et attester par digest (20 min)
+### Étape 3 : Signer et attester par digest (20 min)
 
 Pour un TP hors ligne, générez une paire de clés de test. En production, utilisez une clé KMS/HSM ou le keyless.
 
@@ -404,7 +404,7 @@ cosign verify-attestation --key cosign.pub --allow-insecure-registry \
 
 **Variante keyless (sur GHCR avec un dépôt de test)** : poussez l'image, exécutez `cosign sign --yes "ghcr.io/<owner>/<repo>@${DIGEST}"` depuis un workflow avec `id-token: write`, puis vérifiez avec `--certificate-identity-regexp` et `--certificate-oidc-issuer`. C'est ce contrôle d'identité qui n'existe pas avec une clé locale : avec une clé, la confiance vient de la distribution de la clé publique.
 
-### Étape 4 — Rédiger, signer et tester un VEX (20 min)
+### Étape 4 : Rédiger, signer et tester un VEX (20 min)
 
 Choisissez une vulnérabilité remontée par Grype qui n'affecte pas réellement l'exécution (par exemple un binaire absent de l'image ou une fonction jamais appelée), ou simulez une CVE fictive pour l'exercice. Rédigez `vex.json` :
 
@@ -442,7 +442,7 @@ cosign verify-attestation --key cosign.pub --allow-insecure-registry \
 
 Si votre version de cosign ne reconnaît pas `--type openvex`, utilisez le type personnalisé `--type https://openvex.dev/ns/v0.2.0` à l'attestation et à la vérification. Vérifiez aussi que le VEX est **lié au digest** : modifiez le digest dans le VEX et constatez que la politique ne doit plus l'appliquer.
 
-### Étape 5 — Test négatif : tag mobile contre digest (20 min)
+### Étape 5 : Test négatif : tag mobile contre digest (20 min)
 
 ```bash
 # Reconstruire une image différente et écraser le tag v1
@@ -463,7 +463,7 @@ cosign verify --key cosign.pub --allow-insecure-registry "localhost:5000/app@${D
 
 **Résultat attendu** : `cosign verify` sur le tag échoue (code de sortie non nul, « no matching signatures ») car le nouveau digest n'a pas de signature ; la vérification de l'ancien digest réussit. C'est la démonstration que **le tag est mobile et que le digest est l'identité**. Un déploiement qui référence `app:v1` aurait accepté l'image substituée.
 
-### Étape 6 — Politique de vérification et conclusion (20 min)
+### Étape 6 : Politique de vérification et conclusion (20 min)
 
 Rédigez une politique testable, par exemple sous forme de tableau puis de YAML Kyverno (le Module 6 la met en œuvre) :
 
@@ -477,7 +477,7 @@ Rédigez une politique testable, par exemple sous forme de tableau puis de YAML 
 
 Puis répondez : « Une nouvelle CVE critique est publiée. En combien de temps pouvez-vous lister les images concernées ? Quelles commandes utilisez-vous ? Qui décide du VEX ? Où est-il stocké ? » Documentez la boucle complète dans un fichier `SUPPLY-CHAIN.md`.
 
-### Étape 7 — Aller plus loin : admission Kubernetes (optionnel, 20 min)
+### Étape 7 : Aller plus loin : admission Kubernetes (optionnel, 20 min)
 
 Avec un cluster `kind`, installez Kyverno et une politique qui vérifie la signature de l'image par clé publique. Le cluster doit pouvoir tirer l'image depuis le registre local (attention à la résolution réseau `localhost:5000` depuis les nœuds). Une politique typique :
 

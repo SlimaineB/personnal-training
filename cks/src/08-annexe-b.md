@@ -1,4 +1,4 @@
-# Annexe B — Checklists et modèles YAML
+# Annexe B : Checklists et modèles YAML
 
 ## B.1 Checklist avant de modifier un cluster
 
@@ -38,7 +38,7 @@
 - [ ] Ressources requests/limits, ServiceAccount dédié, token non monté si inutile.
 - [ ] Secrets montés en fichiers, mode restreint, rotation et accès RBAC minimal.
 
-## B.3 Modèle — Namespace et Pod durcis
+## B.3 Modèle : Namespace et Pod durcis
 
 ```yaml
 apiVersion: v1
@@ -94,7 +94,7 @@ spec:
     emptyDir: {}
 ```
 
-## B.4 Modèle — RBAC minimal
+## B.4 Modèle : RBAC minimal
 
 ```yaml
 apiVersion: v1
@@ -132,7 +132,7 @@ roleRef:
   name: pod-reader
 ```
 
-## B.5 Modèle — NetworkPolicy deny par défaut et DNS
+## B.5 Modèle : NetworkPolicy deny par défaut et DNS
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -184,7 +184,7 @@ spec:
       port: 8080
 ```
 
-## B.6 Modèle — Politique d'audit
+## B.6 Modèle : Politique d'audit
 
 ```yaml
 apiVersion: audit.k8s.io/v1
@@ -206,7 +206,7 @@ rules:
 - level: Metadata
 ```
 
-## B.7 Modèle — Kyverno : digest, registre, signature
+## B.7 Modèle : Kyverno : digest, registre, signature
 
 ```yaml
 apiVersion: kyverno.io/v1
@@ -242,7 +242,7 @@ spec:
             issuer: "https://token.actions.githubusercontent.com"
 ```
 
-## B.8 Modèle — Falco : règle personnalisée
+## B.8 Modèle : Falco : règle personnalisée
 
 ```yaml
 - rule: Ecriture dans etc par un conteneur

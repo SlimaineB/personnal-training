@@ -1,4 +1,4 @@
-# Module 3 — TCP/UDP et tuning socket
+# Module 3 : TCP/UDP et tuning socket
 
 > **Objectifs**
 >
@@ -11,7 +11,7 @@
 
 ## 3.0 Comprendre les concepts
 
-### En clair, avant les détails
+### Vue d'ensemble
 
 Vous connaissez TCP et UDP comme des protocoles abstraits. Ici, regardez-les comme des **contrats de transport**, chacun avec un coût de service :
 
@@ -28,6 +28,8 @@ Trois mécanismes sont responsables de la plupart des « lenteurs inexpliquées 
   BDP          : la route doit contenir assez de colis en vol
   débit × RTT  = 10 Gbit/s × 80 µs = 100 000 octets à garder « en transit »
 ```
+
+![BDP : le débit multiplié par le RTT donne la quantité de données à garder en vol](assets/09-bdp.svg)
 
 Le **BDP** explique pourquoi « le lien est 10 G mais le débit plafonne » : si la fenêtre TCP (`cwnd`/`rwnd`) est plus petite que le BDP, l'émetteur attend un `ACK` avant d'envoyer la suite. Ce module apprend à dimensionner cette fenêtre et à distinguer un problème de fenêtre, de perte, de Nagle ou de buffer.
 
@@ -65,11 +67,11 @@ client                                       serveur
   | ACK -> TIME_WAIT (2 x MSL)                 |
 ```
 
-> **En production / hedge fund** — Pour les ordres, on garde TCP mais on prépare les connexions à l'avance (pool maintenue), on active `TCP_NODELAY`, on borne les files applicatives et on surveille `retrans`, `unacked` et `rtt` par session. Pour le market data, UDP multicast est la norme : la détection de gap et la récupération par snapshot/replay sont des exigences de contrat, pas des options.
+> **En production / hedge fund** : Pour les ordres, on garde TCP mais on prépare les connexions à l'avance (pool maintenue), on active `TCP_NODELAY`, on borne les files applicatives et on surveille `retrans`, `unacked` et `rtt` par session. Pour le market data, UDP multicast est la norme : la détection de gap et la récupération par snapshot/replay sont des exigences de contrat, pas des options.
 >
-> **Erreur de débutant** — Augmenter tous les buffers « pour la latence » sans mesurer : on crée du bufferbloat et on masque la congestion. À l'inverse, un buffer trop petit ferme `rwnd` et plafonne le débit.
+> **Erreur de débutant** : Augmenter tous les buffers « pour la latence » sans mesurer : on crée du bufferbloat et on masque la congestion. À l'inverse, un buffer trop petit ferme `rwnd` et plafonne le débit.
 >
-> **À savoir expliquer** — Pourquoi un BDP de 100 000 octets à 10 Gbit/s et 80 µs ne suffit pas avec une fenêtre TCP de 64 Ko, et pourquoi `TCP_NODELAY` ne remplace pas le dimensionnement du BDP.
+> **À savoir expliquer** : Pourquoi un BDP de 100 000 octets à 10 Gbit/s et 80 µs ne suffit pas avec une fenêtre TCP de 64 Ko, et pourquoi `TCP_NODELAY` ne remplace pas le dimensionnement du BDP.
 
 TCP garantit l'ordre et la fiabilité au prix de l'acquittement, de la retransmission, de la fenêtre et de la congestion. Pour un flux d'ordres, une retransmission peut coûter des millisecondes ; pour un flux de market data, une perte non détectée est pire qu'une perte détectée. UDP supprime la connexion et les acquittements, mais laisse à l'application la gestion des séquences, de la perte, de la duplication et de la sécurité. Le choix dépend du contrat : un ordre doit souvent être fiable et idempotent ; un flux de prix peut préférer l'UDP multicast avec récupération de gap.
 
@@ -164,8 +166,14 @@ Ne réglez pas `net.ipv4.tcp_low_latency` ou des paramètres obscurs sans mesure
 | `tcp_user_timeout` (socket) | Abandon d'une connexion après le temps écoulé | À coupler avec le heartbeat applicatif ; évite une connexion zombie |
 | `netdev_max_backlog` | File d'entrée par CPU | Trop bas : drops en rafale ; trop haut : latence de file |
 | `net.core.rmem_max` / `wmem_max` | Plafond des buffers socket | Nécessaire pour les gros BDP ; à élargir sans excès pour éviter le bufferbloat |
+| `tcp_moderate_rcvbuf` | Autotuning de la fenêtre de réception | Laissez activé par défaut ; `SO_RCVBUF` le désactive pour la socket |
+| `net.core.somaxconn` / `tcp_max_syn_backlog` | Files d'écoute `accept` / `SYN` | À dimensionner avec le rythme d'`accept()` ; un `Recv-Q` plein sur `ss -lnt` est le vrai symptôme |
+| `tcp_congestion_control` | Algorithme de congestion par défaut | `cubic` ou `bbr` selon le chemin et le profil ; tester sous charge réelle, pas au ping |
+| `net.core.default_qdisc` / `txqueuelen` | Discipline et longueur de la file d'émission | `fq_codel`/`fq` pour la latence ; un `txqueuelen` court baisse la latence de queue mais peut dropper les rafales |
 
 Modifiez via `/etc/sysctl.d/` versionné (pas de `sysctl -w` perdu au reboot), documentez la valeur, et testez en dehors de la session de trading. Certains paramètres sont par namespace réseau : vérifiez dans le bon namespace (`sysctl -n` depuis le conteneur concerné).
+
+Avant d'accuser le réseau, regardez le **coût mémoire des sockets** : `/proc/net/sockstat` donne par protocole le nombre de sockets `inuse`, les sockets `orphan`/`tw` et `mem` (en pages, somme des `sk_buff->truesize` de toutes les sockets). `ss -tm` détaille par socket le bloc `skmem:(r…,rb…,t…,tb…,f…,w…,o…,bl…,d…)` : `r`/`t` mémoire réellement allouée en réception/émission, `rb`/`tb` plafonds, `w` octets en attente dans la file d'émission, `bl` backlog de la socket, `d` drops avant démultiplexage. Une croissance de `mem` sans augmentation du nombre de sockets, ou un `Recv-Q` qui ne redescend pas, oriente vers une application qui lit trop lentement plutôt que vers une perte réseau.
 
 ### 3.1.2 Méthodologie de test et cas d'échec
 
@@ -197,7 +205,7 @@ Modifiez via `/etc/sysctl.d/` versionné (pas de `sysctl -w` perdu au reboot), d
 
 **Market data** : UDP multicast avec numéros de séquence et canal de récupération (snapshot + replay) est la norme pour la diffusion : pas de head-of-line blocking, fan-out natif. Prévoyez détection de gap, arbitrage A/B, récupération bornée et journalisation des gaps. Pour un flux point-à-point à faible volume et forte criticité, un TCP bien réglé ou un UDP avec acquittement applicatif peut être préférable. Ne supposez jamais que UDP n'a pas de perte : vérifiez drops et gaps applicatifs.
 
-## 3.2 TP 3 — Dimensionner le BDP et les buffers
+## 3.2 TP 3 : Dimensionner le BDP et les buffers
 
 **Objectif** : calculer le BDP, le buffer socket recommandé et le nombre de paquets en vol pour deux chemins.
 

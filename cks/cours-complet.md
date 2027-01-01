@@ -1,6 +1,6 @@
-# Avant-propos — CKS, mode d'emploi
+# Avant-propos : CKS, mode d'emploi
 
-Ce cours prépare à la certification **CKS — Certified Kubernetes Security Specialist**, délivrée par la CNCF et la Linux Foundation. C'est un examen **pratique de 2 heures**, proctorisé, sur un cluster réel : il faut durcir, corriger, isoler, auditer et détecter, pas réciter.
+Ce cours prépare à la certification **CKS : Certified Kubernetes Security Specialist**, délivrée par la CNCF et la Linux Foundation. C'est un examen **pratique de 2 heures**, proctorisé, sur un cluster réel : il faut durcir, corriger, isoler, auditer et détecter, pas réciter.
 
 Le CKS s'adresse aux administrateurs Kubernetes, SRE, platform engineers et security engineers qui savent déjà exploiter un cluster. **Le CKA est obligatoire** : il faut avoir passé et réussi le CKA avant de tenter le CKS (le CKA n'a pas besoin d'être encore valide). Le CKS est valable **2 ans**, coûte **445 USD** avec un retake inclus, et donne accès à deux tentatives de simulateur Killer.sh de 36 heures. La certification s'appuie sur Kubernetes **v1.37** selon la page Linux Foundation consultée en décembre 2026 ; les mises à jour sont trimestrielles.
 
@@ -13,12 +13,12 @@ Les poids publiés varient légèrement entre la page CNCF (10 / 15 / 15), la pa
 
 | Domaine | Poids retenu | Contenu principal |
 |---|---|---|
-| **1 — Cluster Setup** | **15 %** | NetworkPolicy, CIS benchmark, Ingress TLS, métadonnées des nœuds, vérification des binaires, Pod Security Standards, secrets, isolation, chiffrement Pod-à-Pod |
-| **2 — Cluster Hardening** | **15 %** | RBAC, ServiceAccounts, accès à l'API, mises à niveau et vulnérabilités |
-| **3 — System Hardening** | **10 %** | Empreinte de l'hôte, moindre privilège, exposition réseau, AppArmor, seccomp |
-| **4 — Minimize Microservice Vulnerabilities** | **20 %** | Pod Security Standards, secrets, isolation multi-tenant et sandbox, chiffrement Pod-à-Pod |
-| **5 — Supply Chain Security** | **20 %** | Images minimales, SBOM, CI/CD, dépôts de confiance, Signature/cosign, analyse statique |
-| **6 — Monitoring, Logging and Runtime Security** | **20 %** | Analyse comportementale, détection de menaces, investigation, immutabilité, audit Kubernetes |
+| **1 : Cluster Setup** | **15 %** | NetworkPolicy, CIS benchmark, Ingress TLS, métadonnées des nœuds, vérification des binaires, Pod Security Standards, secrets, isolation, chiffrement Pod-à-Pod |
+| **2 : Cluster Hardening** | **15 %** | RBAC, ServiceAccounts, accès à l'API, mises à niveau et vulnérabilités |
+| **3 : System Hardening** | **10 %** | Empreinte de l'hôte, moindre privilège, exposition réseau, AppArmor, seccomp |
+| **4 : Minimize Microservice Vulnerabilities** | **20 %** | Pod Security Standards, secrets, isolation multi-tenant et sandbox, chiffrement Pod-à-Pod |
+| **5 : Supply Chain Security** | **20 %** | Images minimales, SBOM, CI/CD, dépôts de confiance, Signature/cosign, analyse statique |
+| **6 : Monitoring, Logging and Runtime Security** | **20 %** | Analyse comportementale, détection de menaces, investigation, immutabilité, audit Kubernetes |
 
 ## Ce que l'examen attend vraiment
 
@@ -33,21 +33,21 @@ Les poids publiés varient légèrement entre la page CNCF (10 / 15 / 15), la pa
 
 | Module | Contenu | TP |
 |---|---|---|
-| **1 — Cluster Setup** | NetworkPolicy, CIS, TLS Ingress, métadonnées, binaires, Pod Security, secrets, isolation, chiffrement Pod-à-Pod | TP 1 : socle sécurisé |
-| **2 — Cluster Hardening** | RBAC, ServiceAccounts, accès API, mises à niveau, vulnérabilités | TP 2 : durcir les identités et l'API |
-| **3 — System Hardening** | Hôte minimal, IAM, exposition réseau, AppArmor, seccomp | TP 3 : durcir les nœuds et les Pods |
-| **4 — Microservice Vulnerabilities** | PSS avancé, secrets, isolation, sandbox, chiffrement | TP 4 : charges compromises et isolation |
-| **5 — Supply Chain Security** | Images, SBOM, signature, registres, analyse statique, admission | TP 5 : chaîne logistique de bout en bout |
-| **6 — Monitoring, Logging, Runtime** | Falco, audit, investigation, immutabilité, réponse | TP 6 : détecter et répondre |
+| **1 : Cluster Setup** | NetworkPolicy, CIS, TLS Ingress, métadonnées, binaires, Pod Security, secrets, isolation, chiffrement Pod-à-Pod | TP 1 : socle sécurisé |
+| **2 : Cluster Hardening** | RBAC, ServiceAccounts, accès API, mises à niveau, vulnérabilités | TP 2 : durcir les identités et l'API |
+| **3 : System Hardening** | Hôte minimal, IAM, exposition réseau, AppArmor, seccomp | TP 3 : durcir les nœuds et les Pods |
+| **4 : Microservice Vulnerabilities** | PSS avancé, secrets, isolation, sandbox, chiffrement | TP 4 : charges compromises et isolation |
+| **5 : Supply Chain Security** | Images, SBOM, signature, registres, analyse statique, admission | TP 5 : chaîne logistique de bout en bout |
+| **6 : Monitoring, Logging, Runtime** | Falco, audit, investigation, immutabilité, réponse | TP 6 : détecter et répondre |
 
 Les corrigés sont en **annexe E**. L'examen blanc de 2 heures est en fin de parcours ; les annexes A à D fournissent glossaire, checklists, modèles YAML, sources et aide-mémoire.
 
 ## Sources de référence
 
-- CNCF — CKS : https://www.cncf.io/training/certification/cks/
-- Linux Foundation — CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/
+- CNCF : CKS : https://www.cncf.io/training/certification/cks/
+- Linux Foundation : CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/
 - Curriculum CKS : https://github.com/cncf/curriculum
-- Documentation Kubernetes — Security : https://kubernetes.io/docs/concepts/security/
+- Documentation Kubernetes : Security : https://kubernetes.io/docs/concepts/security/
 - Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/
 - RBAC : https://kubernetes.io/docs/reference/access-authn-authz/rbac/
 - Audit : https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
@@ -63,7 +63,7 @@ Les corrigés sont en **annexe E**. L'examen blanc de 2 heures est en fin de par
 - gVisor : https://gvisor.dev/docs/
 - Kata Containers : https://katacontainers.io/
 
-# Module 1 — Cluster Setup
+# Module 1 : Cluster Setup
 
 **Durée** : 6 h · **Objectif** : poser un socle sécurisé : politiques réseau, référentiel CIS, exposition TLS, protection des métadonnées, vérification des binaires, Pod Security, secrets, isolation et chiffrement Pod-à-Pod.
 **Prérequis** : CKA, Linux, réseau Kubernetes, TLS/PKI.
@@ -201,7 +201,7 @@ Points d'examen :
 - `hostNetwork: true` contourne le réseau des Pods : une politique ne protège pas un Pod qui utilise directement la pile de l'hôte.
 - Une politique peut ne pas être supportée par le CNI : vérifiez les logs et le comportement, pas seulement la création de l'objet.
 
-Prenons le YAML ci-dessus pour suivre un paquet concret. Un Pod `client` du namespace `app` appelle `http://web:8080`. Le paquet sort du namespace réseau du client, arrive dans le datapath du CNI, traverse le bridge ou le tunnel vers le nœud du Pod `web`, puis entre dans le namespace réseau de `web`. La politique `allow-app-web` est évaluée à l'ingress de `web` : l'IP source appartient au namespace `app` (grâce au label automatique `kubernetes.io/metadata.name`) et le Pod source porte `app=client`, donc la destination et le port correspondent ; le paquet est accepté. Si le client appelle un autre port, même depuis le bon Pod, il est refusé. Si un Pod `app=client` du namespace `front` appelle `web`, le `namespaceSelector` ne correspond pas et le paquet est refusé, même si les étiquettes du Pod sont identiques. C'est cette double dimension — appartenance au namespace et labels du Pod — qui fait la différence entre une isolation par équipe et une isolation par application.
+Prenons le YAML ci-dessus pour suivre un paquet concret. Un Pod `client` du namespace `app` appelle `http://web:8080`. Le paquet sort du namespace réseau du client, arrive dans le datapath du CNI, traverse le bridge ou le tunnel vers le nœud du Pod `web`, puis entre dans le namespace réseau de `web`. La politique `allow-app-web` est évaluée à l'ingress de `web` : l'IP source appartient au namespace `app` (grâce au label automatique `kubernetes.io/metadata.name`) et le Pod source porte `app=client`, donc la destination et le port correspondent ; le paquet est accepté. Si le client appelle un autre port, même depuis le bon Pod, il est refusé. Si un Pod `app=client` du namespace `front` appelle `web`, le `namespaceSelector` ne correspond pas et le paquet est refusé, même si les étiquettes du Pod sont identiques. C'est cette double dimension (appartenance au namespace et labels du Pod) qui fait la différence entre une isolation par équipe et une isolation par application.
 
 Attention aussi au retour du trafic. Une connexion TCP acceptée en ingress doit pouvoir renvoyer ses paquets vers le client sans qu'une politique egress trop stricte ne coupe la réponse. La plupart des CNI suivent l'état de la connexion et autorisent les paquets de retour d'une connexion établie ; néanmoins, si vous ajoutez un deny egress global, testez le trafic applicatif dans les deux sens, pas seulement le handshake. Les politiques ne remplacent pas un pare-feu L7 : elles ne lisent ni le nom d'hôte, ni le chemin HTTP, ni le contenu TLS. Pour autoriser `api.example.com` mais pas `evil.example.com` derrière la même IP, il faut un composant de niveau supérieur (Cilium FQDN policy, maillage de service, proxy sortant) et non une NetworkPolicy standard.
 
@@ -440,7 +440,7 @@ sudo tcpdump -ni eth0 -c 5 port 53
 
 Une capture sur l'interface physique doit montrer du trafic chiffré (WireGuard/IPsec) et non les paquets applicatifs lisibles. Testez aussi la connectivité après activation : MTU réduite, noyau compatible, clés/certificats valides.
 
-## 1.8 TP 1 — Socle sécurisé
+## 1.8 TP 1 : Socle sécurisé
 
 **Objectif** : appliquer les contrôles de base et prouver leur effet.
 **Durée** : 2 h. **Lab** : cluster kind avec Calico (NetworkPolicy), `kubectl`, `docker`, `curl`, `openssl`, accès Internet pour les images. Pour l'étape 7, un cluster Cilium avec WireGuard (optionnel).
@@ -478,7 +478,7 @@ kubectl get pods -n kube-system
 
 Si les nœuds restent `NotReady`, vérifiez `kubectl -n kube-system logs ds/calico-node --tail=100` et le CIDR Pod (il doit correspondre à `podSubnet`). Vérifiez que les commandes kind fonctionnent : `docker ps --format '{{.Names}}' | grep cks`.
 
-### Étape 1 — Namespaces, charges et flux initiaux
+### Étape 1 : Namespaces, charges et flux initiaux
 
 Créez les trois namespaces et les charges de test :
 
@@ -519,7 +519,7 @@ kubectl -n front exec client -- getent hosts web.app.svc.cluster.local
 
 Les deux `curl` doivent renvoyer du HTML nginx et le DNS doit résoudre l'adresse. Si le DNS échoue avant les politiques, corrigez CoreDNS (`kubectl -n kube-system logs deploy/coredns --tail=80`) avant de continuer.
 
-### Étape 2 — Default-deny, DNS et autorisation ciblée
+### Étape 2 : Default-deny, DNS et autorisation ciblée
 
 Dans `app`, appliquez un deny par défaut entrant et sortant :
 
@@ -602,7 +602,7 @@ kubectl -n front exec client -- getent hosts web.app.svc.cluster.local
 
 `front` doit recevoir `200`, `sensitive` doit expirer, et le DNS doit fonctionner depuis `app` et `front`. Testez aussi un Pod de `app` non prévu par une règle : par exemple `kubectl -n app run probe --rm --restart=Never --image=curlimages/curl:8.10.1 --command -- curl -sS --max-time 3 http://web || echo "probe bloqué (attendu)"` : il échoue car l'Ingress n'autorise que le namespace `front`.
 
-### Étape 3 — Bloquer les métadonnées cloud
+### Étape 3 : Bloquer les métadonnées cloud
 
 Expliquez le risque avant de l'appliquer : un Pod qui atteint `169.254.169.254` peut obtenir l'identité de l'instance (surtout avec IMDSv1 ou un hop limit trop élevé) et donc des credentials cloud.
 
@@ -637,7 +637,7 @@ kubectl -n sensitive exec secret-app -- getent hosts web.app.svc.cluster.local
 > **Preuve en lab**
 > Sur kind, aucun service IMDS n'écoute sur `169.254.169.254` : le timeout ne distingue donc pas « bloqué » de « rien ne répond ». Dans un cluster cloud, le test avant/après politique est probant. En lab, remplacez temporairement l'IP par celle d'un serveur HTTP de test accessible depuis le Pod, vérifiez le timeout après politique, puis remettez `169.254.169.254/32`. Documentez le protocole de test retenu.
 
-### Étape 4 — kube-bench et correction d'un FAIL
+### Étape 4 : kube-bench et correction d'un FAIL
 
 Déployez le Job officiel kube-bench, lisez le rapport et choisissez un écart réel de votre cluster :
 
@@ -689,7 +689,7 @@ kubectl -n default logs "$POD" | grep -iE 'profiling|FAIL|SUMMARY' | head -30
 
 Notez dans votre compte rendu le contrôle, la valeur avant/après, la commande de vérification et le risque. Ne « corrigez » pas un contrôle critique sans comprendre son impact (audit, certificats, etc.).
 
-### Étape 5 — Ingress, TLS et redirection
+### Étape 5 : Ingress, TLS et redirection
 
 Installez un contrôleur Ingress (ingress-nginx) dans le cluster de lab :
 
@@ -759,7 +759,7 @@ kill "$PF_PID"
 
 Attendu : `200` en HTTPS, `301`/`308` avec `Location: https://...` en HTTP, et un certificat avec `DNS:app.example.com`. Si `curl` échoue, lisez `kubectl -n ingress-nginx logs deploy/ingress-nginx-controller --tail=100` et vérifiez que le Secret est dans le même namespace que l'Ingress.
 
-### Étape 6 — Pod Security Standards en `restricted`
+### Étape 6 : Pod Security Standards en `restricted`
 
 Créez le namespace et appliquez les trois modes `enforce`, `audit` et `warn` :
 
@@ -831,7 +831,7 @@ kubectl -n restricted-app exec good -- sh -c 'id; grep -E "Seccomp|Cap" /proc/se
 
 Si le Pod ne démarre pas, lisez `kubectl -n restricted-app describe pod good` (souvent un chemin non monté en read-only). Notez les champs qui ont fait échouer `bad` dans le message PSA.
 
-### Étape 7 — Chiffrement de nœud (optionnel, Cilium WireGuard)
+### Étape 7 : Chiffrement de nœud (optionnel, Cilium WireGuard)
 
 Si votre lab utilise Cilium avec WireGuard, vérifiez la configuration et le chiffrement actif :
 
@@ -887,7 +887,7 @@ kubectl delete -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/mai
 7. Vérifier `wg show` (handshakes, pairs) et capturer sur l'interface physique : les paquets doivent être WireGuard/UDP et non applicatifs lisibles. Comparer avec une capture sans chiffrement et vérifier la MTU.
 </details>
 
-# Module 2 — Cluster Hardening
+# Module 2 : Cluster Hardening
 
 **Durée** : 5 h · **Objectif** : maîtriser RBAC, les ServiceAccounts, les accès à l'API et le cycle de mise à niveau.
 **Prérequis** : module 1, notions d'authentification et d'autorisation, TLS.
@@ -1173,7 +1173,7 @@ Les commandes de paquets varient selon la distribution ; ne recopiez pas une ver
 - Désactivez les fonctionnalités dangereuses inutiles : API dépréciées, `hostPath`, `hostNetwork`, `hostPID`, `privileged`, admission controllers non nécessaires, anonymous auth.
 - En cas de compromission : isolez le nœud/Pod (cordon, drain, NetworkPolicy, quarantine), révoquez les identités (jetons, certificats, secrets), conservez les preuves (logs, audit, images, processus), puis remédiez et reconstruisez.
 
-## 2.6 TP 2 — Durcir les identités et l'API
+## 2.6 TP 2 : Durcir les identités et l'API
 
 **Objectif** : réduire les droits et vérifier les accès.
 **Durée** : 2 h. **Lab** : cluster kind/k3s avec accès admin, `kubectl`, `jq`, `curl`, `openssl`, `docker` (pour les nœuds kind). Réutilisez le cluster du TP 1 ou créez-en un nouveau avec Calico.
@@ -1223,7 +1223,7 @@ EOF
 kubectl -n rbac-lab get sa,role,rolebinding
 ```
 
-### Étape 1 — Vérifier les droits avec `auth can-i`
+### Étape 1 : Vérifier les droits avec `auth can-i`
 
 Testez les permissions autorisées, les permissions refusées et l'absence de portée hors namespace :
 
@@ -1251,7 +1251,7 @@ Attendu : `yes` pour `list/get pods` et `get pods/log`, `no` pour les autres, et
 kubectl auth can-i --list -n rbac-lab --as="$AS"
 ```
 
-### Étape 2 — Prouver l'accès réel à un Secret, puis le retirer
+### Étape 2 : Prouver l'accès réel à un Secret, puis le retirer
 
 Créez un Secret et un Pod client qui utilise `serviceAccountName: reader` et son jeton monté :
 
@@ -1312,7 +1312,7 @@ kubectl -n rbac-lab exec api-client -- sh -c "$API_TEST"
 
 Attendu : `no` et `HTTP 403` immédiatement, sans recréer le jeton : RBAC est évalué à chaque requête. Expliquez pourquoi `list secrets` est plus dangereux que `get` sur un nom précis : lister renvoie tous les Secrets du namespace (donc tous leurs contenus), et `resourceNames` ne restreint pas `list`/`watch` de la même manière.
 
-### Étape 3 — Automount des jetons et précédence
+### Étape 3 : Automount des jetons et précédence
 
 Créez un Pod avec `automountServiceAccountToken: false` :
 
@@ -1381,7 +1381,7 @@ Attendu : `NO_TOKEN` pour `auto-from-sa` (le SA désactive), `TOKEN_PRESENT` pou
 kubectl -n rbac-lab patch sa reader --type=json -p='[{"op":"remove","path":"/automountServiceAccountToken"}]'
 ```
 
-### Étape 4 — Inventorier les `cluster-admin`
+### Étape 4 : Inventorier les `cluster-admin`
 
 Recherchez toutes les liaisons `cluster-admin`, puis isolez celles qui ne concernent pas les composants système :
 
@@ -1421,7 +1421,7 @@ EOF
 
 Ne supprimez pas les liaisons système tant que vous n'avez pas identifié leur rôle (elles peuvent maintenir le cluster opérationnel). Ne modifiez jamais la liaison `cluster-admin` du compte avec lequel vous travaillez sans avoir un compte de secours.
 
-### Étape 5 — Flags de l'apiserver, kubelet et accès anonyme
+### Étape 5 : Flags de l'apiserver, kubelet et accès anonyme
 
 Inspectez les flags de l'apiserver (cluster kind ; sur kubeadm, remplacez `docker exec` par `sudo` sur le nœud) :
 
@@ -1495,7 +1495,7 @@ authorization:
 
 Après redémarrage, refaites les tests `curl` ci-dessus. Si l'apiserver ne revient pas, restaurez le manifeste depuis `/root/kube-apiserver.yaml.bak` ; si le nœud ne revient pas `Ready`, inspectez `docker exec "$NODE" journalctl -u kubelet --no-pager | tail -80`.
 
-### Étape 6 — Simulation de montée de version et sauvegarde etcd
+### Étape 6 : Simulation de montée de version et sauvegarde etcd
 
 Sauvegardez etcd avant toute manipulation. Localisez le Pod etcd, puis exécutez le snapshot dans le conteneur etcd :
 
@@ -1575,7 +1575,7 @@ kubectl delete job kube-bench -n default --ignore-not-found
 7. Avant : sauvegarde etcd, compatibilité des versions, notes de version, état des composants et charges. Après : versions des composants, Pods système, certificats, santé des nœuds et des charges critiques, et absence de régression d'API.
 </details>
 
-# Module 3 — System Hardening
+# Module 3 : System Hardening
 
 **Durée** : 4 h · **Objectif** : réduire la surface d'attaque des nœuds et des Pods : hôte minimal, identités, réseau, AppArmor, seccomp et capabilities.
 **Prérequis** : modules 1 et 2, Linux (systemd, permissions, noyau).
@@ -1590,7 +1590,7 @@ kubectl delete job kube-bench -n default --ignore-not-found
 > |---|---|---|
 > | **Surface d'attaque système** | Paquets, services, comptes, permissions, noyau, runtime, montages exposés | Un conteneur « minimal » sur un hôte non patché reste attaquable |
 > | **CIS / kube-bench / lynis** | Benchmarks et outils d'audit de l'hôte, du kubelet, du runtime | Un contrôle CIS n'est pas une garantie d'absence de vulnérabilité applicative |
-> | **Moindre privilège** | Chaque processus, utilisateur et conteneur ne reçoit que le nécessaire | `root` dans un conteneur n'est pas `root` sur l'hôte si namespaces et capabilities sont limités — mais reste dangereux |
+> | **Moindre privilège** | Chaque processus, utilisateur et conteneur ne reçoit que le nécessaire | `root` dans un conteneur n'est pas `root` sur l'hôte si namespaces et capabilities sont limités, mais reste dangereux |
 > | **Capabilities** | Découpage des pouvoirs de root (`NET_ADMIN`, `SYS_PTRACE`, `CHOWN`…) | `privileged: true` donne quasiment tout ; `capabilities.drop: ["ALL"]` est la base |
 > | **`allowPrivilegeEscalation`** | Empêche `no_new_privs`/setuid d'élever les privilèges | Le mettre à `false` ne suffit pas si `runAsNonRoot` est absent |
 > | **`runAsNonRoot` / UID-GID** | Interdit l'exécution en UID 0 ; fixe utilisateur/groupe et `fsGroup` | Les volumes montés peuvent rester inscriptibles ou appartenir à root |
@@ -1619,9 +1619,9 @@ Un nœud Kubernetes est une machine Linux complète : tout service, paquet setui
 
 Le raisonnement de départ est différent de celui d'une VM applicative. Sur un nœud, le kubelet, le runtime de conteneurs, le CNI et les agents de sécurité tournent en root ou avec des capacités élevées, et ils parlent à l'apiserver avec des identités puissantes. Les conteneurs partagent le noyau de l'hôte : une faille du noyau, un montage `hostPath`, un socket de runtime monté ou un conteneur `privileged` peut transformer une compromission applicative en compromission du nœud, puis du cluster. Réduire l'empreinte de l'hôte ne remplace pas l'isolation des Pods, mais elle réduit ce qu'un attaquant trouve une fois le nœud atteint : moins de binaires à détourner, moins de services à pivoter, moins de comptes et de clés à voler. C'est le principe de défense en profondeur : chaque couche doit supposer que la précédente peut échouer.
 
-Un nœud minimal (Talos, Bottlerocket, Flatcar, ou distribution durcie) n'a ni shell interactif ni gestionnaire de paquets ni outils de compilation, ce qui complique la vie de l'attaquant — et parfois celle de l'administrateur. Le compromis doit être explicite : sur un nœud immuable, la mise à jour passe par l'image système, le débogage par des outils hors bande ou des conteneurs éphémères, et l'accès SSH est remplacé par une API de configuration ou un accès de secours. Sur une distribution classique, l'administrateur doit compenser par une politique de paquets, un pare-feu, une gestion des comptes et une surveillance d'intégrité. Dans les deux cas, l'inventaire sert à prouver ce qui tourne réellement, pas à cocher une liste : un service désactivé au démarrage peut être réactivé par un paquet ou un script de configuration, et un port ouvert peut être créé par un composant du cluster plutôt que par un daemon système. Relisez donc l'inventaire après chaque changement majeur et comparez-le à une baseline.
+Un nœud minimal (Talos, Bottlerocket, Flatcar, ou distribution durcie) n'a ni shell interactif ni gestionnaire de paquets ni outils de compilation, ce qui complique la vie de l'attaquant, et parfois celle de l'administrateur. Le compromis doit être explicite : sur un nœud immuable, la mise à jour passe par l'image système, le débogage par des outils hors bande ou des conteneurs éphémères, et l'accès SSH est remplacé par une API de configuration ou un accès de secours. Sur une distribution classique, l'administrateur doit compenser par une politique de paquets, un pare-feu, une gestion des comptes et une surveillance d'intégrité. Dans les deux cas, l'inventaire sert à prouver ce qui tourne réellement, pas à cocher une liste : un service désactivé au démarrage peut être réactivé par un paquet ou un script de configuration, et un port ouvert peut être créé par un composant du cluster plutôt que par un daemon système. Relisez donc l'inventaire après chaque changement majeur et comparez-le à une baseline.
 
-L'accès root sur le nœud doit être traité comme un accès de secours, pas comme une méthode d'administration quotidienne. Les clés SSH doivent être nominatives, protégées par phrase de passe, restreintes par groupe et par adresse source ; `PermitRootLogin no` et `PasswordAuthentication no` suppriment les attaques par force brute. `sudo` doit être journalisé et limité aux commandes nécessaires. Les fichiers sensibles — `/etc/kubernetes/pki`, les kubeconfigs, `/etc/kubernetes/encryption-config.yaml`, les journaux d'audit, les clés SSH — doivent avoir des permissions restrictives (`600`/`700` selon le cas) et un propriétaire dédié. Le socket du runtime (`/run/containerd/containerd.sock`) est équivalent à root : ne le montez jamais dans un Pod, et vérifiez qu'aucun volume `hostPath` ne l'expose. Un contrôle utile est de lister les Pods qui montent un `hostPath` et de justifier chacun : dans un cluster bien tenu, la liste doit être courte et connue.
+L'accès root sur le nœud doit être traité comme un accès de secours, pas comme une méthode d'administration quotidienne. Les clés SSH doivent être nominatives, protégées par phrase de passe, restreintes par groupe et par adresse source ; `PermitRootLogin no` et `PasswordAuthentication no` suppriment les attaques par force brute. `sudo` doit être journalisé et limité aux commandes nécessaires. Les fichiers sensibles, `/etc/kubernetes/pki`, les kubeconfigs, `/etc/kubernetes/encryption-config.yaml`, les journaux d'audit, les clés SSH, doivent avoir des permissions restrictives (`600`/`700` selon le cas) et un propriétaire dédié. Le socket du runtime (`/run/containerd/containerd.sock`) est équivalent à root : ne le montez jamais dans un Pod, et vérifiez qu'aucun volume `hostPath` ne l'expose. Un contrôle utile est de lister les Pods qui montent un `hostPath` et de justifier chacun : dans un cluster bien tenu, la liste doit être courte et connue.
 
 ### Inventaire
 
@@ -1699,7 +1699,7 @@ Test de démonstration : un profil qui refuse l'écriture dans `/tmp` fait écho
 
 seccomp filtre les appels système. Kubernetes propose `RuntimeDefault` (profil par défaut du runtime, recommandé), `Unconfined`, ou un profil `Localhost` défini par un fichier JSON sur le nœud (depuis `securityContext.seccompProfile`).
 
-Le mécanisme est un filtre BPF attaché au processus par le noyau : à chaque appel système, le filtre compare le numéro d'appel (et éventuellement certains arguments scalaires) aux règles du profil et renvoie une action — `ALLOW`, `ERRNO` (l'appel échoue avec une erreur), `KILL_PROCESS`, `TRAP`, `LOG`. Le filtre s'applique au thread et est hérité par les threads et processus enfants ; il ne peut pas inspecter le contenu pointé par un argument (un chemin de fichier, un buffer), ce qui explique pourquoi seccomp ne remplace pas AppArmor ou les permissions Unix. Un profil minimal qui n'autorise que `read`, `write`, `exit`, `futex`, `mmap`, etc. bloquera rapidement une application réelle qui utilise `epoll_wait`, `socket`, `clone`, `openat` ou `getrandom` ; il faut donc construire le profil à partir d'une trace réelle (`strace`, `seccomp-tools`, `oci-seccomp-bpf-hook`), puis élargir progressivement. Le mode `SCMP_ACT_LOG` (ou `SCMP_ACT_ERRNO` avec journalisation) permet d'observer les appels qui seraient bloqués avant de passer en production ; en `RuntimeDefault`, le runtime fournit déjà un profil raisonnable qui bloque les appels dangereux (par exemple `ptrace`, `mount`, `kexec_load`, `bpf` selon version) sans exiger un JSON maison.
+Le mécanisme est un filtre BPF attaché au processus par le noyau : à chaque appel système, le filtre compare le numéro d'appel (et éventuellement certains arguments scalaires) aux règles du profil et renvoie une action, `ALLOW`, `ERRNO` (l'appel échoue avec une erreur), `KILL_PROCESS`, `TRAP`, `LOG`. Le filtre s'applique au thread et est hérité par les threads et processus enfants ; il ne peut pas inspecter le contenu pointé par un argument (un chemin de fichier, un buffer), ce qui explique pourquoi seccomp ne remplace pas AppArmor ou les permissions Unix. Un profil minimal qui n'autorise que `read`, `write`, `exit`, `futex`, `mmap`, etc. bloquera rapidement une application réelle qui utilise `epoll_wait`, `socket`, `clone`, `openat` ou `getrandom` ; il faut donc construire le profil à partir d'une trace réelle (`strace`, `seccomp-tools`, `oci-seccomp-bpf-hook`), puis élargir progressivement. Le mode `SCMP_ACT_LOG` (ou `SCMP_ACT_ERRNO` avec journalisation) permet d'observer les appels qui seraient bloqués avant de passer en production ; en `RuntimeDefault`, le runtime fournit déjà un profil raisonnable qui bloque les appels dangereux (par exemple `ptrace`, `mount`, `kexec_load`, `bpf` selon version) sans exiger un JSON maison.
 
 Avec Kubernetes, `RuntimeDefault` est le choix par défaut des Pods `restricted` et ne demande aucun fichier sur le nœud. Un profil `Localhost` doit être déposé dans le répertoire de seccomp de kubelet (souvent `/var/lib/kubelet/seccomp/`) sur chaque nœud, et référencé par un chemin relatif à ce répertoire (`profiles/deny.json`) ou absolu selon la configuration ; le Pod échoue au démarrage si le fichier est absent ou si le JSON est invalide. Le champ se pose au niveau du Pod ou du conteneur, et le conteneur écrase le Pod s'il est défini aux deux endroits. Pour vérifier le profil effectif, lisez le champ dans le manifeste, puis dans le processus (`grep Seccomp /proc/self/status` renvoie `mode 2` pour un filtre actif) et examinez les événements en cas d'échec. Attention aux images qui embarquent leur propre runtime (Java, Go avec cgo, navigateurs headless) : elles peuvent appeler des syscalls bloqués par un profil trop strict, et le symptôme est souvent un crash ou une erreur `Operation not permitted` peu explicite. Testez toujours avec les journaux de l'application et les événements d'audit avant d'imposer un profil `Localhost` à grande échelle.
 
@@ -1799,7 +1799,7 @@ trivy config --severity HIGH,CRITICAL manifests/
 
 Un manifeste doit être refusé s'il cumule : image `:latest` non digestée, `privileged`, `runAsUser: 0`, `allowPrivilegeEscalation` non false, absence de seccomp, capabilities non droppées, `hostPath`, limites manquantes, secrets en clair. Ces contrôles se complètent par Pod Security Standards et des politiques d'admission (module 4).
 
-## 3.6 TP 3 — Durcir les nœuds et les Pods
+## 3.6 TP 3 : Durcir les nœuds et les Pods
 
 **Objectif** : appliquer et prouver les contrôles système.
 **Durée** : 2 h. **Lab** : cluster kind (nœuds accessibles via `docker`), `kubectl`, `curl`, `openssl`, `kubesec` et `kube-linter` installés, accès root dans les nœuds kind. Utilisez le cluster du TP 1 ou créez-en un.
@@ -1820,7 +1820,7 @@ docker exec "$NODE" sh -c 'command -v apparmor_parser || true; command -v aa-sta
 
 Le nœud kind est un conteneur : les commandes `docker exec "$NODE" ...` simulent un accès root sur le nœud. Sur un cluster réel, remplacez-les par `sudo` sur le nœud.
 
-### Étape 1 — Inventaire de l'hôte
+### Étape 1 : Inventaire de l'hôte
 
 Exécutez un inventaire complet des services, ports, comptes privilégiés et binaires setuid :
 
@@ -1852,7 +1852,7 @@ docker exec "$NODE" systemctl is-active <service> || true
 
 Consignez le service, son état, sa justification et le retour arrière. Ne désactivez pas un service dont vous n'êtes pas sûr.
 
-### Étape 2 — Kubelet : port en lecture seule et accès anonyme
+### Étape 2 : Kubelet : port en lecture seule et accès anonyme
 
 Lisez la configuration effective du kubelet et les flags éventuels :
 
@@ -1910,7 +1910,7 @@ docker exec "$NODE" cp /root/kubelet-config.yaml.bak /var/lib/kubelet/config.yam
 docker exec "$NODE" systemctl restart kubelet
 ```
 
-### Étape 3 — Bloquer les métadonnées cloud depuis un Pod
+### Étape 3 : Bloquer les métadonnées cloud depuis un Pod
 
 Déployez un Pod de test avec `curl`, puis vérifiez le DNS et la destination IMDS avant la politique :
 
@@ -1958,7 +1958,7 @@ kubectl -n system-lab exec probe -- curl -skS --max-time 3 -o /dev/null \
 > **Preuve**
 > En lab sans service IMDS, le timeout avant/après ne prouve pas que la politique bloque : il indique seulement que rien ne répond. Pour une preuve réelle, faites le test dans un cluster cloud ou remplacez l'IP exclue par celle d'un serveur HTTP de test joignable depuis le Pod, vérifiez le timeout, puis remettez `169.254.169.254/32`. Expliquez la différence entre « pas de route/service » et « bloqué par politique ».
 
-### Étape 4 — seccomp : comparer sans profil et `RuntimeDefault`
+### Étape 4 : seccomp : comparer sans profil et `RuntimeDefault`
 
 Déployez deux Pods identiques, l'un sans `seccompProfile`, l'autre avec `RuntimeDefault` :
 
@@ -1999,7 +1999,7 @@ done
 
 Attendu : `Seccomp: 2` (filtre) pour `seccomp-default`. Pour `no-seccomp`, la valeur dépend du runtime : `0` si `Unconfined`, parfois `2` si le runtime applique son profil par défaut. Expliquez la différence entre le default du runtime et une exigence explicite du manifeste. `CapEff` donne l'ensemble effectif des capabilities (comparaison à l'étape 5).
 
-### Étape 5 — Capabilities et racine en lecture seule
+### Étape 5 : Capabilities et racine en lecture seule
 
 Déployez un Pod sans restriction de capabilities et un Pod avec `drop: [ALL]`. Utilisez volontairement root pour le second afin d'isoler l'effet des capabilities (le test `runAsNonRoot` est traité séparément) :
 
@@ -2078,7 +2078,7 @@ kubectl -n system-lab exec ro-root -- sh -c 'id; touch /tmp/ok && echo tmp-writa
 
 Attendu : `uid=10001`, `tmp-writable`, `root-readonly`. Si `/tmp` échoue, vérifiez que le volume est bien monté et que `fsGroup` correspond à l'UID. Testez ensuite un Pod sans le volume `emptyDir` pour constater l'échec d'écriture dans `/tmp`.
 
-### Étape 6 — AppArmor avec profil `Localhost`
+### Étape 6 : AppArmor avec profil `Localhost`
 
 Vérifiez d'abord les capacités du nœud (AppArmor peut être indisponible ou non outillé dans kind) :
 
@@ -2138,7 +2138,7 @@ docker exec "$NODE" dmesg | grep -i apparmor | tail -10
 
 Attendu : `tmp-denied` et `shm-writable`. Un Pod qui ne démarre pas avec `AppArmor` indique souvent un profil absent sur le nœud : vérifiez `aa-status` et le nom du profil. Si AppArmor n'est pas disponible dans kind, rendez le profil, la commande `apparmor_parser`, l'attente `aa-status`, la référence dans le Pod et la vérification `dmesg` dans votre compte rendu, sans inventer de résultat d'exécution.
 
-### Étape 7 — Analyse statique avec kubesec et kube-linter
+### Étape 7 : Analyse statique avec kubesec et kube-linter
 
 Installez les outils si nécessaire (Go requis pour `go install` ; sinon utilisez les binaires de release dans votre `PATH`) :
 
@@ -2277,7 +2277,7 @@ kubectl delete ns system-lab --ignore-not-found
 7. Le profil `Localhost` doit être chargé sur le nœud où le Pod est schedulé ; s'il n'existe que sur certains nœuds, le Pod échoue ailleurs. Déployez-le sur tous les nœuds ou utilisez `RuntimeDefault`.
 </details>
 
-# Module 4 — Minimiser les vulnérabilités des microservices
+# Module 4 : Minimiser les vulnérabilités des microservices
 
 **Durée** : 7 h · **Objectif** : sécuriser les charges elles-mêmes : Pod Security Standards, secrets, isolation multi-tenant, runtimes sandboxés et chiffrement Pod-à-Pod.
 **Prérequis** : modules 1 à 3.
@@ -2573,7 +2573,7 @@ Les limites de ressources (`requests` et `limits`) et les quotas sont aussi des 
 - Réseau : NetworkPolicy deny par défaut, egress limité, chiffrement.
 - Admission : refuser les `:latest` non signés, les privilèges, les registres non approuvés, les namespaces système non conformes.
 
-## 4.6 TP 4 — Charges compromises et isolation
+## 4.6 TP 4 : Charges compromises et isolation
 
 **Objectif** : appliquer PSS, étanchéifier un namespace et chiffrer les échanges.
 **Durée** : 2 h 30. **Lab** : cluster kind avec Calico (NetworkPolicy), `kubectl`, `curl`, `base64`, `docker`. Cilium/WireGuard et Istio sont optionnels ; gVisor/Kata sont optionnels.
@@ -2605,7 +2605,7 @@ kubectl -n tenant-a wait --for=condition=Ready pod/client-a --timeout=90s
 kubectl -n tenant-b wait --for=condition=Ready pod/client-b --timeout=90s
 ```
 
-### Étape 1 — Prouver la communication initiale entre tenants
+### Étape 1 : Prouver la communication initiale entre tenants
 
 Avant toute politique, vérifiez que les clients peuvent joindre les deux Services (le DNS et le trafic sont ouverts) :
 
@@ -2622,7 +2622,7 @@ kubectl -n tenant-b exec client-b -- curl -sS --max-time 3 -o /dev/null \
 
 Les quatre requêtes doivent renvoyer `200`. C'est le point de départ non isolé : chaque tenant peut lire le site de l'autre et résoudre ses noms.
 
-### Étape 2 — Deny par défaut, DNS et isolation croisée
+### Étape 2 : Deny par défaut, DNS et isolation croisée
 
 Appliquez un denied entrant et sortant dans chaque namespace, puis autorisez le DNS vers `kube-system` :
 
@@ -2736,7 +2736,7 @@ kubectl -n tenant-b get networkpolicy -o wide
 
 Pour prouver un refus d'Ingress indépendamment de l'egress, créez temporairement un client dans `tenant-b` autorisé à sortir, ou ajoutez une règle egress dans `tenant-b` vers `tenant-a` sur le port 80 : l'Ingress de `tenant-a` doit toujours refuser. N'oubliez pas le DNS : toute politique egress sans règle 53 casse la résolution.
 
-### Étape 3 — Secret, RBAC minimal et immutabilité
+### Étape 3 : Secret, RBAC minimal et immutabilité
 
 Créez un Secret et un ServiceAccount avec un Role limité au Secret nommé :
 
@@ -2797,7 +2797,7 @@ kubectl -n tenant-a get secrets
 
 Le Role initial limité à `resourceNames: [db]` ne donne pas accès à `immutable-db-v2` : c'est volontaire, toute nouvelle version exige une décision explicite.
 
-### Étape 4 — PSS `restricted` sur `tenant-a`
+### Étape 4 : PSS `restricted` sur `tenant-a`
 
 Appliquez les labels PSA sur `tenant-a`. Les Pods existants continuent de tourner (PSA ne tue pas les Pods déjà admis), mais toute nouvelle création non conforme sera refusée :
 
@@ -2869,7 +2869,7 @@ kubectl -n tenant-a exec good -- sh -c 'id; grep -E "Seccomp|Cap" /proc/self/sta
 
 Notez les champs qui ont fait refuser `bad`. Pour remettre les anciens workloads en conformité, mettez à jour leurs manifests (image non-root, seccomp, drop ALL, limites) avant de les recréer ; sinon les redéploiements échoueront sous `enforce`. Testez aussi `kubectl -n tenant-a delete pod <pod-non-conforme>` avec un contrôleur qui tente de le recréer : la recréation est refusée.
 
-### Étape 5 — Runtime sandboxé (gVisor/Kata), si disponible
+### Étape 5 : Runtime sandboxé (gVisor/Kata), si disponible
 
 Vérifiez les RuntimeClass disponibles et les handlers installés sur les nœuds :
 
@@ -2922,7 +2922,7 @@ handler: runsc
 
 Sur un lab kind/kubeadm, l'installation de gVisor exige d'installer `runsc` et `containerd-shim-runsc-v1` sur les nœuds, d'ajouter le runtime `runsc` à la configuration containerd, de redémarrer containerd, puis de créer la RuntimeClass et de vérifier `kubectl get runtimeclasses`. Si votre environnement ne le permet pas, documentez ces étapes, les handlers, et les vérifications attendues (`runtimeClassName` dans le Pod, événements, impossibilité de créer un Pod privilégié sous sandbox). Un Pod `privileged` ou avec des devices peut échouer sous sandbox : c'est le comportement attendu.
 
-### Étape 6 — Chiffrement Pod-à-Pod (Cilium ou Istio), si disponible
+### Étape 6 : Chiffrement Pod-à-Pod (Cilium ou Istio), si disponible
 
 **Cilium/WireGuard.** Ceci s'exécute dans un cluster dont le CNI est Cilium, pas sur le cluster Calico du TP. Vérifiez d'abord l'état :
 
@@ -3004,7 +3004,7 @@ kubectl -n mesh-lab logs "$WEB_POD" -c istio-proxy --tail=30
 
 Attendu : succès dans le maillage, échec hors maillage. En cas d'échec dans le maillage, vérifiez que les deux Pods ont un sidecar, que le port 80/15006 est bien capturé et que les certificats sont présents. Les sondes kubelet ou Jobs hors maillage nécessitent un traitement particulier (port exclu ou `PERMISSIVE` temporaire). Si Istio n'est pas disponible, rédigez le manifeste `PeerAuthentication`, les vérifications (`get pods`, `/etc/certs`, logs Envoy) et le résultat attendu.
 
-### Étape 7 — Démontrer le risque du socket de runtime
+### Étape 7 : Démontrer le risque du socket de runtime
 
 Dans `tenant-b` (non restreint par PSS), créez un Pod qui monte le socket containerd :
 
@@ -3100,7 +3100,7 @@ kubectl delete ns tenant-a tenant-b mesh-lab outside --ignore-not-found
 7. Lire un Secret donne directement un secret (mot de passe, jeton) permettant d'usurper une identité ou d'accéder à un service. Les Pods exposent moins de secrets directs, même s'ils peuvent contenir des informations sensibles.
 </details>
 
-# Module 5 — Sécurité de la chaîne d'approvisionnement
+# Module 5 : Sécurité de la chaîne d'approvisionnement
 
 **Durée** : 6 h · **Objectif** : réduire la surface des images, comprendre et sécuriser la chaîne CI/CD → registre → cluster, signer/vérifier les artefacts et bloquer les charges non conformes.
 **Prérequis** : modules 1 à 4, Docker/OCI, notions CI/CD, TLS.
@@ -3326,12 +3326,12 @@ Ils ne remplacent pas une politique d'admission à l'exécution, ni une revue hu
 
 Intégrez-les en CI avec des seuils explicites (par exemple échec sur `HIGH`/`CRITICAL` exploitables, secrets, privilèges), produisez un rapport archivé et liez-le à la SBOM et au digest de l'image. Faites attention aux `|| true` dans les scripts de CI : ils transforment un contrôle en simple information et masquent souvent une régression. Préférez un code de sortie contrôlé, un rapport SARIF/JSON exploité par la plateforme, et une revue des nouvelles findings par rapport à la baseline. En CD, revérifiez la signature et le digest au moment du déploiement, même si l'image a déjà été scannée en CI : entre le build et le déploiement, le registre a pu être modifié, une politique changée ou le tag déplacé. Le contrôle statique est une porte de qualité ; l'admission et la vérification de signature sont les portes de sécurité à l'exécution. Enfin, scannez aussi les manifestes de sécurité eux-mêmes (politiques Kyverno, ClusterRoles, webhooks) : une politique trop permissive ou un webhook en `failurePolicy: Ignore` annule une partie des contrôles précédents.
 
-## 5.6 TP 5 — Chaîne logistique de bout en bout
+## 5.6 TP 5 : Chaîne logistique de bout en bout
 
 **Objectif** : construire, scanner, signer, vérifier et bloquer.
 **Durée** : 2 h 30. **Lab** : cluster kind, registre local, Kyverno, outils `kubectl`, `docker`, `cosign`, `trivy`, `syft` ou `grype`, `kube-linter`, `kubesec`, `helm` et `jq`.
 
-### Préparation — cluster, registre local et Kyverno
+### Préparation : cluster, registre local et Kyverno
 
 Le TP utilise un registre local pour pouvoir pousser puis signer une image sans compte cloud. Créez un cluster kind dédié avec un miroir containerd pour `kind-registry:5000` :
 
@@ -3414,7 +3414,7 @@ curl -sS http://127.0.0.1:5001/v2/app/tags/list; echo
 
 Vérifiez les outils : `cosign version`, `trivy --version`, `kube-linter version`, `kubesec version` (ou installez-les avant le TP).
 
-### Étape 1 — Analyser un mauvais manifeste
+### Étape 1 : Analyser un mauvais manifeste
 
 Créez un Pod volontairement dangereux et passez-le aux analyseurs :
 
@@ -3456,7 +3456,7 @@ Notez les problèmes : tag mutable `:latest`, `privileged`, `hostNetwork`, `host
 (kube-linter lint /tmp/bad-pod.yaml; kubesec scan /tmp/bad-pod.yaml; trivy config /tmp/bad-pod.yaml) > /tmp/rapport-avant.txt 2>&1 || true
 ```
 
-### Étape 2 — Réécrire un manifeste durci
+### Étape 2 : Réécrire un manifeste durci
 
 Créez un Pod conforme avec l'image du registre local, un digest (récupérez le digest réel, ne recopiez pas un exemple), des limites et un `securityContext` restrictif. Écrivez le manifeste dans `/tmp/good-pod.yaml` pour pouvoir le passer aux analyseurs :
 
@@ -3529,7 +3529,7 @@ diff -u /tmp/rapport-avant.txt /tmp/rapport-apres.txt | head -80 || true
 
 Pour comparer avec un tag mutable, testez plus tard, une fois la politique Kyverno en place, un Pod avec `image: kind-registry:5000/app:1.0.0` : il doit être refusé par la règle de digest. Ne modifiez pas `/tmp/good-pod.yaml` pour cela, gardez-le comme référence durcie.
 
-### Étape 3 — SBOM et scan de vulnérabilités
+### Étape 3 : SBOM et scan de vulnérabilités
 
 Générez une SBOM de l'image locale avec Trivy (ou Syft), puis analysez-la :
 
@@ -3544,7 +3544,7 @@ trivy sbom /tmp/sbom.cdx.json --severity HIGH,CRITICAL | tee /tmp/trivy-sbom.txt
 
 Relevez au moins un composant et sa version dans la SBOM (`jq '.components[] | {name, version}' /tmp/sbom.cdx.json | head -40`) et explain either a HIGH/CRITICAL finding or why none is present. Utilisez `trivy image --insecure --severity HIGH,CRITICAL --ignore-unfixed localhost:5001/app:1.0.0` pour comparer. Une vulnérabilité sans correctif ne disparaît pas avec `--ignore-unfixed` : elle doit être documentée et atténuée.
 
-### Étape 4 — Signer et vérifier avec cosign
+### Étape 4 : Signer et vérifier avec cosign
 
 Générez une paire de clés de lab hors du dépôt Git (mot de passe non interactif via `COSIGN_PASSWORD`) et signez l'image par digest :
 
@@ -3589,7 +3589,7 @@ cosign verify --key /tmp/cosign-lab/cosign.pub --allow-insecure-registry --insec
 
 En production, ne stockez jamais la clé privée dans Git ; utilisez KMS/HSM ou keyless avec une identité OIDC et des contraintes strictes (`--certificate-identity`, `--certificate-oidc-issuer`).
 
-### Étape 5 — Politique Kyverno : digest, registre et signature
+### Étape 5 : Politique Kyverno : digest, registre et signature
 
 Créez une politique limitée au namespace `supply-lab` (ne l'appliquez pas à `kube-system`). Le mode initial est `Audit`, pour observer avant de bloquer :
 
@@ -3725,7 +3725,7 @@ kubectl -n supply-lab run nettest2 --rm --restart=Never --image=busybox:1.36 \
   --command -- sh -c 'nslookup kind-registry; wget -qO- http://kind-registry:5000/v2/ || true'
 ```
 
-### Étape 6 — Refuser les registres non autorisés
+### Étape 6 : Refuser les registres non autorisés
 
 La règle `allowed-registry-and-digest` couvre déjà le registre autorisé. Pour isoler le contrôle de registre, créez un namespace `registry-lab` (hors de la première politique) et une politique séparée en `Audit` puis en `Enforce` :
 
@@ -3762,7 +3762,7 @@ kubectl -n registry-lab run allowed-registry --image="kind-registry:5000/app@${D
 
 Le Pod `allowed-registry` peut échouer au pull ou au scheduling pour d'autres raisons (image non signée, ressources, etc.) : l'important est que l'admission ne le refuse pas pour cause de registre. Pour éviter toute ambiguïté, supprimez la première politique le temps de ce test si elle s'applique encore à ce namespace, ou utilisez un namespace distinct comme ci-dessus. Nettoyez le Pod de test s'il a été créé : `kubectl -n registry-lab delete pod allowed-registry --ignore-not-found`.
 
-### Étape 7 — Rapport et limites
+### Étape 7 : Rapport et limites
 
 Rédigez un rapport court (une page) avec :
 
@@ -3819,7 +3819,7 @@ kind delete cluster --name cks-supply || true
 7. Ce sont des analyses statiques de motifs : elles ne voient pas les vulnérabilités de l'image à l'exécution, les secrets dynamiques, les comportements runtime, les politiques réseau effectives, ni les erreurs d'admission. Elles doivent être combinées à l'admission, au scan d'images, à la signature, aux politiques réseau et au runtime security.
 </details>
 
-# Module 6 — Monitoring, logging et sécurité runtime
+# Module 6 : Monitoring, logging et sécurité runtime
 
 **Durée** : 4 h · **Objectif** : journaliser les actions API, détecter les comportements anormaux, investiguer un Pod compromis et préserver les preuves.
 **Prérequis** : modules 1 à 5, Linux (processus, `/proc`, `strace`), notions de réponse à incident.
@@ -4062,7 +4062,7 @@ L'immuabilité se décline par couches. Au niveau du conteneur, `readOnlyRootFil
 
 Vérifiez aussi les composants de surveillance eux-mêmes : un Falco désactivé, un DaemonSet de logs supprimé ou un webhook modifié peuvent aveugler la détection. Surveillez les modifications des ressources système (`kubectl get events`, audit, comparaison à l'état désiré).
 
-## 6.5 TP 6 — Détecter et répondre
+## 6.5 TP 6 : Détecter et répondre
 
 **Objectif** : activer l'audit, déclencher une détection runtime et mener une enquête.
 **Durée** : 2 h 30. **Lab** : cluster kind avec accès `docker` aux nœuds, manifeste statique de l'apiserver accessible, `jq`, `curl`, `base64`, `helm`, Falco installable. Réutilisez le cluster des TP précédents ou créez-en un.
@@ -4087,7 +4087,7 @@ Ce TP exige un CNI qui **applique** les NetworkPolicy (la quarantaine de l'étap
 
 Le cluster kind expose l'apiserver dans le conteneur du nœud de contrôle (`$NODE_CP`) avec le manifeste statique `/etc/kubernetes/manifests/kube-apiserver.yaml`. Sur un cluster kubeadm, remplacez `docker exec "$NODE_CP"` par `sudo` sur le nœud du plan de contrôle. Sur un cluster managé, l'audit est généralement configuré par le fournisseur cloud : sautez l'édition de l'apiserver et utilisez les journaux d'audit du fournisseur.
 
-### Étape 1 — Activer le journal d'audit
+### Étape 1 : Activer le journal d'audit
 
 Écrivez une politique qui journalise les écritures RBAC/Pods en `Request` (avec le corps de requête) et les Secrets en `Metadata` uniquement (jamais leur contenu) :
 
@@ -4215,7 +4215,7 @@ grep -c 'lab-only-password' /tmp/audit.log || true
 
 Le résultat doit être `0` (aucune fuite du Secret dans l'audit). Si la politique a journalisé le contenu, corrigez le niveau (`Metadata` pour les Secrets) avant de continuer.
 
-### Étape 2 — Simuler un `exec` et identifier l'identité
+### Étape 2 : Simuler un `exec` et identifier l'identité
 
 Créez un Pod `agent` et exécutez une commande d'inspection compromise (lecture de `/etc/shadow`, tentative réseau) :
 
@@ -4284,7 +4284,7 @@ jq -c 'select(.objectRef.subresource=="exec") |
 
 Vous devez voir `system:serviceaccount:audit-lab:agent-sa` pour le second `exec`, et le corps de requête contenant la commande (`["id"]`) grâce au niveau `Request`. Un `exec` journalisé en `Metadata` n'aurait pas la commande : c'est le compromis entre visibilité et volume/exposition de données.
 
-### Étape 3 — Installer Falco et détecter un shell et une écriture dans `/etc`
+### Étape 3 : Installer Falco et détecter un shell et une écriture dans `/etc`
 
 Installez Falco avec Helm et une règle personnalisée. Créez un fichier de valeurs pour que l'installation soit reproductible :
 
@@ -4375,7 +4375,7 @@ kubectl -n falco logs "$FALCO_POD" --since=2m | grep -iE 'audit-lab|Ecriture dan
 
 Attendu : l'écriture dans `legit` ne déclenche pas la règle personnalisée, l'écriture dans `audit-lab` la déclenche. Les exceptions réelles doivent être étroites (namespace + label + nom de binaire) et revues ; ne désactivez jamais la règle globalement. Les champs `k8s.ns.name`, `k8s.pod.name` et la syntaxe des exceptions varient selon la version de Falco : adaptez selon les règles par défaut (`/etc/falco/falco_rules.yaml`) et `kubectl -n falco logs`.
 
-### Étape 4 — Collecter les preuves et mettre en quarantaine
+### Étape 4 : Collecter les preuves et mettre en quarantaine
 
 Traitez `agent` comme un Pod suspect. Créez un répertoire d'enquête sur votre poste et collectez les preuves **sans supprimer** le Pod :
 
@@ -4425,7 +4425,7 @@ jq -c 'select(.objectRef.resource=="networkpolicies") |
   /tmp/audit.log | tail -5 || true
 ```
 
-### Étape 5 — Immuabilité du système de fichiers
+### Étape 5 : Immuabilité du système de fichiers
 
 Créez un Pod avec `readOnlyRootFilesystem: true`, puis testez les écritures :
 
@@ -4470,7 +4470,7 @@ docker exec "$NODE" sh -c \
 
 Si `chattr` échoue avec `Operation not supported` ou une erreur de permission, indiquez que le système de fichiers du lab ne le permet pas et décrivez la vérification attendue sur un ext4/xfs réel (`chattr +i`, `lsattr`, échec de `rm` même avec root). Les attributs immuables sur l'hôte protègent les binaires et configurations critiques ; ils ne remplacent pas un rootfs de conteneur en lecture seule, ni l'audit, ni les journaux centralisés.
 
-### Étape 6 — Chronologie, persistance et rapport d'incident
+### Étape 6 : Chronologie, persistance et rapport d'incident
 
 Recherchez les objets récents et les mécanismes de persistance que l'attaquant aurait pu créer :
 
@@ -4558,14 +4558,14 @@ kubectl delete ns falco --ignore-not-found
 8. Elle bloque les écritures dans le rootfs du conteneur, mais pas les volumes inscriptibles, les réseaux, les exploits mémoire, l'élévation de privilèges, les appels autorisés par seccomp/capabilities, ni les attaques sur l'hôte. C'est une mesure parmi d'autres.
 </details>
 
-# Examen final — Simulation CKS
+# Examen final : Simulation CKS
 
 **Durée** : 2 h · **Barème** : 100 points · **Seuil de réussite** : 67/100 · **Type** : pratique sur cluster.
 **Consignes** : travaillez dans un cluster de lab jetable. Pour chaque tâche, indiquez les commandes exécutées, les preuves (sorties) et les risques. Sauvegardez les manifestes avant de modifier un composant du plan de contrôle. Ne désactivez pas `kube-system` sans nécessité.
 
 > Cet examen blanc est un entraînement : il ne reproduit pas les questions officielles et ne garantit pas la réussite. Adaptez les noms d'API, de CRD et de runtime à votre cluster.
 
-## Partie 1 — Questions courtes (20 points, 2 points chacune)
+## Partie 1 : Questions courtes (20 points, 2 points chacune)
 
 1. Pourquoi `hostNetwork: true` doit-il être justifié dans un namespace `restricted` et quelles sont les conséquences réseau ?
 2. Quelle différence entre `ClusterRole` et `Role`, et pourquoi un `RoleBinding` peut-il quand même accorder un accès cluster-scoped ?
@@ -4578,9 +4578,9 @@ kubectl delete ns falco --ignore-not-found
 9. Pourquoi le journal d'audit ne remplace-t-il pas Falco ?
 10. Pourquoi faut-il vérifier les objets créés récemment (webhooks, rôles, DaemonSets) après une compromission ?
 
-## Partie 2 — Exercices pratiques (60 points)
+## Partie 2 : Exercices pratiques (60 points)
 
-### Exercice 1 — Durcir le cluster et les identités (20 points)
+### Exercice 1 : Durcir le cluster et les identités (20 points)
 
 Dans un cluster kubeadm ou kind :
 
@@ -4589,22 +4589,22 @@ Dans un cluster kubeadm ou kind :
 3. (5 pts) Créez un Pod `secure/api` avec `secure/reader`, `automountServiceAccountToken: true`, `runAsNonRoot`, seccomp `RuntimeDefault`, capabilities drop ALL, racine read-only, limites de ressources. Vérifiez l'identité (`id`) et les capabilities (`grep Cap /proc/self/status`).
 4. (5 pts) Créez une NetworkPolicy deny par défaut dans `secure`, autorisez le DNS et l'Ingress vers `api` uniquement depuis `secure` sur le port de l'application. Prouvez qu'un client d'un autre namespace échoue et que le DNS fonctionne toujours.
 
-### Exercice 2 — Journal d'audit et runtime (20 points)
+### Exercice 2 : Journal d'audit et runtime (20 points)
 
 1. (8 pts) Configurez le journal d'audit de l'apiserver avec une politique qui journalise en `Metadata` les Secrets et en `Request` les écritures RBAC/Pods. Vérifiez que l'apiserver reste prêt. Créez un RoleBinding et lisez un Secret ; retrouvez les deux événements dans le journal (`jq`), avec utilisateur, verbe et code.
 2. (4 pts) Provoquez un `kubectl exec` dans un Pod et retrouvez l'événement d'audit correspondant. Expliquez pourquoi le niveau `Metadata` ne montre pas la commande.
 3. (8 pts) Installez ou utilisez Falco. Provoquez un shell dans un conteneur et montrez l'alerte. Ajoutez une règle qui détecte l'écriture dans `/etc` d'un conteneur ; testez-la, puis ajoutez une exception pour un workload légitime. Expliquez pourquoi Falco seul ne bloque pas.
 
-### Exercice 3 — Chaîne logistique et admission (20 points)
+### Exercice 3 : Chaîne logistique et admission (20 points)
 
 1. (5 pts) Générez une SBOM d'une image avec Syft ou Trivy, puis recherchez les vulnérabilités HIGH/CRITICAL avec Trivy ou Grype. Présentez au moins un composant et sa version.
 2. (5 pts) Signez une image avec cosign (keyless ou clé de lab) et vérifiez la signature en exigeant l'identité et l'émetteur attendus. Montrez qu'une image modifiée ou une signature d'une autre identité est refusée.
 3. (5 pts) Installez Kyverno (ou Gatekeeper) et créez une politique qui exige un digest et refuse les registres non autorisés. Testez en `Audit` puis en `Enforce` sur un namespace de lab. Prouvez le refus d'une image `:latest`.
 4. (5 pts) Expliquez trois limites de ces contrôles (compromission du build, clé volée, indisponibilité du webhook) et la mesure d'atténuation correspondante.
 
-## Partie 3 — Cas d'incident (20 points, 10 points chacun)
+## Partie 3 : Cas d'incident (20 points, 10 points chacun)
 
-### Cas A — « Le Pod crypto-mine et le nœud sature »
+### Cas A : « Le Pod crypto-mine et le nœud sature »
 
 Contexte : une alerte Falco signale `curl` et un binaire inconnu dans un Pod `front`. Le CPU du nœud est à 100 %, les journaux applicatifs ne montrent rien d'anormal, le Pod est en `Running`, son image est `front:latest` tirée de Docker Hub. L'audit montre un `exec` par le ServiceAccount `default` deux heures plus tôt.
 
@@ -4612,7 +4612,7 @@ Contexte : une alerte Falco signale `curl` et un binaire inconnu dans un Pod `fr
 2. (3 pts) Rédigez les commandes de collecte de preuves et de confinement (sans supprimer le Pod).
 3. (3 pts) Proposez les actions d'éradication, de rotation et de prévention.
 
-### Cas B — « L'apiserver ne redémarre plus après l'audit »
+### Cas B : « L'apiserver ne redémarre plus après l'audit »
 
 Contexte : vous avez ajouté les flags et volumes d'audit au manifeste statique `kube-apiserver.yaml`. Depuis, `kubectl` ne répond plus. Le fichier de politique existe, mais le montage hostPath pointe vers `/etc/kubernetes/audit` alors que la politique est dans `/etc/kubernetes/pki/audit/`. Le disque a de l'espace.
 
@@ -4626,7 +4626,7 @@ Contexte : vous avez ajouté les flags et volumes d'audit au manifeste statique 
 Le corrigé détaillé se trouve en **annexe E**, section « Examen blanc ».
 </details>
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 | Terme | Définition |
 |---|---|
@@ -4666,7 +4666,7 @@ Le corrigé détaillé se trouve en **annexe E**, section « Examen blanc ».
 | **ValidatingAdmissionPolicy** | Politique d'admission CEL intégrée à Kubernetes, sans webhook externe. |
 | **Verification (cosign)** | Contrôle de signature d'image lié à une identité et un émetteur attendus, exploitable par une politique d'admission. |
 
-# Annexe B — Checklists et modèles YAML
+# Annexe B : Checklists et modèles YAML
 
 ## B.1 Checklist avant de modifier un cluster
 
@@ -4706,7 +4706,7 @@ Le corrigé détaillé se trouve en **annexe E**, section « Examen blanc ».
 - [ ] Ressources requests/limits, ServiceAccount dédié, token non monté si inutile.
 - [ ] Secrets montés en fichiers, mode restreint, rotation et accès RBAC minimal.
 
-## B.3 Modèle — Namespace et Pod durcis
+## B.3 Modèle : Namespace et Pod durcis
 
 ```yaml
 apiVersion: v1
@@ -4762,7 +4762,7 @@ spec:
     emptyDir: {}
 ```
 
-## B.4 Modèle — RBAC minimal
+## B.4 Modèle : RBAC minimal
 
 ```yaml
 apiVersion: v1
@@ -4800,7 +4800,7 @@ roleRef:
   name: pod-reader
 ```
 
-## B.5 Modèle — NetworkPolicy deny par défaut et DNS
+## B.5 Modèle : NetworkPolicy deny par défaut et DNS
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -4852,7 +4852,7 @@ spec:
       port: 8080
 ```
 
-## B.6 Modèle — Politique d'audit
+## B.6 Modèle : Politique d'audit
 
 ```yaml
 apiVersion: audit.k8s.io/v1
@@ -4874,7 +4874,7 @@ rules:
 - level: Metadata
 ```
 
-## B.7 Modèle — Kyverno : digest, registre, signature
+## B.7 Modèle : Kyverno : digest, registre, signature
 
 ```yaml
 apiVersion: kyverno.io/v1
@@ -4910,7 +4910,7 @@ spec:
             issuer: "https://token.actions.githubusercontent.com"
 ```
 
-## B.8 Modèle — Falco : règle personnalisée
+## B.8 Modèle : Falco : règle personnalisée
 
 ```yaml
 - rule: Ecriture dans etc par un conteneur
@@ -4924,18 +4924,18 @@ spec:
   tags: [container, filesystem, mitre_persistence]
 ```
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 ## Certification et curriculum
 
-- CNCF — Certified Kubernetes Security Specialist (CKS) : https://www.cncf.io/training/certification/cks/
-- Linux Foundation — CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/
+- CNCF : Certified Kubernetes Security Specialist (CKS) : https://www.cncf.io/training/certification/cks/
+- Linux Foundation : CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/
 - Curriculum officiel CNCF : https://github.com/cncf/curriculum
 - FAQ et règles d'examen : vérifiez la page de l'examen et votre e-mail de convocation avant le jour J.
 
 > Les poids des domaines ont varié entre les pages CNCF/LF et le curriculum v1.37 (15/15/10 ou 10/15/15 pour les trois premiers domaines). Consultez la version en vigueur au moment de votre inscription.
 
-## Kubernetes — sécurité
+## Kubernetes : sécurité
 
 - Vue d'ensemble Sécurité : https://kubernetes.io/docs/concepts/security/
 - Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/
@@ -4985,7 +4985,7 @@ spec:
 - Tetragon : https://tetragon.io/docs/
 - Sysdig : https://github.com/draios/sysdig
 - Auditd : https://github.com/linux-audit/audit-documentation
-- MITRE ATT&CK — conteneurs : https://attack.mitre.org/matrices/enterprise/containers/
+- MITRE ATT&CK, conteneurs : https://attack.mitre.org/matrices/enterprise/containers/
 - Kubernetes SIG Security : https://github.com/kubernetes/community/tree/master/sig-security
 - CNCF Security TAG : https://github.com/cncf/tag-security
 
@@ -5000,7 +5000,7 @@ spec:
 - Istio : https://istio.io/latest/docs/
 - OpenSSL : https://www.openssl.org/docs/
 
-# Annexe D — Aide-mémoire des commandes
+# Annexe D : Aide-mémoire des commandes
 
 ## Contexte et diagnostic
 
@@ -5148,11 +5148,11 @@ kubectl -n secure label pod suspect quarantine=true --overwrite
 kubectl -n secure apply -f quarantine-netpol.yaml
 ```
 
-# Annexe E — Corrigés des TP et de l'examen blanc
+# Annexe E : Corrigés des TP et de l'examen blanc
 
 Les corrigés proposent une démarche et des commandes représentatives. Les noms de contrôleurs, de CRD, d'interfaces et les sorties varient selon le cluster : l'important est la méthode, la preuve et la vérification.
 
-## E.1 Corrigé du TP 1 — Socle sécurisé
+## E.1 Corrigé du TP 1 : Socle sécurisé
 
 - **NetworkPolicy** : créer `default-deny` (Ingress + Egress), puis une politique DNS autorisant UDP/TCP 53 vers les Pods `kube-dns` de `kube-system` (avec `namespaceSelector` sur `kubernetes.io/metadata.name: kube-system` et `podSelector` `k8s-app: kube-dns`). Autoriser l'Ingress vers le service applicatif depuis les clients voulus, port du conteneur. Preuve : `curl` depuis un Pod autorisé (succès), depuis un Pod non marqué ou un autre namespace (timeout), `getent hosts` (DNS OK).
 - **TLS Ingress** : générer une clé et un certificat auto-signé avec SAN `DNS:app.example.test` (`openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=app.example.test" -addext "subjectAltName=DNS:app.example.test"`), créer le Secret TLS dans le namespace de l'Ingress, référencer `secretName`, tester `curl -k --resolve app.example.test:443:<ip> https://app.example.test` et `openssl s_client -connect <ip>:443 -servername app.example.test` (SAN, dates). Cause fréquente d'échec : Secret dans un autre namespace, mauvais nom, TLS non activé, contrôleur Ingress absent.
@@ -5161,7 +5161,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - **Pod Security** : label `pod-security.kubernetes.io/enforce=restricted` sur un namespace de lab ; un Pod privilégié est refusé avec un message `violates PodSecurity`, un Pod durci (runAsNonRoot, seccomp,capabilities drop, allowPrivilegeEscalation false) passe. `warn` et `audit` permettent d'observer avant d'imposer.
 - **Assets** : `kubectl api-resources` et `kubectl explain pod.spec.securityContext` donnent les champs exacts selon la version ; ne pas se fier à une ancienne syntaxe d'annotation AppArmor.
 
-## E.2 Corrigé du TP 2 — Identités et API
+## E.2 Corrigé du TP 2 : Identités et API
 
 - **RBAC** : un Role limite les permissions à un namespace ; un RoleBinding l'attribue dans ce namespace. Un ClusterRole s'utilise avec un RoleBinding pour accorder un accès limité à un namespace (par exemple `view`) ou avec un ClusterRoleBinding pour tout le cluster. `kubectl auth can-i list pods -n secure --as=system:serviceaccount:secure:reader` doit répondre `yes` ; `... get secrets` (sans nom) `no`. Le Role avec `resourceNames` n'autorise que le Secret nommé pour `get` ; `list`/`watch` ne peuvent pas être filtrés par `resourceNames` de la même manière et doivent être refusés.
 - **Token** : `kubectl create token reader -n secure --duration=1h` produit un JWT ; un Pod avec `automountServiceAccountToken: true` monte `/var/run/secrets/kubernetes.io/serviceaccount/token`. `automountServiceAccountToken: false` supprime ce montage. L'API server accepte le token via `Authorization: Bearer`.
@@ -5170,7 +5170,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - **Upgrade/bench** : `kubeadm upgrade plan`, composants versionnés, sauvegarde etcd ; `kube-bench` signale les écarts ; les corriger dans `/var/lib/kubelet/config.yaml`, les manifestes statiques et `kubeadm-config` plutôt que par une modification éphémère en mémoire.
 - **Exposition API** : filtrer l'accès à 6443 par pare-feu/VPC ; `--anonymous-auth=false` sur l'apiserver (ou contrôle strict via `--anonymous-auth` et authorization), certificats clients valides ; éviter `cluster-admin` pour les utilisateurs normaux ; journaliser les appels.
 
-## E.3 Corrigé du TP 3 — Durcir nœuds et Pods
+## E.3 Corrigé du TP 3 : Durcir nœuds et Pods
 
 - **Inventaire** : `systemctl list-units --type=service --state=running`, `ss -lntup`, `ps aux`. Services typiquement inutiles en lab : gestionnaires d'impression, avahi, cups, serveurs de démo, paquets de compilation. Conserver SSH, kubelet, runtime, CNI, kube-proxy selon le cluster. Vérifier les comptes UID 0 (`root` uniquement sauf comptes de service à justifier) et les binaires setuid.
 - **Ports** : `readOnlyPort: 0` et `authentication.anonymous.enabled: false` dans `/var/lib/kubelet/config.yaml`, puis `sudo systemctl restart kubelet`. Vérifier `curl http://<node>:10255/pods` (échec) et `curl -k https://<node>:10250/pods` (non autorisé). Les arguments de kubelet peuvent aussi passer par `/var/lib/kubelet/kubeadm-flags.env` sur kubeadm : vérifier les deux fichiers.
@@ -5179,7 +5179,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - **AppArmor** : un profil `Localhost` doit être chargé sur chaque nœud (`aa-status`). En kind, le profil doit être chargé sur le nœud auquel le Pod est schedulé, ou il faut contourner via `RuntimeDefault`. Un refus d'écriture se vérifie par `touch /tmp/x` et `dmesg | grep -i apparmor`. Si le nœud ne supporte pas AppArmor, le runtime peut ignorer ou refuser ; le décrire dans le rapport.
 - **Outils** : un manifeste avec `privileged: true`, `hostPath`, `:latest`, sans limites et `runAsUser: 0` obtient un mauvais score ; après correction (image par digest, non-root, seccomp, capabilities drop, limites, volumes explicites), KubeLinter ne signale plus de règle critique et Kubesec augmente. Les scores ne remplacent pas la vérification humaine.
 
-## E.4 Corrigé du TP 4 — Isolation des charges
+## E.4 Corrigé du TP 4 : Isolation des charges
 
 - **Isolation réseau** : `default-deny` dans `tenant-a` et `tenant-b`, DNS autorisé ; le client `tenant-a` joint le Service de `tenant-a` (Ingress autorisé depuis son namespace/label) mais pas celui de `tenant-b` (son trafic egress doit être limité au nécessaire ; sinon l'Ingress de `tenant-b` n'accepte pas `tenant-a`). Penser à autoriser les requêtes du client vers le DNS et à restreindre l'egress sinon le client pourrait tenter d'autres destinations.
 - **Secrets** : un Role avec `resourceNames: [db]` et `verbs: [get]` ne donne pas `list`; le SA autorisé lit le Secret, un autre SA ou l'utilisateur `default` échoue. `immutable: true` fait échouer `kubectl patch secret`/`apply` sur les données ; la rotation exige un nouveau Secret/une nouvelle version et la mise à jour des Pods (ou un opérateur qui gère le cycle).
@@ -5188,7 +5188,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - **Chiffrement** : Cilium WireGuard se vérifie avec `wg show` sur les nœuds et une capture (le trafic entre nœuds doit être chiffré) ; `cilium status` indique le mode. Istio `PeerAuthentication` `STRICT` exige des certificats pour tous les appels ; un client hors maillage échoue, les sondes/Jobs doivent être migrés ou exempter des ports (`excludeInboundPorts`) ; vérifier les logs du proxy et la présence du sidecar.
 - **Socket runtime** : monter `/var/run/containerd/containerd.sock` dans un Pod permet de créer des conteneurs sur l'hôte, de monter des chemins de l'hôte et d'obtenir les privilèges effectifs du runtime : c'est une évasion. PSS `baseline`/`restricted` n'autorise pas `hostPath` de ce type ; l'admission doit le refuser.
 
-## E.5 Corrigé du TP 5 — Chaîne logistique
+## E.5 Corrigé du TP 5 : Chaîne logistique
 
 - **Mauvais manifeste** : KubeLinter/Kubesec signalent `latest`, `privileged`, `hostPath`, absence de limites, `runAsUser: 0`. Trivy config signale les mauvaises configurations IaC. Correction : image par digest, non-root, `readOnlyRootFilesystem`, `allowPrivilegeEscalation: false`, capabilities drop ALL, `seccompProfile: RuntimeDefault`, limites et requests.
 - **SBOM/scan** : `syft <image> -o cyclonedx-json > sbom.cdx.json` ; `trivy sbom sbom.cdx.json` ou `grype sbom:sbom.cdx.json`. Une vulnérabilité HIGH/CRITICAL dépend de la date et de l'image : citer un composant et sa version, et vérifier si un correctif est disponible ; sinon, documenter l'atténuation. Trivy/Grype peuvent signaler des CVE sans correctif (`--ignore-unfixed` les masque mais ne les résout pas).
@@ -5196,7 +5196,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - **Kyverno/Gatekeeper** : appliquer en `Audit` d'abord, lire les `PolicyReport` (Kyverno) ou les événements de refus, puis passer en `Enforce` sur un namespace de lab. En Kyverno ≥ 1.13, utiliser `validate.failureAction` et `verifyImages[].failureAction` (les champs `spec.validationFailureAction*` sont dépréciés) ; pour une signature hors Rekor, déclarer `rekor.ignoreTlog: true`. Kyverno ≥ 1.19 déprécie `ClusterPolicy` au profit des politiques CEL : vérifier la version et adapter le schéma. Une image `:latest` échoue sur le motif `*@sha256:*` ou sur la liste de registres autorisés. Pour une vérification de signature, l'image doit être signée et le webhook de vérification joignable ; les namespaces système doivent être exemptés explicitement avec une revue.
 - **Limites** : une image signée peut contenir du code malveillant si le build est compromis (d'où provenance/revue/SCA) ; une clé volée permet de signer des images malveillantes (d'où KMS/HSM, keyless et rotation) ; si le webhook de vérification est indisponible, `failurePolicy: Fail` bloque les créations (HA, timeouts, exemptions limitées). La défense en profondeur combine signature, provenance, SBOM, admission, politiques réseau et runtime.
 
-## E.6 Corrigé du TP 6 — Détecter et répondre
+## E.6 Corrigé du TP 6 : Détecter et répondre
 
 - **Audit** : politique montée dans `/etc/kubernetes/audit` avec un volume hostPath correspondant et `--audit-policy-file`, `--audit-log-path` sur un volume accessible ; vérifier que l'apiserver redémarre (`crictl ps`, logs). Les événements contiennent `user.username`, `verb`, `objectRef.resource`, `objectRef.namespace`, `responseStatus.code`. `Metadata` ne contient pas le corps de la requête (donc pas la commande `exec`), `Request` contient le corps, `RequestResponse` aussi la réponse.
 - **Simulation** : le `exec` apparaît avec l'utilisateur (souvent `kubernetes-admin` ou `system:serviceaccount:...`), le verbe `create` sur la sous-ressource `pods/exec` ; la commande n'apparaît pas en `Metadata`. Un `cat /etc/shadow` échoue si le conteneur est non-root ; l'important est de retrouver l'action et d'identifier l'identité utilisée.
@@ -5207,7 +5207,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 
 ## E.7 Corrigé de l'examen blanc
 
-### Partie 1 — Questions
+### Partie 1 : Questions
 
 1. `hostNetwork` partage la pile réseau et les ports du nœud : le Pod peut écouter sur des ports de l'hôte, joindre les métadonnées et les services locaux, contourner certaines NetworkPolicy (selon CNI), et entre en conflit de ports.
     - En `restricted`, il est interdit
@@ -5246,7 +5246,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
     - Vérifier les objets récemment créés et les webhooks empêche de supprimer le Pod tout en laissant la porte d'entrée ouverte.
 
 
-### Partie 2 — Exercices
+### Partie 2 : Exercices
 
 **Exercice 1**
 
@@ -5268,7 +5268,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - Kyverno : politique `validate` sur `*@sha256:*` et registre `registry.example/*`, test en `Audit` puis `Enforce` ; `:latest` refusé. Gatekeeper équivalent avec `ConstraintTemplate` Rego et `Constraint`. Vérifier les événements et les rapports.
 - Limites : build compromis (signature valide mais code malveillant → provenance, revue, SCA, isolation du runner) ; clé volée (rotation, KMS, keyless) ; webhook indisponible (HA, timeouts, exemptions strictes, `failurePolicy` réfléchi) ; registre compromis (contrôle d'accès, immutabilité, miroir, vérification de signature).
 
-### Partie 3 — Cas d'incident
+### Partie 3 : Cas d'incident
 
 **Cas A**
 

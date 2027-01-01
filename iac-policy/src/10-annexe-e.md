@@ -1,8 +1,8 @@
-# Annexe E — Corrigés des TP et de l'examen
+# Annexe E : Corrigés des TP et de l'examen
 
 Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits supposent les versions indiquées dans les modules ; adaptez les noms, versions et options à votre environnement. Les valeurs de secrets sont factices ou générées localement.
 
-## E.1 TP 1 — Cycle local, drift et état
+## E.1 TP 1 : Cycle local, drift et état
 
 ### Résultats attendus
 
@@ -27,7 +27,7 @@ Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extrait
 
 Destroy des ressources avec les mêmes variables, suppression des fichiers générés, du plan, de l'état et du dossier `.terraform` (voir module 2).
 
-## E.2 TP 2 — Modules, environnements, état chiffré et tests
+## E.2 TP 2 : Modules, environnements, état chiffré et tests
 
 ### Résultats attendus
 
@@ -60,7 +60,7 @@ le plan ne montre aucune destruction/création du fichier ; `tofu state list` af
 
 Détruire les ressources des deux environnements avec leurs passphrases, puis supprimer les répertoires d'état et de travail. Avec un backend distant, nettoyer les buckets/tables uniquement après vérification qu'ils ne servent plus.
 
-## E.3 TP 3 — Pipeline local sécurisé
+## E.3 TP 3 : Pipeline local sécurisé
 
 ### Résultats attendus
 
@@ -89,7 +89,7 @@ Détruire les ressources des deux environnements avec leurs passphrases, puis su
 
 Détruire les ressources locales avec `tofu destroy -auto-approve` et la passphrase, puis supprimer `artifacts`, les fichiers générés, `.terraform`, l'état et le lock de lab si nécessaire. Vérifier qu'aucun secret ne reste dans les fichiers temporaires.
 
-## E.4 TP 4 — Politiques OPA/Rego
+## E.4 TP 4 : Politiques OPA/Rego
 
 ### Politique attendue
 
@@ -157,7 +157,7 @@ test_s3_unencrypted_denied if {
 - Vérifier seulement « il existe un deny » : un test doit vérifier l'ensemble exact des messages pour détecter les faux positifs et les règles manquantes.
 - Oublier que `sensitive` ne supprime pas les valeurs sensibles du plan JSON : ne publiez pas l'artifact.
 
-## E.5 TP 5 — Gatekeeper
+## E.5 TP 5 : Gatekeeper
 
 ### Résultats attendus
 
@@ -183,7 +183,7 @@ test_s3_unencrypted_denied if {
 - `failurePolicy: Ignore` : si Gatekeeper est indisponible, les admissions ne sont pas bloquées ; c'est un choix de disponibilité qui réduit la protection. Pour les contrôles critiques, préférez une haute disponibilité et une procédure d'urgence testée.
 - Nettoyage : supprimer les contraintes avant les templates, puis désinstaller le chart et supprimer le cluster kind.
 
-## E.6 TP 6 — Kyverno 1.20
+## E.6 TP 6 : Kyverno 1.20
 
 ### Résultats attendus
 
@@ -205,30 +205,30 @@ test_s3_unencrypted_denied if {
 - `ImageValidatingPolicy` : nécessite des clés/racines de confiance et des images signées ; documentez le prérequis plutôt que de simuler une validation d'image non testée.
 - Nettoyage : supprimer politiques et exceptions, désinstaller Kyverno, supprimer namespaces et cluster kind.
 
-## E.7 Examen final — corrigé et barème
+## E.7 Examen final : corrigé et barème
 
-### Partie A — Connaissances (20 points)
+### Partie A : Connaissances (20 points)
 
 **A1 (4 pts)** `sensitive = true` demande à l'outil de masquer la valeur dans l'affichage et de la traiter comme sensible dans certaines sorties/plans, mais la valeur reste en clair dans l'état, dans les fichiers de plan, dans les sorties JSON détaillées, les sauvegardes, les logs mal filtrés et les environnements d'exécution. Ce n'est ni un chiffrement, ni un contrôle d'accès. Contrôles complémentaires : chiffrement de l'état et des plans, stockage des secrets dans un coffre/KMS avec accès minimal et rotation, réduction des secrets dans les variables/plan (secret manager, ressources éphémères, `manage_master_user_password`), masquage des logs, permissions strictes sur états/artifacts, audit des accès. 1 point pour le masquage, 1 pour au moins trois endroits, 2 pour les contrôles et la distinction affichage/protection.
 
 **A2 (4 pts)** SSE-KMS chiffre côté serveur : le stockage et le fournisseur voient les objets chiffrés au repos, mais un appelant autorisé à déchiffrer avec la clé KMS peut lire la valeur. Le chiffrement client OpenTofu chiffre avant d'écrire l'état ou le plan, avec une clé dérivée ou fournie localement (PBKDF2/AES-GCM, KMS externe, etc.) : même un lecteur du bucket ou une sauvegarde volée ne voit que du chiffré, ce qui protège contre une compromission du stockage, des sauvegardes ou des logs. Il ne protège pas contre une personne qui exécute `tofu` avec la clé ni contre le rejeu d'un ancien état. En cas de perte de clé/passphrase, l'état et les plans chiffrés sont irrécupérables sans `fallback`/sauvegarde de clé : prévoir sauvegarde, rotation et procédure de récupération testée. 2 points pour la comparaison, 2 pour la perte de clé/limites.
 
-**A3 (4 pts)** Risques : (1) blast radius commun — un rôle apply compromis ou une erreur de pipeline peut écrire dans tous les environnements ; (2) erreur de sélection de workspace (`terraform workspace select prod` oublié) ou variable/workspace mal ciblé applique le mauvais changement ; (3) états dans un même backend : permissions, verrouillage et audit communs ; séparation des approbations difficile et risque de copier un état d'un environnement à l'autre. Alternatives : un répertoire/état/backend par environnement, comptes ou projets cloud séparés, rôles OIDC distincts `plan`/`apply`/`drift` par environnement, environnements CI protégés et approbation liée au plan, promotion par version de module. 3 risques (2 pts) et alternative (2 pts).
+**A3 (4 pts)** Risques : (1) blast radius commun, un rôle apply compromis ou une erreur de pipeline peut écrire dans tous les environnements ; (2) erreur de sélection de workspace (`terraform workspace select prod` oublié) ou variable/workspace mal ciblé applique le mauvais changement ; (3) états dans un même backend : permissions, verrouillage et audit communs ; séparation des approbations difficile et risque de copier un état d'un environnement à l'autre. Alternatives : un répertoire/état/backend par environnement, comptes ou projets cloud séparés, rôles OIDC distincts `plan`/`apply`/`drift` par environnement, environnements CI protégés et approbation liée au plan, promotion par version de module. 3 risques (2 pts) et alternative (2 pts).
 
 **A4 (4 pts)** Le plan est revu avant l'apply et l'approbation doit porter sur l'artifact exact ; le hash lie l'approbation au contenu du plan. Si l'apply replanifie, l'état ou les ressources ont pu changer (drift, autre apply, expiration de credentials, variable modifiée), les valeurs peuvent différer et les politiques revues ne plus correspondre : c'est une fenêtre TOCTOU. L'apply doit donc recevoir le plan enregistré, vérifier le hash/checksum et l'identité de l'approbateur. 2 pts pour le lien approbation/plan, 2 pour le risque de replanification.
 
 **A5 (4 pts)** `ConstraintTemplate` définit le type de contrainte (CRD), le schéma des paramètres et la logique Rego ; `Constraint` est l'instance qui fixe les paramètres, le périmètre (`match`) et l'action (`deny`/`dryrun`/`warn`). Sans contrainte, un template ne contrôle rien. Kyverno : `ValidatingPolicy` valide et refuse ; `MutatingPolicy` modifie l'objet ; `GeneratingPolicy` crée des ressources (par exemple un ConfigMap par namespace) ; `ImageValidatingPolicy` vérifie signatures/attestations d'images. L'ancien `ClusterPolicy` n'est plus exécuté par les contrôleurs ni le CLI en 1.20 : il faut migrer vers les types `policies.kyverno.io/v1` et les exceptions CEL. 2 pts Gatekeeper, 2 pts Kyverno.
 
-### Partie B — Analyse Terraform (20 points)
+### Partie B : Analyse Terraform (20 points)
 
 **B1.1 (4 pts)** Classement attendu :
 
-- **Critique — RDS remplacée avec `storage_encrypted` passant de `true` à `false`** : remplacement de la base de production, risque de perte de données/disponibilité de trading et non-conformité de chiffrement. S'il n'y a pas de snapshot final, la perte peut être définitive.
-- **Critique — bucket S3 `public-read` créé** : exposition potentielle des journaux d'audit (ou données) à tout Internet, selon les blocages au niveau du compte ; violation de confidentialité.
-- **Critique/élevé — volume EBS remplacé (`eu-west-3a` → `us-east-1a`, `encrypted: true` → `false`)** : perte des données du volume lors du remplacement, déplacement hors région autorisée, volume recréé non chiffré et indisponibilité du service.
-- **Élevé — mot de passe `random_password` remplacé** : rotation non planifiée ; les consommateurs peuvent échouer, le secret de l'état change et l'ancien secret peut rester utilisable. À corréler avec le changement des entrées.
-- **Moyen/élevé — `local_sensitive_file.token` remplacé** : nouveau jeton écrit, éventuelle rupture de cohérence avec le manifeste ou les consommateurs ; vérifier permissions et rotation.
-- **Moyen — manifeste `local_file.manifest_v2` modifié en place de dev vers prod** : risque de configurer un composant de production avec des valeurs de dev (réplicas, environnement) ; pas de recréation mais changement de comportement.
+- **Critique : RDS remplacée avec `storage_encrypted` passant de `true` à `false`** : remplacement de la base de production, risque de perte de données/disponibilité de trading et non-conformité de chiffrement. S'il n'y a pas de snapshot final, la perte peut être définitive.
+- **Critique, bucket S3 `public-read` créé** : exposition potentielle des journaux d'audit (ou données) à tout Internet, selon les blocages au niveau du compte ; violation de confidentialité.
+- **Critique/élevé, volume EBS remplacé (`eu-west-3a` → `us-east-1a`, `encrypted: true` → `false`)** : perte des données du volume lors du remplacement, déplacement hors région autorisée, volume recréé non chiffré et indisponibilité du service.
+- **Élevé, mot de passe `random_password` remplacé** : rotation non planifiée ; les consommateurs peuvent échouer, le secret de l'état change et l'ancien secret peut rester utilisable. À corréler avec le changement des entrées.
+- **Moyen/élevé, `local_sensitive_file.token` remplacé** : nouveau jeton écrit, éventuelle rupture de cohérence avec le manifeste ou les consommateurs ; vérifier permissions et rotation.
+- **Moyen, manifeste `local_file.manifest_v2` modifié en place de dev vers prod** : risque de configurer un composant de production avec des valeurs de dev (réplicas, environnement) ; pas de recréation mais changement de comportement.
 
 4 points : au moins trois risques correctement classés et expliqués, dont RDS/S3/EBS ; 2 points si classement partiel ou sans conséquence.
 
@@ -356,7 +356,7 @@ Ne pas exposer le mot de passe dans un `output` ; si une sortie contient une don
 
 Points : versions/lock + backend distant chiffré/verrouillé (2 pts) ; secret sans valeur en dur + `sensitive` + source externe/rotation (1 pt) ; chiffrement, sauvegarde, `skip_final_snapshot=false`, tags (1 pt).
 
-### Partie C — Politique Rego (20 points)
+### Partie C : Politique Rego (20 points)
 
 **C1 (12 pts)** Exemple de politique complète :
 
@@ -519,7 +519,7 @@ test_latest_image_denied if {
 
 Ajoutez un test `delete` (aucun deny) et un test d'image valide (`deny == set()`). 8 pts : au moins quatre scénarios (positif, chiffrement, tag, image) et messages exacts ; 2 pts pour `:latest`/delete ; 1 pt pour lisibilité/assertions d'ensemble exact.
 
-### Partie D — Politiques Kubernetes (20 points)
+### Partie D : Politiques Kubernetes (20 points)
 
 **D1.1 (4 pts)** Non : le template utilise le champ legacy `targets[].rego` (Rego v0), la syntaxe `violation[{"msg": msg}]` sans `if`, et ne déclare pas de version v1. Correction complète :
 
@@ -641,9 +641,9 @@ spec:
 
 Valeurs Helm : `features.policyExceptions.enabled=true`, `features.policyExceptions.namespace=policy-exceptions` (vérifier les noms dans votre version du chart). Limiter le namespace évite que n'importe quelle équipe crée une exception dans son propre namespace ; avec RBAC strict, seuls les administrateurs sécurité peuvent créer/modifier les exceptions, et chaque exception est revue/expirée. 3 pts pour l'exception correcte (policyRefs, match étroit, contrôle compensatoire, expiration), 2 pts pour l'activation/limitation et la justification.
 
-### Partie E — Cas d'incident (20 points)
+### Partie E : Cas d'incident (20 points)
 
-**E1 (5 pts)** Deux problèmes distincts : (1) **modification non autorisée en production** — le security group de la base accepte `0.0.0.0/0:5432`, ce qui expose potentiellement la base à Internet ; l'appel vient d'un rôle humain `platform-admin` dont les identifiants étaient dans un coffre partagé, donc il faut supposer une compromission de ces identifiants ou un usage interne non tracé ; (2) **exposition de secret dans un artifact CI et accès anormal** — le plan contient un mot de passe en clair et a été téléchargé par un compte de service inattendu, ce qui suggère une compromission du stockage CI/compte de service et une fuite du secret. Actifs : base de production et données de trading, security group/réseau, rôle IAM `platform-admin`, secrets dans le plan, stockage CI/artifacts, comptes de service et pipelines, état IaC. Vérifier prioritairement : journaux CloudTrail/console de l'appel de 23:40 (identité, IP, MFA, actions, sessions), si d'autres ressources ont été modifiées, logs de connexions/base et flux réseau vers le port 5432, portée des secrets présents dans le plan et leur validité, logs de téléchargement des artifacts et identité du compte de service, modifications de workflows/identités CI. 5 pts : deux problèmes, actifs et vérifications prioritaires.
+**E1 (5 pts)** Deux problèmes distincts : (1) **modification non autorisée en production**, le security group de la base accepte `0.0.0.0/0:5432`, ce qui expose potentiellement la base à Internet ; l'appel vient d'un rôle humain `platform-admin` dont les identifiants étaient dans un coffre partagé, donc il faut supposer une compromission de ces identifiants ou un usage interne non tracé ; (2) **exposition de secret dans un artifact CI et accès anormal**, le plan contient un mot de passe en clair et a été téléchargé par un compte de service inattendu, ce qui suggère une compromission du stockage CI/compte de service et une fuite du secret. Actifs : base de production et données de trading, security group/réseau, rôle IAM `platform-admin`, secrets dans le plan, stockage CI/artifacts, comptes de service et pipelines, état IaC. Vérifier prioritairement : journaux CloudTrail/console de l'appel de 23:40 (identité, IP, MFA, actions, sessions), si d'autres ressources ont été modifiées, logs de connexions/base et flux réseau vers le port 5432, portée des secrets présents dans le plan et leur validité, logs de téléchargement des artifacts et identité du compte de service, modifications de workflows/identités CI. 5 pts : deux problèmes, actifs et vérifications prioritaires.
 
 **E2 (5 pts)** Ordre proposé : préserver les preuves (exporter les logs, ne pas supprimer l'artifact ni les traces) ; déclencher la cellule incident et informer le risk owner ; **containment réseau** : retirer `0.0.0.0/0` du security group (restaurer les CIDR approuvés ou isoler la base tout en maintenant le chemin de trading nécessaire avec une règle d'urgence revue), vérifier qu'aucune exfiltration n'a eu lieu ; **révoquer** les sessions/identifiants du rôle `platform-admin` et du compte de service CI suspect, désactiver les clés/jetons concernés, tourner le mot de passe de la base et les autres secrets présents dans le plan ; restreindre l'accès au stockage d'artifacts et geler les pipelines non essentiels ; tracer chaque action (ticket, horodatage, opérateur), communiquer avec les équipes trading pour ne pas couper l'activité ; ne pas se contenter d'une correction manuelle silencieuse. 5 pts : préservation, confinement, rotation/révocation, continuité, traçabilité.
 

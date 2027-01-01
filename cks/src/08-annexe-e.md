@@ -1,8 +1,8 @@
-# Annexe E — Corrigés des TP et de l'examen blanc
+# Annexe E : Corrigés des TP et de l'examen blanc
 
 Les corrigés proposent une démarche et des commandes représentatives. Les noms de contrôleurs, de CRD, d'interfaces et les sorties varient selon le cluster : l'important est la méthode, la preuve et la vérification.
 
-## E.1 Corrigé du TP 1 — Socle sécurisé
+## E.1 Corrigé du TP 1 : Socle sécurisé
 
 - **NetworkPolicy** : créer `default-deny` (Ingress + Egress), puis une politique DNS autorisant UDP/TCP 53 vers les Pods `kube-dns` de `kube-system` (avec `namespaceSelector` sur `kubernetes.io/metadata.name: kube-system` et `podSelector` `k8s-app: kube-dns`). Autoriser l'Ingress vers le service applicatif depuis les clients voulus, port du conteneur. Preuve : `curl` depuis un Pod autorisé (succès), depuis un Pod non marqué ou un autre namespace (timeout), `getent hosts` (DNS OK).
 - **TLS Ingress** : générer une clé et un certificat auto-signé avec SAN `DNS:app.example.test` (`openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=app.example.test" -addext "subjectAltName=DNS:app.example.test"`), créer le Secret TLS dans le namespace de l'Ingress, référencer `secretName`, tester `curl -k --resolve app.example.test:443:<ip> https://app.example.test` et `openssl s_client -connect <ip>:443 -servername app.example.test` (SAN, dates). Cause fréquente d'échec : Secret dans un autre namespace, mauvais nom, TLS non activé, contrôleur Ingress absent.
@@ -11,7 +11,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - **Pod Security** : label `pod-security.kubernetes.io/enforce=restricted` sur un namespace de lab ; un Pod privilégié est refusé avec un message `violates PodSecurity`, un Pod durci (runAsNonRoot, seccomp,capabilities drop, allowPrivilegeEscalation false) passe. `warn` et `audit` permettent d'observer avant d'imposer.
 - **Assets** : `kubectl api-resources` et `kubectl explain pod.spec.securityContext` donnent les champs exacts selon la version ; ne pas se fier à une ancienne syntaxe d'annotation AppArmor.
 
-## E.2 Corrigé du TP 2 — Identités et API
+## E.2 Corrigé du TP 2 : Identités et API
 
 - **RBAC** : un Role limite les permissions à un namespace ; un RoleBinding l'attribue dans ce namespace. Un ClusterRole s'utilise avec un RoleBinding pour accorder un accès limité à un namespace (par exemple `view`) ou avec un ClusterRoleBinding pour tout le cluster. `kubectl auth can-i list pods -n secure --as=system:serviceaccount:secure:reader` doit répondre `yes` ; `... get secrets` (sans nom) `no`. Le Role avec `resourceNames` n'autorise que le Secret nommé pour `get` ; `list`/`watch` ne peuvent pas être filtrés par `resourceNames` de la même manière et doivent être refusés.
 - **Token** : `kubectl create token reader -n secure --duration=1h` produit un JWT ; un Pod avec `automountServiceAccountToken: true` monte `/var/run/secrets/kubernetes.io/serviceaccount/token`. `automountServiceAccountToken: false` supprime ce montage. L'API server accepte le token via `Authorization: Bearer`.
@@ -20,7 +20,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - **Upgrade/bench** : `kubeadm upgrade plan`, composants versionnés, sauvegarde etcd ; `kube-bench` signale les écarts ; les corriger dans `/var/lib/kubelet/config.yaml`, les manifestes statiques et `kubeadm-config` plutôt que par une modification éphémère en mémoire.
 - **Exposition API** : filtrer l'accès à 6443 par pare-feu/VPC ; `--anonymous-auth=false` sur l'apiserver (ou contrôle strict via `--anonymous-auth` et authorization), certificats clients valides ; éviter `cluster-admin` pour les utilisateurs normaux ; journaliser les appels.
 
-## E.3 Corrigé du TP 3 — Durcir nœuds et Pods
+## E.3 Corrigé du TP 3 : Durcir nœuds et Pods
 
 - **Inventaire** : `systemctl list-units --type=service --state=running`, `ss -lntup`, `ps aux`. Services typiquement inutiles en lab : gestionnaires d'impression, avahi, cups, serveurs de démo, paquets de compilation. Conserver SSH, kubelet, runtime, CNI, kube-proxy selon le cluster. Vérifier les comptes UID 0 (`root` uniquement sauf comptes de service à justifier) et les binaires setuid.
 - **Ports** : `readOnlyPort: 0` et `authentication.anonymous.enabled: false` dans `/var/lib/kubelet/config.yaml`, puis `sudo systemctl restart kubelet`. Vérifier `curl http://<node>:10255/pods` (échec) et `curl -k https://<node>:10250/pods` (non autorisé). Les arguments de kubelet peuvent aussi passer par `/var/lib/kubelet/kubeadm-flags.env` sur kubeadm : vérifier les deux fichiers.
@@ -29,7 +29,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - **AppArmor** : un profil `Localhost` doit être chargé sur chaque nœud (`aa-status`). En kind, le profil doit être chargé sur le nœud auquel le Pod est schedulé, ou il faut contourner via `RuntimeDefault`. Un refus d'écriture se vérifie par `touch /tmp/x` et `dmesg | grep -i apparmor`. Si le nœud ne supporte pas AppArmor, le runtime peut ignorer ou refuser ; le décrire dans le rapport.
 - **Outils** : un manifeste avec `privileged: true`, `hostPath`, `:latest`, sans limites et `runAsUser: 0` obtient un mauvais score ; après correction (image par digest, non-root, seccomp, capabilities drop, limites, volumes explicites), KubeLinter ne signale plus de règle critique et Kubesec augmente. Les scores ne remplacent pas la vérification humaine.
 
-## E.4 Corrigé du TP 4 — Isolation des charges
+## E.4 Corrigé du TP 4 : Isolation des charges
 
 - **Isolation réseau** : `default-deny` dans `tenant-a` et `tenant-b`, DNS autorisé ; le client `tenant-a` joint le Service de `tenant-a` (Ingress autorisé depuis son namespace/label) mais pas celui de `tenant-b` (son trafic egress doit être limité au nécessaire ; sinon l'Ingress de `tenant-b` n'accepte pas `tenant-a`). Penser à autoriser les requêtes du client vers le DNS et à restreindre l'egress sinon le client pourrait tenter d'autres destinations.
 - **Secrets** : un Role avec `resourceNames: [db]` et `verbs: [get]` ne donne pas `list`; le SA autorisé lit le Secret, un autre SA ou l'utilisateur `default` échoue. `immutable: true` fait échouer `kubectl patch secret`/`apply` sur les données ; la rotation exige un nouveau Secret/une nouvelle version et la mise à jour des Pods (ou un opérateur qui gère le cycle).
@@ -38,7 +38,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - **Chiffrement** : Cilium WireGuard se vérifie avec `wg show` sur les nœuds et une capture (le trafic entre nœuds doit être chiffré) ; `cilium status` indique le mode. Istio `PeerAuthentication` `STRICT` exige des certificats pour tous les appels ; un client hors maillage échoue, les sondes/Jobs doivent être migrés ou exempter des ports (`excludeInboundPorts`) ; vérifier les logs du proxy et la présence du sidecar.
 - **Socket runtime** : monter `/var/run/containerd/containerd.sock` dans un Pod permet de créer des conteneurs sur l'hôte, de monter des chemins de l'hôte et d'obtenir les privilèges effectifs du runtime : c'est une évasion. PSS `baseline`/`restricted` n'autorise pas `hostPath` de ce type ; l'admission doit le refuser.
 
-## E.5 Corrigé du TP 5 — Chaîne logistique
+## E.5 Corrigé du TP 5 : Chaîne logistique
 
 - **Mauvais manifeste** : KubeLinter/Kubesec signalent `latest`, `privileged`, `hostPath`, absence de limites, `runAsUser: 0`. Trivy config signale les mauvaises configurations IaC. Correction : image par digest, non-root, `readOnlyRootFilesystem`, `allowPrivilegeEscalation: false`, capabilities drop ALL, `seccompProfile: RuntimeDefault`, limites et requests.
 - **SBOM/scan** : `syft <image> -o cyclonedx-json > sbom.cdx.json` ; `trivy sbom sbom.cdx.json` ou `grype sbom:sbom.cdx.json`. Une vulnérabilité HIGH/CRITICAL dépend de la date et de l'image : citer un composant et sa version, et vérifier si un correctif est disponible ; sinon, documenter l'atténuation. Trivy/Grype peuvent signaler des CVE sans correctif (`--ignore-unfixed` les masque mais ne les résout pas).
@@ -46,7 +46,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - **Kyverno/Gatekeeper** : appliquer en `Audit` d'abord, lire les `PolicyReport` (Kyverno) ou les événements de refus, puis passer en `Enforce` sur un namespace de lab. En Kyverno ≥ 1.13, utiliser `validate.failureAction` et `verifyImages[].failureAction` (les champs `spec.validationFailureAction*` sont dépréciés) ; pour une signature hors Rekor, déclarer `rekor.ignoreTlog: true`. Kyverno ≥ 1.19 déprécie `ClusterPolicy` au profit des politiques CEL : vérifier la version et adapter le schéma. Une image `:latest` échoue sur le motif `*@sha256:*` ou sur la liste de registres autorisés. Pour une vérification de signature, l'image doit être signée et le webhook de vérification joignable ; les namespaces système doivent être exemptés explicitement avec une revue.
 - **Limites** : une image signée peut contenir du code malveillant si le build est compromis (d'où provenance/revue/SCA) ; une clé volée permet de signer des images malveillantes (d'où KMS/HSM, keyless et rotation) ; si le webhook de vérification est indisponible, `failurePolicy: Fail` bloque les créations (HA, timeouts, exemptions limitées). La défense en profondeur combine signature, provenance, SBOM, admission, politiques réseau et runtime.
 
-## E.6 Corrigé du TP 6 — Détecter et répondre
+## E.6 Corrigé du TP 6 : Détecter et répondre
 
 - **Audit** : politique montée dans `/etc/kubernetes/audit` avec un volume hostPath correspondant et `--audit-policy-file`, `--audit-log-path` sur un volume accessible ; vérifier que l'apiserver redémarre (`crictl ps`, logs). Les événements contiennent `user.username`, `verb`, `objectRef.resource`, `objectRef.namespace`, `responseStatus.code`. `Metadata` ne contient pas le corps de la requête (donc pas la commande `exec`), `Request` contient le corps, `RequestResponse` aussi la réponse.
 - **Simulation** : le `exec` apparaît avec l'utilisateur (souvent `kubernetes-admin` ou `system:serviceaccount:...`), le verbe `create` sur la sous-ressource `pods/exec` ; la commande n'apparaît pas en `Metadata`. Un `cat /etc/shadow` échoue si le conteneur est non-root ; l'important est de retrouver l'action et d'identifier l'identité utilisée.
@@ -57,7 +57,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 
 ## E.7 Corrigé de l'examen blanc
 
-### Partie 1 — Questions
+### Partie 1 : Questions
 
 1. `hostNetwork` partage la pile réseau et les ports du nœud : le Pod peut écouter sur des ports de l'hôte, joindre les métadonnées et les services locaux, contourner certaines NetworkPolicy (selon CNI), et entre en conflit de ports.
     - En `restricted`, il est interdit
@@ -96,7 +96,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
     - Vérifier les objets récemment créés et les webhooks empêche de supprimer le Pod tout en laissant la porte d'entrée ouverte.
 
 
-### Partie 2 — Exercices
+### Partie 2 : Exercices
 
 **Exercice 1**
 
@@ -118,7 +118,7 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 - Kyverno : politique `validate` sur `*@sha256:*` et registre `registry.example/*`, test en `Audit` puis `Enforce` ; `:latest` refusé. Gatekeeper équivalent avec `ConstraintTemplate` Rego et `Constraint`. Vérifier les événements et les rapports.
 - Limites : build compromis (signature valide mais code malveillant → provenance, revue, SCA, isolation du runner) ; clé volée (rotation, KMS, keyless) ; webhook indisponible (HA, timeouts, exemptions strictes, `failurePolicy` réfléchi) ; registre compromis (contrôle d'accès, immutabilité, miroir, vérification de signature).
 
-### Partie 3 — Cas d'incident
+### Partie 3 : Cas d'incident
 
 **Cas A**
 

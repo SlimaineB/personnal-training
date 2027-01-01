@@ -1,4 +1,4 @@
-# Module 2 — Données, télémétrie et observabilité
+# Module 2 : Données, télémétrie et observabilité
 
 > **Objectifs**
 >
@@ -175,7 +175,7 @@ Chaque enregistrement doit pouvoir répondre à « d'où vient cette valeur et q
 
 Les modes de défaillance du pipeline se diagnostiquent par les métriques du pipeline lui-même, pas par celles de l'application : taux de dépassement du `memory_limiter`, lots rejetés par l'exportateur, taille de file, latence d'ingestion, taux de doublons, erreurs de validation de schéma, nombre de champs masqués. Un collecteur qui perd 5 % de ses lots crée des trous que les détecteurs interpréteront comme des baisses de trafic ; un exportateur qui rejoue des lots crée des doubles comptages ; un renommage de label casse silencieusement les jointures et les tableaux de bord. Ajoutez un contrôle de cohérence (`sum(rate)` par service ≈ volume du load balancer) et une alerte sur le pipeline lui-même avant de faire confiance aux analyses IA qui le consomment.
 
-## 2.4 TP 1 — Pipeline de télémétrie reproductible et contrôle qualité
+## 2.4 TP 1 : Pipeline de télémétrie reproductible et contrôle qualité
 
 **Objectif** : générer un jeu de télémétrie synthétique réaliste, détecter les défauts et calculer un indicateur fiable.
 

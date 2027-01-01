@@ -1,37 +1,37 @@
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 | Terme | Définition |
 |---|---|
 | **Admission controller** | Composant Kubernetes qui intercepte les créations/modifications de ressources et accepte, refuse ou mute selon des politiques (Kyverno, OPA Gatekeeper, ValidatingAdmissionPolicy). |
 | **AI-BOM** | Inventaire d'un système d'IA : modèles, versions, hashes, jeux de données, dépendances, outils, prompts, fournisseurs. Peut être représenté en CycloneDX ML-BOM. |
 | **Attestation** | Déclaration signée et vérifiable sur un artefact (provenance de build, résultats de tests, SBOM). Format courant : in-toto Statement + DSSE. |
-| **CRA** | *Cyber Resilience Act* — Règlement (UE) 2024/2847 sur la cybersécurité des produits avec éléments numériques. |
-| **CBOM** | *Cryptography Bill of Materials* — inventaire des algorithmes, clés, certificats et bibliothèques cryptographiques ; support CycloneDX. |
-| **CVD** | *Coordinated Vulnerability Disclosure* — divulgation coordonnée des vulnérabilités (ISO/IEC 29147 et 30111). |
+| **CRA** | *Cyber Resilience Act* : Règlement (UE) 2024/2847 sur la cybersécurité des produits avec éléments numériques. |
+| **CBOM** | *Cryptography Bill of Materials*, inventaire des algorithmes, clés, certificats et bibliothèques cryptographiques ; support CycloneDX. |
+| **CVD** | *Coordinated Vulnerability Disclosure*, divulgation coordonnée des vulnérabilités (ISO/IEC 29147 et 30111). |
 | **DORA** | Deux usages : *DevOps Research and Assessment* (métriques de livraison) et *Digital Operational Resilience Act* (Règlement (UE) 2022/2554). Le contexte lève l'ambiguïté. |
 | **DSOMM** | *DevSecOps Maturity Model* de l'OWASP, modèle de maturité orienté pratiques. |
-| **EPSS** | *Exploit Prediction Scoring System* — probabilité d'exploitation d'une CVE dans les 30 jours. |
+| **EPSS** | *Exploit Prediction Scoring System*, probabilité d'exploitation d'une CVE dans les 30 jours. |
 | **Fulcio / Rekor** | Autorité de certification éphémère et journal de transparence de Sigstore pour la signature keyless. |
 | **In-toto** | Cadre d'attestations de chaîne d'approvisionnement (layout, statements, liens). |
-| **KEV** | *Known Exploited Vulnerabilities* — catalogue CISA des vulnérabilités activement exploitées. |
+| **KEV** | *Known Exploited Vulnerabilities*, catalogue CISA des vulnérabilités activement exploitées. |
 | **Kyverno / OPA** | Moteurs de politiques pour Kubernetes ; OPA utilise Rego, Kyverno des ressources Kubernetes et du CEL/JMESPath. |
-| **MCP** | *Model Context Protocol* — protocole d'accès à des outils et ressources pour applications LLM. Chaque serveur MCP est une dépendance et une identité. |
-| **NHI** | *Non-Human Identity* — identité de charge de travail, de service, de bot, d'agent ou de pipeline. |
-| **OIDC** | *OpenID Connect* — fédération d'identité utilisée pour obtenir des identifiants cloud temporaires depuis la CI (trust policies sur `sub`, `aud`). |
-| **PDP / PEP** | *Policy Decision Point* / *Policy Enforcement Point* — composants qui décident et appliquent une politique (par exemple entre un agent et ses outils). |
-| **PQC** | *Post-Quantum Cryptography* — algorithmes résistants aux ordinateurs quantiques (ML-KEM, ML-DSA, SLH-DSA). |
+| **MCP** | *Model Context Protocol*, protocole d'accès à des outils et ressources pour applications LLM. Chaque serveur MCP est une dépendance et une identité. |
+| **NHI** | *Non-Human Identity*, identité de charge de travail, de service, de bot, d'agent ou de pipeline. |
+| **OIDC** | *OpenID Connect*, fédération d'identité utilisée pour obtenir des identifiants cloud temporaires depuis la CI (trust policies sur `sub`, `aud`). |
+| **PDP / PEP** | *Policy Decision Point* / *Policy Enforcement Point*, composants qui décident et appliquent une politique (par exemple entre un agent et ses outils). |
+| **PQC** | *Post-Quantum Cryptography*, algorithmes résistants aux ordinateurs quantiques (ML-KEM, ML-DSA, SLH-DSA). |
 | **Provenance** | Attestation décrivant comment un artefact a été construit (dépôt, commit, workflow, builder, paramètres). |
-| **PSIRT** | *Product Security Incident Response Team* — équipe de réponse aux incidents de sécurité produit. |
-| **SLSA** | *Supply-chain Levels for Software Artifacts* — niveaux de garantie pour le build (L1-L3) et la source (L1-L4) en v1.2. |
-| **SBOM** | *Software Bill of Materials* — inventaire des composants d'un logiciel (CycloneDX, SPDX). |
+| **PSIRT** | *Product Security Incident Response Team*, équipe de réponse aux incidents de sécurité produit. |
+| **SLSA** | *Supply-chain Levels for Software Artifacts*, niveaux de garantie pour le build (L1-L3) et la source (L1-L4) en v1.2. |
+| **SBOM** | *Software Bill of Materials*, inventaire des composants d'un logiciel (CycloneDX, SPDX). |
 | **Sigstore / cosign** | Ensemble d'outils de signature et vérification keyless (Fulcio, Rekor) ; `cosign` signe images, attestations, SBOM. |
 | **SPIFFE / SPIRE** | Identité cryptographique de charge de travail (SVID) indépendante du réseau et du cloud. |
-| **SSVC** | *Stakeholder-Specific Vulnerability Categorization* (CISA) — arbre de décision Act/Attend/Track. |
+| **SSVC** | *Stakeholder-Specific Vulnerability Categorization* (CISA), arbre de décision Act/Attend/Track. |
 | **STRIDE** | Taxonomie de menaces : Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege. |
-| **VEX** | *Vulnerability Exploitability eXchange* — document indiquant si un produit est affecté par une vulnérabilité (OpenVEX, CSAF VEX, CycloneDX VEX). |
+| **VEX** | *Vulnerability Exploitability eXchange*, document indiquant si un produit est affecté par une vulnérabilité (OpenVEX, CSAF VEX, CycloneDX VEX). |
 | **Workload identity** | Identité cloud/Kubernetes attribuée à une charge de travail (IRSA, Azure Workload Identity, GCP Workload Identity Federation, SPIFFE) pour obtenir des jetons temporaires. |
 
-# Annexe B — Échéances 2026-2028 et veille
+# Annexe B : Échéances 2026-2028 et veille
 
 ## B.1 Échéances réglementaires et normatives
 
@@ -55,7 +55,7 @@
 | 2 août 2028 | Systèmes d'IA à haut risque intégrés à des produits réglementés (annexe I) | AI Act |
 | 2 août 2030 | Certains systèmes d'IA à haut risque utilisés par des autorités publiques | AI Act |
 
-> **Conformité — NIS2**
+> **Conformité : NIS2**
 > La transposition nationale varie selon les États membres (24 sur 27 avaient une loi en vigueur à la mi-décembre 2026 selon les décomptes publics). Vérifiez la loi nationale applicable, l'autorité compétente et le CSIRT de l'État membre concerné. Le paquet de simplification proposé en janvier 2026 peut modifier certaines obligations et délais : suivez les textes adoptés.
 
 ## B.2 Jalons cryptographiques (post-quantique)
@@ -81,7 +81,7 @@
 - **Technique** : avis GitHub *Actions security* (lockfiles, immutable releases, attestations), blogs OWASP, OpenSSF (SLSA, Scorecard), CycloneDX/SPDX, NIST, CISA KEV/EPSS, ENISA.
 - **Menaces** : avis de sécurité des registres (npm, PyPI, crates.io, Go), bases OpenSSF *malicious packages*, publications des éditeurs de scanners, rapports d'incidents majeurs.
 
-# Annexe C — Checklist d'audit en 60 points
+# Annexe C : Checklist d'audit en 60 points
 
 Cochez chaque point : **Oui** (preuve disponible), **Partiel** (mesure en cours), **Non** (écart), **N/A**. Chaque « Non » doit devenir une action avec propriétaire et date.
 
@@ -172,7 +172,7 @@ Cochez chaque point : **Oui** (preuve disponible), **Partiel** (mesure en cours)
 59. ☐ Registre des tiers critiques et due diligence (SBOM, attestations, clauses d'incident, réversibilité).
 60. ☐ Indicateurs de risque et de capacité de réponse présentés à la direction, décisions et ressources tracées.
 
-# Annexe D — Snippets réutilisables
+# Annexe D : Snippets réutilisables
 
 ## D.1 Workflow de build durci (GitHub Actions)
 
@@ -255,7 +255,7 @@ jobs:
 
 Remarques : remplacez chaque `<sha-epingle>` par un commit complet, y compris pour les actions d'installation et de connexion. Le digest est capturé après le push puis utilisé pour l'attestation, la signature et la vérification ; n'exécutez jamais ce workflow sur du code de fork avec des secrets.
 
-## D.2 Politique Kyverno — vérification d'image keyless
+## D.2 Politique Kyverno : vérification d'image keyless
 
 ```yaml
 apiVersion: kyverno.io/v1
@@ -307,7 +307,7 @@ deny contains msg if {
 }
 ```
 
-## D.4 Socle Terraform — backend chiffré et verrouillé
+## D.4 Socle Terraform : backend chiffré et verrouillé
 
 ```hcl
 terraform {
@@ -338,7 +338,7 @@ Policy: https://acme.example/security/policy
 Acknowledgments: https://acme.example/security/thanks
 ```
 
-# Annexe E — Modèles prêts à l'emploi
+# Annexe E : Modèles prêts à l'emploi
 
 ## E.1 Canvas de modèle de menace (1 page)
 
@@ -413,19 +413,19 @@ Acknowledgments: https://acme.example/security/thanks
 | Conformité | Rôle AI Act, base légale RGPD, AIPD, inventaire des risques |
 | Retrait | Procédure de désactivation, révocation des identifiants, conservation des journaux |
 
-# Annexe F — Bibliographie et liens
+# Annexe F : Bibliographie et liens
 
 ## Réglementation et institutions
 
-- CRA — Règlement (UE) 2024/2847 : https://eur-lex.europa.eu/eli/reg/2024/2847/oj
-- NIS2 — Directive (UE) 2022/2555 : https://eur-lex.europa.eu/eli/dir/2022/2555/oj
-- DORA — Règlement (UE) 2022/2554 : https://eur-lex.europa.eu/eli/reg/2022/2554/oj ; Règlement délégué (UE) 2025/301 : https://eur-lex.europa.eu/eli/reg_del/2025/301/oj
-- AI Act — Règlement (UE) 2024/1689 : https://eur-lex.europa.eu/eli/reg/2024/1689/oj ; AI Omnibus — Règlement (UE) 2026/1744 : https://eur-lex.europa.eu/eli/reg/2026/1744/oj
-- ENISA — Cyber Resilience Act : https://www.enisa.europa.eu/topics/cyber-resilience-act
-- Commission européenne — CRA et politique de cybersécurité : https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act
-- CNIL — RGPD, sécurité et violations : https://www.cnil.fr/
-- CISA — Known Exploited Vulnerabilities : https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-- FIRST — EPSS : https://www.first.org/epss/
+- CRA : Règlement (UE) 2024/2847 : https://eur-lex.europa.eu/eli/reg/2024/2847/oj
+- NIS2 : Directive (UE) 2022/2555 : https://eur-lex.europa.eu/eli/dir/2022/2555/oj
+- DORA : Règlement (UE) 2022/2554 : https://eur-lex.europa.eu/eli/reg/2022/2554/oj ; Règlement délégué (UE) 2025/301 : https://eur-lex.europa.eu/eli/reg_del/2025/301/oj
+- AI Act : Règlement (UE) 2024/1689 : https://eur-lex.europa.eu/eli/reg/2024/1689/oj ; AI Omnibus : Règlement (UE) 2026/1744 : https://eur-lex.europa.eu/eli/reg/2026/1744/oj
+- ENISA : Cyber Resilience Act : https://www.enisa.europa.eu/topics/cyber-resilience-act
+- Commission européenne : CRA et politique de cybersécurité : https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act
+- CNIL : RGPD, sécurité et violations : https://www.cnil.fr/
+- CISA : Known Exploited Vulnerabilities : https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+- FIRST : EPSS : https://www.first.org/epss/
 - PCI Security Standards Council : https://www.pcisecuritystandards.org/
 
 ## Référentiels et spécifications
@@ -460,55 +460,55 @@ Acknowledgments: https://acme.example/security/thanks
 - Kyverno : https://kyverno.io/ ; OPA : https://www.openpolicyagent.org/
 - Falco : https://falco.org/ ; Tetragon : https://tetragon.io/
 - Kubernetes Pod Security Admission : https://kubernetes.io/docs/concepts/security/pod-security-admission/
-- GitHub Actions — durcissement : https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
-- GitHub — attestations d'artefacts : https://docs.github.com/en/actions/concepts/security/artifact-attestations
+- GitHub Actions, durcissement : https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
+- GitHub, attestations d'artefacts : https://docs.github.com/en/actions/concepts/security/artifact-attestations
 - HashiCorp Vault : https://developer.hashicorp.com/vault ; OpenBao : https://openbao.org/
 - SPIFFE/SPIRE : https://spiffe.io/
 
 > **Piège**
 > Les URL et versions évoluent. Avant de citer une référence en audit ou dans un document contractuel, vérifiez la source primaire (Journal officiel de l'UE, site officiel de l'organisme, avis de l'éditeur) et notez la date de consultation.
 
-# Annexe G — Corrigés
+# Annexe G : Corrigés
 
 ## G.1 Corrigés des travaux pratiques
 
-### TP 1 — Modèle de menace CI/CD
+### TP 1 : Modèle de menace CI/CD
 
 Éléments attendus : diagramme identifiant la frontière entre PR/fork (non fiable), runner CI (jetons, secrets), registre et production ; risque majeur « `pull_request_target` + checkout du fork → exécution de code non fiable avec accès au jeton/aux secrets » ; risque « secrets cloud statiques dans les secrets GitHub lisibles par les jobs » ; risque « actions référencées par tag → réécriture et exécution de code arbitraire dans le job de release » ; risque « image non signée, promue par tag mutable » ; risque « agent IA de revue exposé à une injection via le dépôt ». Actions à 30 jours : épingler/verrouiller les actions, supprimer `pull_request_target` ou le vider de secrets, remplacer les clés statiques par OIDC, générer SBOM + provenance et vérifier à l'admission. Toute copie conforme avec 10 risques, propriétaires, efforts et preuves est acceptable.
 
-### TP 2 — Identités et secrets
+### TP 2 : Identités et secrets
 
 Éléments attendus : politique de confiance OIDC limitée au dépôt et à la branche/environnement (`StringEquals` sur `repo:org/org:*` ou mieux `repo:org/repo:environment:prod`, `aud`), pas de `StringLike` sur `repo:*` ; rôle IAM minimal (action de push ciblée, pas d'admin) ; aucun jeton longue durée ; Vault : base de données ou rôle cloud dynamique, TTL court, renouvellement, révocation ; gitleaks configuré en pre-commit et en CI sur l'historique complet ; procédure de fuite : révoquer/rotation d'abord, recherche d'usage dans les journaux, nettoyage de l'historique en dernier ; `.gitleaks.toml` revu en PR.
 
-### TP 3 — Code sécurisé et dépendances
+### TP 3 : Code sécurisé et dépendances
 
 Éléments attendus : SAST sur la PR avec rapport SARIF et seuils sur les règles critiques/élevées ; SCA sur les lockfiles avec échec sur les vulnérabilités critiques exploitables ; délai d'adoption configuré (Renovate `minimumReleaseAge`/Dependabot cooldown) pour les mises à jour automatiques ; scripts d'installation désactivés en CI (`npm ci --ignore-scripts`, `pnpm install --frozen-lockfile --ignore-scripts`) ou exécutés dans un job sans secrets ; secrets absents du code et des journaux ; revue couvrant l'autorisation par objet, les injections, la désérialisation, la cryptographie et les prompts IA ; exceptions datées et approuvées.
 
-### TP 4 — Pipeline durci
+### TP 4 : Pipeline durci
 
 Éléments attendus : `permissions: {}` au niveau du workflow et permissions minimales par job ; `concurrency`, `timeout-minutes`, `persist-credentials: false` ; actions épinglées au SHA ; pas de checkout de fork dans un contexte privilégié ; build et publication séparés, publication uniquement sur tag protégé avec approbation d'environnement ; génération de SBOM, scan, attestation de provenance et signature ; vérification de l'image avant promotion ; aucun secret exposé aux PR. L'audit express doit identifier : tags mutables, permissions trop larges, `pull_request_target` risqué, secrets dans les variables globales, cache partagé, absence de vérification.
 
-### TP 5 — SBOM, VEX, SLSA, Sigstore
+### TP 5 : SBOM, VEX, SLSA, Sigstore
 
 Éléments attendus : SBOM CycloneDX/SPDX par release, signé et attaché au digest ; VEX `not_affected` justifié (composant absent, code non atteignable, mitigation) ; correspondance avec SLSA : build hébergé et isolé, provenance non falsifiable, source protégée ; signature keyless avec identité éphémère et journal de transparence ; vérification `cosign verify` avec `--certificate-identity-regexp` et `--certificate-oidc-issuer` (ou `gh attestation verify --repo`), jamais sans contrainte d'identité ; promotion par digest uniquement.
 
-### TP 6 — Conteneurs et Kubernetes
+### TP 6 : Conteneurs et Kubernetes
 
 Éléments attendus : Dockerfile multi-étapes, image distroless/non-root, épinglée par digest, sans secrets ; PSS `restricted` appliqué aux namespaces ; RBAC minimal, pas de ClusterRole large, jeton de compte de service non monté ; NetworkPolicy par défaut en refus (nécessite un CNI compatible) ; Kyverno `verifyImages` avec identité keyless et action `Enforce` (test en `Audit` d'abord) ; Falco déployé et alerte de test (shell, écriture dans `/etc`, lecture de `/proc/*/environ`) ; kube-bench sans écart critique non traité.
 
-### TP 7 — Cloud, IaC et post-quantique
+### TP 7 : Cloud, IaC et post-quantique
 
 Éléments attendus : backend S3 chiffré (SSE-KMS), versionné, accès restreint, verrouillage ; politiques Checkov/Conftest bloquant : buckets publics, SG ouvert sur SSH, rôles trop larges, absence de chiffrement, journaux désactivés ; OIDC de CI vers rôle cloud sans clé statique ; politiques d'organisation/SCP bloquant la désactivation des journaux ou la création de clés ; CBOM identifiant TLS, certificats, bibliothèques, KMS ; plan PQC : inventaire, agilité, pilote hybride X25519MLKEM768, migration des signatures, jalons 2030/2035.
 
-### TP 8 — Playbook et exercice sur table
+### TP 8 : Playbook et exercice sur table
 
 Éléments attendus : playbook d'une page : déclencheur, rôles (incident commander, technique, communication, juridique), actions dans l'ordre (geler les publications, révoquer le jeton, mettre en quarantaine les versions, préserver journaux/artefacts, identifier les versions et consommateurs via SBOM, faire tourner les secrets, publier un avis, nettoyer, revoir), preuves, critères d'escalade, notifications (interne, clients, registre, autorité selon CRA/NIS2/RGPD), critères de fin. Exercice : décisions tracées, délais tenus, débriefing avec au moins 5 actions datées. Détections : publication hors workflow, nouveau mainteneur, modification de règle de branche, utilisation de jeton hors job.
 
-### TP 9 — Garde-fous d'un agent de code
+### TP 9 : Garde-fous d'un agent de code
 
 Éléments attendus : cartographie et trois scénarios d'injection indirecte (dépôt, RAG, sortie MCP) ; matrice outils/risques ; politique d'exécution par code (pas par prompt) : lecture dépôt et PR autorisées, merge interdit, secrets inaccessibles, réseau restreint, écriture ticket avec approbation ; identité propre de l'agent, jetons courts et par outil, aucun PAT d'écriture organisationnelle ni clé d'incidents dans l'agent ; bac à sable éphémère non-root, lecture seule, sans secrets, egress allowlist ; inventaire AI-BOM et contrôles de provenance des modèles/MCP ; 8 tests d'attaque avec critères d'échec. Les réponses qui reposent uniquement sur un « meilleur prompt » ou un filtre de mots-clés sont insuffisantes.
 
-### TP 10 — Conformité et politique de vulnérabilités
+### TP 10 : Conformité et politique de vulnérabilités
 
 Éléments attendus : matrice de 12 exigences avec preuve précise, source, fréquence, propriétaire et écart ; politique de vulnérabilités avec priorisation KEV/EPSS/atteignabilité, SLA cohérents, exceptions datées et approuvées, CVD avec contact et délais, procédure de signalement CRA (qui décide, qui transmet, 24 h/72 h) ; modèles de registre d'exceptions et de fiche tiers ; avis de sécurité client ; test à froid de la CVD avec chronométrage (accusé de réception, dossier, réponse technique, décision de notification) et améliorations datées. Vérifier la cohérence : une vulnérabilité KEV ne peut pas avoir un SLA de 90 jours ; la procédure 24 h doit être testable un week-end.
 
@@ -544,7 +544,7 @@ Acknowledgments: https://acme.example/security/thanks
 | 24 | **d** | Les suites hybrides X25519 + ML-KEM (X25519MLKEM768) assurent une transition sans régression classique. |
 | 25 | **c** | NIST CSF 2.0 ajoute la fonction Govern aux cinq fonctions existantes. |
 
-### Étude de cas 1 — barème indicatif (25 points)
+### Étude de cas 1 : barème indicatif (25 points)
 
 - **Architecture (8 pts)** : séparation des fiducies (PR sans secrets, release sur tag protégé avec approbation, runners éphémères isolés) ; build unique à partir d'un commit épinglé ; SBOM + scan + provenance SLSA Build L3 + signature keyless ; publication par digest dans un registre immuable ; promotion et vérification à l'admission ; OIDC cloud à la place des clés statiques ; suppression de `pull_request_target` risqué ou exécution dans un workflow non privilégié.
 - **Urgences 30 jours (5 pts)** : révoquer les clés cloud statiques au profit d'OIDC ; corriger les workflows `pull_request_target` ; épingler/verrouiller les actions ; geler la publication manuelle ; activer la détection de secrets ; réduire les permissions ; exception temporaire pour le SAST bloquant avec priorisation KEV/EPSS et registre d'exceptions.
@@ -552,7 +552,7 @@ Acknowledgments: https://acme.example/security/thanks
 - **Gestion des vulnérabilités (4 pts)** : sources (scanners, OSV/GHSA, KEV, chercheurs), priorisation (KEV/EPSS/atteignabilité/exposition), SLA par sévérité, exceptions datées, VEX, CVD, coordination correctif/avis, signalement réglementaire.
 - **Indicateurs (3 pts)** : exemples : % de builds avec provenance vérifiée (décision : généraliser L3), délai de correction des KEV (décision : renforcer l'astreinte ou les seuils), % d'exceptions expirées (décision : revue de gouvernance).
 
-### Étude de cas 2 — barème indicatif (25 points)
+### Étude de cas 2 : barème indicatif (25 points)
 
 - **Analyse (6 pts)** : LLM01 prompt injection indirecte (document RAG piégé, dépôt piégé) ; LLM02/LLM06/LLM08 (données d'incidents et documentation exposées, excès d'agence, RAG manipulé) ; ASI01 Agent Goal Hijack, ASI02 Tool Misuse, ASI03 Identity & Privilege Abuse (PAT d'écriture + clé d'API), ASI04/ASI05 supply chain et exécution de code, ASI06 Memory & Context Poisoning, ASI09 trust exploitation, ASI10 rogue agent. Mentionner le risque de propagation si les incidents contiennent des instructions ou des données sensibles.
 - **Garde-fous (8 pts)** : point d'application des politiques entre modèle et outils ; identité propre de l'agent, aucun PAT d'écriture organisationnelle ; jetons par outil, courte durée, émis après décision d'un service de politique ; outils en lecture seule ou ouverts en PR uniquement, merge interdit ; approbation humaine pour commentaires, écriture d'incident, exécution réseau ; bac à sable éphémère sans secrets ni réseau libre, egress allowlist ; RAG : index isolé par tenant/classification, sources signées ou vérifiées, contenu étiqueté non fiable, filtrage à l'ingestion, journalisation des sources ; validation de schéma des appels d'outils et des sorties ; tests d'évaluation d'injection en CI.

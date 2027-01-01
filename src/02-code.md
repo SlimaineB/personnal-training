@@ -1,4 +1,4 @@
-# Module 3 — Code sécurisé, dépendances et revue
+# Module 3 : Code sécurisé, dépendances et revue
 
 > **Objectifs**
 >
@@ -136,7 +136,7 @@ Chaque catégorie est une **source de tests**. Pour A01, un test d'autorisation 
 
 Le piège d'une utilisation naïve est de transformer une catégorie en case à cocher (« avons-nous un WAF ? ») au lieu de la relier à un scénario d'abus et à une preuve. Prenez A03 (Software Supply Chain Failures) : la catégorie ne dit pas « installer Dependabot », elle interroge toute la chaîne, du choix du paquet à l'exécution du build. Un exercice utile consiste à dérouler un scénario d'attaque en trois lignes : un mainteneur npm compromis publie une version avec un `postinstall` qui lit `process.env`, le job de release l'installe avec un jeton de publication disponible, et la version signée part sur le registre. À partir de ce récit, vous identifiez les controles qui cassent le scénario (scripts désactivés, délai d'adoption, job de build isolé sans jeton, vérification de l'artefact avant publication) et vous savez lesquels tester. Pour A06 (Insecure Design), le test ne peut pas être un scanner : il faut un abus de logique documenté et une contre-mesure testée (quota par utilisateur, limite de taille, machine à états). C'est pour cela que les référentiels sont complémentaires : Top 10 pour la sensibilisation et la priorisation, ASVS pour les exigences vérifiables, API Top 10 pour les API, et vos propres tests de non-régression pour prouver que les contrôles retenus restent actifs.
 
-### ASVS 5.0 en pratique
+### ASVS 5.0
 
 **ASVS 5.0 (mai 2025)** remplace la version 4.0.3 : environ 350 exigences réparties en 17 chapitres, toujours trois niveaux (L1 socle, L2 standard, L3 haute assurance). Les identifiants ont changé pour la grande majorité des exigences (mapping 4.x → 5.0 fourni par l'OWASP). Pour un senior, l'usage le plus rentable est :
 
@@ -281,7 +281,7 @@ tar -xOf some-package-1.2.3.tgz package/package.json | jq '{name,version,scripts
 - **Délai d'adoption (*cooldown*)** : n'adoptez pas une version publiée il y a quelques minutes. Renovate (`minimumReleaseAge`) et Dependabot (`cooldown`) permettent de laisser à la communauté et aux registres le temps de détecter un paquet malveillant. Les mises à jour de sécurité critiques peuvent contourner le délai.
 - **Registre privé et curation** : proxy/miroir (Artifactory, Nexus, registre OCI, proxy npm), allowlist d'organisations/paquets pour les dépendances critiques, blocage des paquets récemment publiés ou sans provenance, quarantaine. Vérifiez les noms (typosquatting, *slopsquatting*) et les mainteneurs.
 - **Dépendances inutiles** : supprimez-les. Le paquet le plus sûr est celui qui n'est pas installé. Préférez les bibliothèques standard pour les usages simples.
-- **Trusted publishing** : pour les registres publics, le *trusted publishing* (npm, PyPI) réduit le risque de vol de jeton de publication — mais ne protège pas contre un workflow compromis qui publie lui-même le paquet malveillant (voir Module 4).
+- **Trusted publishing** : pour les registres publics, le *trusted publishing* (npm, PyPI) réduit le risque de vol de jeton de publication, mais ne protège pas contre un workflow compromis qui publie lui-même le paquet malveillant (voir Module 4).
 
 ```yaml
 # .github/dependabot.yml — exemple avec délai de refroidissement
@@ -320,7 +320,7 @@ En mai 2026, la vague **Mini Shai-Hulud** a compromis des dizaines de paquets np
 
 1. une exécution de code non fiable via `pull_request_target` (une PR malveillante exécutée dans le contexte privilégié) ;
 2. un **empoisonnement du cache** GitHub Actions : le cache écrit par le job de PR est restauré par le workflow de release ;
-3. l'extraction de **jetons OIDC depuis la mémoire du runner** (`/proc/<pid>/mem`) — le jeton est éphémère, mais l'attaquant le lit pendant qu'il est valide ;
+3. l'extraction de **jetons OIDC depuis la mémoire du runner** (`/proc/<pid>/mem`), le jeton est éphémère, mais l'attaquant le lit pendant qu'il est valide ;
 4. une publication via le **trusted publishing légitime** du projet, ce qui rend la version malveillante « officielle » et signée.
 
 Conséquences pratiques : isolez les workflows de PR (pas de cache partagé, pas de secrets, pas d'écriture), traitez les caches comme des **artefacts non fiables** entre contextes de confiance, ne donnez pas `id-token: write` à un job qui exécute des dépendances non vérifiées, et surveillez les publications inattendues (version, heure, mainteneur, diff) même lorsqu'elles proviennent du pipeline officiel. Une dépendance « de confiance » peut devenir malveillante **à l'intérieur même de votre chaîne de publication**.
@@ -360,13 +360,13 @@ Les assistants de code et agents autonomes sont désormais dans la boucle de dé
 
 Contrôles : aucun secret dans l'environnement de l'agent ; sandbox et politique réseau en sortie ; approbation humaine pour les actions d'écriture (push, publication, changement d'infrastructure) ; revue de code inchangée ; journalisation des appels d'outils ; inventaire des assistants et extensions autorisés ; vérification que chaque dépendance suggérée existe réellement, est maintenue et provient du bon auteur. Le Module 9 détaille ce point.
 
-## 3.6 TP 3 — Pipeline d'analyse avec bruit maîtrisé
+## 3.6 TP 3 : Pipeline d'analyse avec bruit maîtrisé
 
 **Objectif** : monter une chaîne SAST/SCA/secrets sur un dépôt d'entraînement, trier les résultats, corriger, et transformer un constat en règle ou en décision traçable.
 
 **Prérequis** : `git`, `gitleaks`, `semgrep`, `trivy`, `grype` (ou `osv-scanner`), `jq`. Aucun secret réel : toutes les valeurs sont factices et destinées à être détectées.
 
-### Étape 1 — Créer le dépôt vulnérable (15 min)
+### Étape 1 : Créer le dépôt vulnérable (15 min)
 
 ```bash
 mkdir tp3-code && cd tp3-code
@@ -427,7 +427,7 @@ EOF
 git add . && git commit -m "application initiale (vulnérabilités volontaires)"
 ```
 
-### Étape 2 — Lancer les analyseurs et exporter en SARIF (20 min)
+### Étape 2 : Lancer les analyseurs et exporter en SARIF (20 min)
 
 ```bash
 gitleaks git --redact --report-format sarif --report-path gitleaks.sarif || true
@@ -438,9 +438,9 @@ grype dir:. -o sarif > grype.sarif || true
 for f in *.sarif; do echo "== $f"; jq '[.runs[].results[]] | length' "$f" 2>/dev/null || jq '[.results[]] | length' "$f"; done
 ```
 
-**Résultats attendus (indicatifs)** : gitleaks remonte la clé AWS factice (et éventuellement la valeur Stripe de test via la règle générique `generic-api-key` selon la version) ; Semgrep remonte l'injection SQL (concaténation), l'injection de commande (`shell=True`), le TLS désactivé et signale éventuellement la route Flask sans authentification ; Trivy remonte les CVE de `flask==2.2.2` et `requests==2.19.0` (des dizaines, dont des critiques/élevées), ainsi que les secrets ; Grype remonte les CVE des dépendances. Les nombres exacts dépendent des bases à jour — ce qui compte est de savoir lire et trier.
+**Résultats attendus (indicatifs)** : gitleaks remonte la clé AWS factice (et éventuellement la valeur Stripe de test via la règle générique `generic-api-key` selon la version) ; Semgrep remonte l'injection SQL (concaténation), l'injection de commande (`shell=True`), le TLS désactivé et signale éventuellement la route Flask sans authentification ; Trivy remonte les CVE de `flask==2.2.2` et `requests==2.19.0` (des dizaines, dont des critiques/élevées), ainsi que les secrets ; Grype remonte les CVE des dépendances. Les nombres exacts dépendent des bases à jour, ce qui compte est de savoir lire et trier.
 
-### Étape 3 — Trier chaque résultat (20 min)
+### Étape 3 : Trier chaque résultat (20 min)
 
 Remplissez un tableau :
 
@@ -456,7 +456,7 @@ Remplissez un tableau :
 
 Pour un faux positif, écrivez la justification (2 lignes maximum) et la façon de l'exclure (baseline, annotation ciblée, règle ajustée). N'ajoutez jamais une exclusion globale de type `--exclude app/` sans revue.
 
-### Étape 4 — Corriger et prouver par un test (25 min)
+### Étape 4 : Corriger et prouver par un test (25 min)
 
 1. Supprimez `config/settings.py` (ou remplacez les valeurs par un exemple non détectable) ; simulez la rotation en indiquant dans un fichier `SECURITY.md` « clé factice révoquée, rotation effectuée ».
 2. Corrigez `app.py` : `requests.get(url, verify=True, timeout=5)` avec validation de schéma/hôte ; requêtes SQL paramétrées ; `subprocess.run(["ping", "-c", "1", host], shell=False)` avec validation de `host` par regex ; contrôle d'accès par propriétaire.
@@ -482,7 +482,7 @@ rules:
 semgrep scan --config ./semgrep-rules --error app
 ```
 
-### Étape 5 — Hook pre-commit et CI minimale (20 min)
+### Étape 5 : Hook pre-commit et CI minimale (20 min)
 
 Ajoutez `.pre-commit-config.yaml` (gitleaks + Semgrep), installez-le, testez un échec. Puis créez un workflow de PR avec les permissions minimales :
 
@@ -513,7 +513,7 @@ jobs:
 
 Si vous publiez le SARIF dans GitHub Code scanning, ajoutez `security-events: write` au seul job concerné et justifiez-le. Vérifiez qu'une PR de fork n'obtient ni écriture ni secrets.
 
-### Étape 6 — Décision de sécurité (10 min)
+### Étape 6 : Décision de sécurité (10 min)
 
 Rédigez un court paragraphe : niveau ASVS visé (par exemple L2 pour l'API), règles bloquantes (secrets, règles Semgrep maison haute confiance, CVE critiques exploitables), délai de correction pour le reste (aligné sur la politique du Module 1), propriétaire des règles et procédure de revue des exclusions.
 

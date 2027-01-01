@@ -1,4 +1,4 @@
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 Ce glossaire regroupe les termes employés dans le cours. Les définitions sont volontairement opérationnelles : elles visent à éviter les confusions fréquentes en environnement régulé.
 

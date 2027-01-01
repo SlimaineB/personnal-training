@@ -1,6 +1,6 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
-Ce cours prépare à la certification **CKNE — Certified Kubernetes Network Engineer**, lancée par la CNCF et la Linux Foundation le **10 novembre 2026**. Il s'adresse aux administrateurs Kubernetes, SRE, platform engineers, ingénieurs réseau et sécurité qui savent déjà exploiter un cluster (niveau CKA) et veulent maîtriser la couche réseau : CNI, IPAM, Services, DNS, Gateway API, routage avancé, politiques, chiffrement, identité et observabilité.
+Ce cours prépare à la certification **CKNE : Certified Kubernetes Network Engineer**, lancée par la CNCF et la Linux Foundation le **10 novembre 2026**. Il s'adresse aux administrateurs Kubernetes, SRE, platform engineers, ingénieurs réseau et sécurité qui savent déjà exploiter un cluster (niveau CKA) et veulent maîtriser la couche réseau : CNI, IPAM, Services, DNS, Gateway API, routage avancé, politiques, chiffrement, identité et observabilité.
 
 L'examen CKNE est **pratique** : deux heures sur un bureau Linux distant, des tâches à résoudre avec le terminal et des interfaces web, sans QCM. Ce cours suit exactement le blueprint officiel et privilégie les gestes, les commandes, les YAML, les chemins de paquets et les méthodes de diagnostic.
 
@@ -13,11 +13,11 @@ L'examen CKNE est **pratique** : deux heures sur un bureau Linux distant, des t�
 
 | Domaine | Poids | Contenu |
 |---|---|---|
-| **1 — Core Infrastructure and CNI** | **15 %** | Installer/configurer les plugins CNI, IPAM et Pod CIDR, outils Linux (iptables, ip, tcpdump), connectivité Pod, Pods multi-interfaces |
-| **2 — Service Networking and DNS** | **25 %** | Services L4, kube-proxy et alternatives CNI, CoreDNS, diagnostic du trafic Service, disponibilité des endpoints, Gateway API (Gateway, HTTPRoute) |
-| **3 — Advanced Traffic Management** | **20 %** | Optimisation du trafic LLM, routage pour exposer les réseaux (BGP), egress gateways, découverte inter-clusters et répartition de charge |
-| **4 — Network Security and Policy** | **25 %** | NetworkPolicies, chiffrement au niveau nœud et Pod, certificats TLS pour Gateway API, authentification/autorisation au niveau Pod |
-| **5 — Observability** | **15 %** | Santé réseau par métriques, performance de bout en bout par tracing, audit du trafic par logs |
+| **1 : Core Infrastructure and CNI** | **15 %** | Installer/configurer les plugins CNI, IPAM et Pod CIDR, outils Linux (iptables, ip, tcpdump), connectivité Pod, Pods multi-interfaces |
+| **2 : Service Networking and DNS** | **25 %** | Services L4, kube-proxy et alternatives CNI, CoreDNS, diagnostic du trafic Service, disponibilité des endpoints, Gateway API (Gateway, HTTPRoute) |
+| **3 : Advanced Traffic Management** | **20 %** | Optimisation du trafic LLM, routage pour exposer les réseaux (BGP), egress gateways, découverte inter-clusters et répartition de charge |
+| **4 : Network Security and Policy** | **25 %** | NetworkPolicies, chiffrement au niveau nœud et Pod, certificats TLS pour Gateway API, authentification/autorisation au niveau Pod |
+| **5 : Observability** | **15 %** | Santé réseau par métriques, performance de bout en bout par tracing, audit du trafic par logs |
 
 **Durée du cours** : environ 29 heures de contenu structuré, TP inclus (3 à 4 jours selon le rythme), plus 2 h d'examen blanc. **Niveau** : intermédiaire à avancé. **Prérequis** : Linux réseau (namespaces, veth, bridges, routes, iptables/nftables, `ip`, `ss`, `tcpdump`, `dig`), Kubernetes niveau CKA (`kubectl`, YAML, Pods, Services, CoreDNS, NetworkPolicy, EndpointSlices, TLS/PKI).
 
@@ -25,11 +25,11 @@ L'examen CKNE est **pratique** : deux heures sur un bureau Linux distant, des t�
 
 | Module | Contenu | TP |
 |---|---|---|
-| **1 — Cœur réseau, CNI et IPAM** | Modèle réseau Kubernetes, netns/veth/bridge, spécification CNI, CNI plugins, IPAM/CIDR, Multus et Pods multi-interfaces, diagnostic paquet par paquet | TP 1 : rayons X d'un Pod, CNI, Multus et capture |
-| **2 — Services, DNS et Gateway API** | Chemin d'un paquet Service, kube-proxy (iptables/IPVS/nftables) et eBPF, EndpointSlices, CoreDNS, Gateway API L4/L7, diagnostic | TP 2 : publier une application, DNS et Gateway API |
-| **3 — Trafic avancé** | Trafic sensible à la latence et LLM, BGP et annonce de routes, egress gateways, multi-cluster (MCS, Cluster Mesh, Submariner) | TP 3 : egress contrôlé, BGP et multi-cluster |
-| **4 — Sécurité et politiques** | NetworkPolicy et moindre privilège, AdminNetworkPolicy, chiffrement nœud/Pod, TLS Gateway API, SPIFFE/SPIRE, authn/authz Pod | TP 4 : zéro confiance, TLS et identité de charge |
-| **5 — Observabilité** | Métriques réseau, PromQL, tracing OpenTelemetry, logs et audit, corrélation, méthode de diagnostic | TP 5 : incidents réseau et postmortem |
+| **1 : Cœur réseau, CNI et IPAM** | Modèle réseau Kubernetes, netns/veth/bridge, spécification CNI, CNI plugins, IPAM/CIDR, Multus et Pods multi-interfaces, diagnostic paquet par paquet | TP 1 : rayons X d'un Pod, CNI, Multus et capture |
+| **2 : Services, DNS et Gateway API** | Chemin d'un paquet Service, kube-proxy (iptables/IPVS/nftables) et eBPF, EndpointSlices, CoreDNS, Gateway API L4/L7, diagnostic | TP 2 : publier une application, DNS et Gateway API |
+| **3 : Trafic avancé** | Trafic sensible à la latence et LLM, BGP et annonce de routes, egress gateways, multi-cluster (MCS, Cluster Mesh, Submariner) | TP 3 : egress contrôlé, BGP et multi-cluster |
+| **4 : Sécurité et politiques** | NetworkPolicy et moindre privilège, AdminNetworkPolicy, chiffrement nœud/Pod, TLS Gateway API, SPIFFE/SPIRE, authn/authz Pod | TP 4 : zéro confiance, TLS et identité de charge |
+| **5 : Observabilité** | Métriques réseau, PromQL, tracing OpenTelemetry, logs et audit, corrélation, méthode de diagnostic | TP 5 : incidents réseau et postmortem |
 
 Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles YAML (B), une bibliographie de sources primaires (C) et un aide-mémoire de commandes (D).
 

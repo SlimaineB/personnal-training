@@ -8,11 +8,14 @@ from pathlib import Path
 import markdown
 
 from build import (
-    CSS, MULTI_CSS, SCRIPT,
     make_markdown, wrap_tables, render_page_toc,
-    render_global_toc, render_toc_html, render_toc_md,
+    render_global_toc, render_toc_html, render_toc_md, demote_headings,
 )
 from catalog import COURSES
+from seo import (
+    SITE_URL, article_json_ld, breadcrumb_json_ld, canonical_url,
+    course_json_ld, head_html, make_description, plain_summary,
+)
 
 ROOT = Path(__file__).resolve().parent
 
@@ -59,9 +62,46 @@ def slug_for(title):
     return slug or "chapitre", "module"
 
 
+def classify_quote(text):
+    t = unescape(text).strip().lower()
+    if t.startswith("à retenir") or t.startswith("a retenir"):
+        return "retenir"
+    if t.startswith("erreur") or t.startswith("piège") or t.startswith("piege"):
+        return "piege"
+    if t.startswith("en production"):
+        return "pro"
+    if t.startswith("à savoir expliquer"):
+        return "expliquer"
+    return ""
+
+
+def enhance_body(body):
+    def fig(m):
+        alt, src = m.group(1), m.group(2)
+        return (
+            f'<figure class="illus"><img src="{src}" alt="{alt}" loading="lazy">'
+            f"<figcaption>{alt}</figcaption></figure>"
+        )
+    body = re.sub(r'<p><img alt="([^"]*)" src="([^"]+)"\s*/?></p>', fig, body)
+    body = re.sub(
+        r"(<h3[^>]*>Vue d'ensemble</h3>.*?)(?=<h[23][ >]|$)",
+        r'<div class="clair">\1</div>',
+        body, flags=re.S,
+    )
+
+    def quote(m):
+        cls = classify_quote(m.group(1))
+        if not cls:
+            return m.group(0)
+        return m.group(0).replace("<blockquote>", f'<blockquote class="{cls}">', 1)
+
+    body = re.sub(r'<blockquote>\s*<p><strong>([^<]+)</strong>', quote, body, flags=re.S)
+    return body
+
+
 def render_chunk(chunk_md):
     md = make_markdown()
-    body = wrap_tables(md.convert(chunk_md))
+    body = enhance_body(wrap_tables(md.convert(chunk_md)))
     tokens = md.toc_tokens
     title = unescape(tokens[0]["name"]) if tokens else chunk_md.splitlines()[0].lstrip("# ").strip()
     children = [
@@ -70,22 +110,24 @@ def render_chunk(chunk_md):
         if c["level"] == 2
     ]
     slug, category = slug_for(title)
+    rest = chunk_md.split("\n", 1)[1] if "\n" in chunk_md else ""
     return {
         "title": title,
         "slug": slug,
         "category": category,
         "body": body,
         "children": children,
+        "summary": plain_summary(rest, fallback=title),
     }
 
 
 def split_card_title(title):
-    if " — " in title:
-        kicker, rest = title.split(" — ", 1)
-        rest = rest[:1].upper() + rest[1:]
-    else:
-        kicker, rest = "Chapitre", title
-    return kicker, rest
+    for separator in (" — ", " : ", " – "):
+        if separator in title:
+            kicker, rest = title.split(separator, 1)
+            rest = rest[:1].upper() + rest[1:]
+            return kicker, rest
+    return "Chapitre", title
 
 
 def cards_html(chunks, prefix=""):
@@ -156,14 +198,7 @@ def pager(chunks, index, landing="../index.html"):
 
 MULTI_TEMPLATE = """<!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="__DESCRIPTION__">
-<title>__TITLE__</title>
-<style>__CSS__</style>
-</head>
+__HEAD__
 <body id="top" class="multi">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
@@ -192,7 +227,6 @@ __PAGER__
   <p class="print-hint"><strong>__COURSE_TITLE__ &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
-__SCRIPT__
 </body>
 </html>
 """
@@ -200,14 +234,7 @@ __SCRIPT__
 
 LANDING_TEMPLATE = """<!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="__DESCRIPTION__">
-<title>__TITLE__</title>
-<style>__CSS__</style>
-</head>
+__HEAD__
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../index.html">__BRAND__ <small>édition 2026</small></a>
@@ -226,7 +253,7 @@ LANDING_TEMPLATE = """<!DOCTYPE html>
   </div>
   <div class="drawer-body" id="drawerToc">__DRAWER_TOC__</div>
 </aside>
-<div class="page">
+<main class="page">
   <header class="cover home-hero">
     <div>
       <span class="eyebrow">__EYEBROW__</span>
@@ -245,9 +272,8 @@ LANDING_TEMPLATE = """<!DOCTYPE html>
     __CARDS__
   </section>
   <p class="print-hint"><strong>__COURSE_TITLE__ &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
-</div>
+</main>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
-__SCRIPT__
 </body>
 </html>
 """
@@ -255,15 +281,8 @@ __SCRIPT__
 
 FULL_TEMPLATE = """<!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="__DESCRIPTION__">
-<title>__TITLE__</title>
-<style>__CSS__</style>
-</head>
-<body id="top">
+__HEAD__
+<body id="top" class="full">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../index.html">__BRAND__ <small>édition 2026</small></a>
@@ -314,7 +333,6 @@ __BODY__
   <p class="print-hint"><strong>__COURSE_TITLE__ &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
-__SCRIPT__
 </body>
 </html>
 """
@@ -323,14 +341,7 @@ __SCRIPT__
 
 CONDENSED_TEMPLATE = """<!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="__DESCRIPTION__">
-<title>__TITLE__</title>
-<style>__CSS__</style>
-</head>
+__HEAD__
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../index.html">__BRAND__ <small>édition 2026</small></a>
@@ -353,8 +364,9 @@ __BODY__
 """
 
 def build_course(cfg):
-    src_dir = ROOT / cfg["key"] / "src"
-    out_dir = ROOT / cfg["key"]
+    key = cfg["key"]
+    src_dir = ROOT / key / "src"
+    out_dir = ROOT / key
     pages_dir = out_dir / "modules"
     pages_dir.mkdir(parents=True, exist_ok=True)
     for old in pages_dir.glob("*.html"):
@@ -366,6 +378,7 @@ def build_course(cfg):
         raise SystemExit(f"Aucun contenu dans {src_dir}")
 
     course_title_plain = unescape(cfg["course_title"])
+    course_url = canonical_url(f"{key}/index.html")
     common = {
         "__BRAND__": cfg["brand"],
         "__COURSE_TITLE__": cfg["course_title"],
@@ -375,12 +388,12 @@ def build_course(cfg):
         "__CHIPS__": cfg["chips"],
         "__AUDIENCE__": cfg["audience"],
         "__FORMAT__": cfg["format"],
-        "__DESCRIPTION__": cfg["description"],
     }
 
     for index, ch in enumerate(chunks):
         toc = render_page_toc(ch["children"])
         body = ch["body"]
+        body = body.replace('src="assets/', 'src="../assets/').replace('href="assets/', 'href="../assets/')
         if toc:
             m = re.search(r"</h1>", body)
             if m:
@@ -391,51 +404,126 @@ def build_course(cfg):
             f'<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> '
             f'&rsaquo; <span>{escape(ch["title"])}</span></p>'
         )
+        rel_path = f"{key}/modules/{ch['slug']}.html"
+        page_url = canonical_url(rel_path)
+        title = f'{ch["title"]} | {course_title_plain}'
+        description = make_description(f'{ch["title"]} ({course_title_plain}) : {ch["summary"]}')
+        head = head_html(
+            title=title,
+            description=description,
+            rel_path=rel_path,
+            og_type="article",
+            json_ld=[
+                article_json_ld(
+                    ch["title"],
+                    description,
+                    page_url,
+                    course_name=course_title_plain,
+                    course_url=course_url,
+                ),
+                breadcrumb_json_ld([
+                    ("Accueil", SITE_URL + "/"),
+                    (course_title_plain, course_url),
+                    (ch["title"], page_url),
+                ]),
+            ],
+        )
         html = (MULTI_TEMPLATE
-                .replace("__CSS__", CSS + MULTI_CSS)
-                .replace("__DESCRIPTION__", escape(f'{ch["title"]} — {course_title_plain}, édition décembre 2026.'))
-                .replace("__TITLE__", escape(f'{ch["title"]} — {course_title_plain}'))
+                .replace("__HEAD__", head)
                 .replace("__DRAWER_TOC__", drawer_toc(chunks, "", ch["slug"]))
                 .replace("__BODY__", breadcrumb + "\n" + body)
-                .replace("__PAGER__", pager(chunks, index))
-                .replace("__SCRIPT__", SCRIPT))
+                .replace("__PAGER__", pager(chunks, index)))
         for k, v in common.items():
             html = html.replace(k, v)
         (pages_dir / f'{ch["slug"]}.html').write_text(html, encoding="utf-8")
 
+    landing_rel = f"{key}/index.html"
+    landing_head = head_html(
+        title=f"{course_title_plain} : sommaire par chapitre",
+        description=cfg["description"],
+        rel_path=landing_rel,
+        json_ld=[
+            course_json_ld(course_title_plain, cfg["description"], course_url),
+            breadcrumb_json_ld([
+                ("Accueil", SITE_URL + "/"),
+                (course_title_plain, course_url),
+            ]),
+        ],
+    )
     landing = (LANDING_TEMPLATE
-               .replace("__CSS__", CSS + MULTI_CSS)
-               .replace("__TITLE__", escape(f'{course_title_plain} — Sommaire par chapitre'))
+               .replace("__HEAD__", landing_head)
                .replace("__DRAWER_TOC__", drawer_toc(chunks, "modules/"))
-               .replace("__CARDS__", cards_html(chunks, "modules/"))
-               .replace("__SCRIPT__", SCRIPT))
+               .replace("__CARDS__", cards_html(chunks, "modules/")))
     for k, v in common.items():
         landing = landing.replace(k, v)
     (out_dir / "index.html").write_text(landing, encoding="utf-8")
 
     assembled = "\n\n".join(raw_chunks) + "\n"
     md = make_markdown()
-    body = wrap_tables(md.convert(assembled))
+    full_body = demote_headings(enhance_body(wrap_tables(md.convert(assembled))))
     toc_html = render_toc_html(md.toc_tokens)
     toc_md = render_toc_md(md.toc_tokens)
+    full_rel = f"{key}/cours-complet.html"
+    full_description = make_description(f"Cours complet {course_title_plain} : {cfg['description']}")
+    full_head = head_html(
+        title=f"{course_title_plain} : cours complet",
+        description=full_description,
+        rel_path=full_rel,
+        og_type="article",
+        json_ld=[
+            article_json_ld(
+                f"{course_title_plain} : cours complet",
+                full_description,
+                canonical_url(full_rel),
+                course_name=course_title_plain,
+                course_url=course_url,
+            ),
+            breadcrumb_json_ld([
+                ("Accueil", SITE_URL + "/"),
+                (course_title_plain, course_url),
+                ("Cours complet", canonical_url(full_rel)),
+            ]),
+        ],
+    )
     full = (FULL_TEMPLATE
-            .replace("__CSS__", CSS + MULTI_CSS)
-            .replace("__TITLE__", escape(f'{course_title_plain} — Édition 2026'))
+            .replace("__HEAD__", full_head)
             .replace("__TOC__", toc_html)
-            .replace("__BODY__", body)
-            .replace("__PREREQS__", cfg.get("prereqs", cfg["audience"]))
-            .replace("__SCRIPT__", SCRIPT))
+            .replace("__BODY__", full_body)
+            .replace("__PREREQS__", cfg.get("prereqs", cfg["audience"])))
     for k, v in common.items():
         full = full.replace(k, v)
     (out_dir / "cours-complet.html").write_text(full, encoding="utf-8")
-    condense_path = ROOT / cfg["key"] / "condense.md"
+    condense_path = ROOT / key / "condense.md"
     if condense_path.exists():
         md_condensed = make_markdown()
-        condensed_body = wrap_tables(md_condensed.convert(condense_path.read_text(encoding="utf-8").strip()))
+        condensed_body = enhance_body(wrap_tables(md_condensed.convert(condense_path.read_text(encoding="utf-8").strip())))
+        condensed_rel = f"{key}/condense.html"
+        condensed_description = (
+            f"Version condensée de {course_title_plain} : parcours essentiel de 2 à 4 heures, "
+            "chapitres résumés et liens vers le cours complet."
+        )
+        condensed_head = head_html(
+            title=f"{course_title_plain} : version condensée (2 à 4 h)",
+            description=condensed_description,
+            rel_path=condensed_rel,
+            og_type="article",
+            json_ld=[
+                article_json_ld(
+                    f"{course_title_plain} : version condensée",
+                    condensed_description,
+                    canonical_url(condensed_rel),
+                    course_name=course_title_plain,
+                    course_url=course_url,
+                ),
+                breadcrumb_json_ld([
+                    ("Accueil", SITE_URL + "/"),
+                    (course_title_plain, course_url),
+                    ("Version condensée", canonical_url(condensed_rel)),
+                ]),
+            ],
+        )
         condensed = (CONDENSED_TEMPLATE
-                     .replace("__CSS__", CSS + MULTI_CSS)
-                     .replace("__DESCRIPTION__", escape(f"Version condensée de {course_title_plain}, édition décembre 2026."))
-                     .replace("__TITLE__", escape(f"Version condensée — {course_title_plain}"))
+                     .replace("__HEAD__", condensed_head)
                      .replace("__BODY__", condensed_body)
                      .replace("__BRAND__", cfg["brand"])
                      .replace("__COURSE_TITLE__", cfg["course_title"]))
@@ -444,9 +532,9 @@ def build_course(cfg):
         assembled.replace("<!-- TOC -->", toc_md, 1), encoding="utf-8"
     )
 
-    text_only = re.sub(r"<[^>]+>", " ", body)
+    text_only = re.sub(r"<[^>]+>", " ", full_body)
     words = len(re.findall(r"\b[\wÀ-ÿ'-]+\b", text_only))
-    print(f'{cfg["key"]}: {len(chunks)} chapitres + index, {words} mots, {len(full)//1024} Ko (complet)')
+    print(f'{key}: {len(chunks)} chapitres + index, {words} mots, {len(full)//1024} Ko (complet)')
     return chunks
 
 

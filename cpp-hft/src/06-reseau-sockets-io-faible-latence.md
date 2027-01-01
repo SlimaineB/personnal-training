@@ -1,4 +1,4 @@
-# Module 6 — Réseau, sockets et I/O faible latence
+# Module 6 : Réseau, sockets et I/O faible latence
 
 > **Objectifs**
 >

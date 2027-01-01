@@ -1,4 +1,4 @@
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 Glossaire des termes employés dans le cours. Les définitions sont orientées pratique ; les nuances importantes sont signalées dans la colonne « Piège ».
 

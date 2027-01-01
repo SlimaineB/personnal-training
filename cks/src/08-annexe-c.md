@@ -1,15 +1,15 @@
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 ## Certification et curriculum
 
-- CNCF — Certified Kubernetes Security Specialist (CKS) : https://www.cncf.io/training/certification/cks/
-- Linux Foundation — CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/
+- CNCF : Certified Kubernetes Security Specialist (CKS) : https://www.cncf.io/training/certification/cks/
+- Linux Foundation : CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/
 - Curriculum officiel CNCF : https://github.com/cncf/curriculum
 - FAQ et règles d'examen : vérifiez la page de l'examen et votre e-mail de convocation avant le jour J.
 
 > Les poids des domaines ont varié entre les pages CNCF/LF et le curriculum v1.37 (15/15/10 ou 10/15/15 pour les trois premiers domaines). Consultez la version en vigueur au moment de votre inscription.
 
-## Kubernetes — sécurité
+## Kubernetes : sécurité
 
 - Vue d'ensemble Sécurité : https://kubernetes.io/docs/concepts/security/
 - Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/
@@ -59,7 +59,7 @@
 - Tetragon : https://tetragon.io/docs/
 - Sysdig : https://github.com/draios/sysdig
 - Auditd : https://github.com/linux-audit/audit-documentation
-- MITRE ATT&CK — conteneurs : https://attack.mitre.org/matrices/enterprise/containers/
+- MITRE ATT&CK, conteneurs : https://attack.mitre.org/matrices/enterprise/containers/
 - Kubernetes SIG Security : https://github.com/kubernetes/community/tree/master/sig-security
 - CNCF Security TAG : https://github.com/cncf/tag-security
 

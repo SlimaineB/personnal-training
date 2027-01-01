@@ -1,4 +1,4 @@
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 Ces modèles sont conçus pour être copiés dans un dépôt de documentation, adaptés à votre organisation et utilisés en revue. Une case cochée doit pouvoir être prouvée par un test, un journal, un fichier ou une capture datée. Les exemples sont génériques et ne remplacent pas une analyse de risque validée.
 
@@ -241,7 +241,7 @@ Propriétaire :
 Date de revue :
 ```
 
-## B.10 Revue d'architecture — grille de passage
+## B.10 Revue d'architecture : grille de passage
 
 | Critère | Preuve demandée | Statut |
 |---|---|---|

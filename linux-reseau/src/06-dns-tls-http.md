@@ -1,4 +1,4 @@
-# Module 6 — DNS, TLS et HTTP de bout en bout
+# Module 6 : DNS, TLS et HTTP de bout en bout
 
 > **Objectifs**
 >
@@ -44,11 +44,11 @@ HTTP requête -> proxy/serveur -> réponse -> TTFB -> total
 coût total ≈ DNS + TCP + TLS + attente serveur (+ réseau/proxy)
 ```
 
-> **En production / hedge fund** — Sur le chemin critique, on évite une résolution DNS à chaque requête : les IP sont résolues et renouvelées de façon contrôlée, le TTL est surveillé, et les clients réutilisent les connexions TCP/TLS. Les certificats, leur expiration, leur chaîne et les SAN sont supervisés ; les sessions vers la venue sont en mTLS. Un proxy ou un load balancer doit être inclus dans le budget de latence et ses timeouts documentés.
+> **En production / hedge fund** : Sur le chemin critique, on évite une résolution DNS à chaque requête : les IP sont résolues et renouvelées de façon contrôlée, le TTL est surveillé, et les clients réutilisent les connexions TCP/TLS. Les certificats, leur expiration, leur chaîne et les SAN sont supervisés ; les sessions vers la venue sont en mTLS. Un proxy ou un load balancer doit être inclus dans le budget de latence et ses timeouts documentés.
 >
-> **Erreur de débutant** — Désactiver la vérification TLS « pour que ça marche », oublier le cache négatif/positif après un changement DNS, ou conclure « DNS cassé » alors que `curl` échoue au TCP ou au TLS. Un nom résolu vers une IP ne garantit pas que le port, le certificat et le serveur HTTP répondent.
+> **Erreur de débutant** : Désactiver la vérification TLS « pour que ça marche », oublier le cache négatif/positif après un changement DNS, ou conclure « DNS cassé » alors que `curl` échoue au TCP ou au TLS. Un nom résolu vers une IP ne garantit pas que le port, le certificat et le serveur HTTP répondent.
 >
-> **À savoir expliquer** — L'ordre de diagnostic DNS → TCP → TLS → HTTP, la différence entre NXDOMAIN, SERVFAIL et timeout, le rôle de SNI, SAN, ALPN et mTLS, et pourquoi HTTP/2 peut souffrir du HOL sur une perte. Expliquez aussi pourquoi le DNS et les handshakes coûtent de la latence en production.
+> **À savoir expliquer** : L'ordre de diagnostic DNS → TCP → TLS → HTTP, la différence entre NXDOMAIN, SERVFAIL et timeout, le rôle de SNI, SAN, ALPN et mTLS, et pourquoi HTTP/2 peut souffrir du HOL sur une perte. Expliquez aussi pourquoi le DNS et les handshakes coûtent de la latence en production.
 
 Le **DNS** est une base distribuée hiérarchique : les résolveurs récursifs interrogent les serveurs racine, les TLD et les serveurs faisant autorité, puis mettent en cache les réponses pendant leur **TTL**. Sur Linux, `/etc/resolv.conf`, `nsswitch.conf` et des résolveurs locaux (systemd-resolved, dnsmasq) déterminent l'ordre de résolution ; `ndots`, les domaines de recherche et les timeouts expliquent des résolutions lentes ou inattendues. Un cache DNS peut masquer un changement ou prolonger une panne : après une migration, le TTL compte autant que l'enregistrement.
 
@@ -110,7 +110,7 @@ En TLS 1.3, le client envoie un `ClientHello` avec versions, part de clé éphé
 
 La validation d'un certificat cumule quatre contrôles : chaîne signée jusqu'à une racine du magasin de confiance, nom présent dans le `subjectAltName`, dates `notBefore`/`notAfter` valides, et `extendedKeyUsage` autorisant `serverAuth`. Un certificat peut être cryptographiquement sain mais refusé si l'hôte omet l'intermédiaire : `openssl s_client -showcerts` montre la chaîne et `openssl verify -CAfile` la vérifie hors ligne. Une horloge décalée donne un faux « expiré », et un SAN `www.example.com` ne couvre pas `api.example.com` malgré un `CN` court. La révocation CRL/OCSP est souvent en échec ouvert : certificats courts et rotation automatisée limitent le risque.
 
-## 6.3 HTTP en pratique : versions, proxy et timeouts
+## 6.3 HTTP : versions, proxy et timeouts
 
 `curl -v` montre la résolution, la connexion TCP, le handshake TLS, la requête et les en-têtes de réponse. Pour une URL HTTPS, `curl` utilise le proxy (`http_proxy`, `https_proxy`, `no_proxy`, `ALL_PROXY`) ou la configuration système ; un proxy mal configuré produit des erreurs `Failed to connect to ... port ...` ou des `407 Proxy Authentication Required`. Vérifiez le proxy effectif et la résolution séparément.
 
@@ -132,7 +132,7 @@ Codes et symptômes : `401/403` (authentification/autorisation), `404` (ressourc
 
 HTTP/1.1 réutilise une connexion keep-alive mais traite une requête à la fois. HTTP/2 multiplexe des flux, compresse les en-têtes avec HPACK et applique un contrôle de flux par flux ; une perte TCP bloque tous les flux (head-of-line). HTTP/3 déplace ce multiplexage dans QUIC sur UDP, avec des flux indépendants et des handshakes plus courts. `--resolve` force une IP sans modifier DNS pour isoler un cache ou une répartition ; `--connect-timeout` et `--max-time` bornent les phases bloquantes.
 
-## 6.4 Atelier — diagnostiquer DNS, TLS et HTTP dans l'ordre
+## 6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l'ordre
 
 **Objectif** : suivre une panne de bout en bout avec des preuves.
 

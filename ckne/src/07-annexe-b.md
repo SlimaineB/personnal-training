@@ -1,4 +1,4 @@
-# Annexe B — Checklists et modèles YAML
+# Annexe B : Checklists et modèles YAML
 
 ## B.1 Checklist avant de modifier un cluster
 
@@ -24,7 +24,7 @@
 - [ ] Capture sur le client, sur le nœud, dans le namespace du serveur.
 - [ ] Si le nom échoue et l'IP fonctionne : DNS ; si l'IP du Pod fonctionne et le Service non : datapath Service.
 
-## B.3 Modèle — Service, Deployment et NetworkPolicy
+## B.3 Modèle : Service, Deployment et NetworkPolicy
 
 ```yaml
 apiVersion: v1
@@ -75,7 +75,7 @@ spec:
 
 Le `targetPort` est ici un **nom de port** du conteneur (`http`), ce qui évite de désynchroniser Service et Pod. Le port de la politique est le port du **Pod**, pas le port du Service.
 
-## B.4 Modèle — Gateway API avec TLS et redirection
+## B.4 Modèle : Gateway API avec TLS et redirection
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -145,7 +145,7 @@ spec:
       port: 80
 ```
 
-## B.5 Modèle — Pod multi-interface
+## B.5 Modèle : Pod multi-interface
 
 ```yaml
 apiVersion: k8s.cni.cncf.io/v1
@@ -181,7 +181,7 @@ spec:
     command: ["sleep", "infinity"]
 ```
 
-## B.6 Modèle — Egress gateway Cilium
+## B.6 Modèle : Egress gateway Cilium
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -204,7 +204,7 @@ spec:
 
 Étiquetez le nœud egress (`kubectl label node <n> egress.cilium.io=true`) et vérifiez que Cilium est configuré pour l'egress gateway. Adaptez les champs à votre version.
 
-## B.7 Modèle — PromQL d'alerte
+## B.7 Modèle : PromQL d'alerte
 
 ```yaml
 groups:

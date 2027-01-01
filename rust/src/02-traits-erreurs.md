@@ -1,4 +1,4 @@
-# Module 2 — Traits, généricité, abstraction zéro coût et erreurs
+# Module 2 : Traits, généricité, abstraction zéro coût et erreurs
 
 > **Objectifs**
 >
@@ -229,7 +229,7 @@ L'intérêt de `source()` apparaît pour `port=70000` : le message de premier ni
 
 > **En production / DevOps** : dans une bibliothèque partagée, un `enum` d'erreurs documenté et stable vaut mieux qu'une `String` : les appelants peuvent distinguer `NotFound` d'`Invalid` et décider d'un retry ou d'un code HTTP. Dans un binaire, `anyhow::Context` ajoute le numéro de requête et l'étape concernée avant de journaliser la chaîne complète ; à la sortie HTTP/CLI, projetez vers un message générique et un code stable sans fuiter de secret ni de chemin interne. Les traits publics sont des contrats : ajouter une méthode sans valeur par défaut casse les implémentations externes.
 
-## 2.4 TP 2 — Machine à états typée et CLI
+## 2.4 TP 2 : Machine à états typée et CLI
 
 **Objectif** : modéliser un petit protocole (par exemple une session de commande : connexion, authentification, prêt, fermeture) avec des types qui interdisent les transitions invalides, et construire un CLI robuste.
 

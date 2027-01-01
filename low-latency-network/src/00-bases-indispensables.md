@@ -1,6 +1,6 @@
-# Préliminaires — Les bases réseau et kernel indispensables
+# Préliminaires : Les bases réseau et kernel indispensables
 
-Ce chapitre est une **passerelle** entre ce que vous connaissez déjà — Linux, les processus, les sockets, TCP/IP, le code — et le vocabulaire matériel du reste du cours : NIC, DMA, ring, MSI-X, RSS, NAPI, NUMA, IOMMU, poll mode, AF_XDP, DPDK, RDMA. Il ne suppose aucune connaissance de microarchitecture réseau. Il ne répète pas non plus les bases : chaque notion est reliée à ce que vous faites déjà au quotidien, puis expliquée par un schéma, un ordre de grandeur et une erreur fréquente.
+Ce chapitre est une **passerelle** entre ce que vous connaissez déjà (Linux, les processus, les sockets, TCP/IP, le code) et le vocabulaire matériel du reste du cours : NIC, DMA, ring, MSI-X, RSS, NAPI, NUMA, IOMMU, poll mode, AF_XDP, DPDK, RDMA. Il ne suppose aucune connaissance de microarchitecture réseau. Il ne répète pas non plus les bases : chaque notion est reliée à ce que vous faites déjà au quotidien, puis expliquée par un schéma, un ordre de grandeur et une erreur fréquente.
 
 **Durée conseillée : 1 h 30 à 2 h**, plus 30 min pour les manipulations de la section P.10. Lisez-le une première fois sans chercher à tout retenir, puis revenez-y dès qu'un sigle du cours vous échappe. Les chiffres sont des ordres de grandeur : votre matériel, votre noyau et votre trafic les déplacent.
 
@@ -18,6 +18,8 @@ Côté programme, tout paraît simple : vous avez un socket, vous appelez `recv(
 ### Ce qui se passe réellement
 
 Suivons **un seul paquet** depuis la fibre jusqu'à votre variable C ou Python.
+
+![Vue d'ensemble du trajet d'un paquet, en réception et en émission, avec les files d'attente possibles](assets/01-trajet-paquet.svg)
 
 ```text
  CÔTÉ MATÉRIEL                                                   CÔTÉ LOGICIEL
@@ -210,6 +212,8 @@ Imaginez un entrepôt. Le **PHY** est le quai qui transforme le camion en colis 
   buffer   buffer   buffer   buffer     chaque buffer ≈ 2 Ko (une page)
 ```
 
+![Ring de descripteurs, buffers et DMA : la NIC écrit les trames, le pilote les consomme](assets/02-ring-dma.svg)
+
 **Comment lire ce schéma :**
 
 1. Le pilote a préparé des buffers vides et rempli les descripteurs ; il a donné ces buffers à la NIC.
@@ -262,7 +266,7 @@ Le prix est une traduction supplémentaire (cache **IOTLB**) et parfois un surco
 
 ### L'image du supermarché
 
-Une NIC moderne a plusieurs **queues** de réception (parfois 64, 128…). Chaque queue a sa propre sonnette : une **IRQ MSI-X**. Le système d'exploitation associe chaque IRQ à un cœur. Pour répartir les flux, la NIC calcule un **hash** sur les en-têtes du paquet — typiquement le quadruplet source/destination IP et source/destination port — et utilise une table, la **RETA**, pour transformer ce hash en numéro de file.
+Une NIC moderne a plusieurs **queues** de réception (parfois 64, 128…). Chaque queue a sa propre sonnette : une **IRQ MSI-X**. Le système d'exploitation associe chaque IRQ à un cœur. Pour répartir les flux, la NIC calcule un **hash** sur les en-têtes du paquet : typiquement le quadruplet source/destination IP et source/destination port : et utilise une table, la **RETA**, pour transformer ce hash en numéro de file.
 
 ```text
  paquet entrant
@@ -278,6 +282,8 @@ Une NIC moderne a plusieurs **queues** de réception (parfois 64, 128…). Chaqu
       ├──► file 2 ──► IRQ 39 ──► cœur 2
       └──► file 3 ──► IRQ 40 ──► cœur 3
 ```
+
+![RSS, RETA, files et IRQ : un flux atterrit sur une file et un cœur, pas sur tous les cœurs](assets/03-rss-irq.svg)
 
 **Conséquence capitale, souvent mal comprise :** RSS répartit des **flux**, pas des paquets d'un même flux. Un flux TCP ou UDP unique (même quadruplet) reste sur la même file tant que la RETA ne change pas, donc sur le même cœur. Huit queues ne donnent pas huit cœurs à un flux : elles donnent huit cœurs à huit flux. Pour aller plus vite sur un flux unique, il faut augmenter la capacité d'un cœur, réduire le travail par paquet, ou changer d'architecture (plusieurs flux, traitement spécialisé, etc.).
 
@@ -320,7 +326,7 @@ Ici, la file 0 concentre 1,2 million de paquets sur le CPU 0 alors que les autre
 
 ### Ce que le noyau fait pour vous
 
-Quand vous utilisez un socket classique, le noyau enchaîne pour chaque paquet une série d'opérations : valider les en-têtes, chercher la route, appliquer les règles de pare-feu, tenir la connexion TCP (numéros de séquence, ACK, fenêtre, retransmission), copier les données dans le bon buffer, réveiller le processus. C'est un service énorme — et c'est précisément ce que le kernel bypass retire.
+Quand vous utilisez un socket classique, le noyau enchaîne pour chaque paquet une série d'opérations : valider les en-têtes, chercher la route, appliquer les règles de pare-feu, tenir la connexion TCP (numéros de séquence, ACK, fenêtre, retransmission), copier les données dans le bon buffer, réveiller le processus. C'est un service énorme, et c'est précisément ce que le kernel bypass retire.
 
 ```text
  chemin classique : plusieurs copies et plusieurs réveils
@@ -361,6 +367,8 @@ Vos buffers, vos rings et les paquets eux-mêmes vivent dans une mémoire virtue
                [ TLB : cache des traductions récentes ]
 ```
 
+![TLB, hugepages et NUMA : la couverture mémoire d'une entrée de TLB et le coût d'un accès distant](assets/06-hugepages-tlb.svg)
+
 - Une **page** standard fait 4 Ko. Une **page géante** (*hugepage*) fait 2 Mo ou 1 Go.
 - Le **TLB** est un petit cache de traductions. Avec 512 entrées de 4 Ko, il couvre 2 Mo ; avec 512 entrées de 2 Mo, il couvre 1 Go ; avec 512 entrées de 1 Go, il couvre 512 Go. Un pool de plusieurs centaines de Mo en pages de 4 Ko provoque donc des milliers de traductions manquées (*page walks*).
 - **First-touch** : une page physique est attribuée au nœud NUMA du cœur qui la touche **la première fois**. Un buffer alloué par le thread principal sur le nœud 0 puis utilisé par un thread du nœud 1 sera distant. Allouez et touchez les buffers depuis le thread qui les utilisera.
@@ -383,6 +391,8 @@ Le chemin classique ressemble à un colis qui passe par un centre de tri nationa
    ─► réveil ─► application                         (pas de routage, pas de pare-feu,
    (routage, pare-feu, TCP, outils inclus)           pas de TCP : à vous de le gérer)
 ```
+
+![Comparaison des chemins kernel et kernel bypass : étapes supprimées et responsabilités déplacées](assets/04-kernel-vs-bypass.svg)
 
 ### Ce qu'on supprime, ce qu'on perd
 

@@ -1,4 +1,4 @@
-# Module 3 — Architecture de collecte et stockage
+# Module 3 : Architecture de collecte et stockage
 
 > **Objectifs**
 >
@@ -133,7 +133,7 @@ Les leviers de tuning les plus efficaces sont, dans l'ordre : **réduire la card
 
 **Surveiller le monitoring** : chaque composant (Prometheus, Alertmanager, collecteur, Grafana, stockage long terme) doit exposer ses propres métriques et avoir des alertes de santé. Une plateforme d'observabilité silencieuse est souvent une plateforme en panne que personne ne voit. Le diagnostic suit toujours le même ordre : constater le symptôme (trou dans les graphiques, alertes manquantes), vérifier la cible (`up`, `scrape_duration_seconds`), puis le collecteur (CPU, mémoire, refus, files), puis le stockage (WAL, compaction, espace disque, latence d'écriture) et enfin la requête (fenêtre, cardinalité, timeout). Ne redémarrez pas un collecteur en boucle comme premier réflexe : un redémarrage vide la file et peut provoquer une perte définitive de données ; corrigez d'abord la cause (mémoire, disque, cible défaillante).
 
-## 3.4 TP 3 — Dimensionner un pipeline et écrire un collecteur
+## 3.4 TP 3 : Dimensionner un pipeline et écrire un collecteur
 
 **Objectif** : estimer les séries actives, le stockage et la mémoire, puis rédiger un pipeline OpenTelemetry Collector avec garde-fous.
 

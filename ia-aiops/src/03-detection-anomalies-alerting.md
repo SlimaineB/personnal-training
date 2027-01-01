@@ -1,4 +1,4 @@
-# Module 3 — Détection d'anomalies et alerting intelligent
+# Module 3 : Détection d'anomalies et alerting intelligent
 
 > **Objectifs**
 >
@@ -134,7 +134,7 @@ Un détecteur qui alerte trop a souvent un problème de données avant un probl�
 
 Un détecteur aveugle se diagnostique symétriquement : trous de couverture, métrique supprimée par la cardinalité ou l'échantillonnage, label renommé qui éclate une série en deux, seuil trop haut, moyenne globale qui masque une dérive locale, ou alerte étouffée par une règle de suppression sans trace. Rejouez le détecteur sur des épisodes historiques étiquetés en faisant varier un seul paramètre à la fois et comparez précision, rappel, délai et nombre d'alertes. Si vous ne pouvez pas expliquer une baisse soudaine du nombre d'alertes, considérez-la comme une panne de détection, pas comme une amélioration.
 
-## 3.4 TP 2 — Détecteur d'anomalies sur métriques synthétiques
+## 3.4 TP 2 : Détecteur d'anomalies sur métriques synthétiques
 
 **Objectif** : comparer une baseline, un z-score global et un détecteur saisonnier robuste sur une série horaire de 18 jours, puis discuter le compromis précision/rappel/charge.
 

@@ -1,4 +1,4 @@
-# Module 1 — Cluster Setup
+# Module 1 : Cluster Setup
 
 **Durée** : 6 h · **Objectif** : poser un socle sécurisé : politiques réseau, référentiel CIS, exposition TLS, protection des métadonnées, vérification des binaires, Pod Security, secrets, isolation et chiffrement Pod-à-Pod.
 **Prérequis** : CKA, Linux, réseau Kubernetes, TLS/PKI.
@@ -136,7 +136,7 @@ Points d'examen :
 - `hostNetwork: true` contourne le réseau des Pods : une politique ne protège pas un Pod qui utilise directement la pile de l'hôte.
 - Une politique peut ne pas être supportée par le CNI : vérifiez les logs et le comportement, pas seulement la création de l'objet.
 
-Prenons le YAML ci-dessus pour suivre un paquet concret. Un Pod `client` du namespace `app` appelle `http://web:8080`. Le paquet sort du namespace réseau du client, arrive dans le datapath du CNI, traverse le bridge ou le tunnel vers le nœud du Pod `web`, puis entre dans le namespace réseau de `web`. La politique `allow-app-web` est évaluée à l'ingress de `web` : l'IP source appartient au namespace `app` (grâce au label automatique `kubernetes.io/metadata.name`) et le Pod source porte `app=client`, donc la destination et le port correspondent ; le paquet est accepté. Si le client appelle un autre port, même depuis le bon Pod, il est refusé. Si un Pod `app=client` du namespace `front` appelle `web`, le `namespaceSelector` ne correspond pas et le paquet est refusé, même si les étiquettes du Pod sont identiques. C'est cette double dimension — appartenance au namespace et labels du Pod — qui fait la différence entre une isolation par équipe et une isolation par application.
+Prenons le YAML ci-dessus pour suivre un paquet concret. Un Pod `client` du namespace `app` appelle `http://web:8080`. Le paquet sort du namespace réseau du client, arrive dans le datapath du CNI, traverse le bridge ou le tunnel vers le nœud du Pod `web`, puis entre dans le namespace réseau de `web`. La politique `allow-app-web` est évaluée à l'ingress de `web` : l'IP source appartient au namespace `app` (grâce au label automatique `kubernetes.io/metadata.name`) et le Pod source porte `app=client`, donc la destination et le port correspondent ; le paquet est accepté. Si le client appelle un autre port, même depuis le bon Pod, il est refusé. Si un Pod `app=client` du namespace `front` appelle `web`, le `namespaceSelector` ne correspond pas et le paquet est refusé, même si les étiquettes du Pod sont identiques. C'est cette double dimension (appartenance au namespace et labels du Pod) qui fait la différence entre une isolation par équipe et une isolation par application.
 
 Attention aussi au retour du trafic. Une connexion TCP acceptée en ingress doit pouvoir renvoyer ses paquets vers le client sans qu'une politique egress trop stricte ne coupe la réponse. La plupart des CNI suivent l'état de la connexion et autorisent les paquets de retour d'une connexion établie ; néanmoins, si vous ajoutez un deny egress global, testez le trafic applicatif dans les deux sens, pas seulement le handshake. Les politiques ne remplacent pas un pare-feu L7 : elles ne lisent ni le nom d'hôte, ni le chemin HTTP, ni le contenu TLS. Pour autoriser `api.example.com` mais pas `evil.example.com` derrière la même IP, il faut un composant de niveau supérieur (Cilium FQDN policy, maillage de service, proxy sortant) et non une NetworkPolicy standard.
 
@@ -375,7 +375,7 @@ sudo tcpdump -ni eth0 -c 5 port 53
 
 Une capture sur l'interface physique doit montrer du trafic chiffré (WireGuard/IPsec) et non les paquets applicatifs lisibles. Testez aussi la connectivité après activation : MTU réduite, noyau compatible, clés/certificats valides.
 
-## 1.8 TP 1 — Socle sécurisé
+## 1.8 TP 1 : Socle sécurisé
 
 **Objectif** : appliquer les contrôles de base et prouver leur effet.
 **Durée** : 2 h. **Lab** : cluster kind avec Calico (NetworkPolicy), `kubectl`, `docker`, `curl`, `openssl`, accès Internet pour les images. Pour l'étape 7, un cluster Cilium avec WireGuard (optionnel).
@@ -413,7 +413,7 @@ kubectl get pods -n kube-system
 
 Si les nœuds restent `NotReady`, vérifiez `kubectl -n kube-system logs ds/calico-node --tail=100` et le CIDR Pod (il doit correspondre à `podSubnet`). Vérifiez que les commandes kind fonctionnent : `docker ps --format '{{.Names}}' | grep cks`.
 
-### Étape 1 — Namespaces, charges et flux initiaux
+### Étape 1 : Namespaces, charges et flux initiaux
 
 Créez les trois namespaces et les charges de test :
 
@@ -454,7 +454,7 @@ kubectl -n front exec client -- getent hosts web.app.svc.cluster.local
 
 Les deux `curl` doivent renvoyer du HTML nginx et le DNS doit résoudre l'adresse. Si le DNS échoue avant les politiques, corrigez CoreDNS (`kubectl -n kube-system logs deploy/coredns --tail=80`) avant de continuer.
 
-### Étape 2 — Default-deny, DNS et autorisation ciblée
+### Étape 2 : Default-deny, DNS et autorisation ciblée
 
 Dans `app`, appliquez un deny par défaut entrant et sortant :
 
@@ -537,7 +537,7 @@ kubectl -n front exec client -- getent hosts web.app.svc.cluster.local
 
 `front` doit recevoir `200`, `sensitive` doit expirer, et le DNS doit fonctionner depuis `app` et `front`. Testez aussi un Pod de `app` non prévu par une règle : par exemple `kubectl -n app run probe --rm --restart=Never --image=curlimages/curl:8.10.1 --command -- curl -sS --max-time 3 http://web || echo "probe bloqué (attendu)"` : il échoue car l'Ingress n'autorise que le namespace `front`.
 
-### Étape 3 — Bloquer les métadonnées cloud
+### Étape 3 : Bloquer les métadonnées cloud
 
 Expliquez le risque avant de l'appliquer : un Pod qui atteint `169.254.169.254` peut obtenir l'identité de l'instance (surtout avec IMDSv1 ou un hop limit trop élevé) et donc des credentials cloud.
 
@@ -572,7 +572,7 @@ kubectl -n sensitive exec secret-app -- getent hosts web.app.svc.cluster.local
 > **Preuve en lab**
 > Sur kind, aucun service IMDS n'écoute sur `169.254.169.254` : le timeout ne distingue donc pas « bloqué » de « rien ne répond ». Dans un cluster cloud, le test avant/après politique est probant. En lab, remplacez temporairement l'IP par celle d'un serveur HTTP de test accessible depuis le Pod, vérifiez le timeout après politique, puis remettez `169.254.169.254/32`. Documentez le protocole de test retenu.
 
-### Étape 4 — kube-bench et correction d'un FAIL
+### Étape 4 : kube-bench et correction d'un FAIL
 
 Déployez le Job officiel kube-bench, lisez le rapport et choisissez un écart réel de votre cluster :
 
@@ -624,7 +624,7 @@ kubectl -n default logs "$POD" | grep -iE 'profiling|FAIL|SUMMARY' | head -30
 
 Notez dans votre compte rendu le contrôle, la valeur avant/après, la commande de vérification et le risque. Ne « corrigez » pas un contrôle critique sans comprendre son impact (audit, certificats, etc.).
 
-### Étape 5 — Ingress, TLS et redirection
+### Étape 5 : Ingress, TLS et redirection
 
 Installez un contrôleur Ingress (ingress-nginx) dans le cluster de lab :
 
@@ -694,7 +694,7 @@ kill "$PF_PID"
 
 Attendu : `200` en HTTPS, `301`/`308` avec `Location: https://...` en HTTP, et un certificat avec `DNS:app.example.com`. Si `curl` échoue, lisez `kubectl -n ingress-nginx logs deploy/ingress-nginx-controller --tail=100` et vérifiez que le Secret est dans le même namespace que l'Ingress.
 
-### Étape 6 — Pod Security Standards en `restricted`
+### Étape 6 : Pod Security Standards en `restricted`
 
 Créez le namespace et appliquez les trois modes `enforce`, `audit` et `warn` :
 
@@ -766,7 +766,7 @@ kubectl -n restricted-app exec good -- sh -c 'id; grep -E "Seccomp|Cap" /proc/se
 
 Si le Pod ne démarre pas, lisez `kubectl -n restricted-app describe pod good` (souvent un chemin non monté en read-only). Notez les champs qui ont fait échouer `bad` dans le message PSA.
 
-### Étape 7 — Chiffrement de nœud (optionnel, Cilium WireGuard)
+### Étape 7 : Chiffrement de nœud (optionnel, Cilium WireGuard)
 
 Si votre lab utilise Cilium avec WireGuard, vérifiez la configuration et le chiffrement actif :
 

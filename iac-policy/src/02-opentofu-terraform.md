@@ -1,4 +1,4 @@
-# Module 2 — OpenTofu/Terraform : HCL, état et cycle de vie
+# Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie
 
 > **Objectifs**
 >
@@ -225,13 +225,13 @@ Le **verrouillage d'état** empêche deux opérations concurrentes d'écrire l'�
 > **En production / hedge fund**
 > Un état local sur un poste de travail est un point de défaillance et une fuite potentielle. En production, l'état vit dans un backend chiffré, versionné, à accès restreint, avec journalisation des lectures. Les apply passent par une identité dédiée et un pipeline ; aucun ingénieur ne télécharge l'état de production sur son laptop. Le module 4 détaille la chaîne de preuve.
 
-## 2.4 TP 1 — Projet local : cycle complet, drift et état
+## 2.4 TP 1 : Projet local : cycle complet, drift et état
 
 **Objectif** : créer un projet OpenTofu/Terraform sans cloud payant avec les providers `local` et `random`, manipuler variables, locals, outputs et data source, lire un plan, provoquer un drift simple, puis inspecter l'état et le lock file.
 
 **Prérequis** : `tofu` ou `terraform`, `jq`, un répertoire de travail vide. Durée : 45 à 60 minutes.
 
-### Étape 1 — Créer les fichiers
+### Étape 1 : Créer les fichiers
 
 ```bash
 mkdir -p tp1-cycle && cd tp1-cycle
@@ -359,7 +359,7 @@ output "token" {
 }
 ```
 
-### Étape 2 — Initialiser, valider et planifier
+### Étape 2 : Initialiser, valider et planifier
 
 ```bash
 tofu init
@@ -379,7 +379,7 @@ tofu show -json tfplan | jq '{version: .format_version, changes: [.resource_chan
 
 **Lecture pas à pas** : `tofu show tfplan` rend le plan lisible sans le recalculer ; `tofu show -json` produit un JSON exploitable par OPA/Conftest ou `jq`. La requête `jq` extrait pour chaque ressource son adresse et ses actions (`["create"]` pour une création). Si `resource_changes` est vide, vérifiez que le fichier `tfplan` correspond bien au dernier plan et qu'il n'est pas corrompu.
 
-### Étape 3 — Appliquer et inspecter
+### Étape 3 : Appliquer et inspecter
 
 ```bash
 tofu apply tfplan
@@ -401,7 +401,7 @@ ls -la .terraform.lock.hcl terraform.tfstate
 
 **Lecture pas à pas** : `state list` montre les adresses gérées ; `state show` affiche attributs et identifiant d'une ressource (attention aux valeurs sensibles) ; `jq 'keys'` montre la structure du JSON d'état sans révéler les valeurs. Le fichier d'état contient le mot de passe généré même s'il est marqué sensible : c'est normal et c'est précisément pourquoi il ne doit jamais être commité. Le `.terraform.lock.hcl` ne contient que versions et hashes : ouvrez-le et vérifiez la présence des providers avec leurs checksums.
 
-### Étape 4 — Modifier, valider et provoquer un drift
+### Étape 4 : Modifier, valider et provoquer un drift
 
 Testez d'abord une validation négative :
 
@@ -437,7 +437,7 @@ tofu plan -var="env=dev" -var="service=risk-api" -var="replicas=3" -detailed-exi
 
 **Résultat attendu** : le fichier ne contient plus `manual_drift` ; le dernier `echo $?` vaut `0` (aucun changement). Vous pouvez aussi supprimer le fichier généré : le plan proposera une création (`+`).
 
-### Étape 5 — État, verrouillage et preuve
+### Étape 5 : État, verrouillage et preuve
 
 ```bash
 tofu state pull | jq 'keys'

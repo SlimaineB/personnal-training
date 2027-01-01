@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7c86"/>
+    </marker>
+  </defs>
+  <rect x="4" y="4" width="892" height="372" rx="18" fill="#fbfdff" stroke="#d9e0ea"/>
+
+  <rect x="280" y="18" width="340" height="42" rx="21" fill="#fff7e8" stroke="#e2b264"/>
+  <text x="450" y="44" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8a5a00">Symptôme : p99 qui monte, drop ou ordre en retard</text>
+
+  <g stroke="#0e7c86" stroke-width="1.8" fill="none" marker-end="url(#a)">
+    <path d="M450,60 C450,74 140,64 117,88"/>
+    <path d="M450,60 C450,72 330,68 332,88"/>
+    <path d="M450,60 C450,72 570,68 568,88"/>
+    <path d="M450,60 C450,74 760,64 783,88"/>
+  </g>
+
+  <rect x="20" y="92" width="195" height="190" rx="12" fill="#eef8f8" stroke="#9fd6da"/>
+  <text x="117" y="120" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0e6f77">NIC / PCIe</text>
+  <text x="36" y="150" font-size="11.5" fill="#1f3a5f">• compteurs ethtool -S</text>
+  <text x="36" y="174" font-size="11.5" fill="#1f3a5f">• drops, CRC, pause</text>
+  <text x="36" y="198" font-size="11.5" fill="#1f3a5f">• ring plein ou trop grand</text>
+  <text x="36" y="222" font-size="11.5" fill="#1f3a5f">• largeur PCIe négociée</text>
+  <text x="36" y="250" font-size="11" fill="#596579">Question : la trame est-elle</text>
+  <text x="36" y="266" font-size="11" fill="#596579">arrivée sur la carte ?</text>
+
+  <rect x="235" y="92" width="195" height="190" rx="12" fill="#f3f8fb" stroke="#9fb3c8"/>
+  <text x="332" y="120" text-anchor="middle" font-size="13.5" font-weight="700" fill="#12304f">Noyau</text>
+  <text x="251" y="150" font-size="11.5" fill="#1f3a5f">• softirq, NAPI</text>
+  <text x="251" y="174" font-size="11.5" fill="#1f3a5f">• time_squeeze</text>
+  <text x="251" y="198" font-size="11.5" fill="#1f3a5f">• ss -tin, nstat -az</text>
+  <text x="251" y="222" font-size="11.5" fill="#1f3a5f">• retrans., rwnd, rtt</text>
+  <text x="251" y="250" font-size="11" fill="#596579">Question : le CPU suit-il</text>
+  <text x="251" y="266" font-size="11" fill="#596579">la cadence des paquets ?</text>
+
+  <rect x="450" y="92" width="195" height="190" rx="12" fill="#f3f0fb" stroke="#b8a8e0"/>
+  <text x="547" y="120" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3f3170">Application</text>
+  <text x="466" y="150" font-size="11.5" fill="#3f3170">• file applicative</text>
+  <text x="466" y="174" font-size="11.5" fill="#3f3170">• allocation, GC, verrou</text>
+  <text x="466" y="198" font-size="11.5" fill="#3f3170">• réveil, migration</text>
+  <text x="466" y="222" font-size="11.5" fill="#3f3170">• décodage, risk gateway</text>
+  <text x="466" y="250" font-size="11" fill="#5d537f">Question : le paquet est-il</text>
+  <text x="466" y="266" font-size="11" fill="#5d537f">traité à l'heure ?</text>
+
+  <rect x="665" y="92" width="195" height="190" rx="12" fill="#fbf8f1" stroke="#e6c99b"/>
+  <text x="762" y="120" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8a5a00">Réseau / externe</text>
+  <text x="681" y="150" font-size="11.5" fill="#8a5a00">• switch, congestion</text>
+  <text x="681" y="174" font-size="11.5" fill="#8a5a00">• bourse, passerelle</text>
+  <text x="681" y="198" font-size="11.5" fill="#8a5a00">• PTP, dérive d'horloge</text>
+  <text x="681" y="222" font-size="11.5" fill="#8a5a00">• perte de lien, bascule</text>
+  <text x="681" y="250" font-size="11" fill="#8a5a00">Question : le délai existe-t-il</text>
+  <text x="681" y="266" font-size="11" fill="#8a5a00">avant le serveur ?</text>
+
+  <rect x="70" y="306" width="760" height="52" rx="10" fill="#f3f8fb" stroke="#dbe5ef"/>
+  <text x="450" y="328" text-anchor="middle" font-size="12" font-weight="700" fill="#12304f">Preuve = une horloge commune + des mesures par instant + des compteurs en deltas</text>
+  <text x="450" y="347" text-anchor="middle" font-size="11" fill="#596579">Un outil seul est aveugle à un étage ; capturer ou tracer peut aussi créer le problème.</text>
+</svg>

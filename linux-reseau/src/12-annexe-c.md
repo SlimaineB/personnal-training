@@ -1,4 +1,4 @@
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Les sources primaires (documentation du noyau, manuels, RFC, publications des éditeurs) priment sur les tutoriels et articles de blog, souvent datés ou simplifiés. Vérifiez la version et la date de chaque source.
 

@@ -1,10 +1,10 @@
-# Examen final — Python moderne en pratique
+# Examen final : Python moderne
 
 **Durée** : 2 heures · **Matériel autorisé** : calculatrice, notes personnelles d'une page, documentation officielle en ligne en cas d'examen ouvert · **Total** : 100 points.
 
 **Consignes** : répondez de manière concise mais justifiée. Pour les calculs, indiquez la formule et l'unité. Pour le code et les configurations, la lisibilité et la justesse priment sur la longueur. Les corrigés se trouvent en **annexe E**.
 
-## Partie 1 — QCM (20 questions, 1 point chacune)
+## Partie 1 : QCM (20 questions, 1 point chacune)
 
 Pour chaque question, une seule réponse est correcte.
 
@@ -128,9 +128,9 @@ Pour chaque question, une seule réponse est correcte.
     - C. Une alerte sur chaque ligne de log `INFO`
     - D. Une alerte à chaque commit Git
 
-## Partie 2 — Exercices (4 exercices, 20 points chacun)
+## Partie 2 : Exercices (4 exercices, 20 points chacun)
 
-### Exercice 1 — Projet uv, typage et domaine (20 points)
+### Exercice 1 : Projet uv, typage et domaine (20 points)
 
 Une équipe veut créer une CLI nommée `orders` en Python 3.12, avec Pydantic pour les entrées, `pytest`, `ruff` et `mypy` en dépendances de développement, et une wheel publiable.
 
@@ -140,7 +140,7 @@ Une équipe veut créer une CLI nommée `orders` en Python 3.12, avec Pydantic p
 4. Écrivez une dataclass `OrderLine` gelée et à slots avec `sku: str`, `quantity: int`, `unit_price_cents: int`, un invariant `quantity > 0`, `unit_price_cents >= 0`, `sku` non vide, et une propriété `total_cents`. Quel piège évitez-vous avec `frozen=True` ? (3 pts)
 5. Citez deux options utiles d'un mode strict de mypy/pyright et deux erreurs fréquentes qu'elles aident à détecter. (3 pts)
 
-### Exercice 2 — Pydantic v2, validation et erreurs (20 points)
+### Exercice 2 : Pydantic v2, validation et erreurs (20 points)
 
 On reçoit le JSON suivant :
 
@@ -163,7 +163,7 @@ On reçoit le JSON suivant :
 4. Modélisez une union discriminée `PaymentEvent | RefundEvent` avec un champ `kind` (`"payment"` ou `"refund"`), puis expliquez comment parser une liste d'événements et ce qui se passe pour un `kind` inconnu. (4 pts)
 5. Pourquoi ne faut-il pas renvoyer directement le modèle d'entrée dans la réponse d'une API ? Proposez deux précautions de sérialisation et expliquez le risque d'exposer `extra="ignore"` sur un contrat d'API. (3 pts)
 
-### Exercice 3 — Pipeline de données pandas et Parquet (20 points)
+### Exercice 3 : Pipeline de données pandas et Parquet (20 points)
 
 Un fichier contient ces commandes :
 
@@ -183,7 +183,7 @@ Règles de validation : `quantity > 0`, `currency` dans `{EUR, USD}`. Taux de co
 4. Pourquoi utiliser `merge(..., validate="many_to_one")` ? Quels trois contrôles de qualité mettez-vous avant et après une jointure ? (3 pts)
 5. Proposez deux mécanismes pour rendre le pipeline idempotent et expliquez où stocker les lignes rejetées. (3 pts)
 
-### Exercice 4 — Architecture, tests, sécurité, CI et revue (20 points)
+### Exercice 4 : Architecture, tests, sécurité, CI et revue (20 points)
 
 Une CLI ingère chaque nuit des fichiers JSONL fournis par un partenaire via HTTP, valide les commandes, écrit des Parquet et produit un résumé. Le projet est maintenu par une petite équipe et commence à grossir.
 

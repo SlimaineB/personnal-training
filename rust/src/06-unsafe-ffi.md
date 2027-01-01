@@ -1,4 +1,4 @@
-# Module 6 — Unsafe, FFI, Pin et interopérabilité
+# Module 6 : Unsafe, FFI, Pin et interopérabilité
 
 > **Objectifs**
 >

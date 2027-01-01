@@ -1,4 +1,4 @@
-# Module 9 — Mesure, profilage et chasse aux latences
+# Module 9 : Mesure, profilage et chasse aux latences
 
 > **Objectifs**
 >
@@ -146,7 +146,7 @@ Scénario : un service de traitement de flux signale des pics de latence p99.9 �
 9. Formuler et tester une hypothèse (par exemple THP/khugepaged, IRQ non routée, IRQ storm, mauvaise affinité, verrou, allocation) ; une modification à la fois, répétée.
 10. Documenter la cause racine, le correctif, les mesures avant/après et la prévention (test, alerte, configuration).
 
-## 9.5 Atelier pratique — préparer un binaire pour `perf`
+## 9.5 Atelier pratique : préparer un binaire pour `perf`
 
 Ce programme effectue des accès aléatoires dans un tableau de 256 MiB, donc largement au-delà des caches. Il produit un profil lisible avec `perf record` et `perf report` et montre la différence entre une moyenne et un profil d'échantillonnage.
 

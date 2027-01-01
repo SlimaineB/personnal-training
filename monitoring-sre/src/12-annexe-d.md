@@ -1,4 +1,4 @@
-# Annexe D — Aide-mémoire commandes, PromQL et configuration
+# Annexe D : Aide-mémoire commandes, PromQL et configuration
 
 ## D.1 PromQL essentiel
 

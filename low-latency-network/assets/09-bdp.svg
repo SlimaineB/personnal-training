@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" role="img" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7c86"/>
+    </marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/>
+    </marker>
+  </defs>
+  <rect x="4" y="4" width="892" height="312" rx="18" fill="#fbfdff" stroke="#d9e0ea"/>
+
+  <rect x="30" y="54" width="112" height="54" rx="10" fill="#e8f0fb" stroke="#a8c2e6"/>
+  <text x="86" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#12304f">Émetteur</text>
+  <text x="86" y="95" text-anchor="middle" font-size="10" fill="#596579">débit constant</text>
+  <rect x="758" y="54" width="112" height="54" rx="10" fill="#eef8f2" stroke="#1f7a4d"/>
+  <text x="814" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#145c39">Récepteur</text>
+  <text x="814" y="95" text-anchor="middle" font-size="10" fill="#596579">acquitte</text>
+
+  <line x1="86" y1="108" x2="86" y2="160" stroke="#0e7c86" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="86" y1="160" x2="814" y2="160" stroke="#0e7c86" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="814" y1="108" x2="814" y2="156" stroke="#0e7c86" stroke-width="2"/>
+
+  <g>
+    <rect x="160" y="42" width="44" height="30" rx="5" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="250" y="42" width="44" height="30" rx="5" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="340" y="42" width="44" height="30" rx="5" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="430" y="42" width="44" height="30" rx="5" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="520" y="42" width="44" height="30" rx="5" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="610" y="42" width="44" height="30" rx="5" fill="#dff1f2" stroke="#4fa9b0"/>
+    <rect x="700" y="42" width="44" height="30" rx="5" fill="#dff1f2" stroke="#4fa9b0"/>
+  </g>
+  <text x="450" y="22" text-anchor="middle" font-size="11" fill="#596579">paquets déjà envoyés mais pas encore acquittés = « en vol »</text>
+
+  <g stroke="#b7791f" stroke-width="1.6" marker-start="url(#aa)" marker-end="url(#aa)">
+    <line x1="86" y1="186" x2="814" y2="186"/>
+  </g>
+  <text x="450" y="206" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8a5a00">BDP = débit × RTT : le « tuyau » doit être dimensionné pour le trajet, pas pour le débit seul</text>
+
+  <rect x="110" y="228" width="680" height="66" rx="10" fill="#f3f8fb" stroke="#dbe5ef"/>
+  <text x="450" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#12304f">10 Gbit/s × 80 µs = 100 000 octets ≈ 70 segments de 1 460 octets</text>
+  <text x="450" y="276" text-anchor="middle" font-size="11" fill="#596579">En dessous, le débit s'arrête aux acquittements : on a une route large mais un robinet étroit.</text>
+</svg>

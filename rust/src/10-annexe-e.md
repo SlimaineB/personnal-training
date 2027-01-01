@@ -1,8 +1,8 @@
-# Annexe E — Corrigés des TP et de l'examen
+# Annexe E : Corrigés des TP et de l'examen
 
 > **Avertissement sur les corrigés de TP** : les choix d'API, de types et de crates varient selon le contexte. Les corrigés donnent la **démarche**, les **invariants**, les **tests attendus** et les **pièges** ; un TP est réussi si le code compile sans `unsafe` injustifié, que les invariants sont explicites et que les tests couvrent les cas limites, pas si la solution ressemble mot pour mot à celle-ci.
 
-## E.1 TP 1 — Parseur de tokens zéro-copie
+## E.1 TP 1 : Parseur de tokens zéro-copie
 
 **Attendu** : un parseur qui découpe une entrée (`&str` ou `&[u8]`) en tokens empruntant l'entrée, avec positions et erreurs typées.
 
@@ -43,7 +43,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Spanned<'_>>, ParseError> { todo!() }
 - Comparez avec une version naïve pour valider les résultats.
 
 
-## E.2 TP 2 — Machine à états typée et CLI
+## E.2 TP 2 : Machine à états typée et CLI
 
 **Attendu** : un automate où les états illégaux ne sont pas représentables, avec transitions explicites et CLI typée (sous-commandes, options validées, erreurs, codes de sortie).
 
@@ -74,7 +74,7 @@ impl State {
 - États incohérents (`Running` avec `attempts=0`), transitions partielles, mutations avant validation (laissez `self` être remplacé atomiquement), `unwrap` sur les arguments, erreurs qui affichent des valeurs sensibles.
 
 
-## E.3 TP 3 — Pool de workers avec file bornée
+## E.3 TP 3 : Pool de workers avec file bornée
 
 **Attendu** : un pool de N workers consommant des tâches d'une file **bornée**, avec métriques, arrêt propre et supervision.
 
@@ -96,7 +96,7 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
 - File non bornée (mémoire illimitée), workers qui meurent sur panique sans remplacement, verrou tenu pendant l'exécution d'un job, `Arc<Mutex<Receiver>>` (sérialise la réception, acceptable mais mesurez-le), deadlock si les workers envoient des résultats dans un canal dont personne ne lit et que ce canal est borné.
 
 
-## E.4 TP 4 — Serveur TCP line-based avec limites
+## E.4 TP 4 : Serveur TCP line-based avec limites
 
 **Attendu**
 
@@ -119,7 +119,7 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
 - Annuler une écriture partielle sans politique de reprise.
 
 
-## E.5 TP 5 — Benchmark et réduction des allocations
+## E.5 TP 5 : Benchmark et réduction des allocations
 
 **Attendu** : mesure reproductible avant/après, réduction documentée des allocations, pas de régression de correction.
 
@@ -129,7 +129,7 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
 - **Correction** : tests de propriétés/fuzzing comparant la version optimisée à la version naïve (mêmes résultats/erreurs), gestion des entrées invalides, pas de panique. Un gain sans test de correction n'est pas accepté.
 - **Rapport** : tableau avant/après (temps, allocations, mémoire), commandes exécutées, limites (machine, charge, bruit), conclusion. Exemple d'attendu : « sur 100 K lignes, allocations divisées par 10, temps -40 %, mêmes résultats sur 10 000 entrées aléatoires + corpus fuzz ».
 
-## E.6 TP 6 — Audit complet d'un projet Rust : grille
+## E.6 TP 6 : Audit complet d'un projet Rust : grille
 
 **Rendu attendu** : un rapport (modèle en annexe B.3) + preuves exécutables (commandes, tests, PoC) + plan de remédiation priorisé.
 
@@ -152,7 +152,7 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
 - Rapport sans commande ni preuve, constats non localisés, absence de revue des dépendances/`unsafe`, ou conclusion « pas de vulnérabilité trouvée » sans limites méthodologiques.
 
 
-## E.7 Corrigé de l'examen — Partie 1
+## E.7 Corrigé de l'examen : Partie 1
 
 1. **Borrow** : `w` emprunte `s` (référence immutable) puis `s.clear()` exige un emprunt mutable alors que `w` est encore utilisé par `println!`.
     - Corrections : (a) rendre `w` possédé (`let w = first_word(&s).to_owned();`) ou utiliser un index/`String`
@@ -203,7 +203,7 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
     - Concevez un newtype sans `Debug` dérivé ou avec une implémentation manuelle redacted (`Token(***)`), utilisez `secrecy`/`zeroize`, ne mettez pas le secret dans les messages d'erreur, et auditez les logs.
 
 
-## E.8 Corrigé de l'examen — Partie 2
+## E.8 Corrigé de l'examen : Partie 2
 
 ### E.8.1 Cache et borrow checker
 
@@ -256,7 +256,7 @@ Si C exige une chaîne NUL-terminée, utiliser `CString::new(s)` (gérer l'erreu
 - Si le wrapper a de l'`unsafe` en Rust hors appel C, Miri ne peut pas exécuter l'appel C mais peut tester les helpers purs.
 
 
-## E.9 Corrigé de l'examen — Partie 3
+## E.9 Corrigé de l'examen : Partie 3
 
 ### E.9.1 Service de parsing
 
@@ -306,7 +306,7 @@ Si C exige une chaîne NUL-terminée, utiliser `CString::new(s)` (gérer l'erreu
 - (a) préconditions non documentées → appelants Rust inventent des contrats, UB (pointeur invalide/alignement/allocateur différent), impossible à auditer
 - (b) `into_parts` consomme mais Drop libère aussi → double free/use-after-free si l'appelant réutilise le pointeur, ou UB à la destruction
 - (c) panique traversant `extern "C"` → comportement indéfini/abort (selon version), service interrompu
-- (d) `from_raw_parts(null, 0)` est UB même avec longueur nulle (pointeur doit être non nul et aligné) — Miri a raison
+- (d) `from_raw_parts(null, 0)` est UB même avec longueur nulle (pointeur doit être non nul et aligné) : Miri a raison
 - (e) `build.rs` télécharge sans hash → exécution de code arbitraire à la compilation, supply chain compromise, build non reproductible.
 
 

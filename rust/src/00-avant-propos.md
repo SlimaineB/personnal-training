@@ -1,8 +1,8 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse aux **ingénieurs C/C++, Go, systèmes, backend, performance et sécurité** qui veulent écrire du Rust de niveau production : comprendre l'ownership sans réciter des règles, concevoir des abstractions réellement sans surcoût, maîtriser la concurrence et l'async, utiliser `unsafe` et la FFI avec méthode, et sécuriser la chaîne d'outils.
 
-Si vous découvrez Rust, commencez par le chapitre **Les bases de Rust — premiers pas** placé juste après cet avant-propos : il couvre Cargo, les variables et types, les fonctions, les boucles, les collections, les structures et énumérations, le pattern matching, les erreurs avec `Result`, un premier contact avec l'ownership et des exercices corrigés. Vous pouvez ensuite attaquer le module 1 sans prérequis de syntaxe implicite. Si vous connaissez déjà un langage systèmes, lisez ce chapitre en diagonale pour repérer les différences de propriété, de mutabilité et de conversions, puis enchaînez sur le module 1.
+Si vous découvrez Rust, commencez par le chapitre **Les bases de Rust : premiers pas** placé juste après cet avant-propos : il couvre Cargo, les variables et types, les fonctions, les boucles, les collections, les structures et énumérations, le pattern matching, les erreurs avec `Result`, un premier contact avec l'ownership et des exercices corrigés. Vous pouvez ensuite attaquer le module 1 sans prérequis de syntaxe implicite. Si vous connaissez déjà un langage systèmes, lisez ce chapitre en diagonale pour repérer les différences de propriété, de mutabilité et de conversions, puis enchaînez sur le module 1.
 
 Le fil rouge : **la sûreté mémoire et la concurrence sont des propriétés du code, pas des espoirs d'exécution**. Le compilateur Rust les vérifie à la compilation ; là où il faut passer outre (`unsafe`, FFI, `Pin`, `Send`/`Sync` manuels), vous devez savoir exactement quels invariants sont en jeu et comment les tester.
 
@@ -15,15 +15,15 @@ Le fil rouge : **la sûreté mémoire et la concurrence sont des propriétés du
 
 | Module | Contenu | TP |
 |---|---|---|
-| **Préliminaires — Les bases de Rust** | Cargo, variables et types, fonctions, contrôle de flux, ownership et emprunts (premier contact), structs, enums, pattern matching, collections, modules, `Result`, outils et exercices corrigés | Exercices guidés et corrigés |
-| **1 — Ownership, borrowing, lifetimes** | Move, Copy, borrow checker, slices, lifetimes explicites, structs emprunteuses, choix de design | TP 1 : parseur de tokens emprunteur sans copie |
-| **2 — Traits, généricité et erreurs** | Monomorphisation, dispatch statique/dynamique, traits associés, `Result`/`Option`, erreurs, `From`/`thiserror`/`anyhow`, API | TP 2 : machine à états et CLI typée |
-| **3 — Concurrence** | Threads, `Send`/`Sync`, canaux, `Mutex`/`RwLock`, atomics, scoped threads, Rayon, contention | TP 3 : pool de workers et files bornées |
-| **4 — Async et I/O** | `Future`, `async`/`await`, runtime, Tokio, cancellation, timers, backpressure, `select!`, tâches bloquantes | TP 4 : serveur TCP avec limites et annulation |
-| **5 — Mémoire, performance et systèmes** | Layout, `Vec`/`String`, `Cow`, allocations, itérateurs, zéro-copie, benchmark, profiling, `no_std` | TP 5 : microbenchmark et réduction d'allocations |
-| **6 — Unsafe, FFI, Pin et interopérabilité** | Invariants `unsafe`, raw pointers, `Pin`, `ManuallyDrop`, ABI C, bindgen, callbacks, erreurs, Miri/sanitizers | — |
-| **7 — Sécurité et chaîne d'outils** | Cargo, audit des dépendances, `cargo-deny`, fuzzing, crypto, secrets, sandbox, CI, supply chain | — |
-| **8 — Concevoir un projet Rust réel** | Architecture, parsing zéro-copie, réseau, erreurs/observabilité, tests, revue de code, déploiement | TP 6 : audit complet d'un projet Rust |
+| **Préliminaires : Les bases de Rust** | Cargo, variables et types, fonctions, contrôle de flux, ownership et emprunts (premier contact), structs, enums, pattern matching, collections, modules, `Result`, outils et exercices corrigés | Exercices guidés et corrigés |
+| **1 : Ownership, borrowing, lifetimes** | Move, Copy, borrow checker, slices, lifetimes explicites, structs emprunteuses, choix de design | TP 1 : parseur de tokens emprunteur sans copie |
+| **2 : Traits, généricité et erreurs** | Monomorphisation, dispatch statique/dynamique, traits associés, `Result`/`Option`, erreurs, `From`/`thiserror`/`anyhow`, API | TP 2 : machine à états et CLI typée |
+| **3 : Concurrence** | Threads, `Send`/`Sync`, canaux, `Mutex`/`RwLock`, atomics, scoped threads, Rayon, contention | TP 3 : pool de workers et files bornées |
+| **4 : Async et I/O** | `Future`, `async`/`await`, runtime, Tokio, cancellation, timers, backpressure, `select!`, tâches bloquantes | TP 4 : serveur TCP avec limites et annulation |
+| **5 : Mémoire, performance et systèmes** | Layout, `Vec`/`String`, `Cow`, allocations, itérateurs, zéro-copie, benchmark, profiling, `no_std` | TP 5 : microbenchmark et réduction d'allocations |
+| **6 : Unsafe, FFI, Pin et interopérabilité** | Invariants `unsafe`, raw pointers, `Pin`, `ManuallyDrop`, ABI C, bindgen, callbacks, erreurs, Miri/sanitizers | — |
+| **7 : Sécurité et chaîne d'outils** | Cargo, audit des dépendances, `cargo-deny`, fuzzing, crypto, secrets, sandbox, CI, supply chain | — |
+| **8 : Concevoir un projet Rust réel** | Architecture, parsing zéro-copie, réseau, erreurs/observabilité, tests, revue de code, déploiement | TP 6 : audit complet d'un projet Rust |
 
 Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie (C) et un formulaire d'aide-mémoire (D).
 

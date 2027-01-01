@@ -1,4 +1,4 @@
-# Module 5 — Cilium : réseau, politiques et visibilité eBPF
+# Module 5 : Cilium : réseau, politiques et visibilité eBPF
 
 ## 5.0 Comprendre les concepts
 
@@ -149,13 +149,13 @@ Exportez métriques (flux, paquets TCP, DNS/HTTP, drops) et flux utiles : échan
 > **À savoir expliquer**
 > Pourquoi une politique qui sélectionne un endpoint en ingress refuse le reste ; pourquoi l'identité est préférable à l'IP ; comment DNS proxy et cache FQDN suivent les TTL ; pourquoi Hubble ne voit ni fichiers ni processus ; et pourquoi chiffrement de transport et mTLS applicatif sont distincts.
 
-## 5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement
+## 5.7 TP 5 : Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement
 
 **Objectif** : Cilium et Hubble sur kind (2 nœuds), politiques L3/L4 puis L7/DNS, preuves positives/négatives Hubble, option WireGuard, nettoyage.
 
 **Prérequis** : `kind`, `kubectl`, `helm`, CLI `cilium`, `jq`, Docker/Podman, 8 Go de RAM, images `nginx:alpine` et `nicolaka/netshoot`.
 
-### Étape 1 — Cluster sans CNI par défaut et installation
+### Étape 1 : Cluster sans CNI par défaut et installation
 
 ```bash
 cat > /tmp/lab-cilium-kind.yaml <<'YAML'
@@ -184,7 +184,7 @@ cilium status --wait
 - `disableDefaultCNI` et `kubeProxyMode: none` évitent deux datapaths concurrents ; `k8sServiceHost` permet aux pods de joindre l'API sans kube-proxy (si le nom ne résout pas, utilisez l'IP du conteneur control-plane via `docker inspect`).
 - Attendu : `Cilium: OK`, `Operator: OK`, `Hubble: OK`. En `CrashLoopBackOff`, lisez `kubectl -n kube-system logs ds/cilium -c cilium-agent --tail=100`.
 
-### Étape 2 — Déployer client, API et vérifier le trafic initial
+### Étape 2 : Déployer client, API et vérifier le trafic initial
 
 ```bash
 kubectl create namespace lab
@@ -197,7 +197,7 @@ kubectl -n lab exec client -- curl -s -o /dev/null -w 'avant=%{http_code}\n' htt
 
 - Attendu : `avant=200`. Si `curl` échoue, vérifiez `cilium status`, les endpoints et l'IPAM avant d'accuser la politique.
 
-### Étape 3 — L3/L4 : autoriser le client, refuser l'intrus et le prouver
+### Étape 3 : L3/L4 : autoriser le client, refuser l'intrus et le prouver
 
 ```bash
 kubectl -n lab apply -f - <<'YAML'
@@ -228,7 +228,7 @@ hubble observe --namespace lab --verdict DROPPED --last 20
 
 - Attendu : `client=200` ; l'intrus échoue et un flux `DROPPED` `intruder -> api` apparaît dans Hubble (preuve négative). La politique cible l'identité `app=api`, pas le nom du pod.
 
-### Étape 4 — L7 HTTP puis DNS
+### Étape 4 : L7 HTTP puis DNS
 
 ```bash
 kubectl -n lab apply -f - <<'YAML'
@@ -302,7 +302,7 @@ hubble observe --namespace lab --verdict DROPPED --last 30
 
 - Attendu : `api.lab.svc.cluster.local` résout ; `example.com` est refusé ; `apres_dns=200` car la seconde règle autorise l'egress vers `api`. Hubble montre la requête autorisée et le refus. Testez avec un nom jamais résolu avant la politique : un cache masquerait le refus.
 
-### Étape 5 — Option chiffrement WireGuard
+### Étape 5 : Option chiffrement WireGuard
 
 ```bash
 helm upgrade cilium cilium/cilium -n kube-system --reuse-values \
@@ -316,7 +316,7 @@ kubectl -n lab exec client -- curl -s -o /dev/null -w 'chiffre=%{http_code}\n' h
 - Attendu : `Encryption: Wireguard`, interface `cilium_wg0` sur le worker, `chiffre=200`.
 - Si WireGuard manque, l'option reste inactive ou l'agent échoue : lisez les logs. Alternative `encryption.type=ipsec` (`ip xfrm state`). Le chiffrement réduit le MTU et ajoute du CPU : testez les deux.
 
-### Étape 6 — Nettoyage et critères de réussite
+### Étape 6 : Nettoyage et critères de réussite
 
 ```bash
 kubectl delete namespace lab --ignore-not-found

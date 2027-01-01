@@ -1,4 +1,4 @@
-# Module 4 — cgroups v2 : architecture, délégation et contrôleurs
+# Module 4 : cgroups v2 : architecture, délégation et contrôleurs
 
 > **Objectifs**
 >
@@ -101,7 +101,7 @@ Les contrôleurs listés dans `cgroup.controllers` d'un cgroup sont **disponible
 3. Remontez la chaîne des ancêtres depuis `/sys/fs/cgroup` jusqu'au cgroup cible. À chaque niveau, lisez `cgroup.controllers` (ce qui est disponible) et `cgroup.subtree_control` (ce qui est distribué aux enfants). Pour que `memory.max` existe dans le cgroup enfant, il faut que `memory` soit disponible **et** distribué par son parent ; s'il manque à un niveau, le contrôleur n'apparaît pas dans les enfants.
 4. Si `memory.max` existe mais que l'écriture dans `cgroup.procs` échoue avec `EBUSY`, le cgroup contient déjà des processus et distribue des contrôleurs à ses enfants : violez la règle no internal processes. Créez un enfant feuille et déplacez-y le processus.
 5. Si l'écriture échoue avec `EACCES`, vérifiez les droits du fichier et la délégation ; avec `ENOENT`, le fichier n'existe pas (contrôleur non activé ou mauvais chemin) ; avec `EINVAL`, la valeur ou l'unité est invalide (par exemple `-1` n'est pas accepté partout pour `memory.max` ; la valeur `max` signifie illimité).
-6. Si le cgroup est en mode `threaded`, `memory` — contrôleur de domaine — n'est pas disponible ; revenez à une hiérarchie de domaine pour la mémoire.
+6. Si le cgroup est en mode `threaded`, `memory`, contrôleur de domaine, n'est pas disponible ; revenez à une hiérarchie de domaine pour la mémoire.
 
 **Lien avec le diagnostic réel** : avant de conclure qu'une limite « ne fonctionne pas », vérifiez que le processus est bien dans le cgroup que vous lisez (`cat /proc/<pid>/cgroup`), que le contrôleur est distribué à chaque niveau et que vous n'avez pas écrit dans un parent alors que le processus vit dans un enfant. Les trois quarts des « limites ignorées » viennent d'un mauvais cgroup ou d'un `memory.max` écrit dans un autre chemin que celui du processus.
 
@@ -228,7 +228,7 @@ cat demo/memory.current demo/memory.stat | head
 
 **Attention** : écrire `$$` dans `cgroup.procs` déplace le shell courant (et ses futurs enfants) dans `demo` ; pour un test, utilisez un sous-shell ou `systemd-run --scope -p MemoryMax=256M` et nettoyez ensuite (`rmdir demo` après avoir déplacé les processus). `systemd-run --user` ou `--scope` simplifie la création et la suppression.
 
-**Nettoyage et `cgroup.kill`** : supprimer un cgroup vide (`rmdir`), ou écrire `1` dans `cgroup.kill` pour tuer tous les processus du sous-arbre (noyau 5.14+) — utile pour un runtime, mais brutal. `cgroup.freeze` (1/0) gèle les tâches du cgroup (utilisé pour le checkpoint/restore et la gestion d'incidents).
+**Nettoyage et `cgroup.kill`** : supprimer un cgroup vide (`rmdir`), ou écrire `1` dans `cgroup.kill` pour tuer tous les processus du sous-arbre (noyau 5.14+), utile pour un runtime, mais brutal. `cgroup.freeze` (1/0) gèle les tâches du cgroup (utilisé pour le checkpoint/restore et la gestion d'incidents).
 
 ## 4.3 Délégation, runtimes et conteneurs
 
@@ -244,13 +244,13 @@ Les runtimes de conteneurs s'appuient sur ce contrat. Avec le driver systemd de 
 
 **Pourquoi cgroups v2** : hiérarchie unique, règles cohérentes, contrôleurs modernes (PSI, `memory.high`, `memory.reclaim`, PSI par cgroup, Zoom), meilleure délégation, `cgroup.kill`, `memory.oom.group`. Les distributions modernes utilisent v2 par défaut ; en mode hybride, certaines fonctions manquent. Vérifiez `stat -fc %T /sys/fs/cgroup` (`cgroup2fs`) et `mount`.
 
-## 4.4 TP 4 — Créer, déléguer et limiter un cgroup v2
+## 4.4 TP 4 : Créer, déléguer et limiter un cgroup v2
 
 **Objectif** : manipuler un cgroup v2 en toute sécurité sur une machine de test, lire ses compteurs et comprendre la délégation.
 
-**Étape 1 — Inspection**. Relevez `cat /proc/self/cgroup`, `systemd-cgls`, `cat /sys/fs/cgroup/cgroup.controllers`, `cat /sys/fs/cgroup/cgroup.subtree_control`, `cat /sys/fs/cgroup/cgroup.type`. Vérifiez que c'est bien cgroup v2 (`stat -fc %T /sys/fs/cgroup`).
+**Étape 1 : Inspection**. Relevez `cat /proc/self/cgroup`, `systemd-cgls`, `cat /sys/fs/cgroup/cgroup.controllers`, `cat /sys/fs/cgroup/cgroup.subtree_control`, `cat /sys/fs/cgroup/cgroup.type`. Vérifiez que c'est bien cgroup v2 (`stat -fc %T /sys/fs/cgroup`).
 
-**Étape 2 — Création simple avec systemd-run** (plus sûr que manipuler le cgroup racine) :
+**Étape 2 : Création simple avec systemd-run** (plus sûr que manipuler le cgroup racine) :
 
 ```bash
 systemd-run --scope --unit=memdemo -p MemoryMax=256M -p MemoryHigh=200M -p MemorySwapMax=0 \
@@ -260,11 +260,11 @@ systemctl show memdemo.scope -p ControlGroup -p MemoryMax -p MemoryHigh -p Memor
 
 Dans un autre terminal pendant le `sleep`, trouvez le cgroup (`systemd-cgls` ou `systemctl show -p ControlGroup memdemo.scope`) et lisez `memory.current`, `memory.stat`, `memory.events`, `memory.pressure`. Créez un sous-cgroup si vous le souhaitez (avec `Delegate=yes` ou en root) et activez `+memory` dans `subtree_control`.
 
-**Étape 3 — Limites en action**. Dans un sous-cgroup avec `memory.max=256M`, lancez un programme qui alloue 128 Mo puis 256 Mo, observez `memory.current`, `memory.events` (`high`/`max`), `memory.pressure`, `memory.peak`. Testez `memory.high` plus bas que `max` pour voir le throttling. Testez `memory.oom.group=1` et plusieurs processus dans le cgroup.
+**Étape 3 : Limites en action**. Dans un sous-cgroup avec `memory.max=256M`, lancez un programme qui alloue 128 Mo puis 256 Mo, observez `memory.current`, `memory.events` (`high`/`max`), `memory.pressure`, `memory.peak`. Testez `memory.high` plus bas que `max` pour voir le throttling. Testez `memory.oom.group=1` et plusieurs processus dans le cgroup.
 
-**Étape 4 — Délégation**. Créez un utilisateur de test ou utilisez un utilisateur non privilégié, configurez un cgroup parent avec `Delegate=yes` (ou `chown` manuel), vérifiez que l'utilisateur peut créer un enfant et écrire `memory.max` dans cet enfant, mais pas dans le parent non délégué. Notez les erreurs (`EACCES`, `EBUSY` si processus internes).
+**Étape 4 : Délégation**. Créez un utilisateur de test ou utilisez un utilisateur non privilégié, configurez un cgroup parent avec `Delegate=yes` (ou `chown` manuel), vérifiez que l'utilisateur peut créer un enfant et écrire `memory.max` dans cet enfant, mais pas dans le parent non délégué. Notez les erreurs (`EACCES`, `EBUSY` si processus internes).
 
-**Étape 5 — Nettoyage**. Quittez le scope, vérifiez que le cgroup est vide, supprimez-le (`rmdir` ou `systemctl stop memdemo.scope`). Ne laissez pas de limites ou de processus orphelins.
+**Étape 5 : Nettoyage**. Quittez le scope, vérifiez que le cgroup est vide, supprimez-le (`rmdir` ou `systemctl stop memdemo.scope`). Ne laissez pas de limites ou de processus orphelins.
 
 **But de chaque étape et résultat à comprendre.**
 

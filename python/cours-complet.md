@@ -1,8 +1,8 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse aux développeurs, data engineers, SRE/DevOps et ingénieurs backend qui veulent passer d'un code « qui marche » à un **projet maintenable, typé, testé, packagé, sécurisé et reproductible**. Il met l'accent sur les bonnes pratiques de développement modernes : projet `uv`, typage statique, dataclasses, validation de frontières avec **Pydantic v2**, manipulation de données avec **pandas** (et alternatives comme Polars ou DuckDB), structure de code, gestion d'erreurs, configuration, tests, qualité, CI/CD, sécurité de la chaîne d'outils et performance.
 
-Si vous découvrez Python, commencez par le chapitre **Les bases de Python — premiers pas** placé juste après cet avant-propos : il couvre l'exécution d'un script, les types, les collections, les fonctions, les modules, les erreurs, les fichiers et les classes avec des exercices corrigés. Vous pouvez ensuite enchaîner sur le module 1 sans prérequis de syntaxe implicite. Si vous écrivez déjà du Python, parcourez rapidement ce chapitre pour vérifier les pièges (mutabilité, valeurs par défaut, encodage, exceptions) puis attaquez directement le module 1.
+Si vous découvrez Python, commencez par le chapitre **Les bases de Python : premiers pas** placé juste après cet avant-propos : il couvre l'exécution d'un script, les types, les collections, les fonctions, les modules, les erreurs, les fichiers et les classes avec des exercices corrigés. Vous pouvez ensuite enchaîner sur le module 1 sans prérequis de syntaxe implicite. Si vous écrivez déjà du Python, parcourez rapidement ce chapitre pour vérifier les pièges (mutabilité, valeurs par défaut, encodage, exceptions) puis attaquez directement le module 1.
 
 Le fil rouge est un **projet de traitement de commandes** : des fichiers et événements JSON arrivent de plusieurs sources, doivent être validés, transformés, agrégés, stockés au format Parquet et exposés via une CLI. Chaque module ajoute une couche de qualité et explique pourquoi elle existe, quels pièges elle évite et comment la vérifier. Les exemples sont exécutables avec Python 3.10 ou plus récent ; les recommandations visent Python 3.12/3.13 et les versions actuelles de l'écosystème (Pydantic 2.x, pandas 2.x, uv 0.7+). Vérifiez toujours la documentation de votre version.
 
@@ -15,17 +15,17 @@ Le fil rouge est un **projet de traitement de commandes** : des fichiers et év�
 
 | Module | Contenu | TP / atelier |
 |---|---|---|
-| **Préliminaires — Les bases de Python** | Interpréteur, variables et types, chaînes, collections, conditions, boucles, fonctions, modules, import, erreurs, fichiers/JSON, classes, pièges et exercices corrigés | Exercices guidés et corrigés |
-| **1 — Projet Python moderne et uv** | Environnements, `pyproject.toml`, `uv init/add/sync/lock/run`, groupes de dépendances, workspaces, scripts, build, outillage | TP 1 : initialiser un projet uv et une CLI minimale |
-| **2 — Typage statique et contrats** | Annotations, `Optional`/`Union`, génériques, `Protocol`, `TypedDict`, `Literal`, `Annotated`, `NewType`, mypy/pyright, frontières | TP 2 : contrats typés et protocoles |
-| **3 — Dataclasses et modèles de domaine** | `@dataclass`, `frozen`, `slots`, `kw_only`, `field`, `__post_init__`, invariants, immutabilité, comparaison avec Pydantic | TP 3 : domaine commande et lignes de commande |
-| **4 — Pydantic v2 aux frontières** | `BaseModel`, `Field`, validateurs, types contraints, unions discriminées, sérialisation, JSON Schema, erreurs, settings | TP 4 : valider des événements JSON et rapporter les erreurs |
-| **5 — Données avec pandas (et alternatives)** | Types, index, copies/views, nettoyage, jointures, agrégations, temps, Parquet/Arrow, contrats de données, qualité | TP 5 : ETL pandas + validation Pydantic + Parquet |
-| **6 — Structure, config, CLI, erreurs, logs** | Layout `src`, import cycles, injection de dépendances, hiérarchie d'exceptions, `pathlib`, config `pydantic-settings`, CLI, logs structurés | Atelier : CLI configurée et journalisée |
-| **7 — Async, I/O et concurrence** | `asyncio`, `async`/`await`, annulation, timeouts, files, backpressure, threads/processus, GIL, retries, clients HTTP | Atelier : téléchargement concurrent avec limites et timeouts |
-| **8 — Tests, qualité et CI/CD** | `unittest`/pytest, fixtures, paramétrage, mocks, couverture, ruff, mypy/pyright, pre-commit, CI matrice, lockfile, versioning | TP 6 : suite de tests, configuration qualité et CI |
-| **9 — Sécurité, supply chain, performance** | Validation/sanitization, injection, secrets, `pickle`/`yaml`, sous-processus, audit des dépendances, SBOM, profils, benchmarks | Atelier : durcir les dépendances et profiler un pipeline |
-| **10 — Projet réel et revue de code** | Architecture d'un pipeline de données, migration legacy, documentation, packaging, déploiement, observabilité, revue et dette | Atelier final : revue complète et plan de mise en production |
+| **Préliminaires : Les bases de Python** | Interpréteur, variables et types, chaînes, collections, conditions, boucles, fonctions, modules, import, erreurs, fichiers/JSON, classes, pièges et exercices corrigés | Exercices guidés et corrigés |
+| **1 : Projet Python moderne et uv** | Environnements, `pyproject.toml`, `uv init/add/sync/lock/run`, groupes de dépendances, workspaces, scripts, build, outillage | TP 1 : initialiser un projet uv et une CLI minimale |
+| **2 : Typage statique et contrats** | Annotations, `Optional`/`Union`, génériques, `Protocol`, `TypedDict`, `Literal`, `Annotated`, `NewType`, mypy/pyright, frontières | TP 2 : contrats typés et protocoles |
+| **3 : Dataclasses et modèles de domaine** | `@dataclass`, `frozen`, `slots`, `kw_only`, `field`, `__post_init__`, invariants, immutabilité, comparaison avec Pydantic | TP 3 : domaine commande et lignes de commande |
+| **4 : Pydantic v2 aux frontières** | `BaseModel`, `Field`, validateurs, types contraints, unions discriminées, sérialisation, JSON Schema, erreurs, settings | TP 4 : valider des événements JSON et rapporter les erreurs |
+| **5 : Données avec pandas (et alternatives)** | Types, index, copies/views, nettoyage, jointures, agrégations, temps, Parquet/Arrow, contrats de données, qualité | TP 5 : ETL pandas + validation Pydantic + Parquet |
+| **6 : Structure, config, CLI, erreurs, logs** | Layout `src`, import cycles, injection de dépendances, hiérarchie d'exceptions, `pathlib`, config `pydantic-settings`, CLI, logs structurés | Atelier : CLI configurée et journalisée |
+| **7 : Async, I/O et concurrence** | `asyncio`, `async`/`await`, annulation, timeouts, files, backpressure, threads/processus, GIL, retries, clients HTTP | Atelier : téléchargement concurrent avec limites et timeouts |
+| **8 : Tests, qualité et CI/CD** | `unittest`/pytest, fixtures, paramétrage, mocks, couverture, ruff, mypy/pyright, pre-commit, CI matrice, lockfile, versioning | TP 6 : suite de tests, configuration qualité et CI |
+| **9 : Sécurité, supply chain, performance** | Validation/sanitization, injection, secrets, `pickle`/`yaml`, sous-processus, audit des dépendances, SBOM, profils, benchmarks | Atelier : durcir les dépendances et profiler un pipeline |
+| **10 : Projet réel et revue de code** | Architecture d'un pipeline de données, migration legacy, documentation, packaging, déploiement, observabilité, revue et dette | Atelier final : revue complète et plan de mise en production |
 
 Les corrigés des TP, ateliers et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie de sources primaires (C) et un aide-mémoire de commandes et de code (D).
 
@@ -48,7 +48,7 @@ Le cours utilise **uv** pour l'environnement et les dépendances, **ruff** pour 
 
 À la fin du cours, vous devez être capable de créer un dépôt Python propre depuis zéro, de choisir entre dataclass et modèle Pydantic, d'écrire des types et des tests utiles, de construire un pipeline de données robuste, de sécuriser et packager le projet, et de conduire une revue de code exigeante mais pragmatique.
 
-# Les bases de Python — premiers pas
+# Les bases de Python : premiers pas
 
 > **Objectifs**
 >
@@ -605,25 +605,25 @@ Retenez la distinction : une classe ou une dataclass décrit un objet interne d�
 
 Les exercices utilisent uniquement la bibliothèque standard. Tapez-les, exécutez-les, puis modifiez-les pour tester les cas limites.
 
-### Exercice 1 — Total par client
+### Exercice 1 : Total par client
 
 Écrivez une fonction `total_par_client(commandes)` qui reçoit une liste de dictionnaires `{"client": ..., "montant_cents": ...}` et renvoie un dictionnaire `client -> total_cents`. Les montants négatifs ou les clients absents doivent être ignorés, sans faire échouer tout le traitement.
 
-### Exercice 2 — Compter les mots
+### Exercice 2 : Compter les mots
 
 Écrivez une fonction `compter_mots(texte)` qui renvoie un dictionnaire des mots normalisés en minuscules et débarrassés de la ponctuation simple, trié par fréquence décroissante puis par ordre alphabétique. Testez avec `"Bonjour, le monde ! Le monde est grand."`.
 
-### Exercice 3 — Lire des lignes JSON avec erreurs
+### Exercice 3 : Lire des lignes JSON avec erreurs
 
 Écrivez une fonction `lire_commandes(lignes)` qui reçoit une liste de chaînes JSON. Chaque ligne valide doit devenir un dictionnaire ; une ligne invalide doit être ignorée et son numéro ajouté à une liste d'erreurs. La fonction renvoie `(commandes_valides, numeros_en_erreur)`.
 
-### Exercice 4 — Modèle de domaine
+### Exercice 4 : Modèle de domaine
 
 Définissez une dataclass gelée `Commande` avec `identifiant`, `client`, `montant_cents`. Ajoutez une méthode `montant_eur()` et vérifiez qu'une commande ne peut pas être modifiée après création. Ajoutez une fonction `valider(commandes)` qui lève `ValueError` si un identifiant est vide ou si un montant est négatif.
 
 ## P.13 Corrigés des exercices
 
-### Corrigé 1 — Total par client
+### Corrigé 1 : Total par client
 
 ```python
 def total_par_client(commandes):
@@ -651,7 +651,7 @@ print("exercice 1 ok")
 - `isinstance(montant, int)` refuse aussi les booléens ? En Python, `bool` est une sous-classe de `int` ; si vous voulez refuser `True`, ajoutez `type(montant) is int`. Le choix dépend du contrat ; l'important est de l'écrire et de le tester.
 - `totaux.get(client, 0)` évite un `KeyError` au premier passage.
 
-### Corrigé 2 — Compter les mots
+### Corrigé 2 : Compter les mots
 
 ```python
 import re
@@ -673,7 +673,7 @@ print("exercice 2 ok")
 - `Counter` est un dictionnaire spécialisé pour compter.
 - Le tri `(-frequence, mot)` donne fréquence décroissante puis ordre alphabétique. Un tri par fréquence seule ne serait pas stable pour les ex æquo si l'ordre d'insertion changeait.
 
-### Corrigé 3 — Lignes JSON
+### Corrigé 3 : Lignes JSON
 
 ```python
 import json
@@ -710,7 +710,7 @@ print("exercice 3 ok")
 - La validation de forme (`dict` avec `id`) est séparée de la lecture JSON. Dans un vrai projet, Pydantic ou une dataclass validée irait plus loin (types, champs obligatoires, bornes).
 - Conserver le numéro de ligne permet de rapporter l'erreur à l'utilisateur sans tout arrêter.
 
-### Corrigé 4 — Modèle de domaine
+### Corrigé 4 : Modèle de domaine
 
 ```python
 from dataclasses import dataclass
@@ -763,7 +763,7 @@ Si vous débutez, ne sautez pas le module 1 sous prétexte que « ça marche » 
 > - Validez aux frontières, écrivez des tests pour les cas limites et laissez remonter les erreurs que vous ne savez pas traiter.
 > - Un projet réel commence par un environnement isolé et un fichier de dépendances verrouillé : voir module 1.
 
-# Module 1 — Projet Python moderne et uv
+# Module 1 : Projet Python moderne et uv
 
 > **Objectifs**
 >
@@ -1012,11 +1012,11 @@ Les métadonnées de version et de compatibilité comptent autant que le code. `
 
 > **À savoir expliquer** : ce que décrivent respectivement `pyproject.toml`, `uv.lock` et `.venv`, pourquoi `uv lock --check` échoue après une modification de contrainte, et pourquoi il faut tester la wheel dans un environnement neuf plutôt que de se contenter d'un build vert.
 
-## 1.4 TP 1 — Initialiser un projet uv et une CLI minimale
+## 1.4 TP 1 : Initialiser un projet uv et une CLI minimale
 
 **Objectif** : créer un projet `task-cli`, ajouter une commande, comprendre le lock et exécuter un premier script typé.
 
-**Étape 1 — commandes** :
+**Étape 1 : commandes** :
 
 ```bash
 uv init --package --python 3.12 task-cli
@@ -1026,9 +1026,9 @@ uv lock --check
 uv run python -c "import sys; print(sys.version)"
 ```
 
-**Étape 2 — configuration** : ajoutez dans `pyproject.toml` un script `task-cli = "task_cli.cli:main"`, activez ruff et pyright, puis créez `src/task_cli/cli.py` (le dossier et `__init__.py` sont déjà créés par `uv init --package`).
+**Étape 2 : configuration** : ajoutez dans `pyproject.toml` un script `task-cli = "task_cli.cli:main"`, activez ruff et pyright, puis créez `src/task_cli/cli.py` (le dossier et `__init__.py` sont déjà créés par `uv init --package`).
 
-**Étape 3 — script minimal** : le code suivant crée une tâche immuable, la sérialise en JSON et illustre le parsing d'arguments. Dans un vrai projet, `main()` lit `sys.argv` ; ici, une démo par défaut s'exécute si aucun argument n'est fourni.
+**Étape 3 : script minimal** : le code suivant crée une tâche immuable, la sérialise en JSON et illustre le parsing d'arguments. Dans un vrai projet, `main()` lit `sys.argv` ; ici, une démo par défaut s'exécute si aucun argument n'est fourni.
 
 ```python
 from __future__ import annotations
@@ -1069,7 +1069,7 @@ if __name__ == "__main__":
     raise SystemExit(main(cli_args))
 ```
 
-**Étape 4 — vérifications** :
+**Étape 4 : vérifications** :
 
 ```bash
 uv run python src/task_cli/cli.py
@@ -1106,7 +1106,7 @@ uv run task-cli "verifier le lock" --priority 2
 > **À retenir**
 > Un projet Python moderne est **déclaré** (`pyproject.toml`), **verrouillé** (`uv.lock`), **isolé** (`.venv`) et **outillé** (ruff, typage, tests, CI). `uv` rend ces étapes rapides et cohérentes ; la discipline consiste à ne jamais contourner le lock ni mélanger les environnements.
 
-# Module 2 — Typage statique et contrats
+# Module 2 : Typage statique et contrats
 
 > **Objectifs**
 >
@@ -1379,7 +1379,7 @@ Les exceptions doivent être traitées comme des dettes datées : un `cast(T, va
 
 > **À savoir expliquer** : la différence entre `Literal`, `NewType`, `Annotated`, `TypedDict` et `Protocol`, pourquoi `Any` est contagieux alors qu'`object` oblige à vérifier, et pourquoi le rétrécissement (`isinstance`, `is not None`) ne fonctionne que sur les tests compris par le vérificateur.
 
-## 2.4 TP 2 — Contrats typés et protocoles
+## 2.4 TP 2 : Contrats typés et protocoles
 
 **Objectif** : modéliser une commande, un statut et un dépôt avec des types précis, puis vérifier le comportement à l'exécution.
 
@@ -1504,7 +1504,7 @@ except ValueError as exc:
 > **À retenir**
 > Les types sont un **outil de conception** autant qu'un outil de vérification. Des types précis aux frontières, des structures immuables et des protocoles réduisent les erreurs avant l'exécution ; les tests et la validation runtime restent indispensables pour les valeurs, les invariants et les données externes.
 
-# Module 3 — Dataclasses et modèles de domaine
+# Module 3 : Dataclasses et modèles de domaine
 
 > **Objectifs**
 >
@@ -1778,7 +1778,7 @@ Le passage de Pydantic au domaine n'est pas un simple `MyDataclass(**model.model
 
 > **À savoir expliquer** : ce que le décorateur génère (`__init__`, `__repr__`, `__eq__`), ce que `slots=True` supprime, pourquoi `frozen=True` est une immutabilité superficielle, et quand choisir `replace`, `NamedTuple`, `attrs` ou Pydantic.
 
-## 3.4 TP 3 — Domaine commande et lignes de commande
+## 3.4 TP 3 : Domaine commande et lignes de commande
 
 **Objectif** : modéliser une commande immuable avec lignes, invariants, total et remise, sans dépendance externe.
 
@@ -1892,7 +1892,7 @@ except ValueError as exc:
 > **À retenir**
 > La dataclass est l'outil idéal pour un **modèle de domaine léger, lisible et immuable**. Mettez les invariants dans `__post_init__`, les types riches dans des valeurs dédiées, et gardez la validation de données externes à la frontière avec Pydantic. `replace` et `frozen` rendent les transformations explicites et sûres.
 
-# Module 4 — Pydantic v2 aux frontières
+# Module 4 : Pydantic v2 aux frontières
 
 > **Objectifs**
 >
@@ -2248,7 +2248,7 @@ Le dernier `print` montre que `input` contient la valeur refusée : c'est accept
 
 > **À savoir expliquer** : la différence entre un validateur `before` et `after`, pourquoi une union discriminée produit de meilleures erreurs qu'une union simple, pourquoi `model_dump(mode="json")` diffère de `model_dump()`, et pourquoi `SecretStr` ne suffit pas à protéger une clé compromise.
 
-## 4.4 TP 4 — Valider des événements JSON
+## 4.4 TP 4 : Valider des événements JSON
 
 **Objectif** : définir un contrat de commande, normaliser une devise, refuser les champs inconnus, produire des erreurs exploitables et valider une union discriminée.
 
@@ -2352,11 +2352,11 @@ print(f"json_schema_champs={len(OrderCreated.model_json_schema()['properties'])}
 
 **Lecture pas à pas du TP et ce qu'il faut observer** :
 
-- **Étape 1 — normalisation** : le payload contient `"currency": " eur "`. Le `field_validator("currency", mode="before")` s'exécute avant la contrainte `Literal` : il fait `strip().upper()` et rend `"EUR"`, qui satisfait alors le `Literal`. Si le validateur était en `mode="after"`, le `Literal` aurait déjà échoué sur `" eur "` et le `after` ne serait jamais appelé. Le résultat attendu `devise=EUR` montre que la normalisation est bien dans la phase `before`.
-- **Étape 2 — erreurs multiples** : le second payload cumule `currency="GBP"` (violation du `Literal`), `quantity=0` (violation de `Field(gt=0)`) et `extra=true` dans l'élément (violation de `extra="forbid"`). Pydantic collecte les erreurs par champ au lieu de s'arrêter à la première ; `err["loc"]` permet de reconstruire `items.0.quantity`, etc. Le nombre exact d'erreurs et l'ordre peuvent dépendre de la version, mais chaque emplacement doit pointer le bon champ et ne jamais masquer une erreur derrière un message générique.
-- **Étape 3 — union discriminée** : `adapter.validate_python(...)` choisit `PaymentEvent` ou `RefundEvent` à partir de `kind`. Sans discriminant, Pydantic essaierait les deux modèles et pourrait produire une erreur confuse ou accepter la mauvaise variante. Pour un `kind` inconnu, l'erreur doit mentionner le champ `kind` et les valeurs autorisées, pas un échec obscur dans `amount_cents`.
-- **Étape 4 — schéma** : `OrderCreated.model_json_schema()["properties"]` doit contenir les champs déclarés (et non les propriétés calculées comme `total_cents` sauf ajout de `@computed_field`). Comparez ce schéma au contrat attendu avant de l'exposer à un client ; un schéma qui contient `password` ou un champ interne est une fuite de conception.
-- **Étape 5 — parseur par lot** : `parse_orders` doit isoler chaque ligne : `model_validate_json` dans un `try/except ValidationError`, conserver le modèle valide et le stocker avec un rapport `{"line": ..., "errors": [...]}` sans recopier `input` s'il peut contenir un secret. Une ligne invalide ne doit pas annuler les autres. Testez une ligne valide, une ligne avec un champ en trop et une ligne avec un JSON mal formé (l'erreur peut alors être une `ValidationError` ou une erreur de parsing selon l'appel) : le comportement de lot doit être décidé et documenté.
+- **Étape 1 : normalisation** : le payload contient `"currency": " eur "`. Le `field_validator("currency", mode="before")` s'exécute avant la contrainte `Literal` : il fait `strip().upper()` et rend `"EUR"`, qui satisfait alors le `Literal`. Si le validateur était en `mode="after"`, le `Literal` aurait déjà échoué sur `" eur "` et le `after` ne serait jamais appelé. Le résultat attendu `devise=EUR` montre que la normalisation est bien dans la phase `before`.
+- **Étape 2 : erreurs multiples** : le second payload cumule `currency="GBP"` (violation du `Literal`), `quantity=0` (violation de `Field(gt=0)`) et `extra=true` dans l'élément (violation de `extra="forbid"`). Pydantic collecte les erreurs par champ au lieu de s'arrêter à la première ; `err["loc"]` permet de reconstruire `items.0.quantity`, etc. Le nombre exact d'erreurs et l'ordre peuvent dépendre de la version, mais chaque emplacement doit pointer le bon champ et ne jamais masquer une erreur derrière un message générique.
+- **Étape 3 : union discriminée** : `adapter.validate_python(...)` choisit `PaymentEvent` ou `RefundEvent` à partir de `kind`. Sans discriminant, Pydantic essaierait les deux modèles et pourrait produire une erreur confuse ou accepter la mauvaise variante. Pour un `kind` inconnu, l'erreur doit mentionner le champ `kind` et les valeurs autorisées, pas un échec obscur dans `amount_cents`.
+- **Étape 4 : schéma** : `OrderCreated.model_json_schema()["properties"]` doit contenir les champs déclarés (et non les propriétés calculées comme `total_cents` sauf ajout de `@computed_field`). Comparez ce schéma au contrat attendu avant de l'exposer à un client ; un schéma qui contient `password` ou un champ interne est une fuite de conception.
+- **Étape 5 : parseur par lot** : `parse_orders` doit isoler chaque ligne : `model_validate_json` dans un `try/except ValidationError`, conserver le modèle valide et le stocker avec un rapport `{"line": ..., "errors": [...]}` sans recopier `input` s'il peut contenir un secret. Une ligne invalide ne doit pas annuler les autres. Testez une ligne valide, une ligne avec un champ en trop et une ligne avec un JSON mal formé (l'erreur peut alors être une `ValidationError` ou une erreur de parsing selon l'appel) : le comportement de lot doit être décidé et documenté.
 
 **Travail demandé** :
 
@@ -2386,7 +2386,7 @@ print(f"json_schema_champs={len(OrderCreated.model_json_schema()['properties'])}
 > **À retenir**
 > Pydantic v2 est la **porte d'entrée validante** du programme : il transforme des données incertaines en modèles fiables, avec des erreurs localisées et un schéma. Gardez les validateurs purs et rapides, utilisez les unions discriminées, séparez les modèles d'entrée et de sortie, et laissez le domaine aux dataclasses et aux objets métier.
 
-# Module 5 — Données avec pandas (et alternatives)
+# Module 5 : Données avec pandas (et alternatives)
 
 > **Objectifs**
 >
@@ -2621,7 +2621,7 @@ print(f"date_utc={instant.date()} date_locale={local.date()} heure_locale={local
 
 > **À savoir expliquer** : la différence entre vue et copie dans pandas, pourquoi un type nullable évite de transformer un entier en flottant, pourquoi un `groupby` change la granularité, pourquoi un `inner join` peut faire baisser les totaux sans erreur, et pourquoi une écriture atomique est nécessaire dans un pipeline relancé.
 
-## 5.3 TP 5 — ETL pandas, validation Pydantic et Parquet
+## 5.3 TP 5 : ETL pandas, validation Pydantic et Parquet
 
 **Objectif** : lire un CSV de commandes, valider chaque ligne, agréger le chiffre d'affaires en euros, écrire et relire un Parquet.
 
@@ -2740,7 +2740,7 @@ with tempfile.TemporaryDirectory() as tmp:
 > **À retenir**
 > Un pipeline de données solide repose sur un **schéma explicite**, une **validation aux frontières**, une **quarantaine des rejets**, des **transformations déterministes** et un **stockage typé** comme Parquet. pandas est excellent pour prototyper et traiter des tables moyennes ; Polars et DuckDB sont des alternatives à considérer dès que le volume, la mémoire ou le besoin de SQL le justifient.
 
-# Module 6 — Structure, configuration, CLI, erreurs et logs
+# Module 6 : Structure, configuration, CLI, erreurs et logs
 
 > **Objectifs**
 >
@@ -3026,7 +3026,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 > **À savoir expliquer** : la règle de dépendance entre `entrypoints`, `application`, `domain` et `adapters`, la différence entre `raise ... from exc` et `from None`, pourquoi les résultats machine et les logs ne partagent pas le même flux, et pourquoi un secret ne doit jamais apparaître dans un `repr`, un log ou un message d'erreur.
 
-## 6.4 Atelier — CLI configurée, erreurs et journalisation
+## 6.4 Atelier : CLI configurée, erreurs et journalisation
 
 **Objectif** : lire un fichier JSONL, valider les commandes, journaliser en JSON, retourner un résumé et un code de sortie.
 
@@ -3214,7 +3214,7 @@ with tempfile.TemporaryDirectory() as tmp:
 > **À retenir**
 > Un projet maintenable a des **couches** avec des dépendances orientées vers le domaine, une **configuration validée au démarrage**, des **erreurs typées** avec un code de sortie documenté et des **logs structurés** sans secrets. La CLI reste mince : elle analyse les arguments, appelle un cas d'usage et formate le résultat.
 
-# Module 7 — Async, I/O et concurrence
+# Module 7 : Async, I/O et concurrence
 
 > **Objectifs**
 >
@@ -3491,7 +3491,7 @@ Enfin, les processus utilisent `pickle` pour transporter fonctions, arguments et
 
 > **À savoir expliquer** : la différence entre concurrence et parallélisme, pourquoi une coroutine ne démarre pas sans `await` ou `Task`, comment `task.cancel()` se propage et pourquoi `CancelledError` doit être relancée, pourquoi `gather(return_exceptions=False)` n'annule pas automatiquement les autres tâches, et ce que dit la loi de Little sur la limite de concurrence.
 
-## 7.3 Atelier — Téléchargements concurrents bornés
+## 7.3 Atelier : Téléchargements concurrents bornés
 
 **Objectif** : simuler des appels réseau avec `asyncio`, limiter la concurrence, appliquer un timeout, réessayer une erreur transitoire et produire un rapport déterministe.
 
@@ -3590,7 +3590,7 @@ asyncio.run(main())
 > **À retenir**
 > Choisissez le modèle d'exécution selon la charge : `asyncio` pour les I/O non bloquantes, threads pour les I/O bloquantes, processus pour le CPU. Bornez toujours la concurrence, mettez des timeouts à chaque frontière, retentez uniquement le transitoire et laissez l'annulation nettoyer les ressources.
 
-# Module 8 — Tests, qualité et CI/CD
+# Module 8 : Tests, qualité et CI/CD
 
 > **Objectifs**
 >
@@ -3862,7 +3862,7 @@ Séparez les suites par **marqueurs** (`unit`, `integration`, `slow`) et exécut
 
 > **À savoir expliquer** : ce que mesure réellement la couverture et ce qu'elle ne prouve pas, la différence entre fake, stub, spy et mock, pourquoi un test dépendant de l'ordre ou de l'horloge devient fragile, et pourquoi la CI doit utiliser le lockfile et un environnement neuf.
 
-## 8.3 TP 6 — Suite de tests, qualité et CI
+## 8.3 TP 6 : Suite de tests, qualité et CI
 
 **Objectif** : écrire une suite `unittest` exécutable sans dépendance externe, couvrir les cas nominaux et limites, utiliser un mock pour une frontière, et fournir la configuration qualité/CI.
 
@@ -3999,7 +3999,7 @@ if __name__ == "__main__":
 > **À retenir**
 > Des tests **déterministes et ciblés** protègent les comportements et les cas limites ; ruff, mypy/pyright, pre-commit et la CI automatisent la qualité sans remplacer la revue. La couverture est un indicateur, pas une preuve, et un lockfile figé rend la CI reproductible.
 
-# Module 9 — Sécurité, supply chain et performance
+# Module 9 : Sécurité, supply chain et performance
 
 > **Objectifs**
 >
@@ -4072,7 +4072,7 @@ La **sécurité applicative** commence par une carte des frontières de confianc
 
 La **chaîne d'approvisionnement** (supply chain) inclut les dépendances directes et transitives, les outils de build, les actions CI et les images de conteneur. Les risques sont multiples : paquet malveillant ou typosquatting, dépendance compromise, version non verrouillée, script post-installation arbitraire, action GitHub non épinglée, secret exposé dans un log de build. Les contre-mesures sont connues : lockfile avec hashes, index de paquets de confiance, revue des nouvelles dépendances, audit régulier (`pip-audit`), SBOM, permissions minimales en CI, épinglage des actions par SHA, séparation des environnements et rotation des secrets.
 
-La **performance** est une exigence comme une autre : elle se mesure, se définit par des objectifs (latence, débit, mémoire) et se vérifie. Optimiser sans mesurer conduit à complexifier le code sans gain. Profilez d'abord pour trouver le goulot : CPU (algorithme, boucles, parsing), mémoire (structures, copies, fuites), I/O (réseau, disque, base — souvent le vrai coût), ou contention (verrous, pool, GIL). Les leviers les plus rentables sont généralement algorithmiques et architecturaux avant les micro-optimisations : index, cache, lot, format colonnaire, requête SQL correcte, réduction des appels réseau, streaming.
+La **performance** est une exigence comme une autre : elle se mesure, se définit par des objectifs (latence, débit, mémoire) et se vérifie. Optimiser sans mesurer conduit à complexifier le code sans gain. Profilez d'abord pour trouver le goulot : CPU (algorithme, boucles, parsing), mémoire (structures, copies, fuites), I/O (réseau, disque, base, souvent le vrai coût), ou contention (verrous, pool, GIL). Les leviers les plus rentables sont généralement algorithmiques et architecturaux avant les micro-optimisations : index, cache, lot, format colonnaire, requête SQL correcte, réduction des appels réseau, streaming.
 
 ## 9.1 Sécurité du code Python
 
@@ -4259,7 +4259,7 @@ Cette estimation se fait avant d'écrire le code, mais elle ne remplace pas la m
 
 > **À savoir expliquer** : pourquoi filtrer quelques chaînes interdites ne suffit pas face à une injection, pourquoi un lockfile et une signature ne garantissent pas que le code est sûr, pourquoi la provenance est un signal et pas une preuve absolue, et pourquoi la latence p99 et le coût algorithmique priment sur la moyenne d'un microbenchmark.
 
-## 9.4 Atelier — Durcir les entrées et profiler un pipeline
+## 9.4 Atelier : Durcir les entrées et profiler un pipeline
 
 **Objectif** : écrire des fonctions de sécurité élémentaires, lancer une commande sans shell, masquer un secret, agréger un jeu de données et profiler l'agrégation.
 
@@ -4376,7 +4376,7 @@ print(f"profile_ok={profile_ok}")
 > **À retenir**
 > La sécurité repose sur la **validation aux frontières**, des **API sûres** (paramètres SQL, listes d'arguments, `yaml.safe_load`), la **protection des secrets** et une **supply chain verrouillée et auditée**. La performance se traite par la **mesure**, en priorisant algorithmes, I/O et structures avant les micro-optimisations.
 
-# Module 10 — Projet réel, mise en production et revue de code
+# Module 10 : Projet réel, mise en production et revue de code
 
 > **Objectifs**
 >
@@ -4453,7 +4453,7 @@ La **migration de données** est souvent le point le plus risqué : sauvegarde v
 
 ### 10.1.1 Comparer ancien et nouveau système sans faux positifs
 
-Les tests de caractérisation ne servent à rien si la comparaison produit trop de bruit : l'équipe finit par ignorer les écarts. Normalisez donc les sorties avant comparaison. Triez les lignes par clé métier, excluez ou remplacez les identifiants générés et les horodatages d'exécution, fixez le fuseau en UTC, arrondissez les montants à l'unité de contrat (centimes), et documentez les champs volatils ignorés. Comparez d'abord les volumes et les totaux par groupe (région, statut, devise), puis les écarts ligne à ligne. Lorsqu'une différence est acceptée — par exemple une règle d'arrondi corrigée — enregistrez-la avec un identifiant, un propriétaire et une échéance dans une liste d'écarts connus, plutôt que de l'absorber dans une tolérance globale.
+Les tests de caractérisation ne servent à rien si la comparaison produit trop de bruit : l'équipe finit par ignorer les écarts. Normalisez donc les sorties avant comparaison. Triez les lignes par clé métier, excluez ou remplacez les identifiants générés et les horodatages d'exécution, fixez le fuseau en UTC, arrondissez les montants à l'unité de contrat (centimes), et documentez les champs volatils ignorés. Comparez d'abord les volumes et les totaux par groupe (région, statut, devise), puis les écarts ligne à ligne. Lorsqu'une différence est acceptée (par exemple une règle d'arrondi corrigée) enregistrez-la avec un identifiant, un propriétaire et une échéance dans une liste d'écarts connus, plutôt que de l'absorber dans une tolérance globale.
 
 Le script suivant compare deux dictionnaires de totaux par commande avec une tolérance paramétrable et liste les écarts ; il montre qu'une tolérance de 500 centimes masque l'écart de 500 de la commande orpheline, ce qui illustre pourquoi une tolérance doit être justifiée par un type de différence précis (arrondi, devise, date) et non appliquée à tous les champs. Dans un vrai comparateur, rapportez séparément les clés absentes d'un côté, les montants divergents et les lignes en double, et faites échouer la comparaison si le nombre d'écarts non connus dépasse zéro.
 
@@ -4637,7 +4637,7 @@ Une revue efficace pose des questions plutôt que d'imposer un style ; elle sép
 
 > **À savoir expliquer** : pourquoi un test de caractérisation capture le comportement actuel et non le comportement idéal, pourquoi un canari de 1 % peut être statistiquement insuffisant, pourquoi il faut construire une fois et promouvoir l'artefact, pourquoi `readyz` précède l'entrée du trafic, et comment le budget d'erreur arbitre entre vitesse de changement et fiabilité.
 
-## 10.4 Atelier final — Pipeline de bout en bout et revue
+## 10.4 Atelier final : Pipeline de bout en bout et revue
 
 **Objectif** : assembler validation Pydantic, domaine dataclass, agrégation pandas, stockage Parquet, gestion des rejets et test d'idempotence dans un seul script exécutable.
 
@@ -4772,13 +4772,13 @@ with tempfile.TemporaryDirectory() as tmp:
 > **À retenir**
 > Un projet réel combine **code clair**, **tests**, **packaging reproductible**, **déploiement réversible**, **observabilité** et **documentation**. Migrez progressivement avec des tests de caractérisation, revoyez les changements en petites unités et traitez la dette comme un investissement priorisé, pas comme une faute.
 
-# Examen final — Python moderne en pratique
+# Examen final : Python moderne
 
 **Durée** : 2 heures · **Matériel autorisé** : calculatrice, notes personnelles d'une page, documentation officielle en ligne en cas d'examen ouvert · **Total** : 100 points.
 
 **Consignes** : répondez de manière concise mais justifiée. Pour les calculs, indiquez la formule et l'unité. Pour le code et les configurations, la lisibilité et la justesse priment sur la longueur. Les corrigés se trouvent en **annexe E**.
 
-## Partie 1 — QCM (20 questions, 1 point chacune)
+## Partie 1 : QCM (20 questions, 1 point chacune)
 
 Pour chaque question, une seule réponse est correcte.
 
@@ -4902,9 +4902,9 @@ Pour chaque question, une seule réponse est correcte.
     - C. Une alerte sur chaque ligne de log `INFO`
     - D. Une alerte à chaque commit Git
 
-## Partie 2 — Exercices (4 exercices, 20 points chacun)
+## Partie 2 : Exercices (4 exercices, 20 points chacun)
 
-### Exercice 1 — Projet uv, typage et domaine (20 points)
+### Exercice 1 : Projet uv, typage et domaine (20 points)
 
 Une équipe veut créer une CLI nommée `orders` en Python 3.12, avec Pydantic pour les entrées, `pytest`, `ruff` et `mypy` en dépendances de développement, et une wheel publiable.
 
@@ -4914,7 +4914,7 @@ Une équipe veut créer une CLI nommée `orders` en Python 3.12, avec Pydantic p
 4. Écrivez une dataclass `OrderLine` gelée et à slots avec `sku: str`, `quantity: int`, `unit_price_cents: int`, un invariant `quantity > 0`, `unit_price_cents >= 0`, `sku` non vide, et une propriété `total_cents`. Quel piège évitez-vous avec `frozen=True` ? (3 pts)
 5. Citez deux options utiles d'un mode strict de mypy/pyright et deux erreurs fréquentes qu'elles aident à détecter. (3 pts)
 
-### Exercice 2 — Pydantic v2, validation et erreurs (20 points)
+### Exercice 2 : Pydantic v2, validation et erreurs (20 points)
 
 On reçoit le JSON suivant :
 
@@ -4937,7 +4937,7 @@ On reçoit le JSON suivant :
 4. Modélisez une union discriminée `PaymentEvent | RefundEvent` avec un champ `kind` (`"payment"` ou `"refund"`), puis expliquez comment parser une liste d'événements et ce qui se passe pour un `kind` inconnu. (4 pts)
 5. Pourquoi ne faut-il pas renvoyer directement le modèle d'entrée dans la réponse d'une API ? Proposez deux précautions de sérialisation et expliquez le risque d'exposer `extra="ignore"` sur un contrat d'API. (3 pts)
 
-### Exercice 3 — Pipeline de données pandas et Parquet (20 points)
+### Exercice 3 : Pipeline de données pandas et Parquet (20 points)
 
 Un fichier contient ces commandes :
 
@@ -4957,7 +4957,7 @@ Règles de validation : `quantity > 0`, `currency` dans `{EUR, USD}`. Taux de co
 4. Pourquoi utiliser `merge(..., validate="many_to_one")` ? Quels trois contrôles de qualité mettez-vous avant et après une jointure ? (3 pts)
 5. Proposez deux mécanismes pour rendre le pipeline idempotent et expliquez où stocker les lignes rejetées. (3 pts)
 
-### Exercice 4 — Architecture, tests, sécurité, CI et revue (20 points)
+### Exercice 4 : Architecture, tests, sécurité, CI et revue (20 points)
 
 Une CLI ingère chaque nuit des fichiers JSONL fournis par un partenaire via HTTP, valide les commandes, écrit des Parquet et produit un résumé. Le projet est maintenu par une petite équipe et commence à grossir.
 
@@ -4967,7 +4967,7 @@ Une CLI ingère chaque nuit des fichiers JSONL fournis par un partenaire via HTT
 4. Rédigez les étapes essentielles d'un workflow CI (installation, qualité, tests, build) et expliquez deux pratiques qui rendent la CI reproductible et moins exposée. (4 pts)
 5. Donnez deux métriques d'exploitation à surveiller, deux leviers de performance à mesurer avant d'optimiser, et deux points de la checklist de revue de code. Esquissez enfin un plan de rollback en trois étapes. (3 pts)
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 ## A.1 Projet Python et outillage
 
@@ -5065,7 +5065,7 @@ Une CLI ingère chaque nuit des fichiers JSONL fournis par un partenaire via HTT
 - **Cache** : stockage de résultats calculés ; doit définir une clé complète, une durée de vie et une stratégie d'invalidation.
 - **Dette technique** : raccourci ou conception sous-optimale qui augmente le coût futur de modification ou le risque, à nommer et prioriser.
 
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 ## B.1 Nouveau projet Python
 
@@ -5276,7 +5276,7 @@ Négatives : conversion explicite entre les deux couches ; former les développe
 - [ ] Build (`uv build`) et installation de la wheel dans un environnement neuf.
 - [ ] Publication uniquement sur tag protégé ou environnement approuvé ; SBOM et artefacts conservés.
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Les sources ci-dessous sont les documentations officielles et ouvrages de référence à privilégier. Les versions, les API et les bonnes pratiques évoluent : vérifiez toujours la documentation de la version utilisée par votre projet.
 
@@ -5379,7 +5379,7 @@ Les sources ci-dessous sont les documentations officielles et ouvrages de réfé
 - Google, *The Site Reliability Workbook* : <https://sre.google/workbook/table-of-contents/>
 - Michael Nygard, *Release It!* (2e édition, Pragmatic Bookshelf)
 
-# Annexe D — Aide-mémoire commandes, code et configuration
+# Annexe D : Aide-mémoire commandes, code et configuration
 
 ## D.1 uv au quotidien
 
@@ -5805,14 +5805,14 @@ result = subprocess.run(
 print(result.returncode, result.stdout.strip())
 ```
 
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
 Les corrigés donnent les résultats attendus et les points clés d'analyse.
 - Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
 - Les scripts des modules 1 à 10 sont exécutables avec Python 3.10 et les dépendances indiquées dans le cours.
 
 
-## E.1 TP 1 — Projet uv et CLI minimale
+## E.1 TP 1 : Projet uv et CLI minimale
 
 **Résultats du script** :
 
@@ -5840,7 +5840,7 @@ Les corrigés donnent les résultats attendus et les points clés d'analyse.
 5. Vérifications : `uv lock --check` retourne 0, `uv run ruff check .` et `uv run pyright` ne signalent rien, et la wheel produite par `uv build` s'installe dans un environnement neuf.
 
 
-## E.2 TP 2 — Contrats typés et protocoles
+## E.2 TP 2 : Contrats typés et protocoles
 
 **Résultats** :
 
@@ -5874,7 +5874,7 @@ erreur_attendue=amount_cents doit être positif
     - Les tests vérifient les invariants à l'exécution, les messages et le comportement de parsing.
 
 
-## E.3 TP 3 — Domaine commande et lignes de commande
+## E.3 TP 3 : Domaine commande et lignes de commande
 
 **Résultats** :
 
@@ -5907,7 +5907,7 @@ erreur_attendue=quantite doit etre positive
     - Ne sérialisez pas directement les champs internes.
 
 
-## E.4 TP 4 — Valider des événements JSON
+## E.4 TP 4 : Valider des événements JSON
 
 **Résultats** :
 
@@ -5939,7 +5939,7 @@ json_schema_champs=4
     - Les erreurs JSON mal formées sont aussi des `ValidationError` (`json_invalid`).
 
 
-## E.5 TP 5 — ETL pandas, validation et Parquet
+## E.5 TP 5 : ETL pandas, validation et Parquet
 
 **Résultats** :
 
@@ -5977,7 +5977,7 @@ parquet_ok=True
     - Configurez le seuil par source et testez-le.
 
 
-## E.6 TP 6 — Suite de tests, qualité et CI
+## E.6 TP 6 : Suite de tests, qualité et CI
 
 **Résultat** :
 
@@ -6011,7 +6011,7 @@ ok=True tests=6 echecs=0
     - Gardez hors de pre-commit les tests lents, réseau/base, l'audit de dépendances complet et les tests de packaging.
 
 
-## E.7 Atelier 6 — CLI configurée, erreurs et journalisation
+## E.7 Atelier 6 : CLI configurée, erreurs et journalisation
 
 **Résultat attendu** :
 
@@ -6043,7 +6043,7 @@ Les logs JSON sont sur `stderr` : un `warning` avec `ligne=2` et `erreurs=1`, un
     - Vérifiez le résumé, les appels de log et les exceptions.
 
 
-## E.8 Atelier 7 — Téléchargements concurrents bornés
+## E.8 Atelier 7 : Téléchargements concurrents bornés
 
 **Résultat attendu** :
 
@@ -6075,7 +6075,7 @@ total_tentatives=5
     - Remplacez par `await asyncio.sleep` ou, pour un appel bloquant réel, `await asyncio.to_thread(...)`.
 
 
-## E.9 Atelier 9 — Durcir les entrées et profiler
+## E.9 Atelier 9 : Durcir les entrées et profiler
 
 **Résultat attendu** :
 
@@ -6113,7 +6113,7 @@ mesure_ms=<variable>
     - Une optimisation n'est retenue que si le gain est mesuré et le code reste lisible.
 
 
-## E.10 Atelier final — Pipeline de bout en bout
+## E.10 Atelier final : Pipeline de bout en bout
 
 **Résultat attendu** :
 
@@ -6144,9 +6144,9 @@ idempotent=True
     - Tests manquants : doublon, JSON invalide, fichier vide, échec partiel d'écriture, relecture Parquet et idempotence.
 
 
-## E.11 Examen final — Corrigé
+## E.11 Examen final : Corrigé
 
-### Partie 1 — QCM (20 points)
+### Partie 1 : QCM (20 points)
 
 | Question | Réponse | Justification courte |
 |---|---|---|
@@ -6171,7 +6171,7 @@ idempotent=True
 | 19 | B | `pickle` peut exécuter du code arbitraire au chargement. |
 | 20 | A | Les alertes doivent viser les symptômes qui affectent le SLO. |
 
-### Partie 2 — Exercice 1 (20 points)
+### Partie 2 : Exercice 1 (20 points)
 
 1. Commandes : `uv init --package --python 3.12 orders`, `uv add "pydantic>=2.7,<3"`, `uv add --dev pytest ruff mypy`, `uv lock`, `uv run orders --help`, `uv build`.
     - Le script `[project.scripts] orders = "orders.cli:main"` est déclaré dans `pyproject.toml`.
@@ -6199,7 +6199,7 @@ idempotent=True
     - (3 pts)
 
 
-### Partie 2 — Exercice 2 (20 points)
+### Partie 2 : Exercice 2 (20 points)
 
 1. `LineItem` avec `alias="unitPriceCents"`, `quantity: int = Field(gt=0)`, `unit_price_cents: int = Field(ge=0, alias="unitPriceCents")` :
     - `OrderCreated` avec `event_id = Field(alias="eventId")`, `order_id = Field(alias="orderId")`, `currency: Literal["EUR", "USD"]`, `items: list[LineItem] = Field(min_length=1)`, `extra="forbid"` et validateur `before` qui normalise la devise.
@@ -6225,7 +6225,7 @@ idempotent=True
     - (3 pts)
 
 
-### Partie 2 — Exercice 3 (20 points)
+### Partie 2 : Exercice 3 (20 points)
 
 1. `o4` est rejetée (`quantity = 0`) et `o5` est rejetée (`currency = GBP`).
     - Il reste 3 lignes valides.
@@ -6254,7 +6254,7 @@ idempotent=True
     - (3 pts)
 
 
-### Partie 2 — Exercice 4 (20 points)
+### Partie 2 : Exercice 4 (20 points)
 
 1. Couches : `domain` (dataclasses, invariants), `application` (cas d'usage, orchestration, interfaces), `adapters` (HTTP, JSONL, Parquet, logs), `config`, `cli`.
     - Les dépendances pointent vers le domaine

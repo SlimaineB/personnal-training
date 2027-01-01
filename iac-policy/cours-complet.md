@@ -1,4 +1,4 @@
-# Avant-propos — IaC & Policy as Code en pratique
+# Avant-propos : IaC & Policy as Code
 
 Ce cours s'adresse aux **DevOps, platform engineers, SRE et futurs DevSecOps** qui veulent exploiter l'Infrastructure as Code (IaC) et les politiques as code en production, avec le niveau d'exigence d'un hedge fund : reproductibilité, preuve d'audit, séparation des devoirs et maîtrise du risque. Il ne se limite pas à écrire du HCL : il explique comment le plan devient une preuve, comment l'état devient un secret, comment les politiques deviennent un contrôle exécutable et comment la chaîne CI/CD résiste à la compromission d'un compte, d'un runner ou d'un module.
 
@@ -27,7 +27,7 @@ Le fil rouge tient en une phrase : **une infrastructure de production n'est fiab
 
 ## Avertissement lab : cloud, état et coûts
 
-> **Avertissement — lab uniquement**
+> **Avertissement : lab uniquement**
 > Les commandes de ce cours créent, modifient et suppriment des ressources. Travaillez dans un **compte ou un cluster de laboratoire**, jamais dans un environnement de production ou un compte de trading. Les exercices principaux utilisent les providers `local` et `random`, et des clusters kind/k3s : aucun cloud payant n'est requis. Les exemples AWS/Azure/GCP sont fournis comme modèles à adapter, pas comme des ordres d'exécution.
 
 Trois risques méritent une attention particulière :
@@ -56,14 +56,14 @@ Si un outil manque, les modules indiquent la commande d'installation ou une vari
 
 | Module | Contenu | Travail pratique |
 |---|---|---|
-| **1 — Fondations de l'Infrastructure as Code** | Déclaratif vs impératif, idempotence, état, drift, environnements, policy as code, modèle de menace, DORA/NIS2/CRA, maturité | Pas de TP : quiz de fondations |
-| **2 — OpenTofu/Terraform : HCL, état et cycle de vie** | HCL, variables, locals, outputs, data sources, providers, plan/apply/destroy, import/moved, état et verrouillage | **TP 1** : projet local `local`/`random`, cycle complet, plan lu, drift simple, état et verrouillage |
-| **3 — Modules, environnements et state avancé** | Modules réutilisables, environnements par répertoires vs workspaces, backend distant ou chiffré, versionnement, `moved`/`import`, `tofu test`/`terraform test` | **TP 2** : module réutilisable, deux environnements, état local chiffré ou backend verrouillé, tests |
-| **4 — Sécuriser la chaîne IaC** | Secrets et état, backend chiffré, OIDC CI court, artefact de plan, séparation plan/apply, approbation, analyse sécurité, drift, supply chain, provenance SLSA, audit et incident | **TP 3** : chaîne sécurisée simulée localement, gate de politique, plan signé par empreinte, approbation, preuve d'audit |
-| **5 — OPA et Rego : politiques et tests** | Architecture OPA, Rego v1, règles complètes/partielles, deny/allow, tests `opa test`, `opa eval`, Conftest, HCL2 et plans JSON, messages clairs | **TP 4** : politiques tags, chiffrement, régions et images sur plan Terraform et YAML Kubernetes |
-| **6 — OPA Gatekeeper pour Kubernetes** | Admission webhook, `ConstraintTemplate`, `Constraint`, audit, `deny`/`dryrun`/`warn`, exemptions, `Config`, `gator`, limites et performance | **TP 5** : Gatekeeper dans kind/k3s, refus d'admission, audit de ressources existantes, exemptions |
-| **7 — Kyverno : politiques Kubernetes natives** | `ClusterPolicy`, `validate`, `mutate`, `generate`, `verifyImages`, `PolicyReport`, `failurePolicy`, exceptions, CLI, CEL et comparaison Gatekeeper | **TP 6** : Kyverno dans kind/k3s ou CLI, validation, mutation, génération, signature d'image ou test CLI, rapports et exception |
-| **8 — Projet : plateforme IaC et politiques en production** | Architecture cible, séparation des rôles, dépôts et promotion, pipeline, gestion des secrets, politique comme produit, observabilité, drift, incident, conformité, feuille de route | **Projet** : dossier d'architecture et livrables (pas de TP supplémentaire) |
+| **1 : Fondations de l'Infrastructure as Code** | Déclaratif vs impératif, idempotence, état, drift, environnements, policy as code, modèle de menace, DORA/NIS2/CRA, maturité | Pas de TP : quiz de fondations |
+| **2 : OpenTofu/Terraform : HCL, état et cycle de vie** | HCL, variables, locals, outputs, data sources, providers, plan/apply/destroy, import/moved, état et verrouillage | **TP 1** : projet local `local`/`random`, cycle complet, plan lu, drift simple, état et verrouillage |
+| **3 : Modules, environnements et state avancé** | Modules réutilisables, environnements par répertoires vs workspaces, backend distant ou chiffré, versionnement, `moved`/`import`, `tofu test`/`terraform test` | **TP 2** : module réutilisable, deux environnements, état local chiffré ou backend verrouillé, tests |
+| **4 : Sécuriser la chaîne IaC** | Secrets et état, backend chiffré, OIDC CI court, artefact de plan, séparation plan/apply, approbation, analyse sécurité, drift, supply chain, provenance SLSA, audit et incident | **TP 3** : chaîne sécurisée simulée localement, gate de politique, plan signé par empreinte, approbation, preuve d'audit |
+| **5 : OPA et Rego : politiques et tests** | Architecture OPA, Rego v1, règles complètes/partielles, deny/allow, tests `opa test`, `opa eval`, Conftest, HCL2 et plans JSON, messages clairs | **TP 4** : politiques tags, chiffrement, régions et images sur plan Terraform et YAML Kubernetes |
+| **6 : OPA Gatekeeper pour Kubernetes** | Admission webhook, `ConstraintTemplate`, `Constraint`, audit, `deny`/`dryrun`/`warn`, exemptions, `Config`, `gator`, limites et performance | **TP 5** : Gatekeeper dans kind/k3s, refus d'admission, audit de ressources existantes, exemptions |
+| **7 : Kyverno : politiques Kubernetes natives** | `ClusterPolicy`, `validate`, `mutate`, `generate`, `verifyImages`, `PolicyReport`, `failurePolicy`, exceptions, CLI, CEL et comparaison Gatekeeper | **TP 6** : Kyverno dans kind/k3s ou CLI, validation, mutation, génération, signature d'image ou test CLI, rapports et exception |
+| **8 : Projet : plateforme IaC et politiques en production** | Architecture cible, séparation des rôles, dépôts et promotion, pipeline, gestion des secrets, politique comme produit, observabilité, drift, incident, conformité, feuille de route | **Projet** : dossier d'architecture et livrables (pas de TP supplémentaire) |
 
 **Répartition des TP** : TP 1 au module 2 (cycle local), TP 2 au module 3 (modules/environnements/état), TP 3 au module 4 (sécurisation de la chaîne), TP 4 au module 5 (OPA/Rego/Conftest), TP 5 au module 6 (Gatekeeper), TP 6 au module 7 (Kyverno). Les corrigés détaillés des six TP et de l'examen se trouvent en **annexe E**. L'annexe A est un glossaire, l'annexe B des checklists et modèles, l'annexe C la bibliographie de sources primaires et l'annexe D un aide-mémoire des commandes.
 
@@ -78,24 +78,24 @@ Chaque module commence par `N.0 Comprendre les concepts` avec le vocabulaire, un
 
 Les sources ci-dessous sont les références à privilégier ; les versions évoluent, consultez la documentation de la version installée dans votre organisation.
 
-- OpenTofu — documentation officielle : https://opentofu.org/docs/ (langage HCL, état, chiffrement d'état et de plan, backends, tests, CLI).
-- Terraform — documentation officielle : https://developer.hashicorp.com/terraform/docs (langage, état, backends, tests, CLI) ; licence BUSL 1.1 à partir de Terraform 1.6 : https://www.hashicorp.com/license-faq.
-- Open Policy Agent (OPA) — politique et Rego : https://www.openpolicyagent.org/docs/policy-language ; tests : https://www.openpolicyagent.org/docs/policy-testing ; CLI : https://www.openpolicyagent.org/docs/cli.
+- OpenTofu, documentation officielle : https://opentofu.org/docs/ (langage HCL, état, chiffrement d'état et de plan, backends, tests, CLI).
+- Terraform, documentation officielle : https://developer.hashicorp.com/terraform/docs (langage, état, backends, tests, CLI) ; licence BUSL 1.1 à partir de Terraform 1.6 : https://www.hashicorp.com/license-faq.
+- Open Policy Agent (OPA), politique et Rego : https://www.openpolicyagent.org/docs/policy-language ; tests : https://www.openpolicyagent.org/docs/policy-testing ; CLI : https://www.openpolicyagent.org/docs/cli.
 - Rego v1 et compatibilité : https://www.openpolicyagent.org/docs/v0-compatibility ; guide de style Regal : https://www.openpolicyagent.org/projects/regal.
-- Conftest — tests de configuration et HCL2 : https://www.conftest.dev/ et https://www.conftest.dev/options/.
-- OPA Gatekeeper — documentation : https://open-policy-agent.github.io/gatekeeper/website/docs/ ; bibliothèque de politiques : https://open-policy-agent.github.io/gatekeeper-library/ ; CLI `gator` : https://open-policy-agent.github.io/gatekeeper/website/docs/gator/.
-- Kyverno — documentation : https://kyverno.io/docs/ ; politiques `ClusterPolicy` : https://kyverno.io/docs/policy-types/cluster-policy/ ; rapports : https://kyverno.io/docs/guides/reports/ ; exceptions : https://kyverno.io/docs/guides/exceptions/ ; CLI : https://kyverno.io/docs/kyverno-cli/.
-- SLSA — spécification et niveaux : https://slsa.dev/spec/ ; provenance et in-toto : https://in-toto.io/ ; Sigstore/Cosign : https://docs.sigstore.dev/.
-- OIDC CI — GitHub Actions : https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect ; GitLab : https://docs.gitlab.com/ee/ci/cloud_services/ ; AWS IAM OIDC : https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html.
-- CIS Benchmarks — Kubernetes, Linux, cloud : https://www.cisecurity.org/cis-benchmarks ; CIS Controls : https://www.cisecurity.org/controls.
-- NIST — SSDF (SP 800-218) : https://csrc.nist.gov/pubs/sp/800/218/final ; SP 800-53 : https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final ; NIST Cybersecurity Framework 2.0 : https://www.nist.gov/cyberframework.
-- DORA — règlement (UE) 2022/2554 et normes techniques : https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en ; NIS2 — directive (UE) 2022/2555 : https://digital-strategy.ec.europa.eu/en/policies/nis2-directive ; CRA — règlement (UE) 2024/2847 : https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act.
-- Kubernetes — Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/ ; Validating Admission Policy : https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/.
+- Conftest, tests de configuration et HCL2 : https://www.conftest.dev/ et https://www.conftest.dev/options/.
+- OPA Gatekeeper, documentation : https://open-policy-agent.github.io/gatekeeper/website/docs/ ; bibliothèque de politiques : https://open-policy-agent.github.io/gatekeeper-library/ ; CLI `gator` : https://open-policy-agent.github.io/gatekeeper/website/docs/gator/.
+- Kyverno, documentation : https://kyverno.io/docs/ ; politiques `ClusterPolicy` : https://kyverno.io/docs/policy-types/cluster-policy/ ; rapports : https://kyverno.io/docs/guides/reports/ ; exceptions : https://kyverno.io/docs/guides/exceptions/ ; CLI : https://kyverno.io/docs/kyverno-cli/.
+- SLSA, spécification et niveaux : https://slsa.dev/spec/ ; provenance et in-toto : https://in-toto.io/ ; Sigstore/Cosign : https://docs.sigstore.dev/.
+- OIDC CI : GitHub Actions : https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect ; GitLab : https://docs.gitlab.com/ee/ci/cloud_services/ ; AWS IAM OIDC : https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html.
+- CIS Benchmarks : Kubernetes, Linux, cloud : https://www.cisecurity.org/cis-benchmarks ; CIS Controls : https://www.cisecurity.org/controls.
+- NIST : SSDF (SP 800-218) : https://csrc.nist.gov/pubs/sp/800/218/final ; SP 800-53 : https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final ; NIST Cybersecurity Framework 2.0 : https://www.nist.gov/cyberframework.
+- DORA, règlement (UE) 2022/2554 et normes techniques : https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en ; NIS2, directive (UE) 2022/2555 : https://digital-strategy.ec.europa.eu/en/policies/nis2-directive ; CRA, règlement (UE) 2024/2847 : https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act.
+- Kubernetes : Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/ ; Validating Admission Policy : https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/.
 
 > **En production / hedge fund**
 > Un hedge fund ne protège pas seulement son infrastructure : il protège sa capacité à prouver qui a changé quoi, quand, pourquoi et avec quelle autorisation. Les régulateurs et les équipes de risque ne demandent pas « avez-vous Terraform ? » mais « montrez-moi le changement, l'approbation, l'identité, le test et la trace ». Ce cours vous entraîne à répondre à cette question avec des mécanismes vérifiables, pas avec des captures d'écran.
 
-# Module 1 — Fondations de l'Infrastructure as Code
+# Module 1 : Fondations de l'Infrastructure as Code
 
 > **Objectifs**
 >
@@ -275,11 +275,11 @@ Une échelle simple pour se situer :
 
 | Niveau | Pratiques caractéristiques | Preuve disponible |
 |---|---|---|
-| 0 — Manuelle | Console, scripts ad hoc, pas de versionnement | Aucune ou captures d'écran |
-| 1 — Versionnée | Code dans Git, état local, apply manuel | Historique Git incomplet |
-| 2 — Revue et plan | PR, revue, plan lu, backend distant basique | PR + plan, mais identités et secrets fragiles |
-| 3 — Industrialisée | Modules, environnements isolés, OIDC, CI, politiques sur plan, drift | Pipeline, journaux, politiques testées |
-| 4 — Prouvée | Séparation plan/apply, artefacts scellés, admission, audit continu, réponse à incident, provenance | Chaîne de preuve complète, métriques, exercices |
+| 0 : Manuelle | Console, scripts ad hoc, pas de versionnement | Aucune ou captures d'écran |
+| 1 : Versionnée | Code dans Git, état local, apply manuel | Historique Git incomplet |
+| 2 : Revue et plan | PR, revue, plan lu, backend distant basique | PR + plan, mais identités et secrets fragiles |
+| 3 : Industrialisée | Modules, environnements isolés, OIDC, CI, politiques sur plan, drift | Pipeline, journaux, politiques testées |
+| 4 : Prouvée | Séparation plan/apply, artefacts scellés, admission, audit continu, réponse à incident, provenance | Chaîne de preuve complète, métriques, exercices |
 
 Le module 8 propose une architecture cible de niveau 3 à 4, avec des livrables et une feuille de route réaliste. Inutile de vouloir tout construire en une semaine : commencez par un état protégé, des versions figées et un plan relu ; ajoutez ensuite les politiques, l'OIDC et la séparation plan/apply.
 
@@ -304,7 +304,7 @@ Le module 8 propose une architecture cible de niveau 3 à 4, avec des livrables 
 
 </details>
 
-# Module 2 — OpenTofu/Terraform : HCL, état et cycle de vie
+# Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie
 
 > **Objectifs**
 >
@@ -531,13 +531,13 @@ Le **verrouillage d'état** empêche deux opérations concurrentes d'écrire l'�
 > **En production / hedge fund**
 > Un état local sur un poste de travail est un point de défaillance et une fuite potentielle. En production, l'état vit dans un backend chiffré, versionné, à accès restreint, avec journalisation des lectures. Les apply passent par une identité dédiée et un pipeline ; aucun ingénieur ne télécharge l'état de production sur son laptop. Le module 4 détaille la chaîne de preuve.
 
-## 2.4 TP 1 — Projet local : cycle complet, drift et état
+## 2.4 TP 1 : Projet local : cycle complet, drift et état
 
 **Objectif** : créer un projet OpenTofu/Terraform sans cloud payant avec les providers `local` et `random`, manipuler variables, locals, outputs et data source, lire un plan, provoquer un drift simple, puis inspecter l'état et le lock file.
 
 **Prérequis** : `tofu` ou `terraform`, `jq`, un répertoire de travail vide. Durée : 45 à 60 minutes.
 
-### Étape 1 — Créer les fichiers
+### Étape 1 : Créer les fichiers
 
 ```bash
 mkdir -p tp1-cycle && cd tp1-cycle
@@ -665,7 +665,7 @@ output "token" {
 }
 ```
 
-### Étape 2 — Initialiser, valider et planifier
+### Étape 2 : Initialiser, valider et planifier
 
 ```bash
 tofu init
@@ -685,7 +685,7 @@ tofu show -json tfplan | jq '{version: .format_version, changes: [.resource_chan
 
 **Lecture pas à pas** : `tofu show tfplan` rend le plan lisible sans le recalculer ; `tofu show -json` produit un JSON exploitable par OPA/Conftest ou `jq`. La requête `jq` extrait pour chaque ressource son adresse et ses actions (`["create"]` pour une création). Si `resource_changes` est vide, vérifiez que le fichier `tfplan` correspond bien au dernier plan et qu'il n'est pas corrompu.
 
-### Étape 3 — Appliquer et inspecter
+### Étape 3 : Appliquer et inspecter
 
 ```bash
 tofu apply tfplan
@@ -707,7 +707,7 @@ ls -la .terraform.lock.hcl terraform.tfstate
 
 **Lecture pas à pas** : `state list` montre les adresses gérées ; `state show` affiche attributs et identifiant d'une ressource (attention aux valeurs sensibles) ; `jq 'keys'` montre la structure du JSON d'état sans révéler les valeurs. Le fichier d'état contient le mot de passe généré même s'il est marqué sensible : c'est normal et c'est précisément pourquoi il ne doit jamais être commité. Le `.terraform.lock.hcl` ne contient que versions et hashes : ouvrez-le et vérifiez la présence des providers avec leurs checksums.
 
-### Étape 4 — Modifier, valider et provoquer un drift
+### Étape 4 : Modifier, valider et provoquer un drift
 
 Testez d'abord une validation négative :
 
@@ -743,7 +743,7 @@ tofu plan -var="env=dev" -var="service=risk-api" -var="replicas=3" -detailed-exi
 
 **Résultat attendu** : le fichier ne contient plus `manual_drift` ; le dernier `echo $?` vaut `0` (aucun changement). Vous pouvez aussi supprimer le fichier généré : le plan proposera une création (`+`).
 
-### Étape 5 — État, verrouillage et preuve
+### Étape 5 : État, verrouillage et preuve
 
 ```bash
 tofu state pull | jq 'keys'
@@ -805,7 +805,7 @@ cd .. && rmdir tp1-cycle 2>/dev/null || true
 
 </details>
 
-# Module 3 — Modules, environnements et state avancé
+# Module 3 : Modules, environnements et state avancé
 
 > **Objectifs**
 >
@@ -1059,7 +1059,7 @@ Le choix du pattern d'environnement détermine l'isolation, la lisibilité et le
 | Duplication | Quelques fichiers de root | Aucune | Plus de dépôts à coordonner |
 | Adapté à | dev/staging/prod, conformité, séparation forte | copies éphémères, tenants, prévisualisations | très grande organisation, équipes autonomes |
 
-Les **workspaces** sont pratiques pour des environnements jetables ou des copies d'un même ensemble (prévisualisation de branche, tenant identique), pas pour séparer la production d'un fonds. Un workspace ne change ni le backend physique ni les droits IAM : tous les états sont dans le même bucket et accessibles avec le même rôle si vous ne séparez pas les identités. De plus, la variable `terraform.workspace` crée des comportements cachés : le même code se comporte différemment selon le workspace courant, ce qui complique la revue et les tests.
+Les **workspaces** sont pratiques pour des environnements jetables ou des copies d'un même ensemble (prévisualisation de branche, tenant identique), pas pour séparer la production d'un fonds. Un workspace ne change ni le backend physique ni les droits IAM : tous les états sont dans le même bucket et accessibles avec le même rôle si vous ne séparez pas les identités. La variable `terraform.workspace` crée des comportements cachés : le même code se comporte différemment selon le workspace courant, ce qui complique la revue et les tests.
 
 ```bash
 # Commandes de manipulation des workspaces (à titre de comparaison)
@@ -1182,13 +1182,13 @@ import {
 
 Après un import, vérifiez le plan : les attributs non représentables dans le code peuvent proposer des modifications que vous devez relire.
 
-## 3.4 TP 2 — Modules, environnements, état chiffré et tests
+## 3.4 TP 2 : Modules, environnements, état chiffré et tests
 
 **Objectif** : construire un module `release_bundle`, deux environnements `dev` et `prod` avec états séparés, chiffrer l'état OpenTofu en local (ou configurer un backend distant verrouillé en variante), tester le module et démontrer une migration `moved`.
 
 **Prérequis** : `tofu` 1.7+ pour le chiffrement d'état, `jq`. Avec Terraform, le chiffrement natif n'existe pas : réalisez le TP avec un backend local et ajoutez la configuration S3 commentée comme modèle pour un compte de lab ; ne stockez aucun secret réel dans un état local non chiffré.
 
-### Étape 1 — Créer l'arborescence et le module
+### Étape 1 : Créer l'arborescence et le module
 
 ```bash
 mkdir -p tp2-modules/modules/release_bundle/tests \
@@ -1245,7 +1245,7 @@ cd ../..
 
 **Résultat attendu** : les deux scénarios passent ; le premier crée temporairement les fichiers puis les détruit, le second vérifie que la validation de `env` rejette `qa`. Avec Terraform, utilisez `terraform test -verbose` (vérifiez que `expect_failures` est supporté par votre version ; sinon, testez la validation manuellement). Si le test laisse des fichiers `generated-*` dans le module, supprimez-les et vérifiez pourquoi le destroy du test n'a pas eu lieu.
 
-### Étape 2 — Créer les environnements et chiffrer l'état
+### Étape 2 : Créer les environnements et chiffrer l'état
 
 Créez `envs/dev/main.tf` et `envs/prod/main.tf` sur le modèle de 3.1, en changeant `env = "dev"` / `env = "prod"`, les noms de sorties et éventuellement les valeurs par défaut. Créez `envs/dev/encryption.tf` et `envs/prod/encryption.tf` avec le bloc de chiffrement OpenTofu de 3.3.2. Pour Terraform, omettez `encryption.tf` et créez un commentaire avec le backend S3 de 3.3.1 comme modèle.
 
@@ -1286,7 +1286,7 @@ cd ../..
 
 **Résultat attendu** : deux répertoires avec deux états distincts ; les noms de release diffèrent ; aucune ressource partagée entre les deux états. Vérifiez que les sorties de `dev` ne sont pas accessibles depuis `prod` et que les fichiers `generated-*` ne se mélangent pas.
 
-### Étape 3 — Migration `moved` et lecture du plan
+### Étape 3 : Migration `moved` et lecture du plan
 
 Dans le module, renommez `local_file "release_manifest"` en `local_file "manifest_v2"` et mettez à jour toutes les références (`outputs.tf` et `main.tf`). Ajoutez le bloc de migration dans `modules/release_bundle/migration.tf` :
 
@@ -1316,7 +1316,7 @@ cd ../..
 
 **Lecture pas à pas** : après migration, `tofu state list` affiche `module.bundle.local_file.manifest_v2` et ne montre plus l'ancienne adresse. Conservez le bloc `moved` dans le code tant que des états (dev, prod, autres workspaces) n'ont pas tous été migrés ; vous pourrez le supprimer ensuite après vérification.
 
-### Étape 4 — Versions et preuve
+### Étape 4 : Versions et preuve
 
 ```bash
 cd envs/dev
@@ -1366,7 +1366,7 @@ rm -rf envs/dev/.terraform envs/dev/terraform.tfstate* envs/dev/tfplan \
 
 </details>
 
-# Module 4 — Sécuriser la chaîne IaC
+# Module 4 : Sécuriser la chaîne IaC
 
 > **Objectifs**
 >
@@ -1626,13 +1626,13 @@ esac
 
 Épinglez les providers par contrainte et lock file, les modules par tag ou commit, les images et actions de CI par digest ou SHA. Utilisez un miroir interne pour les providers et modules si votre politique l'exige, vérifiez les signatures quand le registre les fournit, et relisez les changements de version. Un module communautaire peut contenir des ressources inattendues ou exfiltrer des données via un provider malveillant ; préférez des modules internes revus ou des modules publics épinglés après audit.
 
-## 4.5 TP 3 — Pipeline local sécurisé : plan, approbation, apply, drift, audit
+## 4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit
 
 **Objectif** : simuler localement une chaîne où le plan est chiffré, analysé et approuvé par hash, où l'apply refuse un plan non approuvé, où le drift est détecté et où chaque étape produit une trace d'audit. Le TP n'utilise aucun compte cloud ; les workflows et politiques IAM fournis sont des modèles à adapter.
 
 **Prérequis** : `tofu` avec chiffrement d'état/plan, `jq`, `sha256sum`, Git. Terraform peut suivre le TP pour la séparation plan/apply et le hash, mais le chiffrement natif du plan est OpenTofu : avec Terraform, stockez les artifacts dans un répertoire chiffré ou simulez la protection par permissions et documentez la différence.
 
-### Étape 1 — Initialiser le lab
+### Étape 1 : Initialiser le lab
 
 ```bash
 mkdir -p tp3-secure-pipeline/{infra,scripts,artifacts,.github/workflows,iam}
@@ -1684,7 +1684,7 @@ git init -q && git add . && git commit -qm "lab tp3" || true
 
 **Lecture pas à pas** : `change_id` relie le changement à un ticket ; la validation refuse un identifiant mal formé. Le fichier de release contient le ticket pour l'audit, le jeton est un secret stocké dans l'état et dans un fichier sensible. `tofu init` génère `.terraform.lock.hcl` ; dans un vrai dépôt, commitez-le et utilisez `-lockfile=readonly` en CI.
 
-### Étape 2 — Écrire les scripts de plan, d'apply et de drift
+### Étape 2 : Écrire les scripts de plan, d'apply et de drift
 
 ```bash
 cat > scripts/plan.sh <<'EOF'
@@ -1744,7 +1744,7 @@ chmod +x scripts/drift.sh
 
 **Lecture pas à pas** : `plan.sh` initialise sans modifier le lock, valide, produit un plan et son JSON, puis calcule les hashes. `apply.sh` exige une approbation et compare le hash réel du plan à celui fourni : si un octet du plan change, l'apply refuse. `sha256sum -c` vérifie aussi le JSON. `drift.sh` ne prend pas le verrou et renvoie le code de `plan` pour que le job planifié puisse alerter. Les scripts échouent si la passphrase manque.
 
-### Étape 3 — Exécuter le chemin nominal et les cas négatifs
+### Étape 3 : Exécuter le chemin nominal et les cas négatifs
 
 ```bash
 export TF_VAR_state_passphrase="$(openssl rand -base64 48)"
@@ -1777,7 +1777,7 @@ grep 'change=' infra/generated-release.txt
 
 **Lecture pas à pas** : le premier cas échoue avant tout appel à `apply` ; le second aussi. Le troisième montre que `terraform.tfvars` contient désormais `CHG-9999` alors que le plan approuvé et le fichier de release contiennent `CHG-1042` : le plan est une photo. Ne rejouez pas l'ancien plan pour un nouveau ticket ; refaites `plan.sh`, faites réapprouver le nouveau hash, puis appliquez. Remettez `CHG-1042` dans `infra/terraform.tfvars` avant l'étape 4 ; si vous gardez `CHG-9999`, refaites d'abord plan + approbation + apply pour que l'état et le fichier de release soient cohérents. Vérifiez que les fichiers de sortie ne contiennent pas de secret dans les logs : le jeton est dans un fichier séparé en `0600`.
 
-### Étape 4 — Drift et audit
+### Étape 4 : Drift et audit
 
 ```bash
 # Restaure le ticket nominal après le cas négatif 3
@@ -1807,7 +1807,7 @@ cat artifacts/audit.log
 
 **Attention** : ne mettez jamais la passphrase ou le contenu du jeton dans `audit.log` ; les hashes et identifiants de ticket suffisent. Si vous devez prouver le contenu exact du plan, conservez l'artifact chiffré et son hash, pas une copie en clair.
 
-### Étape 5 — Modèles OIDC et politique de rôles
+### Étape 5 : Modèles OIDC et politique de rôles
 
 Ajoutez le workflow de 4.3.2 dans `.github/workflows/iac.yml` et la trust policy de 4.3.1 dans `iam/trust-plan.json` en remplaçant le compte et le dépôt par les vôtres. Pour un rôle apply, créez `iam/trust-apply.json` avec `sub` limité à `repo:acme-hedge/platform-iac:environment:iac-prod` et une politique d'autorisations limitée aux services nécessaires. Vérifiez que l'audience, le claim `sub` et la durée de session correspondent à votre fournisseur ; ne donnez pas `Action: "*"` ni `Resource: "*"`.
 
@@ -1849,7 +1849,7 @@ rm -rf infra/.terraform infra/terraform.tfstate* infra/generated-* artifacts \
 
 </details>
 
-# Module 5 — OPA et Rego : politiques et tests
+# Module 5 : OPA et Rego : politiques et tests
 
 > **Objectifs**
 >
@@ -2256,13 +2256,13 @@ policy:
 
 **Lecture pas à pas** : l'image `latest` est un modèle à remplacer par un digest épinglé ; le job commence par tester les politiques (`verify`), puis vérifie que les fixtures valides passent et que le plan réel passe. En production, ajoutez un test de non-régression sur une fixture invalide (`insecure_plan.json`) avec un code de sortie attendu non nul, ou testez-la via `verify`, et publiez le résultat en artifact. Le job de politique doit être obligatoire dans la protection de branche ou l'environnement d'approbation. Ne mettez pas le plan JSON complet dans un artifact public : il peut contenir des valeurs sensibles.
 
-## 5.4 TP 4 — Politiques OPA/Rego pour Terraform et Kubernetes
+## 5.4 TP 4 : Politiques OPA/Rego pour Terraform et Kubernetes
 
 **Objectif** : écrire les politiques de tags, chiffrement, région et images, les tester avec `opa test` et `conftest verify`, puis les exécuter avec `conftest test` sur un plan Terraform simulé et des manifestes Kubernetes.
 
 **Prérequis** : OPA et Conftest récents ; `jq` pour lire les JSON. Aucun compte cloud n'est nécessaire.
 
-### Étape 1 — Créer l'arborescence et les politiques
+### Étape 1 : Créer l'arborescence et les politiques
 
 ```bash
 mkdir -p tp4-policy/{policy,fixtures,results}
@@ -2298,7 +2298,7 @@ conftest verify --policy policy/
 
 **Résultat attendu** : tous les tests passent. Si `opa check --strict` signale un import inutile ou une variable non utilisée, corrigez. Si `conftest verify` ne trouve aucun test, vérifiez que le paquet de test est bien chargé et que le dossier est passé avec `--policy`.
 
-### Étape 2 — Créer les fixtures
+### Étape 2 : Créer les fixtures
 
 Créez `fixtures/valid_plan.json` avec un volume EBS, un bucket S3 et une base, tous conformes :
 
@@ -2374,7 +2374,7 @@ Pour le mauvais manifeste, remplacez l'image par `docker.io/nginx:1.29` ou `regi
 
 **Lecture pas à pas** : les fixtures de plan sont simplifiées pour isoler la logique Rego ; un vrai plan Terraform contient beaucoup plus de champs (`before`, `after_unknown`, `module_address`, `provider_name`, etc.). Avant d'utiliser une politique sur un vrai plan, vérifiez la forme avec `tofu show -json plan | jq '.resource_changes[0]'` et adaptez les chemins et les types. Le manifeste Kubernetes, lui, est directement évalué par Conftest YAML.
 
-### Étape 3 — Exécuter OPA et Conftest
+### Étape 3 : Exécuter OPA et Conftest
 
 ```bash
 conftest test --policy policy fixtures/valid_plan.json
@@ -2396,7 +2396,7 @@ opa eval --format pretty --data policy/policy.rego \
 
 **Résultat attendu** : les deux bons fichiers passent avec un code 0. `insecure_plan.json` échoue avec un code non nul et affiche les messages de tags, chiffrement et région ; `deploy-bad.yaml` échoue sur l'image. `opa eval` affiche l'ensemble des messages et permet de vérifier le détail. Vérifiez aussi le cas `allow` sur le plan valide (`data.main.allow` doit valoir `true`) et sur le plan invalide (`false`).
 
-### Étape 4 — Test négatif de la politique elle-même
+### Étape 4 : Test négatif de la politique elle-même
 
 Modifiez temporairement une règle (par exemple, supprimez la condition de chiffrement dans une copie de la politique), relancez `opa test -v policy/` : les tests doivent échouer. Restaurez ensuite la règle. Ce test de mutation montre que vos tests détectent une politique affaiblie ; intégrez une variante en CI si votre outillage le permet.
 
@@ -2411,7 +2411,7 @@ opa test -v policy/
 
 **Lecture pas à pas** : ne modifiez jamais une politique de production pour tester ; faites-le dans une copie ou une branche. Le but est de vérifier que les tests échouent quand on retire un contrôle, pas seulement qu'ils passent quand tout est vert. Si vous utilisez `sed` sur le fichier, relisez le diff avant de restaurer ; la restauration doit être vérifiée par `opa test`.
 
-### Étape 5 — Intégration et nettoyage
+### Étape 5 : Intégration et nettoyage
 
 Ajoutez un script `check-policy.sh` qui exécute `opa fmt --fail` (vérifiez l'option de votre version), `opa check --strict`, `opa test`, `conftest verify` et les tests sur fixtures valides, avec un test explicite que les fixtures invalides échouent. Ajoutez ce script au job CI avant l'apply du TP 3.
 
@@ -2449,7 +2449,7 @@ cd .. && rm -rf tp4-policy
 
 </details>
 
-# Module 6 — OPA Gatekeeper pour Kubernetes
+# Module 6 : OPA Gatekeeper pour Kubernetes
 
 > **Objectifs**
 >
@@ -2651,13 +2651,13 @@ Une politique qui passe directement en `deny` en production peut bloquer les dé
 > **En production / hedge fund**
 > Séparez les politiques de sécurité critiques (exposition, privilèges, images) des politiques de convention (labels, annotations). Testez chaque changement de template avec `gator` et dans un cluster de test avant la production ; versionnez les templates et contraintes dans Git, avec revue par l'équipe sécurité. Surveillez le webhook : latence, taux d'erreur, pods disponibles, et `failurePolicy`. Un cluster dont le webhook d'admission est en panne peut devenir indisponible ou, pire, ouvert selon le réglage.
 
-## 6.3 TP 5 — Gatekeeper : labels, images, audit et exemption
+## 6.3 TP 5 : Gatekeeper : labels, images, audit et exemption
 
 **Objectif** : installer Gatekeeper dans un cluster kind, appliquer deux politiques, vérifier le refus d'admission, auditer un Deployment préexistant non conforme, tester une exemption et nettoyer.
 
 **Prérequis** : `kind`, `kubectl`, `helm` ; Docker ou podman fonctionnel ; accès à Internet pour les images. Adaptez la version du chart à celle que vous avez vérifiée avec `helm search repo gatekeeper/gatekeeper --versions`. Gatekeeper ≥ 3.19 est requis pour `source.version: "v1"` ; le TP utilise v3.24+.
 
-### Étape 1 — Cluster et installation
+### Étape 1 : Cluster et installation
 
 ```bash
 kind create cluster --name tp5
@@ -2680,7 +2680,7 @@ kubectl create deployment legacy-bad --image=docker.io/nginx:latest
 kubectl -n default get deployment legacy-bad -o jsonpath='{.metadata.labels}'; echo
 ```
 
-### Étape 2 — Appliquer templates et contraintes
+### Étape 2 : Appliquer templates et contraintes
 
 Créez `policies/templates.yaml` avec les deux `ConstraintTemplate` de 6.1.1 et 6.1.3, et `policies/constraints.yaml` avec les deux contraintes :
 
@@ -2723,7 +2723,7 @@ kubectl get k8srequiredlabels k8sallowedrepos
 
 **Lecture pas à pas** : appliquez d'abord les templates : leurs CRD doivent être établies avant de créer les contraintes. Si `kubectl get constrainttemplates` montre un template en erreur, lisez `status` ou les événements : erreur de schéma, de syntaxe Rego ou de version de moteur. Les contraintes ne s'appliquent pas aux ressources déjà créées, mais l'audit va les évaluer.
 
-### Étape 3 — Audit de l'existant
+### Étape 3 : Audit de l'existant
 
 Attendez au moins une passe d'audit (environ 60 secondes, parfois plus au démarrage), puis :
 
@@ -2736,7 +2736,7 @@ kubectl get k8sallowedrepos require-allowed-repos -o jsonpath='{.status.violatio
 
 **Résultat attendu** : `legacy-bad` apparaît dans les violations des deux contraintes (labels manquants et image `docker.io/nginx:latest`). Si `status.violations` est vide, vérifiez le namespace du Deployment (`default`), l'intervalle d'audit, les logs de Gatekeeper (`kubectl -n gatekeeper-system logs deploy/gatekeeper-audit`) et que les contraintes sont bien installées.
 
-### Étape 4 — Admission, refus, exemption
+### Étape 4 : Admission, refus, exemption
 
 ```bash
 # 1) Nouveau Deployment sans labels, image autorisée : doit être refusé (labels)
@@ -2828,7 +2828,7 @@ EOF
 
 **Résultat attendu** : les deux premiers `kubectl apply` échouent avec un message d'admission Gatekeeper mentionnant le label manquant ou l'image non autorisée ; le troisième réussit ; le quatrième réussit dans `dev-sandbox` parce que le namespace est listé dans `excludedNamespaces`. Vérifiez que `legacy-bad` n'a pas été supprimé par l'audit : l'audit est en lecture seule. Testez aussi le cas `enforcementAction: warn` en modifiant une contrainte (patch ou ré-apply) : l'objet est créé mais un avertissement apparaît.
 
-### Étape 5 — Tests négatifs de politique et nettoyage
+### Étape 5 : Tests négatifs de politique et nettoyage
 
 Modifiez temporairement `policies/templates.yaml` pour retirer la condition de registre ou rendre `allowed_image` toujours vrai, réappliquez le template et vérifiez que l'image non autorisée passe : cela montre qu'un template peut être affaibli par erreur. Remettez la version correcte et vérifiez que le refus revient. Conservez les manifestes dans Git et exécutez `kubectl apply --dry-run=server` en CI contre un cluster de test pour détecter les régressions.
 
@@ -2868,7 +2868,7 @@ kind delete cluster --name tp5
 
 </details>
 
-# Module 7 — Kyverno : politiques Kubernetes natives
+# Module 7 : Kyverno : politiques Kubernetes natives
 
 > **Objectifs**
 >
@@ -3153,13 +3153,13 @@ summary:
 > **En production / hedge fund**
 > Activez les exceptions uniquement dans un namespace sécurité dédié, avec RBAC strict, contrôles compensatoires et revue datée. Testez chaque politique CEL avec le CLI Kyverno et un cluster de test avant de la passer en `Deny` ; commencez en `Audit` pour observer les impacts. Surveillez les webhooks (latence, erreurs, disponibilité), les rapports et les événements d'exception. Documentez la matrice politique / type / action / propriétaire : une politique sans propriétaire ni test devient une boîte noire que personne n'ose modifier.
 
-## 7.3 TP 6 — Kyverno : valider, muter, générer, exempter et observer
+## 7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer
 
 **Objectif** : dans un cluster kind, déployer Kyverno 1.20+, appliquer une politique de validation, une mutation, une génération et une exception avec contrôle compensatoire, vérifier les refus et les `PolicyReport`, puis comparer avec Gatekeeper.
 
 **Prérequis** : `kind`, `kubectl`, `helm`, accès Internet pour les images ; le CLI `kyverno` optionnel. Le TP utilise les types CEL ; n'utilisez pas d'anciens manifestes `ClusterPolicy`.
 
-### Étape 1 — Cluster, namespaces et installation
+### Étape 1 : Cluster, namespaces et installation
 
 ```bash
 kind create cluster --name tp6
@@ -3179,7 +3179,7 @@ kubectl get crd | grep policies.kyverno.io
 
 **Lecture pas à pas** : `helm search` affiche les versions disponibles ; adaptez `--version` à la version que vous avez vérifiée (le chart 3.10.0 correspond à Kyverno 1.20.0 au moment de la rédaction). Les valeurs `features.policyExceptions.*` activent les exceptions et limitent leur création au namespace `policy-exceptions`. Vérifiez que les CRD `validatingpolicies`, `mutatingpolicies`, `generatingpolicies`, `imagevalidatingpolicies` et `policyexceptions` du groupe `policies.kyverno.io` sont présentes ; si `kubectl get validatingpolicies` échoue, l'installation ou la version n'est pas la bonne.
 
-### Étape 2 — Appliquer validation, mutation, génération
+### Étape 2 : Appliquer validation, mutation, génération
 
 Créez `policies/` avec les trois politiques des sections 7.1.2, 7.1.3 et 7.1.4 :
 
@@ -3192,7 +3192,7 @@ kubectl get validatingpolicies,mutatingpolicies,generatingpolicies
 
 **Résultat attendu** : les politiques sont acceptées. Si l'API server signale un schéma inconnu, lisez `kubectl explain validatingpolicy.spec` pour votre version ; les noms de champs exacts peuvent évoluer entre versions mineures, et les exemples utilisent `policies.kyverno.io/v1`.
 
-### Étape 3 — Tester validation, mutation, génération et exception
+### Étape 3 : Tester validation, mutation, génération et exception
 
 ```bash
 # 1) Deployment sans label team : doit être refusé par require-team-label
@@ -3306,7 +3306,7 @@ EOF
 
 **Résultat attendu** : les deux premiers Deployments sont refusés avec un message Kyverno ; le troisième est créé et porte `managed=kyverno` en plus de `team` ; le namespace `team-alpha` contient le ConfigMap généré ; `legacy-batch` est admis grâce à l'exception et à l'annotation de ticket. Refaites le test avec un Deployment nommé `other-legacy` sans ticket ou avec `legacy-batch` sans annotation : le refus doit revenir, et le message doit mentionner le contrôle compensatoire.
 
-### Étape 4 — PolicyReport et observabilité
+### Étape 4 : PolicyReport et observabilité
 
 ```bash
 sleep 10
@@ -3318,7 +3318,7 @@ kubectl get validatingwebhookconfigurations | grep kyverno
 
 **Lecture pas à pas** : `PolicyReport` agrège les résultats des politiques pour chaque ressource ; cherchez les `fail` pour `bad-team`/`bad-image` (qui n'ont pas été admis, mais leur tentative peut apparaître selon la configuration) et les `skip` pour l'exception. Les objets refusés à l'admission ne sont pas persistés : selon les versions et les politiques, le rapport peut porter sur des ressources existantes ou sur des tentatives ; ne déduisez pas d'un rapport vide qu'aucune tentative n'a eu lieu. Inspectez les webhooks Kyverno pour relever la `failurePolicy` effective et vérifiez que le webhook de validation pointe vers le service Kyverno.
 
-### Étape 5 — Option image, CLI et comparaison
+### Étape 5 : Option image, CLI et comparaison
 
 Si vous disposez d'une image signée et de sa clé publique, ajoutez une `ImageValidatingPolicy` de 7.1.5 et testez un Pod avec l'image signée puis une image non signée ; sinon, lisez la politique, vérifiez `kubectl explain imagevalidatingpolicy.spec` et documentez le prérequis (clé, registre, racines de confiance). Avec le CLI Kyverno, testez hors cluster :
 
@@ -3329,7 +3329,7 @@ kyverno test tests/ 2>/dev/null || true
 
 **Lecture pas à pas** : `kyverno apply` évalue des manifestes contre des politiques sans cluster ; `kyverno test` exécute des cas de test déclaratifs (voir la documentation CLI pour le schéma `cli.kyverno.io/v1alpha1` de votre version). Utilisez le CLI dans la CI avant le déploiement, et le cluster pour tester l'admission réelle, les exceptions et les rapports.
 
-### Étape 6 — Comparaison Gatekeeper et nettoyage
+### Étape 6 : Comparaison Gatekeeper et nettoyage
 
 Rédigez un tableau comparatif à partir de vos observations : langage (Rego/OPA vs CEL), validation, mutation, génération, vérification d'images, exceptions, rapports, facilité de migration, dépendance à l'écosystème. Discutez le cas d'un fonds qui utilise déjà OPA/Conftest pour Terraform : Gatekeeper réutilise Rego et OPA, Kyverno excelle pour la mutation et la génération Kubernetes. Les deux peuvent coexister, mais imposez un ordre clair, des tests et une matrice de responsabilités pour éviter les conflits et les doubles refus.
 
@@ -3371,7 +3371,7 @@ kind delete cluster --name tp6
 
 </details>
 
-# Module 8 — Projet : plateforme IaC et politiques en production
+# Module 8 : Projet : plateforme IaC et politiques en production
 
 > **Objectifs**
 >
@@ -3492,7 +3492,7 @@ Choisissez **un moteur principal** d'admission pour éviter les conflits, ou dé
 
 Les exceptions doivent être **rares, visibles et temporaires**. Une exception permanente sans date est une politique supprimée par un autre moyen. Prévoyez un rapport mensuel des exceptions actives et expirées, et un test CI qui échoue si une exception n'a pas de ticket ou a dépassé sa date.
 
-## 8.3 Projet final — « Helios » : plateforme IaC et politiques pour un fonds
+## 8.3 Projet final : « Helios » : plateforme IaC et politiques pour un fonds
 
 ### 8.3.1 Contexte et contraintes
 
@@ -3504,15 +3504,15 @@ Un fonds de taille moyenne gère deux environnements cloud (recherche et product
 
 | Livrable | Contenu attendu | Critères d'évaluation |
 |---|---|---|
-| **D1 — Menaces et risques** | Cartographie des actifs, flux, acteurs, menaces (état, CI, identités, politiques, K8s), registre des risques avec probabilité/impact/mitigation | Couverture complète, scénarios réalistes, contrôles reliés aux menaces |
-| **D2 — Dépôt IaC** | Modules réutilisables, deux environnements (dev/prod), état séparé, backend modèle chiffré/verrouillé, versionnement des providers/modules | Reproductibilité, absence de secrets, séparation des environnements, tests de modules |
-| **D3 — Politiques Terraform** | Politiques Rego pour tags, chiffrement, régions, et au moins une politique d'approbation/exposition ; tests `opa test`/`conftest verify` ; fixtures | Couverture positif/négatif, messages actionnables, intégration au plan |
-| **D4 — Politiques Kubernetes** | Validation (labels, images), mutation ou génération, `PolicyReport`/audit, exception justifiée et contrôlée | Choix du moteur justifié, refus effectif, audit de l'existant, limites documentées |
-| **D5 — Pipeline sécurisé** | Workflow OIDC plan/apply/drift, rôles séparés, artifact hashé, approbation liée au hash, journal d'audit | Moindre privilège, séparation des devoirs, preuve du hash, absence de clé statique |
-| **D6 — État, secrets et résilience** | Stratégie de chiffrement, rotation, sauvegarde/restauration, accès et journalisation, procédure de perte de clé | Procédures testables, chiffrement de bout en bout, restauration documentée |
-| **D7 — Runbooks et RACI** | Runbooks : dérive, plan bloqué, secret exposé, pipeline compromis, Incident K8s, rollback, break-glass ; matrice RACI | Commandes exactes, critères de sortie, rôles clairs, procédure d'urgence testée |
-| **D8 — Preuves et métriques** | Modèle de dossier d'audit, journaux, KPI/SLO, tableau de bord, feuille de route de maturité 90 jours | Traçabilité, métriques pertinentes, plan réaliste et priorisé |
-| **D9 — Soutenance et démo** | 20 min de présentation + démo locale du pipeline et des politiques, réponses aux questions | Clarté, cohérence, capacité à défendre les compromis |
+| **D1 : Menaces et risques** | Cartographie des actifs, flux, acteurs, menaces (état, CI, identités, politiques, K8s), registre des risques avec probabilité/impact/mitigation | Couverture complète, scénarios réalistes, contrôles reliés aux menaces |
+| **D2 : Dépôt IaC** | Modules réutilisables, deux environnements (dev/prod), état séparé, backend modèle chiffré/verrouillé, versionnement des providers/modules | Reproductibilité, absence de secrets, séparation des environnements, tests de modules |
+| **D3 : Politiques Terraform** | Politiques Rego pour tags, chiffrement, régions, et au moins une politique d'approbation/exposition ; tests `opa test`/`conftest verify` ; fixtures | Couverture positif/négatif, messages actionnables, intégration au plan |
+| **D4 : Politiques Kubernetes** | Validation (labels, images), mutation ou génération, `PolicyReport`/audit, exception justifiée et contrôlée | Choix du moteur justifié, refus effectif, audit de l'existant, limites documentées |
+| **D5 : Pipeline sécurisé** | Workflow OIDC plan/apply/drift, rôles séparés, artifact hashé, approbation liée au hash, journal d'audit | Moindre privilège, séparation des devoirs, preuve du hash, absence de clé statique |
+| **D6 : État, secrets et résilience** | Stratégie de chiffrement, rotation, sauvegarde/restauration, accès et journalisation, procédure de perte de clé | Procédures testables, chiffrement de bout en bout, restauration documentée |
+| **D7 : Runbooks et RACI** | Runbooks : dérive, plan bloqué, secret exposé, pipeline compromis, Incident K8s, rollback, break-glass ; matrice RACI | Commandes exactes, critères de sortie, rôles clairs, procédure d'urgence testée |
+| **D8 : Preuves et métriques** | Modèle de dossier d'audit, journaux, KPI/SLO, tableau de bord, feuille de route de maturité 90 jours | Traçabilité, métriques pertinentes, plan réaliste et priorisé |
+| **D9 : Soutenance et démo** | 20 min de présentation + démo locale du pipeline et des politiques, réponses aux questions | Clarté, cohérence, capacité à défendre les compromis |
 
 ### 8.3.3 Déroulé conseillé (4 semaines)
 
@@ -3573,10 +3573,10 @@ Un fonds de taille moyenne gère deux environnements cloud (recherche et product
 
 | Niveau | Caractéristiques | Risque typique |
 |---|---|---|
-| **1 — Manuel** | Console, scripts locaux, pas d'état partagé fiable | Dérive permanente, secrets exposés |
-| **2 — Répétable** | IaC versionné, état distant, plan/apply de base | Identités larges, politiques absentes ou non testées |
-| **3 — Gouverné** | OIDC, plan/apply séparés, politiques testées, audit, drift | Exceptions non maîtrisées, résilience limitée |
-| **4 — Optimisé** | SLO, automatisation contrôlée, tests de chaos/restauration, amélioration continue | Complexité à documenter et à maintenir |
+| **1 : Manuel** | Console, scripts locaux, pas d'état partagé fiable | Dérive permanente, secrets exposés |
+| **2 : Répétable** | IaC versionné, état distant, plan/apply de base | Identités larges, politiques absentes ou non testées |
+| **3 : Gouverné** | OIDC, plan/apply séparés, politiques testées, audit, drift | Exceptions non maîtrisées, résilience limitée |
+| **4 : Optimisé** | SLO, automatisation contrôlée, tests de chaos/restauration, amélioration continue | Complexité à documenter et à maintenir |
 
 **Feuille de route 90 jours type** : jours 1–30, état distant chiffré, lock, modules, OIDC et pipeline plan/apply ; jours 31–60, politiques Terraform et Kubernetes en mode observation, tests, journal d'audit ; jours 61–90, passage en bloquant sur les contrôles critiques, drift planifié, runbooks testés, tableau de bord et revue des exceptions.
 
@@ -3598,13 +3598,13 @@ Un fonds de taille moyenne gère deux environnements cloud (recherche et product
 
 </details>
 
-# Examen final — IaC & Policy as Code
+# Examen final : IaC & Policy as Code
 
 **Durée** : 2 h · **Barème** : 100 points · **Documents autorisés** : notes personnelles et documentation officielle hors ligne ; pas de compte cloud, pas d'assistant de code en ligne. Les réponses détaillées et le barème commenté se trouvent dans l'**Annexe E**.
 
 Consignes : répondez de manière concise mais précise ; pour les exercices, écrivez le code demandé et justifiez brièvement les choix. Indiquez les versions d'outils lorsque le comportement en dépend. Ne recopiez pas de secrets dans vos réponses.
 
-## Partie A — Connaissances (20 points)
+## Partie A : Connaissances (20 points)
 
 **A1 (4 pts).** Expliquez pourquoi `sensitive = true` sur une variable Terraform ne protège pas un secret à lui seul. Citez trois endroits où la valeur peut subsister et deux contrôles complémentaires.
 
@@ -3616,9 +3616,9 @@ Consignes : répondez de manière concise mais précise ; pour les exercices, é
 
 **A5 (4 pts).** Expliquez la différence entre `ConstraintTemplate` et `Constraint` dans Gatekeeper, et entre `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy` et `ImageValidatingPolicy` dans Kyverno 1.20. Pourquoi l'ancien `ClusterPolicy` ne doit-il plus être utilisé ?
 
-## Partie B — Analyse Terraform (20 points)
+## Partie B : Analyse Terraform (20 points)
 
-### B1 — Lecture de plan (12 points)
+### B1 : Lecture de plan (12 points)
 
 On vous présente le résumé de plan suivant (les valeurs sensibles sont remplacées par `***`) :
 
@@ -3662,7 +3662,7 @@ Plan: 4 to add, 1 to change, 1 to destroy.
 
 **B1.3 (4 pts)** Le plan remplace `random_password` et le fichier de jeton, alors qu'aucune clé n'a été modifiée dans le code. Proposez deux causes possibles dans les entrées du module et expliquez comment les détecter avant le plan.
 
-### B2 — Correction de configuration (8 points)
+### B2 : Correction de configuration (8 points)
 
 ```hcl
 provider "aws" {
@@ -3691,7 +3691,7 @@ terraform {
 
 **B2.2 (4 pts)** Réécrivez les extraits nécessaires : version du provider, gestion du mot de passe (sans secret en dur), configuration de backend distant avec verrouillage et chiffrement, marquage sensible de la sortie éventuelle. Précisez les versions ou options qui dépendent de l'outil (OpenTofu/Terraform).
 
-## Partie C — Politique Rego et tests (20 points)
+## Partie C : Politique Rego et tests (20 points)
 
 Écrivez une politique Rego v1 `package main` pour un plan Terraform JSON (`input.resource_changes`) et des manifestes Kubernetes (`Deployment`), avec les règles suivantes :
 
@@ -3705,9 +3705,9 @@ terraform {
 
 **C2 (8 pts)** Écrivez au moins quatre tests `package main_test` avec `with input as ...` : un cas valide sans violation, un volume non chiffré, un volume sans tag, une image interdite et un cas `:latest`. Utilisez des messages déterministes pour pouvoir asserter sur les ensembles exacts.
 
-## Partie D — Politiques Kubernetes (20 points)
+## Partie D : Politiques Kubernetes (20 points)
 
-### D1 — Gatekeeper (10 points)
+### D1 : Gatekeeper (10 points)
 
 On vous donne ce template :
 
@@ -3738,7 +3738,7 @@ spec:
 
 **D1.3 (3 pts)** Comment vérifier que l'audit a détecté un Deployment non conforme préexistant ? Quelles sont les limites de `status.violations` et que signifie `failurePolicy: Ignore` ?
 
-### D2 — Kyverno 1.20 (10 points)
+### D2 : Kyverno 1.20 (10 points)
 
 **D2.1 (5 pts)** Réécrivez l'ancienne règle `ClusterPolicy` suivante en `ValidatingPolicy` CEL pour Kyverno 1.20 : tous les Deployments doivent avoir un label `team` non vide et toutes leurs images doivent provenir de `registry.hf.internal/` sans tag `:latest`.
 
@@ -3764,7 +3764,7 @@ spec:
 
 **D2.2 (5 pts)** Rédigez une `PolicyException` `policies.kyverno.io/v1` qui exempte le Deployment `legacy-batch` du namespace `default` de la politique `require-team-label`, à condition qu'il porte l'annotation `security.company.com/ticket-id`. Quelles valeurs Helm faut-il pour activer les exceptions et pourquoi limiter leur namespace ?
 
-## Partie E — Cas d'incident (20 points)
+## Partie E : Cas d'incident (20 points)
 
 **Contexte** : lundi 08:15, le job de drift de production signale `2`. Le plan montre qu'un security group de base de données accepte désormais `0.0.0.0/0` sur le port 5432, alors que le code IaC n'a pas changé. Les journaux cloud montrent un appel console effectué dimanche à 23:40 avec un rôle humain `platform-admin`, dont les identifiants étaient stockés dans le gestionnaire de secrets d'une équipe. Par ailleurs, un artifact de plan du vendredi, contenant une valeur de mot de passe en clair, a été téléchargé depuis le stockage CI par un compte de service qui n'est pas celui du pipeline habituel. La production de trading tourne ; le risk owner demande un point de situation à 09:00.
 
@@ -3776,7 +3776,7 @@ spec:
 
 **E4 (5 pts)** Proposez trois améliorations durables (identités, pipeline/artifacts, politiques/détection) et les preuves d'audit à conserver pour le post-mortem et les auditeurs.
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 Glossaire des termes employés dans le cours. Les définitions sont orientées pratique ; les nuances importantes sont signalées dans la colonne « Piège ».
 
@@ -3835,7 +3835,7 @@ Glossaire des termes employés dans le cours. Les définitions sont orientées p
 | **Workspace (Terraform)** | Mécanisme de séparation logique d'états dans un même backend | Un workspace n'est pas une frontière de sécurité : même backend, mêmes droits souvent, risque d'erreur de sélection |
 | **Zero trust** | Modèle selon lequel aucune identité ou ressource n'est implicitement fiable | Utile pour cadrer l'authentification continue, le moindre privilège et la journalisation |
 
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 Modèles pratiques à adapter à votre organisation. Ils ne remplacent pas les procédures internes ni les obligations réglementaires applicables ; ils servent de point de départ pour les revues et les exercices du cours.
 
@@ -3972,7 +3972,7 @@ Exemples d'ADR attendus dans le projet : choix OpenTofu/Terraform ; séparation 
 
 R = réalise, A = approuve/rend compte, C = consulté, I = informé. Adaptez : une seule personne A par activité, et les seuils d'escalade doivent être écrits.
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Sources consultées pour rédiger le cours (dernière vérification : décembre 2026). Les documentations évoluent : vérifiez toujours la version de votre outil avant de copier une configuration, en particulier pour OpenTofu, Gatekeeper et Kyverno. Les références réglementaires sont citées pour le cadrage ; elles ne constituent pas un avis juridique.
 
@@ -3980,60 +3980,60 @@ Sources consultées pour rédiger le cours (dernière vérification : décembre 
 
 | Source | Ce qu'elle couvre | Pourquoi la consulter |
 |---|---|---|
-| OpenTofu — Documentation | Langage HCL, CLI, modules, état, tests, backend | Référence de l'outil et des options spécifiques à OpenTofu |
-| OpenTofu — State and plan encryption (`https://opentofu.org/docs/language/state/encryption/`) | Chiffrement client de l'état et du plan, fournisseurs de clés, migration | Comprendre `key_provider`, `method`, `fallback` et la récupération de clé |
-| Terraform — Documentation (`https://developer.hashicorp.com/terraform/docs`) | Langage, CLI, modules, backend, état | Référence de Terraform et des différences avec OpenTofu |
-| Terraform — Sensitive data (`https://developer.hashicorp.com/terraform/language/state/sensitive-data`) | Valeurs sensibles, état, sorties | Montrer que `sensitive` masque l'affichage mais ne chiffre pas l'état |
-| Terraform — Remote state (`https://developer.hashicorp.com/terraform/language/state/remote`) | Backends, verrouillage, partage d'état | Concevoir une séparation d'états et un verrouillage fiable |
+| OpenTofu : Documentation | Langage HCL, CLI, modules, état, tests, backend | Référence de l'outil et des options spécifiques à OpenTofu |
+| OpenTofu : State and plan encryption (`https://opentofu.org/docs/language/state/encryption/`) | Chiffrement client de l'état et du plan, fournisseurs de clés, migration | Comprendre `key_provider`, `method`, `fallback` et la récupération de clé |
+| Terraform : Documentation (`https://developer.hashicorp.com/terraform/docs`) | Langage, CLI, modules, backend, état | Référence de Terraform et des différences avec OpenTofu |
+| Terraform : Sensitive data (`https://developer.hashicorp.com/terraform/language/state/sensitive-data`) | Valeurs sensibles, état, sorties | Montrer que `sensitive` masque l'affichage mais ne chiffre pas l'état |
+| Terraform : Remote state (`https://developer.hashicorp.com/terraform/language/state/remote`) | Backends, verrouillage, partage d'état | Concevoir une séparation d'états et un verrouillage fiable |
 | HCL native syntax specification (`https://github.com/hashicorp/hcl/blob/main/hclsyntax/spec.md`) | Syntaxe HCL | Comprendre les expressions, blocs et types |
-| OpenTofu — Testing (`https://opentofu.org/docs/cli/commands/test/`) | Tests natifs de modules et d'exemples | Écrire des tests `tofu test` et des cas négatifs |
+| OpenTofu : Testing (`https://opentofu.org/docs/cli/commands/test/`) | Tests natifs de modules et d'exemples | Écrire des tests `tofu test` et des cas négatifs |
 
 ## C.2 Politiques : OPA, Rego et Conftest
 
 | Source | Ce qu'elle couvre | Pourquoi la consulter |
 |---|---|---|
-| Open Policy Agent — Documentation (`https://openpolicyagent.org/docs/latest/`) | Concepts, intégrations, `data`/`input`, décisions | Point d'entrée officiel d'OPA |
-| OPA — Policy language (`https://openpolicyagent.org/docs/latest/policy-language/`) | Rego v1, règles, itération, fonctions, `if`/`contains` | Syntaxe et sémantique de Rego (définitude, `not`, ensembles) |
-| OPA — Policy testing (`https://openpolicyagent.org/docs/latest/policy-testing/`) | Tests `package main_test`, `with input as`, `with data` | Écrire et exécuter des tests de politiques |
-| OPA — CLI (`https://openpolicyagent.org/docs/latest/cli/`) | `opa eval`, `opa test`, `opa check`, `opa fmt` | Commandes de développement et d'intégration CI |
-| Conftest — Documentation (`https://www.conftest.dev/`) | Politiques sur fichiers structurés, `test`, `verify`, parsing | Intégrer Rego aux plans Terraform et manifestes Kubernetes |
-| Conftest — Options de parsing (`https://www.conftest.dev/options/`) | Parsers YAML, JSON, TOML, HCL2, etc. | Éviter la confusion entre HCL brut et plan JSON |
-| OPA — Rego v1 (`https://openpolicyagent.org/docs/latest/policy-language/#rego-v1`) | Changements de syntaxe et compatibilité | Migrer des politiques v0 et activer `import rego.v1` |
+| Open Policy Agent : Documentation (`https://openpolicyagent.org/docs/latest/`) | Concepts, intégrations, `data`/`input`, décisions | Point d'entrée officiel d'OPA |
+| OPA : Policy language (`https://openpolicyagent.org/docs/latest/policy-language/`) | Rego v1, règles, itération, fonctions, `if`/`contains` | Syntaxe et sémantique de Rego (définitude, `not`, ensembles) |
+| OPA : Policy testing (`https://openpolicyagent.org/docs/latest/policy-testing/`) | Tests `package main_test`, `with input as`, `with data` | Écrire et exécuter des tests de politiques |
+| OPA : CLI (`https://openpolicyagent.org/docs/latest/cli/`) | `opa eval`, `opa test`, `opa check`, `opa fmt` | Commandes de développement et d'intégration CI |
+| Conftest : Documentation (`https://www.conftest.dev/`) | Politiques sur fichiers structurés, `test`, `verify`, parsing | Intégrer Rego aux plans Terraform et manifestes Kubernetes |
+| Conftest : Options de parsing (`https://www.conftest.dev/options/`) | Parsers YAML, JSON, TOML, HCL2, etc. | Éviter la confusion entre HCL brut et plan JSON |
+| OPA : Rego v1 (`https://openpolicyagent.org/docs/latest/policy-language/#rego-v1`) | Changements de syntaxe et compatibilité | Migrer des politiques v0 et activer `import rego.v1` |
 
 ## C.3 Admission Kubernetes : Gatekeeper et Kyverno
 
 | Source | Ce qu'elle couvre | Pourquoi la consulter |
 |---|---|---|
-| Gatekeeper — Documentation (`https://open-policy-agent.github.io/gatekeeper/website/docs/`) | Installation, `ConstraintTemplate`, `Constraint`, webhook | Référence principale de Gatekeeper |
-| Gatekeeper — Audit (`https://open-policy-agent.github.io/gatekeeper/website/docs/audit/`) | Audit périodique, statut des contraintes, limites de violations | Concevoir la détection de non-conformité existante |
-| Gatekeeper — Exemptions (`https://open-policy-agent.github.io/gatekeeper/website/docs/exempt-namespaces`) | Exemptions par namespace, labels, `Config` | Limiter les contournements et les tracer |
-| Gatekeeper — `gator` (`https://open-policy-agent.github.io/gatekeeper/website/docs/gator/`) | Test et audit CLI hors cluster | Tester les contraintes en CI |
-| Kyverno — Documentation (`https://kyverno.io/docs/`) | Politiques, installation, CLI, rapports | Point d'entrée officiel de Kyverno |
-| Kyverno — Migration vers CEL (`https://kyverno.io/docs/guides/migration-to-cel`) | Nouveaux types `policies.kyverno.io`, exceptions CEL, suppression des types legacy | Comprendre les changements de la version 1.20 |
-| Kyverno — Types de politiques (`https://kyverno.io/docs/policy-types/validating-policy/`) | `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`, `ImageValidatingPolicy` | Choisir le bon type et le bon schéma CEL |
-| Kyverno — Policy Exceptions (`https://kyverno.io/docs/guides/exceptions/`) | `PolicyException` CEL, `policyRefs`, `matchConditions`, `validations`, `expiresAt` | Encadrer les exceptions et les contrôles compensatoires |
-| Kyverno — CLI (`https://kyverno.io/docs/kyverno-cli/`) | Test de politiques et d'exceptions hors cluster | Valider politiques et manifestes en CI |
-| Kyverno 1.20 — Annonce (`https://kyverno.io/blog/2026/11/12/announcing-kyverno-release-1.20`) | Changements majeurs, moteur CEL uniquement, compatibilité | Vérifier les versions et les ruptures de compatibilité |
-| Kubernetes — Admission webhooks (`https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/`) | Admission, webhooks, `failurePolicy` | Comprendre les modes d'échec et la disponibilité |
+| Gatekeeper : Documentation (`https://open-policy-agent.github.io/gatekeeper/website/docs/`) | Installation, `ConstraintTemplate`, `Constraint`, webhook | Référence principale de Gatekeeper |
+| Gatekeeper : Audit (`https://open-policy-agent.github.io/gatekeeper/website/docs/audit/`) | Audit périodique, statut des contraintes, limites de violations | Concevoir la détection de non-conformité existante |
+| Gatekeeper : Exemptions (`https://open-policy-agent.github.io/gatekeeper/website/docs/exempt-namespaces`) | Exemptions par namespace, labels, `Config` | Limiter les contournements et les tracer |
+| Gatekeeper : `gator` (`https://open-policy-agent.github.io/gatekeeper/website/docs/gator/`) | Test et audit CLI hors cluster | Tester les contraintes en CI |
+| Kyverno : Documentation (`https://kyverno.io/docs/`) | Politiques, installation, CLI, rapports | Point d'entrée officiel de Kyverno |
+| Kyverno : Migration vers CEL (`https://kyverno.io/docs/guides/migration-to-cel`) | Nouveaux types `policies.kyverno.io`, exceptions CEL, suppression des types legacy | Comprendre les changements de la version 1.20 |
+| Kyverno : Types de politiques (`https://kyverno.io/docs/policy-types/validating-policy/`) | `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`, `ImageValidatingPolicy` | Choisir le bon type et le bon schéma CEL |
+| Kyverno : Policy Exceptions (`https://kyverno.io/docs/guides/exceptions/`) | `PolicyException` CEL, `policyRefs`, `matchConditions`, `validations`, `expiresAt` | Encadrer les exceptions et les contrôles compensatoires |
+| Kyverno : CLI (`https://kyverno.io/docs/kyverno-cli/`) | Test de politiques et d'exceptions hors cluster | Valider politiques et manifestes en CI |
+| Kyverno 1.20 : Annonce (`https://kyverno.io/blog/2026/11/12/announcing-kyverno-release-1.20`) | Changements majeurs, moteur CEL uniquement, compatibilité | Vérifier les versions et les ruptures de compatibilité |
+| Kubernetes : Admission webhooks (`https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/`) | Admission, webhooks, `failurePolicy` | Comprendre les modes d'échec et la disponibilité |
 
 ## C.4 Chaîne d'approvisionnement, identités et secrets
 
 | Source | Ce qu'elle couvre | Pourquoi la consulter |
 |---|---|---|
-| SLSA — Spécification v1.0 (`https://slsa.dev/spec/v1.0/`) | Niveaux de provenance, menaces de build | Cadrer la provenance des artifacts et plans |
-| Sigstore — Documentation (`https://docs.sigstore.dev/`) | Signature sans clé, attestations, vérification | Renforcer l'intégrité des artifacts au-delà du hash |
-| GitHub — OIDC (`https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect`) | Jetons OIDC, claims, environnements protégés | Configurer la fédération sans clés statiques |
-| AWS — OIDC identity providers (`https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html`) | Trust policies, conditions de rôle | Modèle de rôles plan/apply à adapter |
-| OWASP — Secrets Management Cheat Sheet (`https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html`) | Stockage, rotation, réduction d'exposition | Compléter la stratégie secrets au-delà de l'état IaC |
+| SLSA : Spécification v1.0 (`https://slsa.dev/spec/v1.0/`) | Niveaux de provenance, menaces de build | Cadrer la provenance des artifacts et plans |
+| Sigstore : Documentation (`https://docs.sigstore.dev/`) | Signature sans clé, attestations, vérification | Renforcer l'intégrité des artifacts au-delà du hash |
+| GitHub : OIDC (`https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect`) | Jetons OIDC, claims, environnements protégés | Configurer la fédération sans clés statiques |
+| AWS : OIDC identity providers (`https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html`) | Trust policies, conditions de rôle | Modèle de rôles plan/apply à adapter |
+| OWASP : Secrets Management Cheat Sheet (`https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html`) | Stockage, rotation, réduction d'exposition | Compléter la stratégie secrets au-delà de l'état IaC |
 
 ## C.5 Référentiels et réglementations
 
 | Source | Ce qu'elle couvre | Pourquoi la consulter |
 |---|---|---|
-| NIST SP 800-218 — Secure Software Development Framework (`https://csrc.nist.gov/pubs/sp/800/218/final`) | Pratiques de développement logiciel sécurisé | Relier IaC, revue, tests et chaîne d'approvisionnement |
-| NIST SP 800-207 — Zero Trust Architecture (`https://csrc.nist.gov/pubs/sp/800/207/final`) | Zero trust, PDP/PEP, moindre privilège | Cadrer identités et décisions d'accès |
+| NIST SP 800-218 : Secure Software Development Framework (`https://csrc.nist.gov/pubs/sp/800/218/final`) | Pratiques de développement logiciel sécurisé | Relier IaC, revue, tests et chaîne d'approvisionnement |
+| NIST SP 800-207 : Zero Trust Architecture (`https://csrc.nist.gov/pubs/sp/800/207/final`) | Zero trust, PDP/PEP, moindre privilège | Cadrer identités et décisions d'accès |
 | CIS Benchmarks (`https://www.cisecurity.org/cis-benchmarks`) | Configurations durcies (Kubernetes, OS, cloud) | Source de règles d'admission et de contrôles |
-| DORA — Digital Operational Resilience Act (`https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en`) | Résilience opérationnelle du secteur financier | Cadrer résilience, incidents, tiers et preuves |
+| DORA : Digital Operational Resilience Act (`https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en`) | Résilience opérationnelle du secteur financier | Cadrer résilience, incidents, tiers et preuves |
 | NIS2 (`https://digital-strategy.ec.europa.eu/en/policies/nis2-directive`) | Sécurité des réseaux et systèmes d'information | Exigences de gouvernance, gestion des risques, incident |
 | Cyber Resilience Act (`https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act`) | Cybersécurité des produits et logiciels | Contexte de sécurité de la chaîne d'approvisionnement |
 
@@ -4044,7 +4044,7 @@ Sources consultées pour rédiger le cours (dernière vérification : décembre 
 - Comparer les documentations OpenTofu et Terraform sur l'état, le verrouillage et le chiffrement : les différences sont instructives et évitent les copier-coller dangereux.
 - Vérifier les versions de Gatekeeper/Kyverno dans les notes de version avant de passer en production, en particulier pour Rego v1, les champs CEL et les types de politiques supprimés.
 
-# Annexe D — Aide-mémoire des commandes
+# Annexe D : Aide-mémoire des commandes
 
 Commandes utiles pour les TP et le projet. Remplacez les espaces réservés (`<...>`) par vos valeurs ; vérifiez les options dans `--help` et la documentation de votre version. Les commandes qui détruisent des ressources ou modifient un cluster sont signalées.
 
@@ -4239,11 +4239,11 @@ jq '.resource_changes[] | {address, type, actions: .change.actions}' plan.json
 
 **Bonnes pratiques** : ne publiez jamais un plan JSON ou un état sans vérifier qu'il ne contient pas de secrets ; en cas de doute, chiffrez l'artifact et limitez l'accès au stockage. Les commandes de suppression (`destroy`, `delete cluster`, `helm uninstall`, `state rm`) sont destructives : vérifiez le contexte avant exécution.
 
-# Annexe E — Corrigés des TP et de l'examen
+# Annexe E : Corrigés des TP et de l'examen
 
 Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits supposent les versions indiquées dans les modules ; adaptez les noms, versions et options à votre environnement. Les valeurs de secrets sont factices ou générées localement.
 
-## E.1 TP 1 — Cycle local, drift et état
+## E.1 TP 1 : Cycle local, drift et état
 
 ### Résultats attendus
 
@@ -4268,7 +4268,7 @@ Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extrait
 
 Destroy des ressources avec les mêmes variables, suppression des fichiers générés, du plan, de l'état et du dossier `.terraform` (voir module 2).
 
-## E.2 TP 2 — Modules, environnements, état chiffré et tests
+## E.2 TP 2 : Modules, environnements, état chiffré et tests
 
 ### Résultats attendus
 
@@ -4301,7 +4301,7 @@ le plan ne montre aucune destruction/création du fichier ; `tofu state list` af
 
 Détruire les ressources des deux environnements avec leurs passphrases, puis supprimer les répertoires d'état et de travail. Avec un backend distant, nettoyer les buckets/tables uniquement après vérification qu'ils ne servent plus.
 
-## E.3 TP 3 — Pipeline local sécurisé
+## E.3 TP 3 : Pipeline local sécurisé
 
 ### Résultats attendus
 
@@ -4330,7 +4330,7 @@ Détruire les ressources des deux environnements avec leurs passphrases, puis su
 
 Détruire les ressources locales avec `tofu destroy -auto-approve` et la passphrase, puis supprimer `artifacts`, les fichiers générés, `.terraform`, l'état et le lock de lab si nécessaire. Vérifier qu'aucun secret ne reste dans les fichiers temporaires.
 
-## E.4 TP 4 — Politiques OPA/Rego
+## E.4 TP 4 : Politiques OPA/Rego
 
 ### Politique attendue
 
@@ -4398,7 +4398,7 @@ test_s3_unencrypted_denied if {
 - Vérifier seulement « il existe un deny » : un test doit vérifier l'ensemble exact des messages pour détecter les faux positifs et les règles manquantes.
 - Oublier que `sensitive` ne supprime pas les valeurs sensibles du plan JSON : ne publiez pas l'artifact.
 
-## E.5 TP 5 — Gatekeeper
+## E.5 TP 5 : Gatekeeper
 
 ### Résultats attendus
 
@@ -4424,7 +4424,7 @@ test_s3_unencrypted_denied if {
 - `failurePolicy: Ignore` : si Gatekeeper est indisponible, les admissions ne sont pas bloquées ; c'est un choix de disponibilité qui réduit la protection. Pour les contrôles critiques, préférez une haute disponibilité et une procédure d'urgence testée.
 - Nettoyage : supprimer les contraintes avant les templates, puis désinstaller le chart et supprimer le cluster kind.
 
-## E.6 TP 6 — Kyverno 1.20
+## E.6 TP 6 : Kyverno 1.20
 
 ### Résultats attendus
 
@@ -4446,30 +4446,30 @@ test_s3_unencrypted_denied if {
 - `ImageValidatingPolicy` : nécessite des clés/racines de confiance et des images signées ; documentez le prérequis plutôt que de simuler une validation d'image non testée.
 - Nettoyage : supprimer politiques et exceptions, désinstaller Kyverno, supprimer namespaces et cluster kind.
 
-## E.7 Examen final — corrigé et barème
+## E.7 Examen final : corrigé et barème
 
-### Partie A — Connaissances (20 points)
+### Partie A : Connaissances (20 points)
 
 **A1 (4 pts)** `sensitive = true` demande à l'outil de masquer la valeur dans l'affichage et de la traiter comme sensible dans certaines sorties/plans, mais la valeur reste en clair dans l'état, dans les fichiers de plan, dans les sorties JSON détaillées, les sauvegardes, les logs mal filtrés et les environnements d'exécution. Ce n'est ni un chiffrement, ni un contrôle d'accès. Contrôles complémentaires : chiffrement de l'état et des plans, stockage des secrets dans un coffre/KMS avec accès minimal et rotation, réduction des secrets dans les variables/plan (secret manager, ressources éphémères, `manage_master_user_password`), masquage des logs, permissions strictes sur états/artifacts, audit des accès. 1 point pour le masquage, 1 pour au moins trois endroits, 2 pour les contrôles et la distinction affichage/protection.
 
 **A2 (4 pts)** SSE-KMS chiffre côté serveur : le stockage et le fournisseur voient les objets chiffrés au repos, mais un appelant autorisé à déchiffrer avec la clé KMS peut lire la valeur. Le chiffrement client OpenTofu chiffre avant d'écrire l'état ou le plan, avec une clé dérivée ou fournie localement (PBKDF2/AES-GCM, KMS externe, etc.) : même un lecteur du bucket ou une sauvegarde volée ne voit que du chiffré, ce qui protège contre une compromission du stockage, des sauvegardes ou des logs. Il ne protège pas contre une personne qui exécute `tofu` avec la clé ni contre le rejeu d'un ancien état. En cas de perte de clé/passphrase, l'état et les plans chiffrés sont irrécupérables sans `fallback`/sauvegarde de clé : prévoir sauvegarde, rotation et procédure de récupération testée. 2 points pour la comparaison, 2 pour la perte de clé/limites.
 
-**A3 (4 pts)** Risques : (1) blast radius commun — un rôle apply compromis ou une erreur de pipeline peut écrire dans tous les environnements ; (2) erreur de sélection de workspace (`terraform workspace select prod` oublié) ou variable/workspace mal ciblé applique le mauvais changement ; (3) états dans un même backend : permissions, verrouillage et audit communs ; séparation des approbations difficile et risque de copier un état d'un environnement à l'autre. Alternatives : un répertoire/état/backend par environnement, comptes ou projets cloud séparés, rôles OIDC distincts `plan`/`apply`/`drift` par environnement, environnements CI protégés et approbation liée au plan, promotion par version de module. 3 risques (2 pts) et alternative (2 pts).
+**A3 (4 pts)** Risques : (1) blast radius commun, un rôle apply compromis ou une erreur de pipeline peut écrire dans tous les environnements ; (2) erreur de sélection de workspace (`terraform workspace select prod` oublié) ou variable/workspace mal ciblé applique le mauvais changement ; (3) états dans un même backend : permissions, verrouillage et audit communs ; séparation des approbations difficile et risque de copier un état d'un environnement à l'autre. Alternatives : un répertoire/état/backend par environnement, comptes ou projets cloud séparés, rôles OIDC distincts `plan`/`apply`/`drift` par environnement, environnements CI protégés et approbation liée au plan, promotion par version de module. 3 risques (2 pts) et alternative (2 pts).
 
 **A4 (4 pts)** Le plan est revu avant l'apply et l'approbation doit porter sur l'artifact exact ; le hash lie l'approbation au contenu du plan. Si l'apply replanifie, l'état ou les ressources ont pu changer (drift, autre apply, expiration de credentials, variable modifiée), les valeurs peuvent différer et les politiques revues ne plus correspondre : c'est une fenêtre TOCTOU. L'apply doit donc recevoir le plan enregistré, vérifier le hash/checksum et l'identité de l'approbateur. 2 pts pour le lien approbation/plan, 2 pour le risque de replanification.
 
 **A5 (4 pts)** `ConstraintTemplate` définit le type de contrainte (CRD), le schéma des paramètres et la logique Rego ; `Constraint` est l'instance qui fixe les paramètres, le périmètre (`match`) et l'action (`deny`/`dryrun`/`warn`). Sans contrainte, un template ne contrôle rien. Kyverno : `ValidatingPolicy` valide et refuse ; `MutatingPolicy` modifie l'objet ; `GeneratingPolicy` crée des ressources (par exemple un ConfigMap par namespace) ; `ImageValidatingPolicy` vérifie signatures/attestations d'images. L'ancien `ClusterPolicy` n'est plus exécuté par les contrôleurs ni le CLI en 1.20 : il faut migrer vers les types `policies.kyverno.io/v1` et les exceptions CEL. 2 pts Gatekeeper, 2 pts Kyverno.
 
-### Partie B — Analyse Terraform (20 points)
+### Partie B : Analyse Terraform (20 points)
 
 **B1.1 (4 pts)** Classement attendu :
 
-- **Critique — RDS remplacée avec `storage_encrypted` passant de `true` à `false`** : remplacement de la base de production, risque de perte de données/disponibilité de trading et non-conformité de chiffrement. S'il n'y a pas de snapshot final, la perte peut être définitive.
-- **Critique — bucket S3 `public-read` créé** : exposition potentielle des journaux d'audit (ou données) à tout Internet, selon les blocages au niveau du compte ; violation de confidentialité.
-- **Critique/élevé — volume EBS remplacé (`eu-west-3a` → `us-east-1a`, `encrypted: true` → `false`)** : perte des données du volume lors du remplacement, déplacement hors région autorisée, volume recréé non chiffré et indisponibilité du service.
-- **Élevé — mot de passe `random_password` remplacé** : rotation non planifiée ; les consommateurs peuvent échouer, le secret de l'état change et l'ancien secret peut rester utilisable. À corréler avec le changement des entrées.
-- **Moyen/élevé — `local_sensitive_file.token` remplacé** : nouveau jeton écrit, éventuelle rupture de cohérence avec le manifeste ou les consommateurs ; vérifier permissions et rotation.
-- **Moyen — manifeste `local_file.manifest_v2` modifié en place de dev vers prod** : risque de configurer un composant de production avec des valeurs de dev (réplicas, environnement) ; pas de recréation mais changement de comportement.
+- **Critique : RDS remplacée avec `storage_encrypted` passant de `true` à `false`** : remplacement de la base de production, risque de perte de données/disponibilité de trading et non-conformité de chiffrement. S'il n'y a pas de snapshot final, la perte peut être définitive.
+- **Critique, bucket S3 `public-read` créé** : exposition potentielle des journaux d'audit (ou données) à tout Internet, selon les blocages au niveau du compte ; violation de confidentialité.
+- **Critique/élevé, volume EBS remplacé (`eu-west-3a` → `us-east-1a`, `encrypted: true` → `false`)** : perte des données du volume lors du remplacement, déplacement hors région autorisée, volume recréé non chiffré et indisponibilité du service.
+- **Élevé, mot de passe `random_password` remplacé** : rotation non planifiée ; les consommateurs peuvent échouer, le secret de l'état change et l'ancien secret peut rester utilisable. À corréler avec le changement des entrées.
+- **Moyen/élevé, `local_sensitive_file.token` remplacé** : nouveau jeton écrit, éventuelle rupture de cohérence avec le manifeste ou les consommateurs ; vérifier permissions et rotation.
+- **Moyen, manifeste `local_file.manifest_v2` modifié en place de dev vers prod** : risque de configurer un composant de production avec des valeurs de dev (réplicas, environnement) ; pas de recréation mais changement de comportement.
 
 4 points : au moins trois risques correctement classés et expliqués, dont RDS/S3/EBS ; 2 points si classement partiel ou sans conséquence.
 
@@ -4597,7 +4597,7 @@ Ne pas exposer le mot de passe dans un `output` ; si une sortie contient une don
 
 Points : versions/lock + backend distant chiffré/verrouillé (2 pts) ; secret sans valeur en dur + `sensitive` + source externe/rotation (1 pt) ; chiffrement, sauvegarde, `skip_final_snapshot=false`, tags (1 pt).
 
-### Partie C — Politique Rego (20 points)
+### Partie C : Politique Rego (20 points)
 
 **C1 (12 pts)** Exemple de politique complète :
 
@@ -4760,7 +4760,7 @@ test_latest_image_denied if {
 
 Ajoutez un test `delete` (aucun deny) et un test d'image valide (`deny == set()`). 8 pts : au moins quatre scénarios (positif, chiffrement, tag, image) et messages exacts ; 2 pts pour `:latest`/delete ; 1 pt pour lisibilité/assertions d'ensemble exact.
 
-### Partie D — Politiques Kubernetes (20 points)
+### Partie D : Politiques Kubernetes (20 points)
 
 **D1.1 (4 pts)** Non : le template utilise le champ legacy `targets[].rego` (Rego v0), la syntaxe `violation[{"msg": msg}]` sans `if`, et ne déclare pas de version v1. Correction complète :
 
@@ -4882,9 +4882,9 @@ spec:
 
 Valeurs Helm : `features.policyExceptions.enabled=true`, `features.policyExceptions.namespace=policy-exceptions` (vérifier les noms dans votre version du chart). Limiter le namespace évite que n'importe quelle équipe crée une exception dans son propre namespace ; avec RBAC strict, seuls les administrateurs sécurité peuvent créer/modifier les exceptions, et chaque exception est revue/expirée. 3 pts pour l'exception correcte (policyRefs, match étroit, contrôle compensatoire, expiration), 2 pts pour l'activation/limitation et la justification.
 
-### Partie E — Cas d'incident (20 points)
+### Partie E : Cas d'incident (20 points)
 
-**E1 (5 pts)** Deux problèmes distincts : (1) **modification non autorisée en production** — le security group de la base accepte `0.0.0.0/0:5432`, ce qui expose potentiellement la base à Internet ; l'appel vient d'un rôle humain `platform-admin` dont les identifiants étaient dans un coffre partagé, donc il faut supposer une compromission de ces identifiants ou un usage interne non tracé ; (2) **exposition de secret dans un artifact CI et accès anormal** — le plan contient un mot de passe en clair et a été téléchargé par un compte de service inattendu, ce qui suggère une compromission du stockage CI/compte de service et une fuite du secret. Actifs : base de production et données de trading, security group/réseau, rôle IAM `platform-admin`, secrets dans le plan, stockage CI/artifacts, comptes de service et pipelines, état IaC. Vérifier prioritairement : journaux CloudTrail/console de l'appel de 23:40 (identité, IP, MFA, actions, sessions), si d'autres ressources ont été modifiées, logs de connexions/base et flux réseau vers le port 5432, portée des secrets présents dans le plan et leur validité, logs de téléchargement des artifacts et identité du compte de service, modifications de workflows/identités CI. 5 pts : deux problèmes, actifs et vérifications prioritaires.
+**E1 (5 pts)** Deux problèmes distincts : (1) **modification non autorisée en production**, le security group de la base accepte `0.0.0.0/0:5432`, ce qui expose potentiellement la base à Internet ; l'appel vient d'un rôle humain `platform-admin` dont les identifiants étaient dans un coffre partagé, donc il faut supposer une compromission de ces identifiants ou un usage interne non tracé ; (2) **exposition de secret dans un artifact CI et accès anormal**, le plan contient un mot de passe en clair et a été téléchargé par un compte de service inattendu, ce qui suggère une compromission du stockage CI/compte de service et une fuite du secret. Actifs : base de production et données de trading, security group/réseau, rôle IAM `platform-admin`, secrets dans le plan, stockage CI/artifacts, comptes de service et pipelines, état IaC. Vérifier prioritairement : journaux CloudTrail/console de l'appel de 23:40 (identité, IP, MFA, actions, sessions), si d'autres ressources ont été modifiées, logs de connexions/base et flux réseau vers le port 5432, portée des secrets présents dans le plan et leur validité, logs de téléchargement des artifacts et identité du compte de service, modifications de workflows/identités CI. 5 pts : deux problèmes, actifs et vérifications prioritaires.
 
 **E2 (5 pts)** Ordre proposé : préserver les preuves (exporter les logs, ne pas supprimer l'artifact ni les traces) ; déclencher la cellule incident et informer le risk owner ; **containment réseau** : retirer `0.0.0.0/0` du security group (restaurer les CIDR approuvés ou isoler la base tout en maintenant le chemin de trading nécessaire avec une règle d'urgence revue), vérifier qu'aucune exfiltration n'a eu lieu ; **révoquer** les sessions/identifiants du rôle `platform-admin` et du compte de service CI suspect, désactiver les clés/jetons concernés, tourner le mot de passe de la base et les autres secrets présents dans le plan ; restreindre l'accès au stockage d'artifacts et geler les pipelines non essentiels ; tracer chaque action (ticket, horodatage, opérateur), communiquer avec les équipes trading pour ne pas couper l'activité ; ne pas se contenter d'une correction manuelle silencieuse. 5 pts : préservation, confinement, rotation/révocation, continuité, traçabilité.
 

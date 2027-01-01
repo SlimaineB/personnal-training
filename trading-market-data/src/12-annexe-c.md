@@ -1,4 +1,4 @@
-# Annexe C — Bibliographie et sources
+# Annexe C : Bibliographie et sources
 
 ## Standards et documentation
 

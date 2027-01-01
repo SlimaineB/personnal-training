@@ -1,4 +1,4 @@
-# Module 4 — Mémoire, caches, TLB et NUMA
+# Module 4 : Mémoire, caches, TLB et NUMA
 
 > **Objectifs**
 >
@@ -207,7 +207,7 @@ cat /proc/<pid>/numa_maps | head
 
 **Piège** : un buffer alloué et zéro-initialisé dans le thread principal avant la création des threads est déjà attaché au nœud du thread principal. « Réallouer sur le nœud 1 » après coup ne suffit pas si les pages ont déjà été touchées. Allouez tard, dans le thread cible, ou utilisez `mbind`/`numa_tonode_memory` avant le premier accès.
 
-## 4.6 TP 4 — False sharing, arène et placement NUMA
+## 4.6 TP 4 : False sharing, arène et placement NUMA
 
 **Objectif** : démontrer expérimentalement l'effet de la fausse répartition et d'une allocation localisée.
 

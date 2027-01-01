@@ -1,4 +1,4 @@
-# Module 2 — Service Networking, DNS et Gateway API
+# Module 2 : Service Networking, DNS et Gateway API
 
 **Durée** : 7 h · **Objectif** : maîtriser la publication d'applications, du Service L4 à Gateway API, et diagnostiquer DNS et équilibrage de charge.
 **Prérequis** : module 1, notions de TCP/UDP, TLS, HTTP.
@@ -360,7 +360,7 @@ Un `Gateway` `Programmed: True` signifie que le contrôleur a configuré le data
 
 **Lecture pas à pas du couple Gateway/HTTPRoute** :
 1. `Gateway.spec.gatewayClassName` : désigne le contrôleur (`GatewayClass`). Si la classe n'existe pas ou n'est pas `Accepted`, le Gateway reste sans adresse.
-2. `listeners[].protocol/port` : ce que le contrôleur écoute réellement (et le port du Service d'infrastructure généré). `allowedRoutes.namespaces.from: Same` limite les routes au namespace du Gateway — c'est un contrôle de sécurité : un autre namespace ne peut pas détourner le listener.
+2. `listeners[].protocol/port` : ce que le contrôleur écoute réellement (et le port du Service d'infrastructure généré). `allowedRoutes.namespaces.from: Same` limite les routes au namespace du Gateway, c'est un contrôle de sécurité : un autre namespace ne peut pas détourner le listener.
 3. `HTTPRoute.spec.parentRefs`: rattache la route au Gateway. Sans `sectionName`, la route peut s'attacher à n'importe quel listener compatible ; précisez-le si plusieurs listeners coexistent (HTTP/HTTPS).
 4. `hostnames` : filtre sur l'en-tête `Host`/SNI. **Piège** : un hôte absent ou mal orthographié produit un `404` du contrôleur, pas une erreur d'attache.
 5. `matches` : règles de routage (préfixe, en-tête, méthode). L'ordre et la spécificité comptent selon l'implémentation ; testez le chemin réel.
@@ -454,12 +454,12 @@ kubectl -n demo exec client -- curl -v --max-time 3 http://web.demo.svc.cluster.
 > **À l'examen**
 > Si un Service ne répond pas, testez l'IP du Pod backend avant le Service. Cela sépare en un test la couche Pod/CNI/politique de la couche Service/DNS. Si le Pod répond et le Service non : EndpointSlice, port, règles, politique. Si le nom échoue et l'IP fonctionne : DNS.
 
-## 2.6 TP 2 — Publier une application, DNS et Gateway API
+## 2.6 TP 2 : Publier une application, DNS et Gateway API
 
 **Objectif** : déployer une application, diagnostiquer un Service, corriger le DNS et exposer via Gateway API.
 **Durée** : 1 h 30. **Cluster** : lab 2 nœuds avec un contrôleur Gateway API disponible (sinon installez-en un dans le lab ou limitez-vous à la partie A).
 
-### Partie A — Services et DNS
+### Partie A : Services et DNS
 
 1. Déployez :
 
@@ -499,7 +499,7 @@ kubectl -n kube-system get cm coredns -o yaml | grep -A20 Corefile
 kubectl -n kube-system logs deploy/coredns --tail=30
 ```
 
-### Partie B — Gateway API
+### Partie B : Gateway API
 
 8. Créez un Gateway et une HTTPRoute vers le Service `web` comme dans la partie théorique. Utilisez la `gatewayClassName` réellement installée.
 

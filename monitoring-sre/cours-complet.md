@@ -1,4 +1,4 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse aux **SRE, DevOps, platform engineers, ingénieurs production et responsables d'astreinte** qui veulent construire une plateforme de monitoring et d'observabilité utile, fiable et économiquement tenable. Il ne se limite pas à installer Prometheus et Grafana : il explique les concepts SRE (SLI, SLO, budget d'erreur, temps de détection, temps de rétablissement, toil), compare les outils du marché, détaille le tuning des collecteurs et du stockage, et propose des pratiques d'alerte, d'astreinte et de gestion d'incident réellement applicables en production.
 
@@ -13,16 +13,16 @@ Le fil rouge est simple : **un monitoring n'existe que s'il aide à prendre une 
 
 | Module | Contenu | TP |
 |---|---|---|
-| **1 — Fondations SRE et monitoring** | Fiabilité, SLI/SLO/SLA, budget d'erreur, golden signals, USE, RED, coût de l'observabilité, anti-patterns | TP 1 : définir SLI, SLO et politique d'erreur |
-| **2 — Métriques et PromQL** | Types de métriques, labels et cardinalité, exposition, scrape, PromQL, histogrammes, recording rules, alerting rules | TP 2 : requêtes PromQL et quantiles d'histogramme |
-| **3 — Architecture de collecte et stockage** | Pull/push, exporters, OpenTelemetry Collector, Prometheus HA, Thanos/Mimir/VictoriaMetrics, rétention, sizing et tuning | TP 3 : dimensionner un pipeline et écrire un collecteur |
-| **4 — Outils du marché** | Prometheus/Grafana, VictoriaMetrics, Mimir, Thanos, Loki, Tempo, Jaeger, Datadog, Dynatrace, New Relic, Splunk, Elastic, Zabbix, Checkmk, cloud natif | TP 4 : matrice de choix et TCO |
-| **5 — Logs, traces et profiling** | Logs structurés, Loki/ELK, tracing distribué, OpenTelemetry, échantillonnage, profils continus, corrélation | TP 5 : analyser une trace et corréler des logs |
-| **6 — Dashboards, alerting et on-call** | Design de dashboards, Alertmanager, routage, groupement, silences, alertes SLO, runbooks, astreinte, incident | TP 6 : règles d'alerte et simulation d'astreinte |
-| **7 — Synthétique, RUM et SLO** | Blackbox, checks synthétiques, RUM/Web Vitals, SLO par parcours, budgets, dépendances et capacité | Atelier : parcours utilisateur et SLO de bout en bout |
-| **8 — Tuning et performance** | Scrape, relabeling, cardinalité, TSDB, WAL, compaction, remote write, requêtes, Loki/Tempo/Collector, coût | Atelier : réduire cardinalité et latence de requête |
-| **9 — Sécurité, gouvernance et coût** | RBAC/OIDC, TLS/mTLS, multi-tenant, PII, rétention, audit, FinOps de l'observabilité, chargeback | Atelier : pipeline sécurisé et maîtrise des coûts |
-| **10 — Opérations SRE et maturité** | Incident, game days, chaos, capacité, changements, budget d'erreur, toil, automatisation, migration, feuille de route | Atelier : retour d'incident et plan de maturité |
+| **1 : Fondations SRE et monitoring** | Fiabilité, SLI/SLO/SLA, budget d'erreur, golden signals, USE, RED, coût de l'observabilité, anti-patterns | TP 1 : définir SLI, SLO et politique d'erreur |
+| **2 : Métriques et PromQL** | Types de métriques, labels et cardinalité, exposition, scrape, PromQL, histogrammes, recording rules, alerting rules | TP 2 : requêtes PromQL et quantiles d'histogramme |
+| **3 : Architecture de collecte et stockage** | Pull/push, exporters, OpenTelemetry Collector, Prometheus HA, Thanos/Mimir/VictoriaMetrics, rétention, sizing et tuning | TP 3 : dimensionner un pipeline et écrire un collecteur |
+| **4 : Outils du marché** | Prometheus/Grafana, VictoriaMetrics, Mimir, Thanos, Loki, Tempo, Jaeger, Datadog, Dynatrace, New Relic, Splunk, Elastic, Zabbix, Checkmk, cloud natif | TP 4 : matrice de choix et TCO |
+| **5 : Logs, traces et profiling** | Logs structurés, Loki/ELK, tracing distribué, OpenTelemetry, échantillonnage, profils continus, corrélation | TP 5 : analyser une trace et corréler des logs |
+| **6 : Dashboards, alerting et on-call** | Design de dashboards, Alertmanager, routage, groupement, silences, alertes SLO, runbooks, astreinte, incident | TP 6 : règles d'alerte et simulation d'astreinte |
+| **7 : Synthétique, RUM et SLO** | Blackbox, checks synthétiques, RUM/Web Vitals, SLO par parcours, budgets, dépendances et capacité | Atelier : parcours utilisateur et SLO de bout en bout |
+| **8 : Tuning et performance** | Scrape, relabeling, cardinalité, TSDB, WAL, compaction, remote write, requêtes, Loki/Tempo/Collector, coût | Atelier : réduire cardinalité et latence de requête |
+| **9 : Sécurité, gouvernance et coût** | RBAC/OIDC, TLS/mTLS, multi-tenant, PII, rétention, audit, FinOps de l'observabilité, chargeback | Atelier : pipeline sécurisé et maîtrise des coûts |
+| **10 : Opérations SRE et maturité** | Incident, game days, chaos, capacité, changements, budget d'erreur, toil, automatisation, migration, feuille de route | Atelier : retour d'incident et plan de maturité |
 
 Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie de sources primaires (C) et un aide-mémoire de commandes et de PromQL (D).
 
@@ -45,7 +45,7 @@ Le cours est **indépendant d'un éditeur** : il utilise Prometheus, Grafana, Al
 
 Ce cours ne remplace pas la documentation officielle de chaque outil ni une formation certifiante. Il fournit les modèles mentaux, les critères de choix, les configurations de référence et les méthodes d'exploitation pour construire une plateforme crédible, la tuner et la défendre en revue de production.
 
-# Module 1 — Fondations SRE et monitoring
+# Module 1 : Fondations SRE et monitoring
 
 > **Objectifs**
 >
@@ -131,7 +131,7 @@ Un **SLO** doit être atteignable et significatif. On commence par observer la f
 
 Un **SLA** est un contrat externe : il définit les engagements, les exclusions, les mesures et les pénalités. Il ne doit jamais être plus ambitieux que le SLO interne, car l'équipe a besoin d'une marge pour absorber les incidents et les imprévus. Un SLA sans mesure partagée ni historique fiable est un risque juridique et opérationnel.
 
-> **Piège — le SLO qui ment**
+> **Piège : le SLO qui ment**
 > Un SLO calculé sur les seules requêtes reçues par l'application ignore les utilisateurs qui n'arrivent jamais à se connecter (DNS, TLS, load balancer, réseau). Un SLO qui exclut les timeouts, les erreurs 5xx ou les réponses lentes transforme le tableau de bord en illusion. Mesurez au point où l'utilisateur rencontre le service, ou combinez plusieurs points de mesure.
 
 ### 1.2.1 Dérouler un SLI jusqu'à la formule
@@ -169,7 +169,7 @@ Il faut aussi mesurer les **événements de changement** : déploiements, migrat
 
 Un **signal de symptôme** (latence, erreurs, échec de parcours, budget) décrit l'impact et justifie une page. Un **signal de cause** (CPU, mémoire, pool, disque, dépendance) explique le pourquoi et ne réveille que s'il annonce une panne imminente et actionnable. Un **signal de capacité** (tendance, temps avant saturation, quota) se traite en ticket. Dans une file, profondeur et temps d'attente augmentent avant le p99 : ce sont des signaux avancés ; erreurs et p99 sont retardés et confirment l'impact. Une chute de 30 % des commandes par rapport à la même heure la semaine précédente révèle enfin un paiement cassé alors que les codes HTTP restent verts. Le diagnostic remonte cette chaîne sans quitter le tableau de bord : quel signal a dérivé d'abord, quelle ressource s'est saturée, quel changement coïncide.
 
-## 1.5 TP 1 — Définir SLI, SLO et politique d'erreur
+## 1.5 TP 1 : Définir SLI, SLO et politique d'erreur
 
 **Objectif** : calculer des SLI, un budget d'erreur et un burn rate sur des données de production synthétiques, puis proposer une politique d'erreur.
 
@@ -268,7 +268,7 @@ Exécutez le script, puis répondez par écrit :
 > **À retenir**
 > Un SLO utile est **mesuré au bon endroit**, **atteignable**, **associé à une fenêtre** et **relié à une décision**. Le budget d'erreur n'est pas une excuse pour être laxiste : c'est un outil de priorisation qui permet de dire non aux changements quand la fiabilité est en danger, et oui aux expérimentations quand la marge existe.
 
-# Module 2 — Métriques et PromQL
+# Module 2 : Métriques et PromQL
 
 > **Objectifs**
 >
@@ -435,7 +435,7 @@ groups:
 
 Une alerte traverse un cycle de vie : l'expression devient vraie, l'alerte passe en `pending`, puis en `firing` si la condition reste vraie pendant `for`, et enfin en `resolved` quand l'expression redevient fausse (ou `inactive` si elle n'a jamais été firing). L'évaluation se fait à l'intervalle du groupe de règles, avec les données déjà ingérées, d'où un délai cumulé entre l'événement réel et la notification : scrape (15 s par exemple) + évaluation (30 s) + `for` (2 min) + `group_wait` Alertmanager (30 s) donnent un pire cas de l'ordre de 3 à 4 minutes. Un `for` trop court produit des allers-retours sur une métrique bruitée ; trop long, il retarde une panne franche. `keep_firing_for`, lorsqu'il est disponible, maintient l'état firing quelques minutes après la disparition de la condition pour éviter que l'alerte se referme et se rouvre pendant un incident instable. Enfin, la règle ne doit pas joindre Alertmanager par magie : vérifiez `alert_relabel_configs`, les labels de sévérité et de service, et le routage ; une alerte firing sans route ou avec un mauvais label est invisible.
 
-## 2.4 TP 2 — Requêtes PromQL et quantiles d'histogramme
+## 2.4 TP 2 : Requêtes PromQL et quantiles d'histogramme
 
 **Objectif** : écrire les requêtes PromQL d'un service et vérifier le calcul d'un p95 à partir de buckets cumulatifs.
 
@@ -532,7 +532,7 @@ print("promql_p95=histogram_quantile(0.95, sum by (le) (rate(http_request_durati
 > **À retenir**
 > PromQL récompense la **cohérence des labels** et la **maîtrise des fenêtres**. Une bonne métrique est peu cardinale, correctement typée et mesurée au bon endroit ; une bonne alerte est une requête lisible, testée, associée à un seuil justifié et à une action.
 
-# Module 3 — Architecture de collecte et stockage
+# Module 3 : Architecture de collecte et stockage
 
 > **Objectifs**
 >
@@ -667,7 +667,7 @@ Les leviers de tuning les plus efficaces sont, dans l'ordre : **réduire la card
 
 **Surveiller le monitoring** : chaque composant (Prometheus, Alertmanager, collecteur, Grafana, stockage long terme) doit exposer ses propres métriques et avoir des alertes de santé. Une plateforme d'observabilité silencieuse est souvent une plateforme en panne que personne ne voit. Le diagnostic suit toujours le même ordre : constater le symptôme (trou dans les graphiques, alertes manquantes), vérifier la cible (`up`, `scrape_duration_seconds`), puis le collecteur (CPU, mémoire, refus, files), puis le stockage (WAL, compaction, espace disque, latence d'écriture) et enfin la requête (fenêtre, cardinalité, timeout). Ne redémarrez pas un collecteur en boucle comme premier réflexe : un redémarrage vide la file et peut provoquer une perte définitive de données ; corrigez d'abord la cause (mémoire, disque, cible défaillante).
 
-## 3.4 TP 3 — Dimensionner un pipeline et écrire un collecteur
+## 3.4 TP 3 : Dimensionner un pipeline et écrire un collecteur
 
 **Objectif** : estimer les séries actives, le stockage et la mémoire, puis rédiger un pipeline OpenTelemetry Collector avec garde-fous.
 
@@ -747,7 +747,7 @@ else:
 > **À retenir**
 > Un pipeline fiable est **simple, limité et observable**. Réduisez la cardinalité et le volume avant d'ajouter des machines ; prévoyez la haute disponibilité à chaque étage critique ; et surveillez les collecteurs, le stockage et les files d'attente comme n'importe quel service de production.
 
-# Module 4 — Panorama des outils du marché
+# Module 4 : Panorama des outils du marché
 
 > **Objectifs**
 >
@@ -862,12 +862,12 @@ Les modèles de prix réagissent différemment à la densité et à la cardinali
 
 Le **verrouillage** peut être technique (format propriétaire, API spécifique), opérationnel (runbooks et compétences) ou commercial (contrat, remise). OpenTelemetry, PromQL, OTLP et les formats ouverts réduisent le risque mais ne l'éliminent pas : les dashboards, règles d'alerte et intégrations restent souvent spécifiques. Prévoyez une stratégie de sortie : export périodique des données, documentation des schémas, tests de restauration et de migration. Pour un changement d'outil, procédez par coexistence : double collecte, comparaison des coûts et des alertes, migration progressive des dashboards, puis coupure.
 
-> **En production — hedge fund** : un incident de marché ne tolère pas un tableau de bord qui met 30 secondes à répondre ni une alerte qui arrive après la séance. Exigez du pilote des mesures de latence de requête à votre cardinalité, un test de bascule vers l'outil de secours, et une estimation explicite du coût d'une minute d'indisponibilité avant de choisir une plateforme managée ou auto-hébergée.
+> **En production : hedge fund** : un incident de marché ne tolère pas un tableau de bord qui met 30 secondes à répondre ni une alerte qui arrive après la séance. Exigez du pilote des mesures de latence de requête à votre cardinalité, un test de bascule vers l'outil de secours, et une estimation explicite du coût d'une minute d'indisponibilité avant de choisir une plateforme managée ou auto-hébergée.
 
-> **Piège — comparer des prix qui ne mesurent pas la même chose**
+> **Piège : comparer des prix qui ne mesurent pas la même chose**
 > Un SaaS « tout inclus » peut sembler moins cher qu'une pile open source si l'on oublie le temps d'exploitation, ou plus cher si l'on oublie les remises et l'optimisation de la cardinalité. Comparez toujours le **coût total par service et par mois**, à volume et rétention égaux, avec une hypothèse explicite sur le temps d'astreinte et d'administration.
 
-## 4.4 TP 4 — Matrice de choix et TCO
+## 4.4 TP 4 : Matrice de choix et TCO
 
 **Objectif** : construire une matrice de décision et calculer un TCO simplifié sur 36 mois pour deux scénarios.
 
@@ -931,7 +931,7 @@ print("decision=saaS" if saas_month < self_month else "decision=self_hosted")
 > **À retenir**
 > Il n'existe pas de « meilleur outil » universel : il existe un **meilleur compromis** pour une taille, une équipe, un budget, une stack et des exigences de conformité. Décidez avec des critères explicites, des données réelles et une stratégie de sortie, pas avec la longueur d'une liste de fonctionnalités.
 
-# Module 5 — Logs, traces et profiling
+# Module 5 : Logs, traces et profiling
 
 > **Objectifs**
 >
@@ -1002,7 +1002,7 @@ Le pipeline de logs transforme des flux en données consultables : un agent (Flu
 
 Le dimensionnement se calcule facilement à partir du débit et de la taille moyenne. Un service à 500 requêtes par seconde qui écrit une ligne de 400 octets par requête produit `500 × 400 = 200 Ko/s`, soit environ 17,3 Go par jour avant compression ; avec un facteur de compression de 4 sur du texte structuré et redondant, cela fait environ 4,3 Go par jour, soit 60 Go sur 14 jours. Diviser la verbosité par deux ou passer les logs de debug en échantillonnage réduit la facture proportionnellement. Attention au coût caché du parsing et de l'indexation : un champ extrait dynamiquement à chaque requête consomme du CPU au moment de la recherche, et un log multi-lignes non structuré oblige à des expressions coûteuses. Préférez un format JSON stable avec des clés courtes et un niveau normalisé, et testez le temps de réponse sur une plage de 24 heures avant de promettre que les logs seront utilisables en incident.
 
-> **En production — hedge fund** : séparez les logs d'audit (qui a consulté une position, modifié un ordre, exporté une donnée) des logs opérationnels. Les premiers exigent intégrité, accès restreint et rétention conforme ; les seconds peuvent être échantillonnés et purgés plus vite. Un identifiant client ou un ordre dans un label Loki coûte cher et expose une donnée sensible dans l'index.
+> **En production : hedge fund** : séparez les logs d'audit (qui a consulté une position, modifié un ordre, exporté une donnée) des logs opérationnels. Les premiers exigent intégrité, accès restreint et rétention conforme ; les seconds peuvent être échantillonnés et purgés plus vite. Un identifiant client ou un ordre dans un label Loki coûte cher et expose une donnée sensible dans l'index.
 
 ## 5.2 Traces : spans, contexte et échantillonnage
 
@@ -1042,7 +1042,7 @@ Un profileur statistique échantillonne la pile d'appels à intervalle régulier
 
 Les **événements** complètent le tableau : déploiements, changements de configuration, bascules de trafic, expirations de certificats, migrations. Un flux d'événements horodaté et corrélé aux traces et aux métriques transforme un tableau de bord en chronologie d'incident. Les **logs d'audit** (qui a fait quoi, quand, sur quelle ressource) sont un cas particulier : ils ne servent pas au débogage applicatif mais à la sécurité et à la conformité, avec une rétention et un contrôle d'accès distincts.
 
-## 5.4 TP 5 — Analyser une trace et corréler des logs
+## 5.4 TP 5 : Analyser une trace et corréler des logs
 
 **Objectif** : reconstruire un arbre de spans, identifier le chemin critique, localiser l'erreur et relier une ligne de log à un span.
 
@@ -1128,7 +1128,7 @@ print(f"log_correle={log_line['trace_id']}:{log_line['span_id']} sur {by_id[log_
 > **À retenir**
 > Les logs, traces et profils sont complémentaires : **les métriques détectent, les traces localisent, les logs expliquent, les profils optimisent**. Leur valeur vient de leurs liens (`trace_id`, `span_id`, exemplaires, événements) et de la discipline de rétention qui les rend abordables.
 
-# Module 6 — Dashboards, alerting et astreinte
+# Module 6 : Dashboards, alerting et astreinte
 
 > **Objectifs**
 >
@@ -1308,9 +1308,9 @@ La passation est un artefact court et daté : incidents ouverts, silences actifs
 
 Un bon postmortem raconte une chaîne causale système : par exemple « la nouvelle route n'émettait pas de métrique d'erreur », « l'alerte portait sur le CPU et non sur le taux d'échec », « le canary n'était pas activé sur ce parcours », « le runbook de rollback référençait un ancien nom de service ». Les actions doivent être vérifiables : ajouter un test de règle d'alerte, publier le runbook testé, activer une analyse canary, pas « être plus attentif ». Suivez le délai médian de clôture des actions, le taux d'actions en retard et la récidive des incidents ; un postmortem dont les actions dorment six mois est un document décoratif. Sans blâme ne veut pas dire sans responsabilité : la responsabilité porte sur la correction du système et le suivi des engagements, pas sur la personne qui a cliqué.
 
-> **En production — hedge fund** : pendant les heures de marché, une page doit indiquer le parcours touché, la stratégie ou le desk concerné et l'action de repli. Préparez des runbooks spécifiques (flux de prix, passerelle d'ordres, risque, règlement), testez les silences de maintenance avant l'ouverture et interdissez les déploiements non planifiés pendant les fenêtres critiques. Le postmortem doit inclure le coût de l'incident (perte, exposition, opportunité manquée) et pas seulement la durée.
+> **En production : hedge fund** : pendant les heures de marché, une page doit indiquer le parcours touché, la stratégie ou le desk concerné et l'action de repli. Préparez des runbooks spécifiques (flux de prix, passerelle d'ordres, risque, règlement), testez les silences de maintenance avant l'ouverture et interdissez les déploiements non planifiés pendant les fenêtres critiques. Le postmortem doit inclure le coût de l'incident (perte, exposition, opportunité manquée) et pas seulement la durée.
 
-## 6.4 TP 6 — Règles d'alerte et simulation d'astreinte
+## 6.4 TP 6 : Règles d'alerte et simulation d'astreinte
 
 **Objectif** : simuler le groupement, l'inhibition et le routage d'alertes, puis calculer une priorisation par burn rate.
 
@@ -1392,7 +1392,7 @@ for w, ratio in windows.items():
 > **À retenir**
 > **Alerter, c'est décider d'interrompre quelqu'un.** Chaque page doit être rare, fiable, actionnable et documentée. Les dashboards servent à comprendre, les alertes à agir, les runbooks à agir vite, et les postmortems à ne pas répéter l'incident.
 
-# Module 7 — Synthétique, RUM et SLO de bout en bout
+# Module 7 : Synthétique, RUM et SLO de bout en bout
 
 > **Objectifs**
 >
@@ -1547,7 +1547,7 @@ Le diagnostic se fait par décomposition : un LCP élevé avec un TTFB faible po
 
 Le RUM est aussi un échantillon : requêtes `sendBeacon` perdues si la page se ferme mal, scripts bloqués, consentement refusé, navigateurs anciens. Comparez le nombre de sessions RUM au nombre de requêtes serveur pour estimer la couverture, et documentez le biais plutôt que de supposer que le RUM représente tout le monde. Pour relier une interaction lente à une trace backend, le navigateur doit envoyer `traceparent` et le serveur doit l'accepter (CORS, proxy, frameworks) ; dans une SPA, instrumentez aussi les navigations et les appels fetch/XHR, pas seulement le chargement initial. Enfin, expurgez les URL et attributs avant l'envoi : un identifiant de commande, un jeton ou une adresse e-mail dans une query string se retrouve sinon dans le backend RUM, souvent avec une rétention plus longue que prévu.
 
-> **En production — hedge fund** : le RUM d'un portail client ou d'une application de trading doit être traité comme une source de données potentiellement sensible. N'envoyez ni identifiant de compte, ni ordre, ni position dans les URL ou attributs ; segmentez par région et appareil ; et ne laissez pas un script tiers bloquer le thread principal au moment d'une décision de marché.
+> **En production : hedge fund** : le RUM d'un portail client ou d'une application de trading doit être traité comme une source de données potentiellement sensible. N'envoyez ni identifiant de compte, ni ordre, ni position dans les URL ou attributs ; segmentez par région et appareil ; et ne laissez pas un script tiers bloquer le thread principal au moment d'une décision de marché.
 
 ## 7.3 SLO de bout en bout, dépendances et capacité
 
@@ -1574,7 +1574,7 @@ La capacité se raisonne avec la loi de Little : `concurrence = débit × latenc
 
 > **Erreur de débutant** : additionner les disponibilités comme si les dépendances étaient indépendantes, ou calculer un SLO de parcours à partir d'une source technique qui ne voit pas l'expérience utilisateur. Vérifiez l'hypothèse d'indépendance, mesurez les pannes corrélées et désignez une source de vérité.
 
-## 7.4 Atelier — Parcours utilisateur et SLO de bout en bout
+## 7.4 Atelier : Parcours utilisateur et SLO de bout en bout
 
 **Objectif** : construire un SLO crédible pour le parcours « ajout au panier » d'un site e-commerce et définir les signaux associés.
 
@@ -1602,7 +1602,7 @@ La capacité se raisonne avec la loi de Little : `concurrence = débit × latenc
 > **À retenir**
 > Un SLO de bout en bout relie **l'expérience réelle**, **la référence synthétique** et **le diagnostic interne**. Le synthétique détecte ce que l'utilisateur ne signale pas encore, le RUM montre ce qu'il vit vraiment, et les traces expliquent pourquoi. Un SLO sans parcours, sans source ni politique d'erreur n'est qu'un chiffre.
 
-# Module 8 — Tuning et performance de la plateforme
+# Module 8 : Tuning et performance de la plateforme
 
 > **Objectifs**
 >
@@ -1718,7 +1718,7 @@ La suppression d'un label peut casser une jointure sans produire d'erreur visibl
 
 Le calcul de cardinalité se fait par produit, pas par intuition. Une métrique avec 3 services, 2 méthodes, 3 codes et 2 000 valeurs de `user_id` produit `3 × 2 × 3 × 2 000 = 36 000` séries ; à 3,5 Ko par série active, cela représente environ 126 Mo pour une seule métrique. Avec un million de valeurs de `user_id`, on atteint `3 × 2 × 3 × 1 000 000 = 18 millions` de séries théoriques, soit environ 63 Go de head avant même les buckets et les autres métriques : le processus meurt bien avant d'avoir tout stocké. Pour les histogrammes, un histogramme à `N` bornes expose `N + 1` séries de bucket (le `+Inf` inclus) plus `_sum` et `_count`, soit `N + 3` séries par combinaison de labels ; passer de 14 à 7 bornes fait passer 17 séries à 10, soit environ 41 % de séries en moins. Attention toutefois : modifier les bornes change les quantiles calculés et peut créer une transition visible sur les périodes qui chevauchent l'ancien et le nouveau découpage. Choisissez les bornes autour des seuils du SLO, gardez le bucket `+Inf`, et ne retirez jamais un label sans avoir vérifié ses consommateurs dans les règles, les jointures et les dashboards.
 
-> **En production — hedge fund** : une explosion de cardinalité pendant l'ouverture des marchés peut saturer le TSDB au moment où les dashboards de risque sont consultés. Plafonnez les séries par équipe et par métrique, testez les nouveaux labels en préproduction avec un volume réaliste, et gardez une alerte sur `head_series` et sur la profondeur de file remote write. Ne supprimez jamais un label de jointure sans avoir testé les règles et alertes qui l'utilisent.
+> **En production : hedge fund** : une explosion de cardinalité pendant l'ouverture des marchés peut saturer le TSDB au moment où les dashboards de risque sont consultés. Plafonnez les séries par équipe et par métrique, testez les nouveaux labels en préproduction avec un volume réaliste, et gardez une alerte sur `head_series` et sur la profondeur de file remote write. Ne supprimez jamais un label de jointure sans avoir testé les règles et alertes qui l'utilisent.
 
 ## 8.3 Tuner Prometheus, le stockage et les collecteurs
 
@@ -1808,7 +1808,7 @@ Le dashboard lit alors une série agrégée par service au lieu de recalculer le
 
 Testez avec le corpus de requêtes réel des dashboards, pas avec trois requêtes de démonstration : rejouez les panneaux, les règles et les alertes sur une copie de données ou un environnement de charge, mesurez latence p95/p99, CPU, mémoire et séries scannées, puis comparez avant/après. Vérifiez aussi l'équivalence fonctionnelle (mêmes valeurs à la tolérance près pour les quantiles), déployez la recording rule avant de basculer les dashboards, et prévoyez un retour arrière. Une optimisation qui change discrètement un calcul de SLO ou de seuil d'alerte est un incident en préparation.
 
-## 8.5 Atelier — Auditer la cardinalité et réduire le coût
+## 8.5 Atelier : Auditer la cardinalité et réduire le coût
 
 **Objectif** : identifier les métriques qui explosent la cardinalité et proposer un plan de réduction mesurable.
 
@@ -1889,7 +1889,7 @@ print(f"reduction={(1 - new_total / total) * 100:.1f}%")
 > **À retenir**
 > Tuner, c'est **mesurer, réduire, puis dimensionner**. La meilleure optimisation est souvent de supprimer un label inutile ou un scrape trop fréquent, pas d'acheter du CPU. Chaque changement de configuration doit être versionné, testé sur des données réalistes et accompagné d'un indicateur de succès et d'un rollback.
 
-# Module 9 — Sécurité, gouvernance et coût de l'observabilité
+# Module 9 : Sécurité, gouvernance et coût de l'observabilité
 
 > **Objectifs**
 >
@@ -1959,7 +1959,7 @@ Les flux humains (Grafana, API, Alertmanager) et les flux machines (collecteurs,
 
 **Multi-tenant** : isolez les données par tenant ou par équipe avec des labels et des politiques d'accès, mais vérifiez que l'isolation est réellement appliquée côté requêtes et côté stockage. Les limites par tenant (séries, ingestion, requêtes, rétention) protègent la plateforme contre un voisin bruyant et contre une facture incontrôlée. Auditez les accès et les exportations de données ; journalisez les changements de règles, de dashboards et de silences.
 
-### 9.1.1 Où la redaction et l'isolation échouent en pratique
+### 9.1.1 Où la rédaction et l'isolation échouent
 
 La redaction par expression régulière sur un message brut donne un faux sentiment de sécurité. Un filtre qui masque `password=...` rate le JSON `"password": "..."`, les valeurs encodées en URL ou en base64, les majuscules, les cookies, les en-têtes `Authorization`, les jetons dans un paramètre de requête et les littéraux dans `db.statement`. Les erreurs et traces de pile recopient parfois la requête complète ou le corps de la réponse. La bonne approche est d'abord structurelle : ne journalisez pas les corps sensibles, utilisez une liste blanche de champs autorisés, masquez ou hachez les identifiants, tronquez les chaînes longues, et appliquez la redaction dans le SDK, dans le collecteur et dans le backend. Ajoutez des tests avec des faux secrets canaris en intégration et vérifiez qu'ils n'apparaissent ni dans le stockage ni dans les dashboards ; un test qui ne couvre que le format JSON standard ne suffit pas. Côté RUM, l'URL est collectée avant le backend : retirez jetons et paramètres personnels dans le navigateur et évitez de vous reposer sur une rétention courte.
 
@@ -1967,7 +1967,7 @@ L'isolation multi-tenant se joue sur les en-têtes et les requêtes. Dans Loki o
 
 Une fuite de jeton de collecteur se traite comme un incident de sécurité : révoquer et faire tourner le jeton, identifier la fenêtre d'exposition, chercher les anomalies d'ingestion (nouvelles métriques, labels inattendus, pic de séries, volume de logs anormal), vérifier les accès et les exports, puis conserver les preuves. Ne stockez pas ces jetons dans un ConfigMap ou un fichier YAML versionné, même avec une variable d'environnement en apparence ; utilisez un gestionnaire de secrets, des identités de charge de travail et des rotations courtes. Pour les humains, évitez les comptes d'administration partagés : le MFA, le SSO et les rôles distincts (lecture, écriture de règles, administration, exploration de logs sensibles) permettent de savoir qui a fait quoi. Restreignez aussi l'interface Grafana (accès anonyme, mode développement, plugins non maîtrisés) et le réseau des collecteurs : une route ouverte vers le endpoint de métadonnées cloud suffit à transformer un outil d'observabilité en rebond.
 
-> **En production — hedge fund** : les logs de trading, les identifiants de contrepartie et les traces de décision peuvent révéler des positions ou des stratégies. Classez ces signaux comme restreints, masquez-les à la source, isolez les environnements de production et de recherche, et testez la révocation d'un jeton de collecteur comme un incident de sécurité. Un accès en lecture au mauvais tableau de bord peut être une fuite de données réglementée.
+> **En production : hedge fund** : les logs de trading, les identifiants de contrepartie et les traces de décision peuvent révéler des positions ou des stratégies. Classez ces signaux comme restreints, masquez-les à la source, isolez les environnements de production et de recherche, et testez la révocation d'un jeton de collecteur comme un incident de sécurité. Un accès en lecture au mauvais tableau de bord peut être une fuite de données réglementée.
 
 ## 9.2 Gouvernance, conformité et cycle de vie
 
@@ -2033,7 +2033,7 @@ Attention aux leviers qui ne réduisent pas ce qu'on croit. Diminuer la rétenti
 
 > **Erreur de débutant** : couper la rétention ou l'échantillonnage uniformément pour tenir un budget, sans vérifier ce qui disparaît. Réduisez d'abord les signaux jamais consultés et la cardinalité inutile ; puis échantillonnez les succès, jamais les erreurs, et mesurez l'effet sur le MTTR et la conformité.
 
-## 9.4 Atelier — Sécuriser un pipeline et maîtriser les coûts
+## 9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts
 
 **Contexte** : une entreprise de 400 personnes exploite Prometheus et Grafana auto-hébergés, Loki pour les logs et un SaaS de traces. Trois équipes produit, une équipe plateforme, un environnement de test, des données de paiement dans les logs et une facture d'observabilité en hausse de 60 % en six mois.
 
@@ -2059,7 +2059,7 @@ Attention aux leviers qui ne réduisent pas ce qu'on croit. Diminuer la rétenti
 > **À retenir**
 > Une plateforme d'observabilité est à la fois un **actif critique** et un **centre de coûts**. Protégez les données et les accès dès la conception, documentez la propriété et la rétention, et pilotez le coût par la valeur et la conception plutôt que par des coupes budgétaires aveugles.
 
-# Module 10 — Opérations SRE et maturité
+# Module 10 : Opérations SRE et maturité
 
 > **Objectifs**
 >
@@ -2162,7 +2162,7 @@ Un exercice de chaos se définit comme une expérience falsifiable : hypothèse 
 
 Le canari a lui aussi une taille d'échantillon. À 100 requêtes par seconde dont 5 % envoyées au canari, soit 5 rps pendant 15 minutes, on obtient `5 × 900 = 4 500` requêtes. Avec un taux d'erreur de base de 0,1 %, on attend 4,5 erreurs ; une régression à 1 % en produit 45, détectable ; une régression à 0,2 % en produit 9, difficile à distinguer de la variance. Pour détecter une fausse route subtile, allongez la durée, augmentez la part de trafic, ou testez par paliers avec des critères de burn rate plutôt qu'un simple seuil sur un compteur. Attention à comparer le canari à une base contemporaine (même heure, même mélange de clients) et non au trafic d'hier : une panne générale ou une charge saisonnière trompe la comparaison. Un rollback automatique sur un seuil de burn rate et un nombre minimal de requêtes protège la majorité des utilisateurs ; une durée de canari qui expose 5 % du trafic à une régression coûteuse doit être un choix explicite, arbitré avec le budget d'erreur.
 
-> **En production — hedge fund** : les fenêtres de marché imposent des contraintes plus strictes que la moyenne : change freeze pendant l'ouverture, capacité testée pour les pics de volatilité, bascule vers un mode dégradé qui préserve l'exécution et le risque avant le confort. Un incident de place ou un fournisseur de données indisponible doit avoir un runbook testé, un propriétaire de la décision et un critère explicite d'arrêt des stratégies concernées.
+> **En production : hedge fund** : les fenêtres de marché imposent des contraintes plus strictes que la moyenne : change freeze pendant l'ouverture, capacité testée pour les pics de volatilité, bascule vers un mode dégradé qui préserve l'exécution et le risque avant le confort. Un incident de place ou un fournisseur de données indisponible doit avoir un runbook testé, un propriétaire de la décision et un critère explicite d'arrêt des stratégies concernées.
 
 ## 10.3 Maturité, toil et feuille de route
 
@@ -2170,11 +2170,11 @@ Un modèle de maturité utile comporte quelques niveaux, par exemple :
 
 | Niveau | Caractéristiques | Prochains pas typiques |
 |---|---|---|
-| **0 — Réactif** | Alertes sur les ressources, pas de SLO, astreinte non structurée, logs dispersés | Définir les services critiques, un premier SLO, centraliser les logs et les alertes |
-| **1 — Établi** | SLO de base, runbooks, astreinte formalisée, dashboards par service | Réduire la cardinalité, alertes SLO, postmortems systématiques |
-| **2 — Proactif** | Budgets d'erreur utilisés, tests de charge, game days, automatisation des runbooks | Capacité prévisionnelle, chaos contrôlé, FinOps, SLO par parcours |
-| **3 — Optimisé** | Fiabilité intégrée au produit, toil faible, décisions pilotées par la fiabilité | Amélioration continue, innovation fiable, benchmark interne |
-| **4 — Apprenant** | Culture d'apprentissage, anticipation des risques, résilience organisationnelle | Maintien, transfert de connaissances, adaptation aux nouveaux risques |
+| **0 : Réactif** | Alertes sur les ressources, pas de SLO, astreinte non structurée, logs dispersés | Définir les services critiques, un premier SLO, centraliser les logs et les alertes |
+| **1 : Établi** | SLO de base, runbooks, astreinte formalisée, dashboards par service | Réduire la cardinalité, alertes SLO, postmortems systématiques |
+| **2 : Proactif** | Budgets d'erreur utilisés, tests de charge, game days, automatisation des runbooks | Capacité prévisionnelle, chaos contrôlé, FinOps, SLO par parcours |
+| **3 : Optimisé** | Fiabilité intégrée au produit, toil faible, décisions pilotées par la fiabilité | Amélioration continue, innovation fiable, benchmark interne |
+| **4 : Apprenant** | Culture d'apprentissage, anticipation des risques, résilience organisationnelle | Maintien, transfert de connaissances, adaptation aux nouveaux risques |
 
 Le **toil** se mesure : temps passé sur des tâches manuelles répétitives, fréquence, nombre de personnes, automatisable ou non. Classez les tâches et attaquez d'abord celles à fort volume et faible risque. Un runbook automatisable peut devenir un script testé, un job d'auto-remédiation ou une alerte enrichie. Automatisez avec prudence : une automatisation qui redémarre des services en boucle peut aggraver une panne ; prévoyez des limites, des kill switches et des logs d'audit.
 
@@ -2190,7 +2190,7 @@ Choisissez peu d'indicateurs, avec une définition stable et une cible reliée �
 
 Une feuille de route de six mois se construit à partir des preuves, pas des envies d'outils. Évaluez chaque domaine (observabilité, gestion d'incident, changements, capacité, sécurité et coût, apprentissage) avec des preuves concrètes : les SLO existent-ils et sont-ils utilisés ? les runbooks sont-ils testés ? les postmortems ont-ils des actions suivies ? les déploiements sont-ils réversibles ? les coûts sont-ils attribués ? Le niveau de maturité n'est pas un score à maximiser ; c'est un diagnostic pour choisir trois priorités à fort impact. Par exemple : 1) fiabiliser les SLO et les alertes actionnables, 2) déployer canari et rollback automatique sur les parcours critiques, 3) instaurer le suivi des actions de postmortem et réduire le toil de restauration. Chaque priorité a un propriétaire, un jalon à 1, 3 et 6 mois, un indicateur et un risque (charge de l'astreinte, migration en cours, pression produit, dette technique). Pour un monitoring legacy, migrez par coexistence et comparez les alertes avant de couper l'ancien ; un big-bang « lift and shift » transporte souvent les mauvaises alertes dans un outil plus cher. Mesurez l'issue (bruit, couverture, MTTR, coût, charge d'astreinte), pas le pourcentage de migration.
 
-## 10.4 Atelier — Retour d'incident et plan de maturité
+## 10.4 Atelier : Retour d'incident et plan de maturité
 
 **Contexte** : un incident de 45 minutes a touché le paiement d'un site e-commerce. Un déploiement a introduit une régression dans le calcul des frais de port, les erreurs 500 ont augmenté avec 12 minutes de retard à la détection, l'astreinte a reçu 60 alertes dont beaucoup de doublons, le runbook de rollback était obsolète et le postmortem précédent sur un sujet similaire n'avait pas eu d'actions suivies.
 
@@ -2216,15 +2216,15 @@ Une feuille de route de six mois se construit à partir des preuves, pas des env
 5. Pourquoi les actions de postmortem sans propriétaire ni échéance sont-elles presque toujours inutiles ?
 
 > **À retenir**
-> La maturité SRE se reconnaît à la capacité à **détecter vite, rétablir vite, apprendre et réduire le toil**. Les outils comptent, mais ce sont les boucles de décision — SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif — qui transforment une plateforme de monitoring en pratique de fiabilité durable.
+> La maturité SRE se reconnaît à la capacité à **détecter vite, rétablir vite, apprendre et réduire le toil**. Les outils comptent, mais ce sont les boucles de décision (SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif) qui transforment une plateforme de monitoring en pratique de fiabilité durable.
 
-# Examen final — Monitoring & SRE en pratique
+# Examen final : Monitoring & SRE
 
 **Durée** : 2 heures · **Matériel autorisé** : calculatrice, notes personnelles d'une page, documentation officielle en ligne en cas d'examen ouvert · **Total** : 100 points.
 
 **Consignes** : répondez de manière concise mais justifiée. Pour les calculs, indiquez la formule et l'unité. Pour les requêtes PromQL et les configurations, la lisibilité et la justesse priment sur la longueur. Les corrigés se trouvent en **annexe E**.
 
-## Partie 1 — QCM (20 questions, 1 point chacune)
+## Partie 1 : QCM (20 questions, 1 point chacune)
 
 Pour chaque question, une seule réponse est correcte.
 
@@ -2348,9 +2348,9 @@ Pour chaque question, une seule réponse est correcte.
     - C. La désignation d'un responsable à sanctionner
     - D. L'absence de chronologie
 
-## Partie 2 — Exercices (4 exercices, 20 points chacun)
+## Partie 2 : Exercices (4 exercices, 20 points chacun)
 
-### Exercice 1 — SLO, budget d'erreur et politique (20 points)
+### Exercice 1 : SLO, budget d'erreur et politique (20 points)
 
 Un service de paiement traite 20 millions de requêtes sur 30 jours glissants. Son SLO de disponibilité est de 99,9 %. Sur la fenêtre, 4 000 requêtes ont échoué (erreurs applicatives et timeouts).
 
@@ -2360,7 +2360,7 @@ Un service de paiement traite 20 millions de requêtes sur 30 jours glissants. S
 4. Rédigez les trois premières actions de la politique d'erreur si le budget est épuisé. (3 pts)
 5. Proposez un second SLI (latence) : formule, seuil, fenêtre, et source de mesure. (3 pts)
 
-### Exercice 2 — PromQL et règles (20 points)
+### Exercice 2 : PromQL et règles (20 points)
 
 On dispose des métriques suivantes : `http_requests_total{service,method,code}`, `http_request_duration_seconds_bucket{service,le}` et `up{job,instance}`.
 
@@ -2370,7 +2370,7 @@ On dispose des métriques suivantes : `http_requests_total{service,method,code}`
 4. Transformez l'expression d'erreur en recording rule `job:http_error_ratio:rate5m`, puis écrivez une alerte `APIHighErrorRate` à 2 % pendant 2 minutes avec labels `severity: page`, `team: payments`, et annotations utiles. (5 pts)
 5. Identifiez l'erreur dans cette expression et corrigez-la : `avg(rate(http_requests_total{code=~"5.."}[5m]) / rate(http_requests_total[5m]))`. Expliquez pourquoi le calcul est trompeur. (3 pts)
 
-### Exercice 3 — Architecture, cardinalité et coût (20 points)
+### Exercice 3 : Architecture, cardinalité et coût (20 points)
 
 Une plateforme scrape 800 cibles, avec en moyenne 150 séries par cible, 20 000 séries supplémentaires, un intervalle de 15 s et 60 jours de rétention dans Prometheus local. Elle ingère aussi 80 GB/jour de logs et 20 GB/jour de traces.
 
@@ -2379,7 +2379,7 @@ Une plateforme scrape 800 cibles, avec en moyenne 150 séries par cible, 20 000 
 3. Choisissez une architecture de longue durée (Prometheus + Thanos, Mimir, VictoriaMetrics ou SaaS) et justifiez en trois critères. Quels composants surveillez-vous ? (5 pts)
 4. Rédigez un plan de rétention par signal (métriques, logs, traces) et deux garde-fous de coût. (4 pts)
 
-### Exercice 4 — Incident, astreinte et maturité (20 points)
+### Exercice 4 : Incident, astreinte et maturité (20 points)
 
 Vendredi 18 h, un déploiement du service `checkout` introduit une erreur de calcul de taxe. Les erreurs 500 augmentent à 18 h 05. L'alerte `HighErrorRate` se déclenche à 18 h 17. L'astreinte reçoit 45 notifications pour 6 alertes réelles, dont des doublons par pod. Le runbook de rollback date de deux ans et référence un ancien pipeline. Le rollback est effectué à 18 h 38. La direction est informée à 18 h 55 par un message du support client.
 
@@ -2389,7 +2389,7 @@ Vendredi 18 h, un déploiement du service `checkout` introduit une erreur de cal
 4. Expliquez comment le budget d'erreur aurait pu modifier la décision de déployer le vendredi soir, et quel arbitrage vous proposez pour les trois prochains déploiements. (3 pts)
 5. Proposez deux améliorations d'astreinte mesurables et un exercice de game day pour tester le nouveau runbook. (2 pts)
 
-# Annexe A — Glossaire
+# Annexe A : Glossaire
 
 ## A.1 Fiabilité et SRE
 
@@ -2462,7 +2462,7 @@ Vendredi 18 h, un déploiement du service `checkout` introduit une erreur de cal
 - **Synthétique** : surveillance par sondes automatisées simulant un utilisateur ou un parcours.
 - **TCO** : coût total de possession, incluant licences, infrastructure, exploitation, formation et migration.
 
-# Annexe B — Checklists et modèles
+# Annexe B : Checklists et modèles
 
 ## B.1 Fiche de SLO
 
@@ -2613,7 +2613,7 @@ Partage et suivi :
 - [ ] Coût comparé à la valeur (MTTR, incidents évités, conformité).
 - [ ] Décisions de réduction avec propriétaire, gain estimé et risque documenté.
 
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Les sources ci-dessous sont les documentations officielles et ouvrages de référence à privilégier. Les fonctionnalités, les prix et les versions évoluent : vérifiez toujours la documentation de la version déployée.
 
@@ -2675,7 +2675,7 @@ Les sources ci-dessous sont les documentations officielles et ouvrages de réfé
 - OpenTelemetry, *Security* et bonnes pratiques des collecteurs : <https://opentelemetry.io/docs/security/>
 - Grafana, *Manage metrics cost and cardinality* : <https://grafana.com/docs/grafana-cloud/billing-and-usage/>
 
-# Annexe D — Aide-mémoire commandes, PromQL et configuration
+# Annexe D : Aide-mémoire commandes, PromQL et configuration
 
 ## D.1 PromQL essentiel
 
@@ -2894,11 +2894,11 @@ logcli --addr=http://loki:3100 query '{app="orders-api"} |= "timeout"' --since=1
 - Alertmanager : `alertmanager_notifications_total`, `alertmanager_notifications_failed_total`, `alertmanager_alerts`, `alertmanager_silences`.
 - Grafana : erreurs de requête, latence des datasources, nombre d'utilisateurs actifs.
 
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
 Les corrigés donnent les résultats attendus et les points clés d'analyse. Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
 
-## E.1 TP 1 — SLI, SLO et politique d'erreur
+## E.1 TP 1 : SLI, SLO et politique d'erreur
 
 **Résultats du script** :
 
@@ -2929,7 +2929,7 @@ decision=OK
     - Un taux d'erreur applicatif de 0,08 % ne dit pas si les échecs sont des 500, des timeouts ou des réponses métier invalides.
 
 
-## E.2 TP 2 — PromQL et histogramme
+## E.2 TP 2 : PromQL et histogramme
 
 **Résultats** : `p50=0.417s p95=1.625s`, `error_ratio=0.0320 burn=32.00 budget_1h=4.44%`.
 
@@ -2963,7 +2963,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - L'histogramme permet `sum by (le)` avant `histogram_quantile`, au prix d'une série par bucket.
 
 
-## E.3 TP 3 — Dimensionnement et collecteur
+## E.3 TP 3 : Dimensionnement et collecteur
 
 **Résultats** : `series_actives=48200`, `echantillons_par_jour=277632000`, `disque_30j=17.7 GB`, `memoire_estimee=168.7 MB`, `scrape_samples_par_seconde=3213`, `alerte=ok`.
 
@@ -2974,7 +2974,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - Le collecteur doit s'auto-surveiller : mémoire heap, taille de file, échecs d'envoi, refus du `memory_limiter`, latence d'export.
 - Rétention proposée : métriques fines 15 jours dans Prometheus, agrégats 180 jours dans un stockage long terme ; logs 30 jours (audit selon obligation) ; traces 14 jours avec échantillonnage. Les paliers doivent être documentés et testés.
 
-## E.4 TP 4 — Matrice de choix et TCO
+## E.4 TP 4 : Matrice de choix et TCO
 
 **Résultats** : `self_hosted_mensuel=4110 USD`, `saas_mensuel=1570 USD`, `self_hosted_36m=147960 USD`, `saas_36m=56520 USD`, `ecart_36m=-91440 USD`, `decision=saaS`.
 
@@ -2986,7 +2986,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - Les prix sont illustratifs : ne les utilisez pas comme devis.
 
 
-## E.5 TP 5 — Trace et corrélation de logs
+## E.5 TP 5 : Trace et corrélation de logs
 
 **Résultats**
 
@@ -3015,7 +3015,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
     - Vérification du taux de traces conservées.
 
 
-## E.6 TP 6 — Alertes et astreinte
+## E.6 TP 6 : Alertes et astreinte
 
 **Résultats**
 
@@ -3044,7 +3044,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
     - Trop haut, il laisse le budget se consumer.
 
 
-## E.7 Atelier 7 — SLO de parcours « ajout au panier »
+## E.7 Atelier 7 : SLO de parcours « ajout au panier »
 
 **Exemple de fiche**
 
@@ -3065,7 +3065,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - Les messages utilisateur et le SLO doivent refléter ce mode.
 
 
-## E.8 Atelier 8 — Audit de cardinalité
+## E.8 Atelier 8 : Audit de cardinalité
 
 **Résultats**
 
@@ -3084,7 +3084,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - Le tuning des ressources (CPU, RAM) ne doit venir qu'après ces réductions.
 
 
-## E.9 Atelier 9 — Sécurité, gouvernance et coût
+## E.9 Atelier 9 : Sécurité, gouvernance et coût
 
 **Réponse attendue**
 
@@ -3096,7 +3096,7 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
 - Chaque action doit avoir un gain estimé, un risque et une vérification.
 
 
-## E.10 Atelier 10 — Incident et maturité
+## E.10 Atelier 10 : Incident et maturité
 
 **Corrigé indicatif** :
 
@@ -3115,12 +3115,12 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
     - Actions du postmortem précédent non suivies
     - Absence d'annotation de déploiement sur les dashboards.
 
-3. **Six actions** : (a) canary + rollback automatique sur burn rate — équipe plateforme — 30 jours — 100 % des déploiements critiques :
-    - (b) tests de calcul de taxe et sonde synthétique checkout — équipe checkout — 14 jours — sonde couvre 5 scénarios
-    - (c) alerte SLO multi-fenêtres et groupement Alertmanager — SRE — 14 jours — MTTD < 3 min, < 10 notifications par incident
-    - (d) mise à jour et test du runbook de rollback — équipe checkout — 7 jours — game day réussi
-    - (e) politique de changement le vendredi et budget d'erreur — management + SRE — 30 jours — aucune modification non urgente sans canary
-    - (f) suivi des actions de postmortem — SRE — immédiat — 100 % des actions avec propriétaire et échéance.
+3. **Six actions** : (a) canary + rollback automatique sur burn rate (équipe plateforme) 30 jours : 100 % des déploiements critiques :
+    - (b) tests de calcul de taxe et sonde synthétique checkout (équipe checkout) 14 jours, sonde couvre 5 scénarios
+    - (c) alerte SLO multi-fenêtres et groupement Alertmanager (SRE) 14 jours : MTTD < 3 min, < 10 notifications par incident
+    - (d) mise à jour et test du runbook de rollback (équipe checkout) 7 jours, game day réussi
+    - (e) politique de changement le vendredi et budget d'erreur (management + SRE) 30 jours, aucune modification non urgente sans canary
+    - (f) suivi des actions de postmortem (SRE) immédiat : 100 % des actions avec propriétaire et échéance.
 
 4. **Budget d'erreur** : si le budget est sain, le déploiement peut être autorisé avec canary et rollback :
     - S'il est épuisé ou si le burn rate est critique, les changements non urgents sont gelés.
@@ -3130,50 +3130,50 @@ Le p95 est une **estimation par interpolation linéaire** dans le bucket qui con
     - Game day : simuler une régression de taxe en préproduction, déclencher le runbook, mesurer MTTD/MTTR, vérifier la communication et le rollback, puis débriefer et mettre à jour les actions.
 
 
-## E.11 Corrigé de l'examen — Partie 1 (QCM)
+## E.11 Corrigé de l'examen : Partie 1 (QCM)
 
-1. B — 99,9 % de 30 jours = 0,1 % × 43 200 min = 43,2 min.
+1. B : 99,9 % de 30 jours = 0,1 % × 43 200 min = 43,2 min.
 
-2. B — vitesse de consommation du budget d'erreur.
+2. B, vitesse de consommation du budget d'erreur.
 
-3. C — counter.
+3. C, counter.
 
-4. A — `rate` renvoie un débit par seconde et gère les resets.
+4. A, `rate` renvoie un débit par seconde et gère les resets.
 
-5. C — `user_id`.
+5. C, `user_id`.
 
-6. B — éviter de compter deux fois les mêmes séries.
+6. B, éviter de compter deux fois les mêmes séries.
 
-7. B — jobs batch de courte durée.
+7. B, jobs batch de courte durée.
 
-8. B — chaîne de spans qui détermine la durée totale.
+8. B, chaîne de spans qui détermine la durée totale.
 
-9. B — un flux par trace explose l'index et le coût.
+9. B, un flux par trace explose l'index et le coût.
 
-10. B — conservation des traces en erreur/lentes après observation complète.
+10. B, conservation des traces en erreur/lentes après observation complète.
 
-11. A — regroupement des alertes similaires.
+11. A, regroupement des alertes similaires.
 
-12. B — masquage des alertes cibles par une source plus grave.
+12. B, masquage des alertes cibles par une source plus grave.
 
-13. B — taux d'échec ou latence du parcours dépassant le SLO.
+13. B, taux d'échec ou latence du parcours dépassant le SLO.
 
-14. A — LCP, INP, CLS.
+14. A : LCP, INP, CLS.
 
-15. B — détection externe indépendante du trafic réel.
+15. B, détection externe indépendante du trafic réel.
 
-16. B — au début du pipeline, avant les processeurs coûteux.
+16. B, au début du pipeline, avant les processeurs coûteux.
 
-17. B — retarde la détection des pertes, consomme de la mémoire et masque une panne durable.
+17. B, retarde la détection des pertes, consomme de la mémoire et masque une panne durable.
 
-18. B — OIDC/SSO avec RBAC par équipe et environnement.
+18. B : OIDC/SSO avec RBAC par équipe et environnement.
 
-19. A — travail manuel répétitif sans valeur durable.
+19. A, travail manuel répétitif sans valeur durable.
 
-20. B — actions avec propriétaire, échéance et critère de vérification.
+20. B, actions avec propriétaire, échéance et critère de vérification.
 
 
-## E.12 Corrigé de l'examen — Partie 2
+## E.12 Corrigé de l'examen : Partie 2
 
 ### Exercice 1
 

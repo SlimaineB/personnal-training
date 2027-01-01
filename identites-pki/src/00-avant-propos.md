@@ -1,4 +1,4 @@
-# Avant-propos — Identités, secrets & PKI en pratique
+# Avant-propos : Identités, secrets & PKI
 
 Les incidents de sécurité récents ne commencent presque jamais par une faille cryptographique. Ils commencent par un secret copié dans un dépôt, un jeton de service trop durable, un certificat dont personne ne connaît l'expiration, un rôle d'administration partagé ou une clé d'API qui survit à son propriétaire. Dans un hedge fund, ces faiblesses deviennent rapidement systémiques : une vingtaine d'équipes, des centaines de services, des flux de marché et d'exécution soumis à des latences de quelques microsecondes, des prestataires et des risques réglementaires (DORA, NIS2, instructions de l'ACPR et de l'AMF). Une identité compromise peut toucher la valorisation, les ordres, la conformité et la réputation en quelques minutes.
 
@@ -29,7 +29,7 @@ Prérequis techniques minimaux :
 - comprendre le modèle de responsabilité d'un cloud et les bases IAM (rôles, politiques) ;
 - avoir déjà exploité un système en production et participé à un incident ou à un audit.
 
-> **Avertissement — lab uniquement**
+> **Avertissement : lab uniquement**
 > Tous les TP créent des autorités de certification, des clés, des jetons d'administration et des serveurs de secrets. Exécutez-les dans une machine virtuelle jetable ou un répertoire de travail dédié (`~/lab-identites-pki`), jamais sur un poste partagé, un cluster de production ou avec des identifiants réels de la salle de marché. Les clés privées générées ici ne doivent jamais quitter le lab. Les exemples de prix, de latences et de tailles de clé sont illustratifs et datés de décembre 2026 : vérifiez les sources primaires et les grilles tarifaires avant tout chiffrage.
 
 ## Parcours des 8 modules et 6 TP
@@ -38,14 +38,14 @@ Chaque module commence par un cadrage conceptuel (`N.0 Comprendre les concepts`)
 
 | Module | Contenu principal | TP | Durée indicative |
 |---|---|---|---|
-| **1 — Fondations** | Authentification, autorisation, identités humaines et non humaines, moindre privilège, cycle de vie, menaces | — | 3 h |
-| **2 — PKI, TLS et mTLS** | Chaîne de confiance, X.509, SAN/EKU, TLS 1.3, mTLS, révocation, certificats courts | **TP 1** : CA locale, certificats serveur/client, vérification, révocation | 4 h 30 |
-| **3 — Gestion des secrets avec Vault** | Architecture, ACL, auth, KV v2, secrets dynamiques, Transit/PKI, audit, seal/unseal | **TP 2** : Vault en lab, politique minimale, AppRole, Transit/PKI, preuve de refus | 4 h |
-| **4 — Identité de charge avec SPIFFE/SPIRE** | Trust domain, SVID, attestation, rotation, fédération, comparaison identités cloud | **TP 3** : SPIRE local, entrées, X.509-SVID/JWT-SVID, refus, rotation | 4 h |
-| **5 — KMS, HSM et chiffrement des clés** | Enveloppe KEK/DEK, AES-GCM, HSM/PKCS#11, FIPS, rotation, post-quantique | **TP 4** : enveloppe avec Transit/OpenBao et SoftHSM2, rotation, restauration | 4 h |
-| **6 — OIDC, OAuth 2.0 et JWT** | Flux OAuth 2.0/2.1, PKCE, OIDC, JWT/JWKS, validation, Kubernetes, proxys | **TP 5** : Keycloak, Code+PKCE, validation JWT, rotation JWKS | 4 h |
-| **7 — Opérations et incident** | Rotation, audit, détection, runbooks, réponse à incident, DORA/NIS2, tabletop | — (runbooks et tabletop) | 3 h |
-| **8 — Architecture et projet** | Plateforme multi-tenant, threat model, HA/DR, break-glass, conformité hedge fund | **TP 6** : architecture et preuves | 4 h |
+| **1 : Fondations** | Authentification, autorisation, identités humaines et non humaines, moindre privilège, cycle de vie, menaces | — | 3 h |
+| **2 : PKI, TLS et mTLS** | Chaîne de confiance, X.509, SAN/EKU, TLS 1.3, mTLS, révocation, certificats courts | **TP 1** : CA locale, certificats serveur/client, vérification, révocation | 4 h 30 |
+| **3 : Gestion des secrets avec Vault** | Architecture, ACL, auth, KV v2, secrets dynamiques, Transit/PKI, audit, seal/unseal | **TP 2** : Vault en lab, politique minimale, AppRole, Transit/PKI, preuve de refus | 4 h |
+| **4 : Identité de charge avec SPIFFE/SPIRE** | Trust domain, SVID, attestation, rotation, fédération, comparaison identités cloud | **TP 3** : SPIRE local, entrées, X.509-SVID/JWT-SVID, refus, rotation | 4 h |
+| **5 : KMS, HSM et chiffrement des clés** | Enveloppe KEK/DEK, AES-GCM, HSM/PKCS#11, FIPS, rotation, post-quantique | **TP 4** : enveloppe avec Transit/OpenBao et SoftHSM2, rotation, restauration | 4 h |
+| **6 : OIDC, OAuth 2.0 et JWT** | Flux OAuth 2.0/2.1, PKCE, OIDC, JWT/JWKS, validation, Kubernetes, proxys | **TP 5** : Keycloak, Code+PKCE, validation JWT, rotation JWKS | 4 h |
+| **7 : Opérations et incident** | Rotation, audit, détection, runbooks, réponse à incident, DORA/NIS2, tabletop | : (runbooks et tabletop) | 3 h |
+| **8 : Architecture et projet** | Plateforme multi-tenant, threat model, HA/DR, break-glass, conformité hedge fund | **TP 6** : architecture et preuves | 4 h |
 | **Examen** | 2 h, 100 points : questions, exercices pratiques, cas d'incident | — | 2 h |
 
 ## Compétences visées

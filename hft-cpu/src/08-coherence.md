@@ -1,4 +1,4 @@
-# Module 8 — Cohérence, concurrence et communication inter-cœurs
+# Module 8 : Cohérence, concurrence et communication inter-cœurs
 
 > **Objectifs**
 >
@@ -109,7 +109,7 @@ Derrière ces choix, le coût matériel d'une opération atomique dépend du nom
 
 **Principe de conception** : **un écrivain par donnée**. Si un seul thread modifie une structure, il n'y a pas de contention sur cette structure ; les autres la lisent par des messages ou des snapshots. Les compteurs par cœur (shardés) puis agrégés hors hot path sont souvent préférables à un compteur global atomique.
 
-## 8.3 Anneau SPSC en pratique
+## 8.3 Anneau SPSC : implémentation
 
 Un anneau SPSC (single-producer, single-consumer) transmet des messages d'un cœur à un autre sans verrou. Éléments clés :
 
@@ -164,7 +164,7 @@ public:
 - **Pourquoi `relaxed` sur ses propres indices ?** Le producteur est le seul écrivain de `head_`, le consommateur le seul écrivain de `tail_`. Lire sa propre écriture avec `relaxed` ne nécessite pas de synchronisation avec un autre cœur ; la synchronisation nécessaire est portée par l'`acquire` sur l'index de l'autre côté. Remplacer tous les `relaxed` par `seq_cst` fonctionnerait mais ajouterait des barrières inutiles ; mettre `relaxed` partout casserait la visibilité des données.
 - **Piège du wrap et de la taille.** Sur une machine 32 bits, `size_t` fait 32 bits et le wrap arrive après `2^32` messages ; sur x86-64, après `2^64`, ce qui est inatteignable à court terme. En pratique, le risque n'est pas le wrap lui-même mais le débordement logique si `N` est comparé en signé ou si la file dépasse sa capacité à cause d'une condition de plein mal écrite. Vérifiez avec un compteur de pertes et un test qui sature volontairement la file.
 
-**Pièges** : ne pas copier un objet non trivially copyable de façon non synchronisée ; si `T` contient des pointeurs ou des `std::string`, la propriété et la durée de vie doivent être gérées (transfert de propriété, pool, `std::move` et destruction côté consommateur). Un anneau de descripteurs vers des buffers possédés par le producteur exige que le consommateur signale quand il a fini (ring de retour ou compteur de crédits). Attention aux tailles : si `size_t` est 64 bits, la différence `head - tail` fonctionne modulo 2^64, théoriquement sujet au wrap après 2^64 messages — négligeable en pratique mais à connaître.
+**Pièges** : ne pas copier un objet non trivially copyable de façon non synchronisée ; si `T` contient des pointeurs ou des `std::string`, la propriété et la durée de vie doivent être gérées (transfert de propriété, pool, `std::move` et destruction côté consommateur). Un anneau de descripteurs vers des buffers possédés par le producteur exige que le consommateur signale quand il a fini (ring de retour ou compteur de crédits). Attention aux tailles : si `size_t` est 64 bits, la différence `head - tail` fonctionne modulo 2^64, théoriquement sujet au wrap après 2^64 messages, négligeable en pratique mais à connaître.
 
 ## 8.4 Latence et débit de communication entre cœurs
 
@@ -182,7 +182,7 @@ Le ping-pong mérite un ordre de grandeur pour interpréter les résultats. Sur 
 
 **`mlock`, `madvise`, placement** : verrouillez les buffers partagés et placez-les sur le bon nœud ; un anneau alloué sur le nœud du producteur mais lu par un consommateur distant paie le coût NUMA à chaque échange. Pour un anneau entre deux cœurs du même socket, la donnée est dans la LLC partagée.
 
-## 8.5 TP associé — Mesurer un anneau SPSC
+## 8.5 TP associé : Mesurer un anneau SPSC
 
 **Objectif** : implémenter un anneau SPSC, mesurer la latence et le débit entre deux cœurs, et observer l'effet du batch, de la taille et du placement.
 

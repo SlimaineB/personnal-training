@@ -1,16 +1,16 @@
-# Annexe C — Bibliographie et sources primaires
+# Annexe C : Bibliographie et sources primaires
 
 Les sources ci-dessous sont les documentations officielles et ouvrages de référence à privilégier. Les versions, API et bonnes pratiques évoluent : vérifiez toujours la documentation de la version utilisée par votre projet.
 
 ## C.1 Langage C et C++
 
-- ISO/IEC 9899, *Programming languages — C* : norme de référence du C (versions C11/C17/C23 selon le compilateur).
-- ISO/IEC 14882, *Programming languages — C++* : norme de référence (C++17, C++20, C++23).
+- ISO/IEC 9899, *Programming languages : C* : norme de référence du C (versions C11/C17/C23 selon le compilateur).
+- ISO/IEC 14882, *Programming languages : C++* : norme de référence (C++17, C++20, C++23).
 - cppreference.com : référence en ligne des bibliothèques et du langage C/C++ ; pratique pour vérifier les signatures, les complexités et les règles de mémoire.
 - isocpp.org : FAQ, Core Guidelines et ressources du comité C++.
 - Bjarne Stroustrup, *The C++ Programming Language* et *A Tour of C++* : ouvrages de référence pour le langage et les idioms.
 - Scott Meyers, *Effective Modern C++* : mouvement, smart pointers, lambdas, `auto`, concurrence ; à compléter par les règles modernes.
-- Nicolai Josuttis, *C++17 — The Complete Guide* : référence détaillée sur les fonctionnalités C++17.
+- Nicolai Josuttis, *C++17 : The Complete Guide* : référence détaillée sur les fonctionnalités C++17.
 - Anthony Williams, *C++ Concurrency in Action* : threads, atomics, memory model et structures lock-free.
 - Herb Sutter, *Effective Concurrency* et articles sur le modèle mémoire : bonnes pratiques de synchronisation.
 - Documentation GCC et Clang : `-fsanitize=address,undefined,thread`, optimisations, warnings, attributs de cible.

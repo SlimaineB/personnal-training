@@ -1,4 +1,4 @@
-# Module 1 — Outillage, build reproductible et DevOps C/C++
+# Module 1 : Outillage, build reproductible et DevOps C/C++
 
 > **Objectifs**
 >
@@ -197,7 +197,7 @@ jobs:
 
 Ce YAML est un squelette : en production, épinglez les actions par SHA, utilisez un runner dédié pour les benchmarks, et ne donnez pas au job de PR les secrets de publication.
 
-## 1.6 TP 1 — Projet CMake, CI locale et chaîne de qualité
+## 1.6 TP 1 : Projet CMake, CI locale et chaîne de qualité
 
 **Objectif** : créer un projet minimal `cpp-hft-lab` avec une bibliothèque `hft_core`, un exécutable de démonstration et des tests, puis le compiler dans deux configurations.
 

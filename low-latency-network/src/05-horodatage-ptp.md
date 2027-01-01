@@ -1,4 +1,4 @@
-# Module 5 — Horodatage, PTP et synchronisation
+# Module 5 : Horodatage, PTP et synchronisation
 
 > **Objectifs**
 >
@@ -11,7 +11,7 @@
 
 ## 5.0 Comprendre les concepts
 
-### En clair, avant les détails
+### Vue d'ensemble
 
 Synchroniser des horloges, c'est faire en sorte que deux personnes qui comptent les secondes dans deux pièces différentes comptent **le même chiffre au même moment**. Trois problèmes distincts se cachent derrière :
 
@@ -29,6 +29,8 @@ Le **PTP** (*Precision Time Protocol*) résout ces problèmes en échangeant des
   décalage des horloges = ((t2 - t1) - (t4 - t3)) / 2
   délai aller-retour    = ((t2 - t1) + (t4 - t3)) / 2
 ```
+
+![Échange PTP entre un Grandmaster et un serveur : timestamps t1 à t4, offset et délai aller-retour](assets/05-ptp.svg)
 
 La formule suppose que le chemin aller et le chemin retour sont symétriques : d'où l'importance des switches compatibles PTP et de l'asymétrie du réseau. Ce module distingue aussi **horodatage logiciel** (dans le noyau ou l'application, qui inclut réveil et copies) et **horodatage matériel** (dans la NIC, au plus près du fil). Sans conversion entre l'horloge de la NIC (PHC) et celle de l'application, les timestamps des deux domaines ne se comparent pas.
 
@@ -66,11 +68,11 @@ offset ≈ ((t2 - t1) - (t4 - t3)) / 2
 délai  ≈ ((t2 - t1) + (t4 - t3)) / 2
 ```
 
-> **En production / hedge fund** — Chaque timestamp publié est accompagné de son domaine et de sa source (`PHC`, `HW`, `REALTIME`). Les serveurs de trading ont généralement un GM redondant, des switches PTP-compatibles, un suivi d'offset et de dérive en alerte, et une procédure de holdover. En revue d'incident, la première question est : « les deux horloges comparées venaient-elles du même domaine, synchronisées comment ? »
+> **En production / hedge fund** : Chaque timestamp publié est accompagné de son domaine et de sa source (`PHC`, `HW`, `REALTIME`). Les serveurs de trading ont généralement un GM redondant, des switches PTP-compatibles, un suivi d'offset et de dérive en alerte, et une procédure de holdover. En revue d'incident, la première question est : « les deux horloges comparées venaient-elles du même domaine, synchronisées comment ? »
 >
-> **Erreur de débutant** — Comparer directement un timestamp NIC et un timestamp applicatif sans conversion, ou conclure qu'un PTP est mauvais parce qu'un offset dépasse le seuil pendant une seconde lors d'un ajustement. Un offset isolé n'est pas une dérive ; regardez la tendance, le jitter et le domaine.
+> **Erreur de débutant** : Comparer directement un timestamp NIC et un timestamp applicatif sans conversion, ou conclure qu'un PTP est mauvais parce qu'un offset dépasse le seuil pendant une seconde lors d'un ajustement. Un offset isolé n'est pas une dérive ; regardez la tendance, le jitter et le domaine.
 >
-> **À savoir expliquer** — Pourquoi le timestamping matériel réduit l'incertitude sans supprimer la synchronisation, comment on calcule un offset à partir de t1–t4, la différence entre offset, dérive en ppm et jitter, et pourquoi un switch transparent/boundary clock change la précision. Expliquez aussi le risque de comparer des mesures prises pendant un saut NTP/PTP.
+> **À savoir expliquer** : Pourquoi le timestamping matériel réduit l'incertitude sans supprimer la synchronisation, comment on calcule un offset à partir de t1–t4, la différence entre offset, dérive en ppm et jitter, et pourquoi un switch transparent/boundary clock change la précision. Expliquez aussi le risque de comparer des mesures prises pendant un saut NTP/PTP.
 
 Le **temps** d'un système n'est pas unique : le TSC compte des cycles CPU, l'horloge système (`CLOCK_REALTIME`) suit NTP/PTP, la NIC possède une horloge matérielle (PHC), et l'exchange a la sienne. Comparer des timestamps de domaines différents sans conversion produit des latences négatives ou des distributions absurdes. La première question d'une mesure de latence est donc : **quel timestamp, pris où, dans quel domaine, synchronisé comment ?**
 
@@ -160,7 +162,7 @@ Ne comparez pas des timestamps pris sur des machines non synchronisées. Pour un
 
 Une bonne pratique est de **journaliser l'offset et la qualité de synchronisation** avec les mesures. Une latence p99 de 50 µs n'a pas la même valeur si l'horloge dérive de 100 µs. Ajoutez des alertes sur l'offset maximal, la perte de grandmaster et la qualité des sources.
 
-## 5.2 TP 5 — Offsets, dérive et décision
+## 5.2 TP 5 : Offsets, dérive et décision
 
 **Objectif** : analyser une série d'offsets, calculer la dérive et appliquer un seuil d'alerte.
 

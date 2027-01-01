@@ -1,4 +1,4 @@
-# Module 2 — Observabilité runtime sans agent lourd
+# Module 2 : Observabilité runtime sans agent lourd
 
 ## 2.0 Comprendre les concepts
 
@@ -146,13 +146,13 @@ Une observation eBPF utile doit répondre à « quel processus, dans quel conten
 > **À savoir expliquer**
 > Pourquoi un PID seul ne suffit pas à identifier un workload, comment retrouver un pod depuis un événement noyau (PID hôte, cgroup v2, runtime, API Kubernetes), et pourquoi la corrélation par PID ne remplace pas une corrélation par service et par fenêtre temporelle.
 
-## 2.6 TP 2 — Observabilité latence, appels système et flux réseau
+## 2.6 TP 2 : Observabilité latence, appels système et flux réseau
 
 **Objectif** : collecter trois familles de signaux avec des outils légers, prouver que les événements correspondent à une charge contrôlée, comparer `eBPF` à `strace`, mesurer l'impact et vérifier un cas négatif.
 
 **Prérequis** : VM de laboratoire avec root, BTF, `bpftrace`, BCC (`/usr/share/bcc/tools`), `python3`, `curl`, `gcc`, `strace` et au moins 2 vCPU. Si BCC n'est pas installé, installez `bcc-tools` (Debian/Ubuntu) ou `bcc` (Fedora) ; sinon remplacez chaque outil BCC par un script `bpftrace` équivalent et notez la différence.
 
-### Étape 1 — Préparer la charge et le serveur local
+### Étape 1 : Préparer la charge et le serveur local
 
 ```bash
 cat > /tmp/lab-open.py <<'PY'
@@ -169,7 +169,7 @@ echo "http_pid=$HTTP_PID"
 
 Le script Python produit exactement 1 000 ouvertures de `/dev/null` puis attend 2 secondes, ce qui laisse le temps de lire son cgroup et de corréler. Le serveur HTTP local fournit une cible réseau sans dépendance Internet. Piège : si le port 8080 est déjà occupé, choisissez un autre port et adaptez les commandes.
 
-### Étape 2 — Prouver le comptage des appels système et comparer à `strace`
+### Étape 2 : Prouver le comptage des appels système et comparer à `strace`
 
 Calculez d'abord la référence temporelle :
 
@@ -204,7 +204,7 @@ tracepoint:syscalls:sys_enter_openat
 - Comparez les durées : `strace` ralentit fortement une boucle d'appels système triviaux car il arrête le processus à chaque événement ; `bpftrace` avec un simple compteur noyau reste généralement bien plus léger. Mesurez avec `date +%s%N` autour des trois commandes, plusieurs fois, et notez la médiane. Piège : ne comparez pas un `bpftrace` qui `printf` chaque événement à `strace` ; vous mesureriez le terminal.
 - Si les comptes diffèrent sensiblement, vérifiez `sudo bpftrace -l 'tracepoint:syscalls:*open*'` : le programme utilise peut-être `openat2` ou `open`, ou le filtre de chemin est trop strict.
 
-### Étape 3 — Corréler un PID avec son cgroup
+### Étape 3 : Corréler un PID avec son cgroup
 
 Lancez le script en arrière-plan et observez :
 
@@ -220,7 +220,7 @@ wait $PY_PID
 - Notez la chaîne `0::/...` : c'est le cgroup v2. Pour un pod, cherchez `kubepods` et l'ID de conteneur ; pour un service systemd, le nom du scope.
 - Piège : un PID peut réutiliser après sortie ; ne stockez pas un PID comme clé durable sans son `start_time` (`/proc/<pid>/stat`, champ 22) ou son `exec_id` (Tetragon).
 
-### Étape 4 — Observer les connexions réseau
+### Étape 4 : Observer les connexions réseau
 
 Dans un terminal, lancez la capture :
 
@@ -248,7 +248,7 @@ kprobe:tcp_connect
 - Le fallback compte les appels `tcp_connect` par processus et attend une entrée `@[curl]: 1`. Il ne donne pas les adresses, mais prouve que le hook réseau voit la connexion.
 - Preuve négative : arrêtez le serveur (`kill $HTTP_PID`), relancez `tcpconnect -t`, attendez 3 secondes sans lancer `curl` : aucune nouvelle ligne `curl` ne doit apparaître. Un `curl` vers un port fermé déclenche encore un appel `connect` (et donc un événement) même si la connexion échoue : l'événement prouve la tentative, pas le succès.
 
-### Étape 5 — Mesurer la latence d'ordonnancement avant/après charge CPU
+### Étape 5 : Mesurer la latence d'ordonnancement avant/après charge CPU
 
 ```bash
 sudo /usr/share/bcc/tools/runqlat -m 5 1 > /tmp/lab-runqlat-idle.txt 2>&1
@@ -265,7 +265,7 @@ echo "--- STRESS ---"; cat /tmp/lab-runqlat-stress.txt
 - Piège : dans une VM avec beaucoup de vCPU ou un ordonnanceur très peu chargé, l'effet peut être faible ; vérifiez `nproc` et adaptez le nombre de processus `yes`. `runqlat` mesure la pression d'ordonnancement, pas la latence réseau ni la latence disque.
 - Nettoyage immédiat des processus de charge : `pkill -f '^yes$'` si des processus traînent, puis vérifiez avec `pgrep -a yes`.
 
-### Étape 6 — Nettoyage et critères de réussite
+### Étape 6 : Nettoyage et critères de réussite
 
 ```bash
 kill "$HTTP_PID" 2>/dev/null || true

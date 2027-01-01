@@ -1,4 +1,4 @@
-# Module 9 — Architecture HFT et exploitation DevOps
+# Module 9 : Architecture HFT et exploitation DevOps
 
 > **Objectifs**
 >

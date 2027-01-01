@@ -1,4 +1,4 @@
-# Avant-propos — mode d'emploi
+# Avant-propos : mode d'emploi
 
 Ce cours s'adresse aux **administrateurs Linux, SRE, DevOps, platform engineers, ingénieurs réseau et sécurité** qui veulent comprendre et exploiter un serveur Linux de bout en bout : système de fichiers, processus et `systemd`, privilèges et isolation, stockage et I/O, réseau du noyau, TCP/IP, DNS, TLS, filtrage, capture de paquets, performance et réponse à incident.
 
@@ -13,16 +13,16 @@ Le fil rouge : **un serveur est un système de ressources et de flux**. Un fichi
 
 | Module | Contenu | TP |
 |---|---|---|
-| **1 — Fichiers, permissions, processus et systemd** | Inodes, liens, descripteurs, permissions POSIX, ACL, umask, processus, signaux, `/proc`, unités systemd, journald | TP 1 : service durci, permissions et diagnostic d'un processus |
-| **2 — Privilèges, capabilities, namespaces et isolation** | UID/GID, sudoers, capabilities, seccomp, LSM, namespaces mnt/pid/net/user, `unshare`, `nsenter`, cgroups v2 | Atelier : isoler un processus et cartographier ses privilèges |
-| **3 — Stockage, systèmes de fichiers et I/O** | Périphériques bloc, partitions, LVM, ext4/XFS, `fstab`/systemd mount, `df`/`du`, inodes, swap/zram, page cache, `iostat`, `fio` | TP 2 : loop device, filesystem, montage persistant et I/O |
-| **4 — Réseau Linux : interfaces, namespaces, veth, bridges et routes** | `ip`, netns, veth, bridge, IP forwarding, ARP/neigh, tables de routage, `rp_filter`, policy routing | TP 3 : construire un réseau virtuel avec namespaces et bridge |
-| **5 — TCP/IP, sockets et diagnostic de flux** | Ethernet/IP/TCP, poignée de main, états `ss`, backlog, `TIME_WAIT`, buffers, congestion, MTU/MSS, `conntrack`, UDP/QUIC | TP 4 : serveur TCP, saturation contrôlée et capture |
-| **6 — DNS, TLS et HTTP de bout en bout** | Résolveur, `resolv.conf`, `systemd-resolved`, `dig`, TTL, DNSSEC, TLS 1.3, chaîne de certification, SNI/ALPN, `curl`, HTTP/2 et HTTP/3 | Atelier : diagnostiquer une panne DNS, TLS et HTTP |
-| **7 — Pare-feu, NAT, conntrack et nftables** | Modèle netfilter, hooks, tables et chaînes, `nftables`, NAT source/destination, port forwarding, zones, Docker/Kubernetes, logs et compteurs | TP 5 : filtrer et NATer un réseau de namespaces |
-| **8 — Capture, traçage et analyse réseau** | `tcpdump`, filtres BPF, `tshark`, `mtr`, `tracepath`, `socat`, `ss`, `perf`/`bpftrace`, analyse de perte, latence et retransmissions | Atelier : réduire une panne réseau à une preuve |
-| **9 — Performance réseau, tuning et exploitation** | NIC, offloads, ring buffers, IRQ/RPS/RFS, qdisc, buffers socket, sysctl, DNS cache, TLS, `NetworkManager`/`systemd-networkd`, métriques | Atelier : profil de performance et test de charge |
-| **10 — Audit, observabilité et réponse à incident** | Collecte de preuves, journald, logs structurés, métriques, alertes, runbooks, durcissement, gestion des changements, postmortem | TP 6 : audit Linux/réseau et incident simulé |
+| **1 : Fichiers, permissions, processus et systemd** | Inodes, liens, descripteurs, permissions POSIX, ACL, umask, processus, signaux, `/proc`, unités systemd, journald | TP 1 : service durci, permissions et diagnostic d'un processus |
+| **2 : Privilèges, capabilities, namespaces et isolation** | UID/GID, sudoers, capabilities, seccomp, LSM, namespaces mnt/pid/net/user, `unshare`, `nsenter`, cgroups v2 | Atelier : isoler un processus et cartographier ses privilèges |
+| **3 : Stockage, systèmes de fichiers et I/O** | Périphériques bloc, partitions, LVM, ext4/XFS, `fstab`/systemd mount, `df`/`du`, inodes, swap/zram, page cache, `iostat`, `fio` | TP 2 : loop device, filesystem, montage persistant et I/O |
+| **4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes** | `ip`, netns, veth, bridge, IP forwarding, ARP/neigh, tables de routage, `rp_filter`, policy routing | TP 3 : construire un réseau virtuel avec namespaces et bridge |
+| **5 : TCP/IP, sockets et diagnostic de flux** | Ethernet/IP/TCP, poignée de main, états `ss`, backlog, `TIME_WAIT`, buffers, congestion, MTU/MSS, `conntrack`, UDP/QUIC | TP 4 : serveur TCP, saturation contrôlée et capture |
+| **6 : DNS, TLS et HTTP de bout en bout** | Résolveur, `resolv.conf`, `systemd-resolved`, `dig`, TTL, DNSSEC, TLS 1.3, chaîne de certification, SNI/ALPN, `curl`, HTTP/2 et HTTP/3 | Atelier : diagnostiquer une panne DNS, TLS et HTTP |
+| **7 : Pare-feu, NAT, conntrack et nftables** | Modèle netfilter, hooks, tables et chaînes, `nftables`, NAT source/destination, port forwarding, zones, Docker/Kubernetes, logs et compteurs | TP 5 : filtrer et NATer un réseau de namespaces |
+| **8 : Capture, traçage et analyse réseau** | `tcpdump`, filtres BPF, `tshark`, `mtr`, `tracepath`, `socat`, `ss`, `perf`/`bpftrace`, analyse de perte, latence et retransmissions | Atelier : réduire une panne réseau à une preuve |
+| **9 : Performance réseau, tuning et exploitation** | NIC, offloads, ring buffers, IRQ/RPS/RFS, qdisc, buffers socket, sysctl, DNS cache, TLS, `NetworkManager`/`systemd-networkd`, métriques | Atelier : profil de performance et test de charge |
+| **10 : Audit, observabilité et réponse à incident** | Collecte de preuves, journald, logs structurés, métriques, alertes, runbooks, durcissement, gestion des changements, postmortem | TP 6 : audit Linux/réseau et incident simulé |
 
 Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie de sources primaires (C), un aide-mémoire de commandes (D) et les corrigés (E).
 

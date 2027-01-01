@@ -1,4 +1,4 @@
-# Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration
+# Module 7 : Infrastructure, cloud et IaC : la sécurité par la configuration
 
 > **Objectifs**
 >
@@ -362,13 +362,13 @@ Les champs exacts dépendent du profil et de la version ; l'important est de rel
 > **Piège**
 > Penser que « c'est pour 2035 ». Les échéances de migration des signatures et des systèmes à longue durée de vie sont déjà là (2027-2030 pour les marchés publics et certains secteurs), et un inventaire crypto complet prend souvent 12 à 18 mois dans une grande organisation. Commencez par le CBOM et l'agilité.
 
-## 7.4 TP 7 — Garde-fous IaC et inventaire crypto
+## 7.4 TP 7 : Garde-fous IaC et inventaire crypto
 
 **Objectif** : écrire, tester et intégrer des politiques d'infrastructure sur un plan Terraform, corriger l'IaC, prouver la gate CI, puis amorcer un inventaire cryptographique.
 
 **Prérequis** : `terraform` ou `tofu` (OpenTofu), `conftest`, `checkov` et/ou `trivy`, `jq`, `git`. Aucun compte cloud n'est nécessaire : le provider AWS est configuré avec des identifiants factices et des validations désactivées pour permettre le plan hors ligne (après téléchargement du provider par `init`).
 
-### Étape 1 — Créer un dépôt Terraform volontairement mauvais (20 min)
+### Étape 1 : Créer un dépôt Terraform volontairement mauvais (20 min)
 
 ```bash
 mkdir -p tp7/policy && cd tp7
@@ -440,7 +440,7 @@ jq '.resource_changes | length' plan.json
 
 Si `terraform init` échoue faute de réseau, utilisez un miroir de providers ou un environnement avec accès au registre. Si `plan` échoue sur des données de provider, vérifiez que les options `skip_*` sont présentes et qu'aucune ressource ne dépend d'un data source AWS.
 
-### Étape 2 — Analyse statique et constats (20 min)
+### Étape 2 : Analyse statique et constats (20 min)
 
 ```bash
 checkov -d . --framework terraform --output sarif --output-file checkov.sarif || true
@@ -452,7 +452,7 @@ jq -r '.runs[].results[] | "\(.ruleId)\t\(.level)\t\(.message.text)"' trivy-conf
 
 **Résultats attendus (indicatifs)** : Checkov remonte des constats du type `CKV_AWS_20` (bucket S3 avec ACL publique), `CKV_AWS_19`/`CKV_AWS_21` (chiffrement/versionnement du bucket), `CKV_AWS_3` (chiffrement EBS), `CKV_AWS_17` (RDS publiquement accessible), `CKV_AWS_23` (security group) ; Trivy remonte des règles `AVD-AWS-*` équivalentes. Les identifiants exacts évoluent avec les versions : notez pour chaque constat la ressource concernée et le risque. Sélectionnez les 5 plus graves et justifiez.
 
-### Étape 3 — Écrire et tester les politiques Rego (30 min)
+### Étape 3 : Écrire et tester les politiques Rego (30 min)
 
 Créez `policy/terraform/authz.rego` avec les règles de la section 7.1 (S3 ACL publique, public access block, EBS non chiffré, RDS publique) et `policy/terraform/authz_test.rego` avec au moins deux tests (positif et négatif). Puis :
 
@@ -481,7 +481,7 @@ conftest verify --policy policy/
 
 Ajoutez une règle supplémentaire de votre choix (par exemple interdire les security groups avec ingress `0.0.0.0/0` sur le port 22, ou imposer `storage_encrypted = true` sur RDS). Pour la tester, créez un fichier JSON minimal avec `resource_changes` et vérifiez le refus, puis corrigez la fixture et vérifiez le succès. N'oubliez pas : une règle qui ne s'applique jamais (typologie de ressource mal orthographiée, attribut imbriqué mal lu) ne protège rien.
 
-### Étape 4 — Corriger l'IaC et prouver le plan conforme (25 min)
+### Étape 4 : Corriger l'IaC et prouver le plan conforme (25 min)
 
 Corrigez `main.tf` : supprimez l'ACL publique (ou mettez `private`), passez les quatre options du public access block à `true`, `encrypted = true` sur l'EBS, `publicly_accessible = false` et `storage_encrypted = true` sur RDS. Relancez :
 
@@ -494,7 +494,7 @@ conftest test plan.json --policy policy/
 
 Si un constat Checkov/Trivy subsiste, décidez : corriger, ou documenter une exception (propriétaire, justification, expiration) dans un fichier versionné. Attention : `storage_encrypted = true` et `encrypted = true` suffisent pour les politiques de test, mais en production la politique doit aussi exiger votre **clé KMS** (`kms_key_id`) et l'absence d'exception.
 
-### Étape 5 — Intégrer la gate à la CI (20 min)
+### Étape 5 : Intégrer la gate à la CI (20 min)
 
 Ajoutez `.github/workflows/iac.yml` (permissions en lecture seule, actions épinglées, pas de secret cloud pour le plan hors ligne) :
 
@@ -533,7 +533,7 @@ jobs:
 
 **Résultat attendu** : le job échoue sur une PR qui réintroduit une ressource non conforme, avec le message Rego dans les logs. Faites le test négatif : modifiez une valeur (par exemple remettez `publicly_accessible = true`), poussez sur une branche de test et vérifiez que la CI échoue. Puis corrigez et vérifiez que la CI passe. En production, le job d'apply téléchargera l'artefact `tfplan` produit par le job de plan, et non un plan régénéré.
 
-### Étape 6 — Inventaire crypto et plan PQC (25 min)
+### Étape 6 : Inventaire crypto et plan PQC (25 min)
 
 Créez `cbom-inventaire.md` (ou `.csv`) avec 10 systèmes ou flux utilisant TLS, certificats ou signatures dans un scénario fictif (votre entreprise ou un cas réaliste : API publique, VPN, signature de code, sauvegardes, identité OIDC, messagerie, base de données, CDN, certificats internes, firmware). Pour chacun, renseignez : système, usage, algorithme actuel, durée de vie des données, criticité, cible, échéance, propriétaire.
 

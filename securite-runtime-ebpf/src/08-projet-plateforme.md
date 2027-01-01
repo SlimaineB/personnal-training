@@ -1,4 +1,4 @@
-# Module 8 — Projet : plateforme de détection et réponse
+# Module 8 : Projet : plateforme de détection et réponse
 
 ## 8.0 Comprendre les concepts
 
@@ -480,7 +480,7 @@ argocd app diff policies-prod
 > **En production / hedge fund**
 > Planifiez les changements hors séance ou dans une fenêtre validée par le trading, avec un canari sur un nœud non critique. Prévenez le SOC, la plateforme et le trading ; gardez un canal hors bande et un journal de décision UTC. Le rollback est autorisé sans réunion supplémentaire dès qu'un critère objectif est franchi ; la décision est ensuite revue. Ne laissez jamais un enforcement actif sans preuve de test de désactivation.
 
-## 8.10 Énoncé du projet final — Plateforme de détection et réponse
+## 8.10 Énoncé du projet final : Plateforme de détection et réponse
 
 **Contexte.** Une société de gestion multi-stratégies exploite des charges Kubernetes contenant des moteurs de marché, des services de données et des outils de recherche. Elle veut une plateforme runtime commune, isolée par entité, capable de détecter et de contenir une compromission en quelques minutes, de tenir un budget de performance sur les nœuds de trading et de produire des preuves d'audit. Le projet final évalue votre capacité à **concevoir, implémenter et prouver** cette plateforme ; il réutilise les briques des TP 1 à 6 et ne constitue pas un TP supplémentaire.
 
@@ -490,13 +490,13 @@ argocd app diff policies-prod
 
 | Livrable | Contenu minimal | Format |
 |---|---|---|
-| **L1 — Dossier d'architecture** | Schéma multi-tenant, composants, flux de données, frontières de confiance, modèle de menace, limites, décisions et alternatives écartées. | Markdown/PDF, 4 à 6 pages, schémas ASCII ou images versionnées. |
-| **L2 — Dépôt GitOps** | Politiques Cilium, Tetragon, Falco, RBAC/admission, configuration OTel, dashboards, tests et documentation de déploiement. | Dépôt ou archive contenant l'historique des commits. |
-| **L3 — Plateforme exécutable** | Déploiement reproductible en une commande documentée, deux tenants isolés, capteurs opérationnels, pipeline vers SIEM/stockage. | Scripts + README + sortie de validation. |
-| **L4 — Détection et corrélation** | Au moins trois scénarios de détection multi-sources, règles versionnées, alertes dédupliquées, routage et sévérité. | Règles + captures d'alertes + rapport. |
-| **L5 — Réponse et preuves** | Runbooks, scénario d'incident rejoué, chronologie UTC, confinement gradué, collecte hashée et dossier d'audit. | Rapport d'incident + manifeste des preuves. |
-| **L6 — Exploitation** | SLO, métriques de perte/couverture/coût, estimation de rétention, plan HA/DR, plan de rollout/rollback testé. | Tableau de bord ou captures + document. |
-| **L7 — Soutenance** | Démonstration de 10 minutes : isolation, détection, corrélation, preuve, rollback ; questions du jury. | Slides et démonstration. |
+| **L1 : Dossier d'architecture** | Schéma multi-tenant, composants, flux de données, frontières de confiance, modèle de menace, limites, décisions et alternatives écartées. | Markdown/PDF, 4 à 6 pages, schémas ASCII ou images versionnées. |
+| **L2 : Dépôt GitOps** | Politiques Cilium, Tetragon, Falco, RBAC/admission, configuration OTel, dashboards, tests et documentation de déploiement. | Dépôt ou archive contenant l'historique des commits. |
+| **L3 : Plateforme exécutable** | Déploiement reproductible en une commande documentée, deux tenants isolés, capteurs opérationnels, pipeline vers SIEM/stockage. | Scripts + README + sortie de validation. |
+| **L4 : Détection et corrélation** | Au moins trois scénarios de détection multi-sources, règles versionnées, alertes dédupliquées, routage et sévérité. | Règles + captures d'alertes + rapport. |
+| **L5 : Réponse et preuves** | Runbooks, scénario d'incident rejoué, chronologie UTC, confinement gradué, collecte hashée et dossier d'audit. | Rapport d'incident + manifeste des preuves. |
+| **L6 : Exploitation** | SLO, métriques de perte/couverture/coût, estimation de rétention, plan HA/DR, plan de rollout/rollback testé. | Tableau de bord ou captures + document. |
+| **L7 : Soutenance** | Démonstration de 10 minutes : isolation, détection, corrélation, preuve, rollback ; questions du jury. | Slides et démonstration. |
 
 ### Architecture attendue
 

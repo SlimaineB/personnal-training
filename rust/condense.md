@@ -1,8 +1,8 @@
-# Version condensée — Rust en pratique pour ingénieurs systèmes
+# Version condensée : Rust pour ingénieurs systèmes
 
 Ce parcours essentiel se lit en 2 à 4 heures et suit les neuf modules du cours. Chaque chapitre condense l'essentiel d'un module, avec ses définitions, ses pièges et des liens vers les sections détaillées du cours complet.
 
-## 1. Les bases de Rust — premiers pas
+## 1. Les bases de Rust : premiers pas
 
 Rust est un langage compilé en code natif, sans ramasse-miettes, dont la promesse centrale est de garantir la sûreté mémoire et l'absence de data races à la compilation. Pour un débutant, la difficulté n'est pas la syntaxe : elle vient du **modèle de propriété** et du **borrow checker**. Ce premier chapitre installe les réflexes nécessaires pour lire les erreurs du compilateur et écrire des programmes simples avant d'attaquer les modules spécialisés.
 
@@ -288,7 +288,7 @@ L'asynchrone permet de faire attendre des milliers de tâches sans consacrer un 
 
 [Approfondir : ce qu'est un Future →](cours-complet.html#41-ce-quest-un-future)
 
-### Tokio en pratique
+### Tokio : utilisation
 
 `#[tokio::main]` transforme une fonction `main` async en construction de runtime et exécution de la tâche principale. Les runtimes offrent plusieurs saveurs : mono-thread (`current_thread`) pour les tests ou les charges simples, multi-thread pour le parallélisme. Une **tâche** (`tokio::spawn`) est une unité indépendante confiée au runtime ; elle exige `Send + 'static` et retourne un `JoinHandle`, qu'il faut awaited (ou surveillé) pour récupérer le résultat et les paniques.
 
@@ -302,7 +302,7 @@ L'asynchrone permet de faire attendre des milliers de tâches sans consacrer un 
 
 **Pièges.** `tokio::spawn` sur une tâche qui panique ne fait pas tomber le runtime, mais l'erreur n'apparaît que si le `JoinHandle` est inspecté ; les tâches détachées peuvent donc échouer en silence. `select!` sans `biased` choisit de façon aléatoire parmi les branches prêtes, ce qui est souvent souhaitable pour l'équité, mais pas pour la reproductibilité. Évitez d'abriter un `RefCell` ou un `Rc` dans une tâche multidimensionnelle : préférez `Arc` et les types `Send`.
 
-[Approfondir : Tokio en pratique →](cours-complet.html#42-tokio-en-pratique)
+[Approfondir : Tokio en pratique →](cours-complet.html#42-tokio-utilisation)
 
 ### Annulation, timeouts et budgets
 
@@ -354,7 +354,7 @@ Optimiser sans mesurer est une perte de temps. Ce module donne d'abord les **ord
 
 **Analogie.** Un `Vec` est une **étagère extensible** : la longueur dit combien de livres sont rangés, la capacité combien de places sont construites. Quand les livres dépassent la capacité, on déménage toute l'étagère vers une plus grande et on recopie chaque livre. Réserver la bonne capacité évite les déménagements ; réserver 1 000 places pour dix livres immobilise de la place pour rien. Une slice est une **fiche de lecture** (adresse du premier livre + nombre de livres) qui ne possède pas les livres.
 
-**Ordres de grandeur.** `u8` = 1 octet, `u32` = 4, `u64` = 8, `usize` = 8 sur 64 bits. `String` et `Vec<T>` = 24 octets sur la pile (pointeur, longueur, capacité), plus le buffer sur le tas. `Box<T>` = 8 octets sur la pile, plus l'allocation. `Option<u64>` = 16 octets (pas de niche dans les entiers) tandis que `Option<Box<T>>` ou `Option<NonZeroU64>` = 8 octets grâce à la **valeur de niche** (un motif de bits interdit par le type). L'alignement d'un `u64` est 8 ; un `struct { a: u8, b: u64 }` occupe souvent 16 octets à cause du remplissage, tandis qu'un réordonnancement `b` puis `a` peut réduire à 12 ou 16 selon l'alignement global — mesurez avec `std::mem::size_of`.
+**Ordres de grandeur.** `u8` = 1 octet, `u32` = 4, `u64` = 8, `usize` = 8 sur 64 bits. `String` et `Vec<T>` = 24 octets sur la pile (pointeur, longueur, capacité), plus le buffer sur le tas. `Box<T>` = 8 octets sur la pile, plus l'allocation. `Option<u64>` = 16 octets (pas de niche dans les entiers) tandis que `Option<Box<T>>` ou `Option<NonZeroU64>` = 8 octets grâce à la **valeur de niche** (un motif de bits interdit par le type). L'alignement d'un `u64` est 8 ; un `struct { a: u8, b: u64 }` occupe souvent 16 octets à cause du remplissage, tandis qu'un réordonnancement `b` puis `a` peut réduire à 12 ou 16 selon l'alignement global, mesurez avec `std::mem::size_of`.
 
 **Coût de la croissance.** Un `Vec` double généralement sa capacité : pour 1 million d'éléments, on effectue environ 20 réallocations, chacune copiant les éléments existants ; le coût total reste amorti linéaire, mais le pic mémoire peut atteindre le double ou le triple. `Vec::with_capacity(n)` puis `extend` élimine ces copies quand `n` est connu. `shrink_to_fit` libère l'excédent, au prix d'une réallocation.
 

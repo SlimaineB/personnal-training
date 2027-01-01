@@ -1,4 +1,4 @@
-# Examen final — Low-Latency Networking & Kernel Bypass
+# Examen final : Low-Latency Networking & Kernel Bypass
 
 **Durée conseillée** : 2 h · **Sans documents** pour la partie 1, **avec documents et calculatrice** pour les parties 2 et 3. Les corrigés détaillés sont en **annexe E**.
 
@@ -47,7 +47,7 @@ Ces questions ne modifient ni le format ni le barème ; elles servent à prépar
 
 Des variantes d'étude de cas (perte de secrets, capture qui sature le disque, panne de grandmaster PTP, saturation d'un switch) sont proposées en annexe E avec des éléments de corrigé. Elles sont destinées à l'entraînement et ne changent pas le barème de l'examen.
 
-## Partie 1 — Questions de compréhension (30 points)
+## Partie 1 : Questions de compréhension (30 points)
 
 Répondez en 3 à 6 lignes par question, en justifiant.
 
@@ -62,9 +62,9 @@ Répondez en 3 à 6 lignes par question, en justifiant.
 9. **(3 pts)** Un flux multicast saute des numéros de séquence sans drop NIC visible. Quelles causes possibles et quelles vérifications ?
 10. **(3 pts)** Pourquoi un basculement actif/passif non testé ne constitue-t-il pas une redondance fiable ? Citez trois éléments à vérifier.
 
-## Partie 2 — Analyse et calcul (30 points)
+## Partie 2 : Analyse et calcul (30 points)
 
-### Exercice 2.1 — Budget et BDP (12 points)
+### Exercice 2.1 : Budget et BDP (12 points)
 
 Un flux traverse un lien 10 Gbit/s avec un RTT de 120 µs. Le budget de bout en bout est de 1 500 µs. Les mesures donnent un p50 de 780 µs et un p99 de 1 420 µs.
 
@@ -72,7 +72,7 @@ Un flux traverse un lien 10 Gbit/s avec un RTT de 120 µs. Le budget de bout en 
 2. **(4 pts)** Le p99 est sous le budget de 80 µs. Quelle marge relative cela représente-t-il ? Pourquoi cette marge peut-elle être insuffisante en cas de rafale ?
 3. **(4 pts)** Le buffer est porté à 10 × BDP et le p99 passe à 2 ms. Proposez une explication et une expérience pour la vérifier.
 
-### Exercice 2.2 — Capacité poll-mode (10 points)
+### Exercice 2.2 : Capacité poll-mode (10 points)
 
 Un serveur dispose de 8 cœurs à 3,2 GHz. Un profil DPDK consomme 180 cycles par paquet ; un profil kernel en consomme 1 200. Le trafic cible est de 12 Mpps.
 
@@ -80,7 +80,7 @@ Un serveur dispose de 8 cœurs à 3,2 GHz. Un profil DPDK consomme 180 cycles pa
 2. **(4 pts)** Combien de cœurs faut-il pour le trafic cible dans chaque cas ? Quelle marge gardez-vous ?
 3. **(3 pts)** Citez trois raisons pour lesquelles la capacité réelle peut être inférieure au calcul.
 
-### Exercice 2.3 — Horloges (8 points)
+### Exercice 2.3 : Horloges (8 points)
 
 Une série d'offsets PTP (en µs) est relevée sur 60 s : `[10, 8, 6, 4, 2, 0, -2, -4]`. Le seuil d'alerte est de 1 ppm et l'offset maximal admissible est de 50 µs.
 
@@ -88,9 +88,9 @@ Une série d'offsets PTP (en µs) est relevée sur 60 s : `[10, 8, 6, 4, 2, 0, -
 2. **(3 pts)** Le statut doit-il être OK ou ALERTE ? Justifiez.
 3. **(2 pts)** Que se passe-t-il si le grandmaster disparaît pendant 10 minutes ? Quel comportement recommandez-vous ?
 
-## Partie 3 — Études de cas (40 points)
+## Partie 3 : Études de cas (40 points)
 
-### Cas 1 — La passerelle qui « perd des ticks » (20 points)
+### Cas 1 : La passerelle qui « perd des ticks » (20 points)
 
 Une passerelle de market data reçoit un flux multicast. Les compteurs NIC ne montrent aucun drop, mais l'application détecte des gaps de séquence de plus en plus fréquents aux heures de pointe. Le CPU total est à 55 %, mais un cœur est à 100 % et les IRQ de la NIC sont concentrées sur ce cœur. Le p99 de traitement passe de 80 µs à 1,8 ms. Une capture permanente tourne sur le serveur. Le buffer socket a été augmenté récemment.
 
@@ -100,7 +100,7 @@ Une passerelle de market data reçoit un flux multicast. Les compteurs NIC ne mo
 2. **(7 pts)** Proposez un plan d'investigation avec les commandes et les précautions.
 3. **(7 pts)** Proposez un plan de correction à court et moyen terme, avec les risques et le rollback.
 
-### Cas 2 — Le bypass qui coûte plus qu'il ne rapporte (20 points)
+### Cas 2 : Le bypass qui coûte plus qu'il ne rapporte (20 points)
 
 Une équipe migre un service de market data vers DPDK pour gagner 30 µs. Après migration, la latence médiane baisse, mais le p99 se dégrade, l'observabilité devient difficile, l'équipe ne peut plus utiliser `tcpdump`, et une faille de sécurité est détectée dans un pilote. La direction demande de revenir en arrière mais le rollback n'a jamais été testé.
 

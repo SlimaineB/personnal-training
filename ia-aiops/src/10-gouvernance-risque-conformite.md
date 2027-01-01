@@ -1,4 +1,4 @@
-# Module 10 — Gouvernance, gestion des risques et conformité des systèmes d'IA
+# Module 10 : Gouvernance, gestion des risques et conformité des systèmes d'IA
 
 > **Objectifs**
 >
@@ -138,9 +138,9 @@ La fin de vie est souvent oubliée. À la sortie d'un modèle, d'un agent ou d'u
 
 Entretenez enfin une **dette de gouvernance** : documents obsolètes, revues en retard, exceptions expirées, fournisseurs non réévalués, systèmes orphelins dont le propriétaire est parti, modèles déployés hors inventaire. Faites-en un tableau de bord trimestriel avec âge, propriétaire et plan de remboursement, et traitez les éléments de haut risque comme des incidents potentiels. La gouvernance utile est celle qui réduit le temps entre un changement et sa revue, pas celle qui produit le plus de pages. Chaque indicateur doit être relié à une décision : si un chiffre n'entraîne aucune action, supprimez-le ou remplacez-le par un indicateur actionnable.
 
-> **En production — hedge fund** : tenez un registre des fournisseurs critiques (modèle, recherche vectorielle, observabilité, courtier de données), avec localisation, sous-traitants, engagement de continuité, plan de sortie et responsable. Une clause de sortie sans format d'export testé n'est pas une stratégie de sortie ; un fournisseur qui change de modèle sans préavis doit déclencher une revue et une évaluation de non-régression.
+> **En production : hedge fund** : tenez un registre des fournisseurs critiques (modèle, recherche vectorielle, observabilité, courtier de données), avec localisation, sous-traitants, engagement de continuité, plan de sortie et responsable. Une clause de sortie sans format d'export testé n'est pas une stratégie de sortie ; un fournisseur qui change de modèle sans préavis doit déclencher une revue et une évaluation de non-régression.
 
-## 10.4 TP 6 — Audit d'un système IA, dossier de risque et exercice d'incident
+## 10.4 TP 6 : Audit d'un système IA, dossier de risque et exercice d'incident
 
 **Objectif** : outiller un inventaire, produire un rapport préliminaire de vigilance, compléter un dossier de risque et animer un exercice d'incident de 60 minutes.
 

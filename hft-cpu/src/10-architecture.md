@@ -1,4 +1,4 @@
-# Module 10 — Concevoir et exploiter un chemin critique HFT
+# Module 10 : Concevoir et exploiter un chemin critique HFT
 
 > **Objectifs**
 >
@@ -70,11 +70,11 @@ La séparation chaud/froid est une propriété de conception avant d'être une o
 
 **Colocation et temps** : la distance au matching engine, le choix du fournisseur et du switch comptent souvent plus que des micro-optimisations logicielles. Synchronisez les horloges (PTP, GPS, PPS) et documentez la précision ; les timestamps matériels de la NIC et du switch aident à mesurer chaque segment. Attention aux dérives de fréquence et aux sauts d'horloge dans les mesures.
 
-## 10.3 TP 6 — Audit serveur et budget tick-to-trade
+## 10.3 TP 6 : Audit serveur et budget tick-to-trade
 
 **Objectif** : produire un rapport d'audit reproductible d'un serveur de test et un budget de latence tick-to-trade mesuré, avec les commandes et les résultats.
 
-**Étape 1 — Inventaire matériel et firmware**.
+**Étape 1 : Inventaire matériel et firmware**.
 
 ```bash
 lscpu
@@ -92,7 +92,7 @@ cat /sys/devices/system/cpu/vulnerabilities/*
 
 Consignez : CPU (modèle, cœurs, SMT), sockets, nœuds NUMA, topologie NIC (PCIe attaché à quel socket/CCD), version BIOS/microcode, modèle NIC et pilote, options de boot, mitigations.
 
-**Étape 2 — Configuration système**.
+**Étape 2 : Configuration système**.
 
 ```bash
 tuned-adm active 2>/dev/null || true
@@ -110,7 +110,7 @@ ps -eo pid,psr,cls,rtprio,comm --sort=-rtprio | head -20
 
 Consignez les écarts par rapport à la politique cible (gouverneur, turbo, C-states, THP, NUMA balancing, swap, HugePages, IRQ, SMT).
 
-**Étape 3 — Isolation et bruit**.
+**Étape 3 : Isolation et bruit**.
 
 ```bash
 cat /sys/devices/system/cpu/isolated
@@ -122,7 +122,7 @@ sudo cyclictest -t 1 -p 80 -a <cpu_isolé> -i 1000 -m -n -D 60
 
 Consignez les IRQ/softirqs sur le cœur critique, la distribution de `cyclictest` (min/avg/max, nombre de pics), la présence de kthreads sur le cœur (`ps -eo psr,cls,comm | awk '$1==<cpu>'`).
 
-**Étape 4 — Mesure du pipeline**. Utilisez une application de test ou votre service en mode simulation, instrumenté aux étapes clés (arrivée, décodage, décision, émission) avec des horodatages TSC ou `CLOCK_MONOTONIC_RAW`. Mesurez sur au moins 30 minutes, avec des charges calme, nominale et en rafale. Calculez p50, p99, p99.9, p99.99 et max par étage et de bout en bout. Vérifiez la coordinated omission.
+**Étape 4 : Mesure du pipeline**. Utilisez une application de test ou votre service en mode simulation, instrumenté aux étapes clés (arrivée, décodage, décision, émission) avec des horodatages TSC ou `CLOCK_MONOTONIC_RAW`. Mesurez sur au moins 30 minutes, avec des charges calme, nominale et en rafale. Calculez p50, p99, p99.9, p99.99 et max par étage et de bout en bout. Vérifiez la coordinated omission.
 
 ```bash
 perf stat -e cycles,instructions,branches,branch-misses,\
@@ -130,7 +130,7 @@ cache-misses,LLC-load-misses,dTLB-load-misses,context-switches,cpu-migrations \
 taskset -c <cpu> ./pipeline_sim --duration 1800 --load nominal
 ```
 
-**Étape 5 — Rapport**. Rédigez un document d'environ 2 à 4 pages avec :
+**Étape 5 : Rapport**. Rédigez un document d'environ 2 à 4 pages avec :
 
 - résumé exécutif : configuration, points forts, risques, écarts ;
 - topologie et chemins (cœur ↔ NIC ↔ nœud mémoire ↔ consommateur) ;

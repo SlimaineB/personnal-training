@@ -1,4 +1,4 @@
-# Module 9 — Sécurité, gouvernance et coût de l'observabilité
+# Module 9 : Sécurité, gouvernance et coût de l'observabilité
 
 > **Objectifs**
 >
@@ -68,7 +68,7 @@ Les flux humains (Grafana, API, Alertmanager) et les flux machines (collecteurs,
 
 **Multi-tenant** : isolez les données par tenant ou par équipe avec des labels et des politiques d'accès, mais vérifiez que l'isolation est réellement appliquée côté requêtes et côté stockage. Les limites par tenant (séries, ingestion, requêtes, rétention) protègent la plateforme contre un voisin bruyant et contre une facture incontrôlée. Auditez les accès et les exportations de données ; journalisez les changements de règles, de dashboards et de silences.
 
-### 9.1.1 Où la redaction et l'isolation échouent en pratique
+### 9.1.1 Où la rédaction et l'isolation échouent
 
 La redaction par expression régulière sur un message brut donne un faux sentiment de sécurité. Un filtre qui masque `password=...` rate le JSON `"password": "..."`, les valeurs encodées en URL ou en base64, les majuscules, les cookies, les en-têtes `Authorization`, les jetons dans un paramètre de requête et les littéraux dans `db.statement`. Les erreurs et traces de pile recopient parfois la requête complète ou le corps de la réponse. La bonne approche est d'abord structurelle : ne journalisez pas les corps sensibles, utilisez une liste blanche de champs autorisés, masquez ou hachez les identifiants, tronquez les chaînes longues, et appliquez la redaction dans le SDK, dans le collecteur et dans le backend. Ajoutez des tests avec des faux secrets canaris en intégration et vérifiez qu'ils n'apparaissent ni dans le stockage ni dans les dashboards ; un test qui ne couvre que le format JSON standard ne suffit pas. Côté RUM, l'URL est collectée avant le backend : retirez jetons et paramètres personnels dans le navigateur et évitez de vous reposer sur une rétention courte.
 
@@ -76,7 +76,7 @@ L'isolation multi-tenant se joue sur les en-têtes et les requêtes. Dans Loki o
 
 Une fuite de jeton de collecteur se traite comme un incident de sécurité : révoquer et faire tourner le jeton, identifier la fenêtre d'exposition, chercher les anomalies d'ingestion (nouvelles métriques, labels inattendus, pic de séries, volume de logs anormal), vérifier les accès et les exports, puis conserver les preuves. Ne stockez pas ces jetons dans un ConfigMap ou un fichier YAML versionné, même avec une variable d'environnement en apparence ; utilisez un gestionnaire de secrets, des identités de charge de travail et des rotations courtes. Pour les humains, évitez les comptes d'administration partagés : le MFA, le SSO et les rôles distincts (lecture, écriture de règles, administration, exploration de logs sensibles) permettent de savoir qui a fait quoi. Restreignez aussi l'interface Grafana (accès anonyme, mode développement, plugins non maîtrisés) et le réseau des collecteurs : une route ouverte vers le endpoint de métadonnées cloud suffit à transformer un outil d'observabilité en rebond.
 
-> **En production — hedge fund** : les logs de trading, les identifiants de contrepartie et les traces de décision peuvent révéler des positions ou des stratégies. Classez ces signaux comme restreints, masquez-les à la source, isolez les environnements de production et de recherche, et testez la révocation d'un jeton de collecteur comme un incident de sécurité. Un accès en lecture au mauvais tableau de bord peut être une fuite de données réglementée.
+> **En production : hedge fund** : les logs de trading, les identifiants de contrepartie et les traces de décision peuvent révéler des positions ou des stratégies. Classez ces signaux comme restreints, masquez-les à la source, isolez les environnements de production et de recherche, et testez la révocation d'un jeton de collecteur comme un incident de sécurité. Un accès en lecture au mauvais tableau de bord peut être une fuite de données réglementée.
 
 ## 9.2 Gouvernance, conformité et cycle de vie
 
@@ -142,7 +142,7 @@ Attention aux leviers qui ne réduisent pas ce qu'on croit. Diminuer la rétenti
 
 > **Erreur de débutant** : couper la rétention ou l'échantillonnage uniformément pour tenir un budget, sans vérifier ce qui disparaît. Réduisez d'abord les signaux jamais consultés et la cardinalité inutile ; puis échantillonnez les succès, jamais les erreurs, et mesurez l'effet sur le MTTR et la conformité.
 
-## 9.4 Atelier — Sécuriser un pipeline et maîtriser les coûts
+## 9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts
 
 **Contexte** : une entreprise de 400 personnes exploite Prometheus et Grafana auto-hébergés, Loki pour les logs et un SaaS de traces. Trois équipes produit, une équipe plateforme, un environnement de test, des données de paiement dans les logs et une facture d'observabilité en hausse de 60 % en six mois.
 

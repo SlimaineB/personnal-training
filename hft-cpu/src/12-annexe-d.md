@@ -1,4 +1,4 @@
-# Annexe D — Formulaire, ordres de grandeur et aide-mémoire
+# Annexe D : Formulaire, ordres de grandeur et aide-mémoire
 
 ## D.1 Ordres de grandeur (à vérifier sur votre matériel)
 

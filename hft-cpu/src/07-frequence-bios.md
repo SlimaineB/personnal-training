@@ -1,4 +1,4 @@
-# Module 7 — Fréquence, énergie, BIOS et politiques CPU
+# Module 7 : Fréquence, énergie, BIOS et politiques CPU
 
 > **Objectifs**
 >

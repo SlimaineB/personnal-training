@@ -1,4 +1,4 @@
-# Module 3 — Concurrence : threads, canaux, verrous et atomiques
+# Module 3 : Concurrence : threads, canaux, verrous et atomiques
 
 > **Objectifs**
 >
@@ -169,7 +169,7 @@ Les verrous ont un coût même sans contention : `Mutex` standard effectue un ap
 
 > **En production / DevOps** : dimensionnez d'abord la file et le nombre de workers, pas l'inverse. Un canal non borné entre un producteur réseau et un worker disque est une fuite mémoire programmée ; un canal borné transforme la surcharge en latence puis en refus contrôlé. Ne tenez jamais un verrou pendant un appel réseau ou une écriture disque : calculez hors verrou, puis publiez le résultat. En incident, un débit nul avec CPU faible oriente vers un deadlock ou une file pleine, pas vers un manque de CPU ; inspectez les stacks et `perf lock` avant d'ajouter des threads.
 
-## 3.4 TP 3 — Pool de workers avec file bornée
+## 3.4 TP 3 : Pool de workers avec file bornée
 
 **Objectif** : implémenter un pool de N workers qui consomment des tâches d'une file bornée, avec arrêt propre, gestion des erreurs et mesure de débit/contention.
 

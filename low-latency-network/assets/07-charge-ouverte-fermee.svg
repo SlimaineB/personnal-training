@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" font-family="'Segoe UI', Arial, sans-serif">
+  <rect x="4" y="4" width="892" height="412" rx="18" fill="#fbfdff" stroke="#d9e0ea"/>
+
+  <rect x="20" y="18" width="860" height="178" rx="14" fill="#f7fbfd" stroke="#dbe5ef"/>
+  <text x="40" y="44" font-size="14" font-weight="700" fill="#0e7c86">Charge ouverte — mesure correcte</text>
+  <text x="40" y="63" font-size="11" fill="#596579">les envois gardent la cadence prévue, même quand le service ralentit</text>
+  <rect x="390" y="92" width="220" height="82" rx="10" fill="#fff3d6" stroke="#e2b264" stroke-dasharray="5 4"/>
+  <text x="500" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8a5a00">gel du service</text>
+  <line x1="60" y1="138" x2="860" y2="138" stroke="#9fb3c8" stroke-width="1.5"/>
+  <g stroke="#0e7c86" stroke-width="2.2">
+    <line x1="80" y1="122" x2="80" y2="138"/><line x1="145" y1="122" x2="145" y2="138"/>
+    <line x1="210" y1="122" x2="210" y2="138"/><line x1="275" y1="122" x2="275" y2="138"/>
+    <line x1="340" y1="122" x2="340" y2="138"/><line x1="405" y1="122" x2="405" y2="138"/>
+    <line x1="470" y1="122" x2="470" y2="138"/><line x1="535" y1="122" x2="535" y2="138"/>
+    <line x1="600" y1="122" x2="600" y2="138"/><line x1="665" y1="122" x2="665" y2="138"/>
+    <line x1="730" y1="122" x2="730" y2="138"/><line x1="795" y1="122" x2="795" y2="138"/>
+    <line x1="860" y1="122" x2="860" y2="138"/>
+  </g>
+  <g fill="#b7791f">
+    <circle cx="98" cy="156" r="4"/><circle cx="163" cy="156" r="4"/><circle cx="228" cy="156" r="4"/>
+    <circle cx="293" cy="156" r="4"/><circle cx="358" cy="156" r="4"/><circle cx="640" cy="156" r="4"/>
+    <circle cx="658" cy="156" r="4"/><circle cx="676" cy="156" r="4"/><circle cx="694" cy="156" r="4"/>
+    <circle cx="712" cy="156" r="4"/><circle cx="748" cy="156" r="4"/><circle cx="813" cy="156" r="4"/>
+    <circle cx="878" cy="156" r="4"/>
+  </g>
+  <path d="M470,139 L656,154" fill="none" stroke="#b7791f" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="40" y="184" font-size="11" fill="#1f3a5f">Envois : traits bleus · réponses : points orange. Le temps passé en file est compté dans la latence.</text>
+
+  <rect x="20" y="208" width="860" height="180" rx="14" fill="#fbf8f1" stroke="#e6c99b"/>
+  <text x="40" y="234" font-size="14" font-weight="700" fill="#8a5a00">Charge fermée — biais d'omission coordonnée</text>
+  <text x="40" y="253" font-size="11" fill="#596579">le générateur attend la réponse avant d'envoyer la requête suivante</text>
+  <rect x="380" y="272" width="246" height="76" rx="10" fill="#fff3d6" stroke="#e2b264" stroke-dasharray="5 4"/>
+  <text x="503" y="292" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8a5a00">gel du service</text>
+  <line x1="60" y1="316" x2="860" y2="316" stroke="#9fb3c8" stroke-width="1.5"/>
+  <g stroke="#0e7c86" stroke-width="2.2">
+    <line x1="80" y1="300" x2="80" y2="316"/><line x1="145" y1="300" x2="145" y2="316"/>
+    <line x1="210" y1="300" x2="210" y2="316"/><line x1="275" y1="300" x2="275" y2="316"/>
+    <line x1="340" y1="300" x2="340" y2="316"/><line x1="650" y1="300" x2="650" y2="316"/>
+    <line x1="715" y1="300" x2="715" y2="316"/><line x1="780" y1="300" x2="780" y2="316"/>
+    <line x1="845" y1="300" x2="845" y2="316"/>
+  </g>
+  <g stroke="#b6c2cf" stroke-width="2" stroke-dasharray="4 4">
+    <line x1="405" y1="300" x2="405" y2="316"/><line x1="470" y1="300" x2="470" y2="316"/>
+    <line x1="535" y1="300" x2="535" y2="316"/><line x1="600" y1="300" x2="600" y2="316"/>
+  </g>
+  <g fill="#b7791f">
+    <circle cx="98" cy="334" r="4"/><circle cx="163" cy="334" r="4"/><circle cx="228" cy="334" r="4"/>
+    <circle cx="293" cy="334" r="4"/><circle cx="358" cy="334" r="4"/><circle cx="668" cy="334" r="4"/>
+    <circle cx="733" cy="334" r="4"/><circle cx="798" cy="334" r="4"/><circle cx="863" cy="334" r="4"/>
+  </g>
+  <text x="40" y="372" font-size="11" fill="#8a5a00">Les 4 envois pointillés n'existent jamais : la p99 sous-estime le gel.</text>
+
+  <g font-size="10" fill="#596579">
+    <text x="712" y="104">enfilement</text>
+    <text x="618" y="304">trous dans la mesure</text>
+  </g>
+</svg>

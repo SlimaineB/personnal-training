@@ -1,4 +1,4 @@
-# Annexe D — Aide-mémoire commandes, code et configuration
+# Annexe D : Aide-mémoire commandes, code et configuration
 
 ## D.1 Compilation C/C++ au quotidien
 

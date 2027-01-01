@@ -1,4 +1,4 @@
-# Module 8 — Concevoir un projet Rust réel
+# Module 8 : Concevoir un projet Rust réel
 
 > **Objectifs**
 >

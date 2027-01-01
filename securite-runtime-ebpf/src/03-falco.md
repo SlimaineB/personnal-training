@@ -1,4 +1,4 @@
-# Module 3 — Détection comportementale avec Falco
+# Module 3 : Détection comportementale avec Falco
 
 ## 3.0 Comprendre les concepts
 
@@ -162,13 +162,13 @@ Points de vigilance sur les données : les lignes de commande, chemins et argume
 > **À savoir expliquer**
 > Pourquoi une règle Falco qui alerte ne bloque pas l'action, comment distinguer une règle trop large d'une exception légitime, et comment prouver les deux avec un test positif, un test négatif et un test voisin. Savoir dire ce qui relève de la détection (Falco) et ce qui relève de l'enforcement (Talon, Tetragon, LSM, politique réseau).
 
-## 3.4 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception
+## 3.4 TP 3 : Falco sur kind, shell dans un conteneur, règle et exception
 
 **Objectif** : déployer Falco avec la sonde eBPF moderne sur un cluster kind, détecter un shell interactif dans un conteneur, écrire une règle personnalisée de lecture de fichier sensible, ajouter une exception légitime étroite, prouver que Falco n'a pas bloqué l'action, et nettoyer.
 
 **Prérequis** : `kind`, `kubectl`, `helm`, `docker` ou `podman` fonctionnel, hôte Linux avec noyau ≥ 5.8 et BTF (`/sys/kernel/btf/vmlinux`), 4 Go de RAM libres pour kind + Falco. Vérifiez `kind --version`, `helm version`, `kubectl version --client`, `test -r /sys/kernel/btf/vmlinux && echo BTF_OK`. Le cluster kind peut démarrer en 1 nœud (suffisant). Utilisez une chart Falco récente (par exemple 9.x pour Falco 0.45, ou la dernière disponible) ; les noms de valeurs `driver.kind`, `customRules` et `tty` sont ceux de la chart ; vérifiez avec `helm show values falcosecurity/falco | head -50`.
 
-### Étape 1 — Créer le cluster et installer Falco avec une règle custom
+### Étape 1 : Créer le cluster et installer Falco avec une règle custom
 
 ```bash
 kind create cluster --name lab-falco
@@ -226,7 +226,7 @@ kubectl -n falco logs ds/falco -c falco --tail=80 | grep -iE 'modern|driver|load
 
 Attendu : pod `Running`, mention de la sonde eBPF moderne ou du driver effectif, et chargement de `lab-rules.yaml`. Si les journaux sont déjà passés, `kubectl -n falco logs ds/falco -c falco | head -100` ou un redémarrage contrôlé du pod permet de relire le démarrage.
 
-### Étape 2 — Lancer le flux d'alertes dans un terminal
+### Étape 2 : Lancer le flux d'alertes dans un terminal
 
 ```bash
 kubectl -n falco logs -f -l app.kubernetes.io/name=falco -c falco
@@ -234,7 +234,7 @@ kubectl -n falco logs -f -l app.kubernetes.io/name=falco -c falco
 
 Laissez ce terminal ouvert : les alertes apparaissent en continu. Si le sélecteur de labels diffère selon la chart, récupérez le nom du pod avec `kubectl -n falco get pods` et utilisez `kubectl -n falco logs -f <pod> -c falco`.
 
-### Étape 3 — Shell interactif dans un conteneur
+### Étape 3 : Shell interactif dans un conteneur
 
 Dans un second terminal :
 
@@ -249,7 +249,7 @@ kubectl exec -it lab-falco -- /bin/sh
 - Selon la version du ruleset, le nom exact ou la condition peut varier légèrement ; repérez la règle déclenchée et notez son nom et ses champs.
 - Test négatif associé : `kubectl exec lab-falco -- /bin/sh -c 'id'` (sans `-t`) ne doit pas déclencher cette règle, car il n'y a pas de terminal attaché. Si elle se déclenche, vérifiez la condition de la règle de votre version avant de conclure.
 
-### Étape 4 — Règle personnalisée et preuve de non-blocage
+### Étape 4 : Règle personnalisée et preuve de non-blocage
 
 ```bash
 kubectl exec lab-falco -- cat /etc/shadow
@@ -259,7 +259,7 @@ echo "exit_code=$?"
 - Attendu terminal d'alertes : alerte `Read Sensitive File in Container Lab`, priorité `WARNING`, avec `process=cat`, `file=/etc/shadow`, `container=lab-falco`. Le contenu de `/etc/shadow` s'affiche et `exit_code=0` : **Falco a détecté mais n'a pas bloqué**. L'action a réussi, l'alerte est une preuve d'observation.
 - Test négatif : `kubectl exec lab-falco -- cat /etc/hostname` ne doit pas déclencher la règle custom (le chemin ne correspond pas).
 
-### Étape 5 — Exception légitime étroite
+### Étape 5 : Exception légitime étroite
 
 ```bash
 kubectl exec lab-falco -- cp /bin/cat /tmp/legit-cat
@@ -272,7 +272,7 @@ kubectl exec lab-falco -- cat /etc/shadow >/dev/null
 - Le `cat` standard dans le même conteneur doit **toujours** déclencher l'alerte : l'exception est étroite et ne masque pas le binaire habituel. C'est le test « voisin » qui prouve que l'exception n'est pas trop large.
 - Piège : les règles par défaut peuvent aussi alerter sur `/etc/shadow` (par exemple « Read sensitive file untrusted ») ; filtrez le terminal sur `Read Sensitive File in Container Lab` pour évaluer votre règle.
 
-### Étape 6 — Nettoyage et critères de réussite
+### Étape 6 : Nettoyage et critères de réussite
 
 ```bash
 kubectl delete pod lab-falco --ignore-not-found

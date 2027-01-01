@@ -1,4 +1,4 @@
-# Module 6 — Ordonnancement, isolation et interruptions
+# Module 6 : Ordonnancement, isolation et interruptions
 
 > **Objectifs**
 >
@@ -216,15 +216,15 @@ Indicateurs système :
 - `/proc/pressure/cpu`, `/proc/pressure/memory` (PSI) : pression globale.
 - `dmesg | grep -i -E 'mce|thermal|throttl|nmi'` : événements matériels.
 
-## 6.6 TP 5 — Isoler un cœur et mesurer le bruit
+## 6.6 TP 5 : Isoler un cœur et mesurer le bruit
 
 **Objectif** : configurer un cœur isolé (dans une VM ou sur une machine de test), épingler un thread temps réel et mesurer la latence résiduelle avec `cyclictest`, puis identifier les sources de bruit.
 
-**Attention** : sur une VM ou un serveur partagé, l'isolation est limitée par l'hyperviseur ; les résultats ne sont pas ceux d'une machine dédiée. Sur une machine physique, les modifications GRUB nécessitent un redémarrage — faites-le sur un système de test, pas sur votre poste de travail principal sans sauvegarde de la configuration.
+**Attention** : sur une VM ou un serveur partagé, l'isolation est limitée par l'hyperviseur ; les résultats ne sont pas ceux d'une machine dédiée. Sur une machine physique, les modifications GRUB nécessitent un redémarrage, faites-le sur un système de test, pas sur votre poste de travail principal sans sauvegarde de la configuration.
 
 **But des étapes.** L'étape 1 établit la **baseline sans isolation** : relevez la distribution complète (pas seulement max) et les sources actives (IRQ, kthreads, governor, C-states). Sans cette référence, impossible de savoir ce que l'isolation a changé. L'étape 2 configure l'isolation et vérifie que les paramètres sont réellement actifs après redémarrage ; une option mal orthographiée ou non régénérée donne l'illusion d'une isolation inexistante. L'étape 3 répète exactement la même mesure sur le cœur isolé et compare à la baseline. L'étape 4 corrèle les pics restants avec `trace-cmd` pour identifier l'événement (IRQ, timer, kthread, migration) plutôt que de deviner. L'étape 5 compare thread réveillé et busy-poll : mesurez la latence **et** la consommation CPU, car le polling n'est pas gratuit.
 
-**Étape 1 — État initial.** Sans isolation, lancez :
+**Étape 1 : État initial.** Sans isolation, lancez :
 
 ```bash
 sudo cyclictest -t 1 -p 80 -a 4 -i 1000 -m -n -D 30
@@ -232,7 +232,7 @@ sudo cyclictest -t 1 -p 80 -a 4 -i 1000 -m -n -D 30
 
 Notez min/avg/max et le nombre de pics > 100 µs. Relevez `cat /proc/cmdline`, le governor, C-states, `irqbalance`.
 
-**Étape 2 — Isolation.** Ajoutez à la ligne de commande du noyau (exemple avec cœurs 2-7 isolés, à adapter) :
+**Étape 2 : Isolation.** Ajoutez à la ligne de commande du noyau (exemple avec cœurs 2-7 isolés, à adapter) :
 
 ```text
 isolcpus=2-7 nohz_full=2-7 rcu_nocbs=2-7 irqaffinity=0-1 processor.max_cstate=1 intel_idle.max_cstate=1
@@ -247,9 +247,9 @@ cat /sys/devices/system/cpu/nohz_full
 cat /proc/interrupts
 ```
 
-**Étape 3 — Mesure.** Relancez `cyclictest` sur un cœur isolé (par exemple CPU 4) avec `SCHED_FIFO`, mlock et un thread. Relevez les distributions. Regardez si des IRQ ou des kthreads apparaissent encore sur le cœur : `ps -eo pid,psr,cls,rtprio,comm | awk '$2==4'`, `cat /proc/interrupts` filtré sur CPU 4.
+**Étape 3 : Mesure.** Relancez `cyclictest` sur un cœur isolé (par exemple CPU 4) avec `SCHED_FIFO`, mlock et un thread. Relevez les distributions. Regardez si des IRQ ou des kthreads apparaissent encore sur le cœur : `ps -eo pid,psr,cls,rtprio,comm | awk '$2==4'`, `cat /proc/interrupts` filtré sur CPU 4.
 
-**Étape 4 — Identifier un pic.** Si un pic important apparaît, utilisez `trace-cmd` ou `perf sched` pour voir l'événement :
+**Étape 4 : Identifier un pic.** Si un pic important apparaît, utilisez `trace-cmd` ou `perf sched` pour voir l'événement :
 
 ```bash
 sudo trace-cmd record -e sched_switch -e sched_wakeup -e irq_handler_entry \
@@ -257,7 +257,7 @@ sudo trace-cmd record -e sched_switch -e sched_wakeup -e irq_handler_entry \
 sudo trace-cmd report | grep -B5 -A5 'IRQ'
 ```
 
-**Étape 5 — Comparaison.** Comparez trois scénarios : (a) sans isolation, (b) isolation sans polling (thread réveillé), (c) busy-poll sur cœur isolé (boucle qui lit un compteur/TSC). Expliquez les différences de min/avg/max et de consommation CPU.
+**Étape 5 : Comparaison.** Comparez trois scénarios : (a) sans isolation, (b) isolation sans polling (thread réveillé), (c) busy-poll sur cœur isolé (boucle qui lit un compteur/TSC). Expliquez les différences de min/avg/max et de consommation CPU.
 
 **Critères de réussite** : vous avez réduit la latence maximale et le nombre de pics, identifié au moins une source de bruit (IRQ, kthread, timer, migration, hyperviseur), et savez expliquer pourquoi un busy-poll améliore la régularité au prix du CPU.
 

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7c86"/>
+    </marker>
+    <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="4" y="4" width="892" height="412" rx="18" fill="#fbfdff" stroke="#d9e0ea"/>
+
+  <g font-size="12" font-weight="700" fill="#12304f">
+    <rect x="24" y="54" width="136" height="44" rx="9" fill="#dff1f2" stroke="#4fa9b0"/>
+    <text x="92" y="74" text-anchor="middle">Flux A</text>
+    <text x="92" y="88" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">10.0.0.1:443 → :9000</text>
+
+    <rect x="24" y="114" width="136" height="44" rx="9" fill="#eef2f7" stroke="#c3ccd8"/>
+    <text x="92" y="134" text-anchor="middle">Flux B</text>
+    <text x="92" y="148" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">10.0.0.2:443 → :9000</text>
+
+    <rect x="24" y="174" width="136" height="44" rx="9" fill="#eef2f7" stroke="#c3ccd8"/>
+    <text x="92" y="194" text-anchor="middle">Flux C</text>
+    <text x="92" y="208" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">10.0.0.3:443 → :9000</text>
+
+    <rect x="24" y="234" width="136" height="44" rx="9" fill="#eef2f7" stroke="#c3ccd8"/>
+    <text x="92" y="254" text-anchor="middle">Flux D</text>
+    <text x="92" y="268" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">10.0.0.4:443 → :9000</text>
+  </g>
+
+  <rect x="200" y="104" width="120" height="124" rx="12" fill="#f3f8fb" stroke="#9fb3c8"/>
+  <text x="260" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#1f3a5f">Hash</text>
+  <text x="260" y="172" text-anchor="middle" font-size="10.5" fill="#596579">du 4-uplet</text>
+  <text x="260" y="188" text-anchor="middle" font-size="10.5" fill="#596579">(Toeplitz)</text>
+
+  <rect x="356" y="104" width="130" height="124" rx="12" fill="#f3f8fb" stroke="#9fb3c8"/>
+  <text x="421" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#1f3a5f">RETA</text>
+  <text x="421" y="172" text-anchor="middle" font-size="10.5" fill="#596579">table hash → file</text>
+  <text x="421" y="188" text-anchor="middle" font-size="10.5" fill="#596579">(indirection)</text>
+
+  <g font-size="11.5" font-weight="700" fill="#12304f">
+    <rect x="522" y="54" width="126" height="44" rx="9" fill="#dff1f2" stroke="#4fa9b0"/>
+    <text x="585" y="73" text-anchor="middle">File 0 · IRQ 37</text>
+    <text x="585" y="88" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">RSS + RPS</text>
+
+    <rect x="522" y="114" width="126" height="44" rx="9" fill="#eef2f7" stroke="#c3ccd8"/>
+    <text x="585" y="133" text-anchor="middle">File 1 · IRQ 38</text>
+    <text x="585" y="148" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">RSS + RPS</text>
+
+    <rect x="522" y="174" width="126" height="44" rx="9" fill="#eef2f7" stroke="#c3ccd8"/>
+    <text x="585" y="193" text-anchor="middle">File 2 · IRQ 39</text>
+    <text x="585" y="208" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">RSS + RPS</text>
+
+    <rect x="522" y="234" width="126" height="44" rx="9" fill="#eef2f7" stroke="#c3ccd8"/>
+    <text x="585" y="253" text-anchor="middle">File 3 · IRQ 40</text>
+    <text x="585" y="268" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">RSS + RPS</text>
+  </g>
+
+  <g font-size="11.5" font-weight="700" fill="#12304f">
+    <rect x="716" y="54" width="150" height="44" rx="9" fill="#fff7e8" stroke="#e2b264"/>
+    <text x="791" y="73" text-anchor="middle">Cœur 0</text>
+    <text x="791" y="88" text-anchor="middle" font-size="9.5" font-weight="400" fill="#8a5a00">occupé par Flux A</text>
+
+    <rect x="716" y="114" width="150" height="44" rx="9" fill="#eef2f7" stroke="#c3ccd8"/>
+    <text x="791" y="133" text-anchor="middle">Cœur 1</text>
+    <text x="791" y="148" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">traite File 1</text>
+
+    <rect x="716" y="174" width="150" height="44" rx="9" fill="#eef2f7" stroke="#c3ccd8"/>
+    <text x="791" y="193" text-anchor="middle">Cœur 2</text>
+    <text x="791" y="208" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">traite File 2</text>
+
+    <rect x="716" y="234" width="150" height="44" rx="9" fill="#eef2f7" stroke="#c3ccd8"/>
+    <text x="791" y="253" text-anchor="middle">Cœur 3</text>
+    <text x="791" y="268" text-anchor="middle" font-size="9.5" font-weight="400" fill="#596579">traite File 3</text>
+  </g>
+
+  <g fill="none" stroke-width="2" marker-end="url(#a)">
+    <path d="M160,76 C180,76 184,150 200,158" stroke="#0e7c86" stroke-width="2.4"/>
+    <path d="M160,136 C180,136 186,162 200,166" stroke="#0e7c86"/>
+    <path d="M160,196 C180,196 186,172 200,170" stroke="#0e7c86"/>
+    <path d="M160,256 C180,256 186,180 200,174" stroke="#0e7c86"/>
+  </g>
+  <g fill="none" stroke="#0e7c86" stroke-width="2" marker-end="url(#a)">
+    <path d="M320,166 C336,166 340,140 356,140"/>
+    <path d="M320,166 C336,166 340,192 356,192"/>
+  </g>
+  <g fill="none" stroke="#0e7c86" stroke-width="2.4" marker-end="url(#a)">
+    <path d="M486,140 C502,140 506,76 522,76"/>
+  </g>
+  <g fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#am)">
+    <path d="M486,160 C504,160 506,136 522,136"/>
+    <path d="M486,172 C504,172 506,196 522,196"/>
+    <path d="M486,184 C504,184 506,256 522,256"/>
+  </g>
+  <g fill="none" stroke="#0e7c86" stroke-width="2.4" marker-end="url(#a)">
+    <line x1="648" y1="76" x2="712" y2="76"/>
+  </g>
+  <g fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#am)">
+    <line x1="648" y1="136" x2="712" y2="136"/>
+    <line x1="648" y1="196" x2="712" y2="196"/>
+    <line x1="648" y1="256" x2="712" y2="256"/>
+  </g>
+
+  <rect x="70" y="330" width="760" height="54" rx="10" fill="#f3f8fb" stroke="#dbe5ef"/>
+  <text x="450" y="352" text-anchor="middle" font-size="12.5" fill="#1f3a5f" font-weight="700">RSS répartit des flux, pas des paquets.</text>
+  <text x="450" y="371" text-anchor="middle" font-size="11.5" fill="#596579">Tous les paquets d'un même flux gardent la même file et le même cœur : pas de désordre, pas de migration.</text>
+</svg>

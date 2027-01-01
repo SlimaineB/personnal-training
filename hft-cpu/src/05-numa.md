@@ -1,4 +1,4 @@
-# Module 5 — NUMA, allocation et politiques mémoire
+# Module 5 : NUMA, allocation et politiques mémoire
 
 > **Objectifs**
 >
@@ -93,7 +93,7 @@ Bonnes pratiques :
 3. **Vérifier** avec `numastat -p <pid>`, `/proc/<pid>/numa_maps`, `move_pages` ou `numastat -m`.
 4. **Éviter les allocations paresseuses sur le hot path** : un premier accès à une page non touchée provoque un défaut de page (Module 4), voire une compaction ou une migration.
 
-**Exemple chiffré du piège du first-touch.** Un buffer de 256 MiB représente `256 × 1024 / 4 = 65 536` pages de 4 Kio. Le thread principal, épinglé sur le nœud 0, alloue et remplit le buffer : les 65 536 pages sont allouées sur le nœud 0. On crée ensuite un thread de travail sur le nœud 1 qui parcourt une table de 1 000 entrées pointant aléatoirement dans ce buffer. Si chaque accès rate les caches et vise une page sur le nœud 0, chaque accès paie environ 160 ns au lieu de 90 ns, soit **70 µs de plus** pour 1 000 accès dépendants — un coût qui peut dépasser tout le budget de latence d'une décision. La correction ne consiste pas à migrer les pages après coup avec `move_pages` (coûteux), mais à faire allouer et toucher chaque buffer par le thread qui l'utilisera, ou à appliquer une politique `MPOL_BIND` avant le premier toucher. Après correction, `numastat -p <pid>` doit montrer les pages du thread 1 sur le nœud 1 et les compteurs `Numa_Miss` proches de zéro pour son flux local. Autre subtilité : deux threads partageant le même buffer mais sur des nœuds différents ne peuvent pas tous les deux être locaux ; il faut alors **dupliquer** le buffer par nœud (chacun avec sa copie alimentée localement) ou déplacer le thread sur le nœud des données, pas espérer qu'une seule copie soit locale pour tous.
+**Exemple chiffré du piège du first-touch.** Un buffer de 256 MiB représente `256 × 1024 / 4 = 65 536` pages de 4 Kio. Le thread principal, épinglé sur le nœud 0, alloue et remplit le buffer : les 65 536 pages sont allouées sur le nœud 0. On crée ensuite un thread de travail sur le nœud 1 qui parcourt une table de 1 000 entrées pointant aléatoirement dans ce buffer. Si chaque accès rate les caches et vise une page sur le nœud 0, chaque accès paie environ 160 ns au lieu de 90 ns, soit **70 µs de plus** pour 1 000 accès dépendants, un coût qui peut dépasser tout le budget de latence d'une décision. La correction ne consiste pas à migrer les pages après coup avec `move_pages` (coûteux), mais à faire allouer et toucher chaque buffer par le thread qui l'utilisera, ou à appliquer une politique `MPOL_BIND` avant le premier toucher. Après correction, `numastat -p <pid>` doit montrer les pages du thread 1 sur le nœud 1 et les compteurs `Numa_Miss` proches de zéro pour son flux local. Autre subtilité : deux threads partageant le même buffer mais sur des nœuds différents ne peuvent pas tous les deux être locaux ; il faut alors **dupliquer** le buffer par nœud (chacun avec sa copie alimentée localement) ou déplacer le thread sur le nœud des données, pas espérer qu'une seule copie soit locale pour tous.
 
 **Erreur fréquente** : croire que `malloc` ou `mmap` « appartient » au nœud où l'appel a été fait, ou que `mlock` fixe le placement. C'est le **premier accès** qui décide, et `mlock` ne fait que retenir la page là où elle est déjà. Autre erreur : lancer un benchmark avec `numactl --membind=0` puis conclure sur le NUMA en oubliant que le benchmark a modifié le placement qu'il prétend mesurer. **Lien HFT** : le placement se décide à l'initialisation, se vérifie avec `numastat`/`numa_maps`, et se fige avant la phase de trading ; sur le hot path, aucune migration ni défaut de page ne doit avoir lieu.
 
@@ -186,7 +186,7 @@ mlockall(MCL_CURRENT | MCL_FUTURE);
 // ou mlock(ptr, len) après pré-touch
 ```
 
-Vérifiez `ulimit -l` (`RLIMIT_MEMLOCK`) et, avec systemd, `LimitMEMLOCK=infinity`. Attention : `mlockall(MCL_FUTURE)` peut faire échouer les allocations futures si la limite est dépassée ; dimensionnez la mémoire et surveillez. `mlock` ne garantit pas le placement NUMA ; il empêche l'expulsion et le swap. `mlock2` avec `MLOCK_ONFAULT` verrouille paresseusement, ce qui évite un blocage d'initialisation mais laisse des défauts de page au premier accès — souvent inacceptable sur le hot path.
+Vérifiez `ulimit -l` (`RLIMIT_MEMLOCK`) et, avec systemd, `LimitMEMLOCK=infinity`. Attention : `mlockall(MCL_FUTURE)` peut faire échouer les allocations futures si la limite est dépassée ; dimensionnez la mémoire et surveillez. `mlock` ne garantit pas le placement NUMA ; il empêche l'expulsion et le swap. `mlock2` avec `MLOCK_ONFAULT` verrouille paresseusement, ce qui évite un blocage d'initialisation mais laisse des défauts de page au premier accès, souvent inacceptable sur le hot path.
 
 **Swap et overcommit** : pour un serveur HFT, désactivez le swap ou réduisez-le au minimum (`swapoff -a`, `vm.swappiness` faible) et dimensionnez la mémoire avec une marge. `vm.overcommit_memory=1` peut masquer une sursouscription ; `=2` (mode strict) peut faire échouer des allocations volumineuses. Le choix dépend de votre plateforme ; documentez-le et surveillez `CommitLimit`/`Committed_AS`. Les pages `mlock`ées comptent dans le verrouillage et ne doivent pas être laissées sans limite.
 
@@ -203,7 +203,7 @@ Le page cache est une copie des blocs de fichiers en mémoire gérée par le noy
 
 Pour des fichiers critiques (paramètres, carnets de référence, tables), préchargez, tactilez et `mlock`ez pendant l'initialisation. Évitez d'`mmap`er de gros fichiers de log dans le hot path ; le page cache peut être évincé. `O_DIRECT` évite le page cache mais impose des I/O synchrones et des alignements ; rarement utile pour la latence CPU, utile pour certains accès stockage. Les journaux et logs doivent être écrits hors du chemin critique, sur un cœur et un appareil dédiés, avec des buffers pré-alloués.
 
-## 5.6 TP 4 — NUMA, first-touch et politiques mémoire
+## 5.6 TP 4 : NUMA, first-touch et politiques mémoire
 
 **Objectif** : reproduire un problème de first-touch, le corriger avec une politique mémoire, et mesurer l'effet des accès distants.
 
@@ -211,14 +211,14 @@ Pour des fichiers critiques (paramètres, carnets de référence, tables), préc
 
 **But des étapes.** L'étape 1 établit la carte réelle (nœuds, CPU, distances) sans laquelle on ne peut pas interpréter les mesures. L'étape 2 force un first-touch distant avec `--membind=1` depuis un CPU du nœud 0 et vérifie le placement dans `numastat -p`/`numa_maps`. L'étape 3 corrige par un first-touch local (`--membind=0`) : le thread alloue et initialise sur son propre nœud, puis l'on compare les deux scénarios à charge identique. L'étape 4 remplace le choix de `numactl` par une politique explicite (`mbind`/`MPOL_BIND`), y compris le cas volontairement défavorable d'un thread sur le nœud 1 lisant un buffer lié au nœud 0, et observe les échecs quand la politique est impossible. L'étape 5 combine pages géantes et NUMA pour vérifier que la taille de page ne corrige pas un mauvais placement, et que `numa_balancing` ajoute ou non de la variabilité.
 
-**Étape 1 — Topologie.** Relevez les nœuds, les distances et les CPU.
+**Étape 1 : Topologie.** Relevez les nœuds, les distances et les CPU.
 
 ```bash
 numactl -H
 lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
 ```
 
-**Étape 2 — First-touch distant.** Enregistrez d'abord le programme `/tmp/numa_touch.c` fourni à la section « Programme complet », compilez-le, puis forcez son allocation et son pré-touch sur le nœud 1 depuis un CPU du nœud 0. Chaque défaut de page passe alors par le chemin inter-sockets, ce qui dégrade le débit de pré-touch. Pour observer le placement pendant que le processus vit, passez l'argument de délai `30` (secondes) et lancez-le en arrière-plan.
+**Étape 2 : First-touch distant.** Enregistrez d'abord le programme `/tmp/numa_touch.c` fourni à la section « Programme complet », compilez-le, puis forcez son allocation et son pré-touch sur le nœud 1 depuis un CPU du nœud 0. Chaque défaut de page passe alors par le chemin inter-sockets, ce qui dégrade le débit de pré-touch. Pour observer le placement pendant que le processus vit, passez l'argument de délai `30` (secondes) et lancez-le en arrière-plan.
 
 ```bash
 gcc -O2 -Wall -Wextra -o /tmp/numa_touch /tmp/numa_touch.c
@@ -231,7 +231,7 @@ perf stat -e cycles,instructions,page-faults,minor-faults \
 wait "$PID"
 ```
 
-**Étape 3 — Correction par first-touch local.** Relancez le même programme avec `--membind=0` (ou, si le nœud 1 a des CPU, `--cpunodebind=1 --membind=1`). Les pages sont allouées et touchées sur le nœud du CPU qui les utilise. Comparez le débit, les défauts de page et le placement affiché par `numastat -p` et `numa_maps` : `N0=65536 N1=0` pour 256 MiB sur le nœud 0.
+**Étape 3 : Correction par first-touch local.** Relancez le même programme avec `--membind=0` (ou, si le nœud 1 a des CPU, `--cpunodebind=1 --membind=1`). Les pages sont allouées et touchées sur le nœud du CPU qui les utilise. Comparez le débit, les défauts de page et le placement affiché par `numastat -p` et `numa_maps` : `N0=65536 N1=0` pour 256 MiB sur le nœud 0.
 
 ```bash
 numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256 30 &
@@ -240,9 +240,9 @@ numastat -p "$PID"
 wait "$PID"
 ```
 
-**Étape 4 — Politique explicite.** Écrivez une variante du programme avec `mbind(ptr, len, MPOL_BIND, mask_n0, ...)` avant le toucher, et une variante `MPOL_BIND` sur le nœud 0 alors que le thread tourne sur le nœud 1 (accès distant forcé). Mesurez les deux. Que se passe-t-il si `MPOL_BIND` pointe vers un nœud sans mémoire disponible ou avec `MPOL_MF_STRICT` ?
+**Étape 4 : Politique explicite.** Écrivez une variante du programme avec `mbind(ptr, len, MPOL_BIND, mask_n0, ...)` avant le toucher, et une variante `MPOL_BIND` sur le nœud 0 alors que le thread tourne sur le nœud 1 (accès distant forcé). Mesurez les deux. Que se passe-t-il si `MPOL_BIND` pointe vers un nœud sans mémoire disponible ou avec `MPOL_MF_STRICT` ?
 
-**Étape 5 — Huge pages et NUMA.** Réservez des pages 2 Mo sur chaque nœud (`/sys/devices/system/node/node*/hugepages/hugepages-2048kB/nr_hugepages`), mappez sur le nœud local et mesurez. Vérifiez `numastat -m` et `smaps_rollup`. Testez `numa_balancing` activé/désactivé si votre machine le permet (redémarrage ou sysctl), et observez les compteurs `numa_*` dans `/proc/vmstat`.
+**Étape 5 : Huge pages et NUMA.** Réservez des pages 2 Mo sur chaque nœud (`/sys/devices/system/node/node*/hugepages/hugepages-2048kB/nr_hugepages`), mappez sur le nœud local et mesurez. Vérifiez `numastat -m` et `smaps_rollup`. Testez `numa_balancing` activé/désactivé si votre machine le permet (redémarrage ou sysctl), et observez les compteurs `numa_*` dans `/proc/vmstat`.
 
 **Résultat attendu** : un accès distant est plus lent et moins prévisible ; le first-touch local ou un `mbind` bien placé rétablit la latence ; les politiques strictes peuvent échouer si le nœud cible est plein, ce qui est préférable à une allocation silencieuse sur le mauvais nœud dans un système HFT.
 

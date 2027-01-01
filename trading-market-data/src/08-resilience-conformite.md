@@ -1,4 +1,4 @@
-# Module 8 — Résilience, incident et conformité
+# Module 8 : Résilience, incident et conformité
 
 > **Objectifs**
 >
@@ -46,11 +46,11 @@ détection (Alerte/SLI, écart de position, coupure)
    -> preuves conservées -> post-mortem -> actions
 ```
 
-> **En production / hedge fund** — Le kill switch est actionnable par une personne autorisée, indépendamment de l'application de trading, et testé. Les incidents sont horodatés dans une chronologie commune avec les décisions et les communications au desk, au risque et à la conformité. Les journaux d'audit sont chiffrés, à accès restreint et à rétention conforme ; une position divergente ne se corrige pas par un « ajustement » sans trace.
+> **En production / hedge fund** : Le kill switch est actionnable par une personne autorisée, indépendamment de l'application de trading, et testé. Les incidents sont horodatés dans une chronologie commune avec les décisions et les communications au desk, au risque et à la conformité. Les journaux d'audit sont chiffrés, à accès restreint et à rétention conforme ; une position divergente ne se corrige pas par un « ajustement » sans trace.
 >
-> **Erreur de débutant** — Redémarrer automatiquement et renvoyer les ordres en attente, écraser des logs pour « repartir propre », ou déclarer l'incident terminé dès que le prix revient sans réconcilier les exécutions. Un ordre inconnu renvoyé avec un nouveau `ClOrdID` peut doubler la position.
+> **Erreur de débutant** : Redémarrer automatiquement et renvoyer les ordres en attente, écraser des logs pour « repartir propre », ou déclarer l'incident terminé dès que le prix revient sans réconcilier les exécutions. Un ordre inconnu renvoyé avec un nouveau `ClOrdID` peut doubler la position.
 >
-> **À savoir expliquer** — Comment qualifier un mode de défaillance et choisir une réponse bornée, pourquoi un ordre inconnu ne doit jamais être réémis à l'aveugle, ce que contient une réconciliation et comment on préserve une chaîne de preuves. Expliquez aussi le rôle de l'incident commander, de la sévérité et du post-mortem.
+> **À savoir expliquer** : Comment qualifier un mode de défaillance et choisir une réponse bornée, pourquoi un ordre inconnu ne doit jamais être réémis à l'aveugle, ce que contient une réconciliation et comment on préserve une chaîne de preuves. Expliquez aussi le rôle de l'incident commander, de la sévérité et du post-mortem.
 
 Les défaillances d'une plateforme de trading sont rarement isolées : une session tombe, un flux de market data saute, une position diverge, un ordre reste inconnu, un composant de risque devient indisponible. La **résilience** consiste à détecter, contenir et récupérer sans créer de risque supplémentaire. Un redémarrage automatique qui renvoie des ordres non réconciliés peut aggraver l'incident.
 
@@ -125,7 +125,7 @@ Organisez la **chaîne de conservation** : qui a accédé aux preuves, quand, po
 
 Pour la réconciliation, la complétude se prouve par un rapprochement exhaustif et un sign-off : nombre d'ordres locaux comparés au nombre d'ordres venus, somme des quantités, positions par compte et par instrument, soldes, frais, exécutions orphelines, ordres ouverts, horodatage de la clôture et responsable de la validation. Un contrôle de complétude qui ne compare que les totaux peut masquer deux erreurs qui se compensent ; comparez aussi les ensembles d'identifiants et les transitions d'état. Conservez la trace de la version de l'algorithme de réconciliation et des règles appliquées.
 
-## 8.2 Atelier — Qualifier un incident
+## 8.2 Atelier : Qualifier un incident
 
 **Objectif** : calculer une sévérité, choisir les actions immédiates et lister les preuves à conserver.
 
@@ -173,7 +173,7 @@ for action in actions:
 
 **Résultat attendu** : `score=12 severite=SEV1`, puis les actions : kill switch, vérification de session, snapshot, réconciliation et journal d'incident. La sévérité doit être revue par un humain ; le score est une aide à la décision, pas une politique.
 
-### Extension de l'atelier — risk indisponible et actions autorisées
+### Extension de l'atelier : risk indisponible et actions autorisées
 
 Le mode `risk_indisponible` ne doit pas être traité comme un simple booléen « continuer ». Trois politiques sont possibles : bloquer tous les nouveaux ordres (la plus sûre), utiliser un risk de secours avec des limites statiques plus basses, ou continuer avec les limites statiques existantes si elles ont été testées et si la politique métier l'autorise. Le choix dépend de l'autorité, de la durée prévue et de la possibilité de annuler. Dans tous les cas, les **annulations**, les demandes de statut et la **réconciliation** doivent rester possibles : un kill switch qui bloque aussi les annulations transforme une exposition en position non gérable. Le bloc suivant calcule une sévérité paramétrée et applique la politique d'action.
 
@@ -213,7 +213,7 @@ print(f"kill_switch={'requis' if severity == 'SEV1' else 'a_evaluer'}")
 
 Le score doit être journalisé avec la version des poids utilisée, car un changement de pondération change la qualification rétrospective. Pour un incident sécurité (suspicion de compromission), ne vous limitez pas au trading : isolez les identités, préservez les preuves, révoquez les secrets et impliquez l'équipe sécurité avant toute reprise.
 
-### Cas d'incident — position divergente après reconnexion
+### Cas d'incident : position divergente après reconnexion
 
 À 14:02, une passerelle se reconnecte après une coupure réseau de 45 s. Elle interroge la venue et retrouve deux ordres ouverts, mais sa position locale diffère de 200 unités de la position venue. L'opérateur active le kill switch pour les nouveaux ordres tout en laissant les annulations et les interrogations. L'équipe gèle les stratégies concernées, compare les journaux locaux et les exécutions de la venue, identifie une exécution partielle reçue pendant la coupure et non appliquée localement. Elle corrige la position dans le système de référence après validation par le risk, annule l'ordre résiduel si la stratégie n'est plus valide, met à jour le carnet à partir d'un snapshot, puis signe la réconciliation. Les preuves conservées incluent : messages bruts de session, journaux locaux, captures des ordres, exécutions, positions avant/après, alertes, chronologie, décisions et hash de configuration.
 

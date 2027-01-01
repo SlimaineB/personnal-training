@@ -1,4 +1,4 @@
-# Module 10 — Projet réel, mise en production et revue de code
+# Module 10 : Projet réel, mise en production et revue de code
 
 > **Objectifs**
 >
@@ -75,7 +75,7 @@ La **migration de données** est souvent le point le plus risqué : sauvegarde v
 
 ### 10.1.1 Comparer ancien et nouveau système sans faux positifs
 
-Les tests de caractérisation ne servent à rien si la comparaison produit trop de bruit : l'équipe finit par ignorer les écarts. Normalisez donc les sorties avant comparaison. Triez les lignes par clé métier, excluez ou remplacez les identifiants générés et les horodatages d'exécution, fixez le fuseau en UTC, arrondissez les montants à l'unité de contrat (centimes), et documentez les champs volatils ignorés. Comparez d'abord les volumes et les totaux par groupe (région, statut, devise), puis les écarts ligne à ligne. Lorsqu'une différence est acceptée — par exemple une règle d'arrondi corrigée — enregistrez-la avec un identifiant, un propriétaire et une échéance dans une liste d'écarts connus, plutôt que de l'absorber dans une tolérance globale.
+Les tests de caractérisation ne servent à rien si la comparaison produit trop de bruit : l'équipe finit par ignorer les écarts. Normalisez donc les sorties avant comparaison. Triez les lignes par clé métier, excluez ou remplacez les identifiants générés et les horodatages d'exécution, fixez le fuseau en UTC, arrondissez les montants à l'unité de contrat (centimes), et documentez les champs volatils ignorés. Comparez d'abord les volumes et les totaux par groupe (région, statut, devise), puis les écarts ligne à ligne. Lorsqu'une différence est acceptée (par exemple une règle d'arrondi corrigée) enregistrez-la avec un identifiant, un propriétaire et une échéance dans une liste d'écarts connus, plutôt que de l'absorber dans une tolérance globale.
 
 Le script suivant compare deux dictionnaires de totaux par commande avec une tolérance paramétrable et liste les écarts ; il montre qu'une tolérance de 500 centimes masque l'écart de 500 de la commande orpheline, ce qui illustre pourquoi une tolérance doit être justifiée par un type de différence précis (arrondi, devise, date) et non appliquée à tous les champs. Dans un vrai comparateur, rapportez séparément les clés absentes d'un côté, les montants divergents et les lignes en double, et faites échouer la comparaison si le nombre d'écarts non connus dépasse zéro.
 
@@ -259,7 +259,7 @@ Une revue efficace pose des questions plutôt que d'imposer un style ; elle sép
 
 > **À savoir expliquer** : pourquoi un test de caractérisation capture le comportement actuel et non le comportement idéal, pourquoi un canari de 1 % peut être statistiquement insuffisant, pourquoi il faut construire une fois et promouvoir l'artefact, pourquoi `readyz` précède l'entrée du trafic, et comment le budget d'erreur arbitre entre vitesse de changement et fiabilité.
 
-## 10.4 Atelier final — Pipeline de bout en bout et revue
+## 10.4 Atelier final : Pipeline de bout en bout et revue
 
 **Objectif** : assembler validation Pydantic, domaine dataclass, agrégation pandas, stockage Parquet, gestion des rejets et test d'idempotence dans un seul script exécutable.
 

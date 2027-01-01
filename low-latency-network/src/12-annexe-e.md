@@ -1,6 +1,6 @@
-# Annexe E — Corrigés des TP, ateliers et examen
+# Annexe E : Corrigés des TP, ateliers et examen
 
-## E.1 TP 1 — Budget et percentiles
+## E.1 TP 1 : Budget et percentiles
 
 Sortie attendue :
 
@@ -17,7 +17,7 @@ Le p99 est plus utile qu'une moyenne car il décrit la queue.
 - Un budget doit être versionné et accompagné de la méthode de percentile, de la fenêtre et du point de mesure.
 
 
-## E.2 TP 2 — Audit RSS, IRQ
+## E.2 TP 2 : Audit RSS, IRQ
 
 Sortie attendue :
 
@@ -34,7 +34,7 @@ Deux queues sur le même CPU créent un déséquilibre même si la NIC a quatre 
 - Les drops avec CPU à 40 % peuvent venir d'un ring trop petit, d'une rafale, de pause frames ou d'un NAPI mal réglé.
 
 
-## E.3 TP 3 — BDP et buffers
+## E.3 TP 3 : BDP et buffers
 
 Sortie attendue :
 
@@ -49,7 +49,7 @@ Le buffer de 2 × BDP est un point de départ, pas une règle : il doit être pa
 - L'horodatage doit être vérifié avec `ethtool -T`.
 
 
-## E.4 TP 4 — Capacité poll-mode
+## E.4 TP 4 : Capacité poll-mode
 
 Sortie attendue :
 
@@ -65,7 +65,7 @@ Le profil kernel inclut interruptions, copies, pile réseau et changements de co
 - Gardez toujours des cœurs de réserve et un plan d'observabilité.
 
 
-## E.5 TP 5 — Offsets et dérive
+## E.5 TP 5 : Offsets et dérive
 
 Sortie attendue :
 
@@ -79,7 +79,7 @@ Une dérive de 1 ppm vaut 1 µs/s, soit 3,6 ms/h
 - Si le grandmaster disparaît, passez en holdover, alertez, surveillez la dérive et suspendez les décisions si l'offset dépasse le seuil métier.
 
 
-## E.6 TP 6 — Capacité et latence de queue
+## E.6 TP 6 : Capacité et latence de queue
 
 Sortie attendue :
 
@@ -100,7 +100,7 @@ Avec un budget de 250 µs, la charge de 0,80 est la dernière à passer dans ce 
 
 ## E.7 Ateliers
 
-### Atelier 6 — Trace synthétique
+### Atelier 6 : Trace synthétique
 
 ```text
 paquets=10 gaps=[12, 11, 12, 15, 20, 25, 35, 50, 70]
@@ -115,7 +115,7 @@ Un gap de séquence indique une perte ou un saut de traitement
 - Vérifiez les timestamps matériels, les drops NIC, les IRQ et la charge du cœur avant d'accuser le réseau.
 
 
-### Atelier 7 — Audit de conception
+### Atelier 7 : Audit de conception
 
 ```text
 constats=7 bdp_bytes=100000
@@ -132,7 +132,7 @@ constats=7 bdp_bytes=100000
 - Priorisez la redondance, le temps et l'isolation ; un firewall stateful peut être déporté hors du chemin critique avec une politique adaptée.
 - Testez le basculement et le rollback avant de considérer la conception comme validée.
 
-### Atelier 8 — Durcissement
+### Atelier 8 : Durcissement
 
 ```text
 [haute] IOMMU desactive avec acces direct au peripherique
@@ -149,7 +149,7 @@ Remédiations : utilisateur dédié et capabilities minimales, IOMMU si VFIO, se
 - Le chiffrement et le durcissement doivent être mesurés, pas supposés gratuits.
 
 
-### Atelier 10 — Validation finale
+### Atelier 10 : Validation finale
 
 ```text
 latence=OK
@@ -175,7 +175,7 @@ Le verdict doit être confirmé par une revue humaine.
 
 ## E.8 Corrigé de l'examen
 
-### Partie 1 — Éléments de réponse
+### Partie 1 : Éléments de réponse
 
 1. Une moyenne basse cache une queue :
     - Un p99 de 5 ms signifie que 1 % des ordres sont très lents.
@@ -217,7 +217,7 @@ Le verdict doit être confirmé par une revue humaine.
     - Vérifiez les timeouts, l'état des sessions, le hash de bonding, les routes et le temps de convergence.
 
 
-### Partie 2 — Calculs
+### Partie 2 : Calculs
 
 **2.1** BDP = `10e9/8 × 120e-6 = 150 000` octets ; `150 000/1500 = 100` paquets. Buffer de départ : 300 000 octets (2 × BDP). Marge : `(1500-1420)/1500 = 5,33 %`, insuffisante pour une rafale ou un changement de charge. Un buffer à 10 × BDP peut créer du bufferbloat ; testez 2 × BDP, mesurez la queue et vérifiez le switch et le qdisc.
 
@@ -225,7 +225,7 @@ Le verdict doit être confirmé par une revue humaine.
 
 **2.3** Moyenne = `(10+8+6+4+2+0-2-4)/8 = 3 µs` ; max absolu = 10 µs ; dérive = `(-4-10)/60 = -0,233 ppm`. Statut OK car `0,233 < 1` et `10 < 50`. Si le grandmaster disparaît 10 minutes, passez en holdover, alertez, surveillez la dérive et suspendez les décisions si l'offset dépasse le seuil.
 
-### Partie 3 — Études de cas
+### Partie 3 : Études de cas
 
 **Cas 1**
 
@@ -281,12 +281,12 @@ Le verdict doit être confirmé par une revue humaine.
     - Chaque action a un propriétaire, une échéance et un test.
 
 
-## E.10 Cas supplémentaires — éléments de corrigé
+## E.10 Cas supplémentaires : éléments de corrigé
 
-**Cas A — Fuite de secret et rotation en échec.** L'audit révèle un secret dans l'environnement d'un processus et une rotation qui ne s'applique pas. Éléments attendus : contenir (révoquer le secret, isoler l'hôte si nécessaire, préserver les preuves), comprendre pourquoi la rotation n'a pas été prise en compte (cache, variable d'environnement, configuration statique, dépendance), corriger en déplaçant le secret vers un coffre et en rechargeant à chaud, ajouter une alerte sur l'échec de rotation et un test régulier. Vérifier l'absence du secret dans les journaux, les images, les dépôts et les sauvegardes, et documenter l'impact (fenêtre d'exposition, actions effectuées avec le secret).
+**Cas A : Fuite de secret et rotation en échec.** L'audit révèle un secret dans l'environnement d'un processus et une rotation qui ne s'applique pas. Éléments attendus : contenir (révoquer le secret, isoler l'hôte si nécessaire, préserver les preuves), comprendre pourquoi la rotation n'a pas été prise en compte (cache, variable d'environnement, configuration statique, dépendance), corriger en déplaçant le secret vers un coffre et en rechargeant à chaud, ajouter une alerte sur l'échec de rotation et un test régulier. Vérifier l'absence du secret dans les journaux, les images, les dépôts et les sauvegardes, et documenter l'impact (fenêtre d'exposition, actions effectuées avec le secret).
 
-**Cas B — Capture qui remplit le disque.** La capture permanente a rempli le disque ; les journaux ne s'écrivent plus et le p99 augmente. Éléments : arrêter la capture, préserver les fichiers utiles, libérer de l'espace, vérifier l'intégrité des journaux et la continuité d'audit, identifier le débit d'écriture et la politique de rotation manquante. Correction : capture déclenchée uniquement, filtre et snaplen, disque dédié, seuil d'espace libre, arrêt automatique, chiffrement et rétention. Prévention : test de saturation du disque de capture et alerte sur l'espace libre, sans dépendance au même disque que les journaux.
+**Cas B : Capture qui remplit le disque.** La capture permanente a rempli le disque ; les journaux ne s'écrivent plus et le p99 augmente. Éléments : arrêter la capture, préserver les fichiers utiles, libérer de l'espace, vérifier l'intégrité des journaux et la continuité d'audit, identifier le débit d'écriture et la politique de rotation manquante. Correction : capture déclenchée uniquement, filtre et snaplen, disque dédié, seuil d'espace libre, arrêt automatique, chiffrement et rétention. Prévention : test de saturation du disque de capture et alerte sur l'espace libre, sans dépendance au même disque que les journaux.
 
-**Cas C — Perte du grandmaster PTP.** L'offset reste stable puis dérive ; le grandmaster de secours n'est pas verrouillé. Éléments : détecter la perte, passer en holdover, alerter, surveiller l'offset et la dérive, vérifier le second grandmaster et la convergence, suspendre les décisions sensibles si le seuil métier est dépassé, documenter la fenêtre de données non fiables. Correction : tester la bascule de grandmaster, configurer deux sources et un holdover borné, surveiller l'état de verrouillage, former l'astreinte au comportement attendu. Ne jamais « corriger » une dérive en modifiant l'heure sans procédure.
+**Cas C : Perte du grandmaster PTP.** L'offset reste stable puis dérive ; le grandmaster de secours n'est pas verrouillé. Éléments : détecter la perte, passer en holdover, alerter, surveiller l'offset et la dérive, vérifier le second grandmaster et la convergence, suspendre les décisions sensibles si le seuil métier est dépassé, documenter la fenêtre de données non fiables. Correction : tester la bascule de grandmaster, configurer deux sources et un holdover borné, surveiller l'état de verrouillage, former l'astreinte au comportement attendu. Ne jamais « corriger » une dérive en modifiant l'heure sans procédure.
 
-**Cas D — Micro-rafales et saturation d'un switch.** Les compteurs NIC et applicatifs sont propres mais des gaps multicast apparaissent lors des annonces. Éléments : rechercher des drops de queue sur le switch, des micro-rafales (débit moyen faible mais pics à l'échelle de la microseconde), un buffer partagé insuffisant, une priorisation absente ou du trafic non prioritaire qui consomme le buffer. Vérifier les compteurs de queues, la configuration ECN/PFC, le dimensionnement des buffers et le fanout multicast. Correction : QoS/priorisation, séparation des classes, adaptation du buffer et de la charge, surveillance des pics à granularité fine, test d'injection de rafale. Éviter de conclure « pas de drop NIC donc pas de perte » : un switch peut perdre avant l'hôte.
+**Cas D : Micro-rafales et saturation d'un switch.** Les compteurs NIC et applicatifs sont propres mais des gaps multicast apparaissent lors des annonces. Éléments : rechercher des drops de queue sur le switch, des micro-rafales (débit moyen faible mais pics à l'échelle de la microseconde), un buffer partagé insuffisant, une priorisation absente ou du trafic non prioritaire qui consomme le buffer. Vérifier les compteurs de queues, la configuration ECN/PFC, le dimensionnement des buffers et le fanout multicast. Correction : QoS/priorisation, séparation des classes, adaptation du buffer et de la charge, surveillance des pics à granularité fine, test d'injection de rafale. Éviter de conclure « pas de drop NIC donc pas de perte » : un switch peut perdre avant l'hôte.

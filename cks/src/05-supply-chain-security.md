@@ -1,4 +1,4 @@
-# Module 5 — Sécurité de la chaîne d'approvisionnement
+# Module 5 : Sécurité de la chaîne d'approvisionnement
 
 **Durée** : 6 h · **Objectif** : réduire la surface des images, comprendre et sécuriser la chaîne CI/CD → registre → cluster, signer/vérifier les artefacts et bloquer les charges non conformes.
 **Prérequis** : modules 1 à 4, Docker/OCI, notions CI/CD, TLS.
@@ -224,12 +224,12 @@ Ils ne remplacent pas une politique d'admission à l'exécution, ni une revue hu
 
 Intégrez-les en CI avec des seuils explicites (par exemple échec sur `HIGH`/`CRITICAL` exploitables, secrets, privilèges), produisez un rapport archivé et liez-le à la SBOM et au digest de l'image. Faites attention aux `|| true` dans les scripts de CI : ils transforment un contrôle en simple information et masquent souvent une régression. Préférez un code de sortie contrôlé, un rapport SARIF/JSON exploité par la plateforme, et une revue des nouvelles findings par rapport à la baseline. En CD, revérifiez la signature et le digest au moment du déploiement, même si l'image a déjà été scannée en CI : entre le build et le déploiement, le registre a pu être modifié, une politique changée ou le tag déplacé. Le contrôle statique est une porte de qualité ; l'admission et la vérification de signature sont les portes de sécurité à l'exécution. Enfin, scannez aussi les manifestes de sécurité eux-mêmes (politiques Kyverno, ClusterRoles, webhooks) : une politique trop permissive ou un webhook en `failurePolicy: Ignore` annule une partie des contrôles précédents.
 
-## 5.6 TP 5 — Chaîne logistique de bout en bout
+## 5.6 TP 5 : Chaîne logistique de bout en bout
 
 **Objectif** : construire, scanner, signer, vérifier et bloquer.
 **Durée** : 2 h 30. **Lab** : cluster kind, registre local, Kyverno, outils `kubectl`, `docker`, `cosign`, `trivy`, `syft` ou `grype`, `kube-linter`, `kubesec`, `helm` et `jq`.
 
-### Préparation — cluster, registre local et Kyverno
+### Préparation : cluster, registre local et Kyverno
 
 Le TP utilise un registre local pour pouvoir pousser puis signer une image sans compte cloud. Créez un cluster kind dédié avec un miroir containerd pour `kind-registry:5000` :
 
@@ -312,7 +312,7 @@ curl -sS http://127.0.0.1:5001/v2/app/tags/list; echo
 
 Vérifiez les outils : `cosign version`, `trivy --version`, `kube-linter version`, `kubesec version` (ou installez-les avant le TP).
 
-### Étape 1 — Analyser un mauvais manifeste
+### Étape 1 : Analyser un mauvais manifeste
 
 Créez un Pod volontairement dangereux et passez-le aux analyseurs :
 
@@ -354,7 +354,7 @@ Notez les problèmes : tag mutable `:latest`, `privileged`, `hostNetwork`, `host
 (kube-linter lint /tmp/bad-pod.yaml; kubesec scan /tmp/bad-pod.yaml; trivy config /tmp/bad-pod.yaml) > /tmp/rapport-avant.txt 2>&1 || true
 ```
 
-### Étape 2 — Réécrire un manifeste durci
+### Étape 2 : Réécrire un manifeste durci
 
 Créez un Pod conforme avec l'image du registre local, un digest (récupérez le digest réel, ne recopiez pas un exemple), des limites et un `securityContext` restrictif. Écrivez le manifeste dans `/tmp/good-pod.yaml` pour pouvoir le passer aux analyseurs :
 
@@ -427,7 +427,7 @@ diff -u /tmp/rapport-avant.txt /tmp/rapport-apres.txt | head -80 || true
 
 Pour comparer avec un tag mutable, testez plus tard, une fois la politique Kyverno en place, un Pod avec `image: kind-registry:5000/app:1.0.0` : il doit être refusé par la règle de digest. Ne modifiez pas `/tmp/good-pod.yaml` pour cela, gardez-le comme référence durcie.
 
-### Étape 3 — SBOM et scan de vulnérabilités
+### Étape 3 : SBOM et scan de vulnérabilités
 
 Générez une SBOM de l'image locale avec Trivy (ou Syft), puis analysez-la :
 
@@ -442,7 +442,7 @@ trivy sbom /tmp/sbom.cdx.json --severity HIGH,CRITICAL | tee /tmp/trivy-sbom.txt
 
 Relevez au moins un composant et sa version dans la SBOM (`jq '.components[] | {name, version}' /tmp/sbom.cdx.json | head -40`) et explain either a HIGH/CRITICAL finding or why none is present. Utilisez `trivy image --insecure --severity HIGH,CRITICAL --ignore-unfixed localhost:5001/app:1.0.0` pour comparer. Une vulnérabilité sans correctif ne disparaît pas avec `--ignore-unfixed` : elle doit être documentée et atténuée.
 
-### Étape 4 — Signer et vérifier avec cosign
+### Étape 4 : Signer et vérifier avec cosign
 
 Générez une paire de clés de lab hors du dépôt Git (mot de passe non interactif via `COSIGN_PASSWORD`) et signez l'image par digest :
 
@@ -487,7 +487,7 @@ cosign verify --key /tmp/cosign-lab/cosign.pub --allow-insecure-registry --insec
 
 En production, ne stockez jamais la clé privée dans Git ; utilisez KMS/HSM ou keyless avec une identité OIDC et des contraintes strictes (`--certificate-identity`, `--certificate-oidc-issuer`).
 
-### Étape 5 — Politique Kyverno : digest, registre et signature
+### Étape 5 : Politique Kyverno : digest, registre et signature
 
 Créez une politique limitée au namespace `supply-lab` (ne l'appliquez pas à `kube-system`). Le mode initial est `Audit`, pour observer avant de bloquer :
 
@@ -623,7 +623,7 @@ kubectl -n supply-lab run nettest2 --rm --restart=Never --image=busybox:1.36 \
   --command -- sh -c 'nslookup kind-registry; wget -qO- http://kind-registry:5000/v2/ || true'
 ```
 
-### Étape 6 — Refuser les registres non autorisés
+### Étape 6 : Refuser les registres non autorisés
 
 La règle `allowed-registry-and-digest` couvre déjà le registre autorisé. Pour isoler le contrôle de registre, créez un namespace `registry-lab` (hors de la première politique) et une politique séparée en `Audit` puis en `Enforce` :
 
@@ -660,7 +660,7 @@ kubectl -n registry-lab run allowed-registry --image="kind-registry:5000/app@${D
 
 Le Pod `allowed-registry` peut échouer au pull ou au scheduling pour d'autres raisons (image non signée, ressources, etc.) : l'important est que l'admission ne le refuse pas pour cause de registre. Pour éviter toute ambiguïté, supprimez la première politique le temps de ce test si elle s'applique encore à ce namespace, ou utilisez un namespace distinct comme ci-dessus. Nettoyez le Pod de test s'il a été créé : `kubectl -n registry-lab delete pod allowed-registry --ignore-not-found`.
 
-### Étape 7 — Rapport et limites
+### Étape 7 : Rapport et limites
 
 Rédigez un rapport court (une page) avec :
 

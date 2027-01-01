@@ -1,4 +1,4 @@
-# Module 2 — Microarchitecture et topologie
+# Module 2 : Microarchitecture et topologie
 
 > **Objectifs**
 >
@@ -271,7 +271,7 @@ Chaque ligne du tableau précédent correspond à un mécanisme précis. Voici c
 
 **Erreur fréquente** : croire que le BIOS est figé ou que le noyau contrôle tout. Un changement de microcode livré par une mise à jour de firmware peut modifier le coût des mitigations et la fréquence turbo sans que votre code change. **Lien HFT** : le BIOS fait partie de la baseline de performance et de sécurité ; il doit être documenté, testé et réaudité après mise à jour, comme n'importe quelle version logicielle (Module 7).
 
-## 2.6 Atelier pratique — mesurer IPC et dépendances
+## 2.6 Atelier pratique : mesurer IPC et dépendances
 
 Ce programme exécute une chaîne de calcul dépendante, sans accès mémoire significatif. Il sert à lire l'IPC, la fréquence relative et l'effet d'une dépendance de données avec `perf stat`.
 

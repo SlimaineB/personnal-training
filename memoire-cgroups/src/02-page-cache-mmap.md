@@ -1,4 +1,4 @@
-# Module 2 — Page cache, mmap, writeback et swap
+# Module 2 : Page cache, mmap, writeback et swap
 
 > **Objectifs**
 >
@@ -148,7 +148,7 @@ pgsteal       524288        # pages effectivement récupérées
 | `io_uring` | Soumission/complétion asynchrones | Nombreuses I/O sans threads, polling possible | Complexité, version noyau, sécurité (`io_uring_disabled`), débogage |
 | `splice`/`sendfile` | Zéro copie entre fichiers/sockets | Efficace pour proxy/fichiers | Cas d'usage spécifiques |
 
-**Lecture pas à pas du tableau — ce que chaque ligne implique en mémoire.**
+**Lecture pas à pas du tableau : ce que chaque ligne implique en mémoire.**
 
 - `read`/`write` : le noyau lit/écrit dans le **page cache** puis copie entre la page du cache et votre buffer utilisateur. Vous payez donc une copie mémoire (souvent ~2 Gio de copies pour lire 1 Gio) et des appels système, mais vous gardez le contrôle du rythme et du buffer, et vous ne créez pas de VMA persistante. C'est le choix par défaut pour un flux séquentiel ponctuel.
 - `mmap` fichier : au premier accès à chaque page, un **page fault** installe la PTE ; si la page est déjà dans le page cache, le coût est celui d'un défaut mineur ; sinon, I/O et défaut majeur. Vous supprimez la copie noyau→utilisateur, mais vous multipliez les défauts de page et vous devez gérer le cycle de vie du mapping (`munmap`, `msync`, `SIGBUS` si le fichier est tronqué). Le partage entre processus est naturel : tous mappent les mêmes pages physiques du page cache.
@@ -250,7 +250,7 @@ full avg10=3.10  avg60=1.20 avg300=0.30 total=41200000
 
 **Ce que `drop_caches` fait exactement.** Écrire `1` parcourt les superblocs et appelle `invalidate_mapping_pages()` sur le page cache : seules les pages propres, non mappées et non épinglées sont libérées. Les pages sales restent, les pages mappées restent, les pages de shmem ne sont pas concernées de la même façon (et peuvent avoir des mappeurs). Écrire `2` demande au slab de libérer ses objets récupérables (dentries, inodes, certains caches), pas les objets actifs. L'écriture `3` combine les deux. Conséquence contre-intuitive : sur un système avec beaucoup de `Dirty` ou de `mlock`, `drop_caches` rend très peu de mémoire et donne l'illusion que « le noyau refuse de libérer ». En production, il vide le cache chaud, provoque une salve de défauts majeurs et de lectures disque, et peut aggraver une tempête d'I/O. Pour un test de dimensionnement, partez d'une VM ou d'un conteneur neuf, ou utilisez `posix_fadvise(POSIX_FADV_DONTNEED)` sur les seuls fichiers du scénario.
 
-## 2.4 TP 2 — `mmap`, page cache, `madvise` et pression
+## 2.4 TP 2 : `mmap`, page cache, `madvise` et pression
 
 **Objectif** : comparer les comportements mémoire de `read` et `mmap`, observer le page cache, et voir l'effet du reclaim sous pression.
 

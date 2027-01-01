@@ -1,4 +1,4 @@
-# Module 5 — KMS, HSM et chiffrement des clés
+# Module 5 : KMS, HSM et chiffrement des clés
 
 **Durée** : 4 h avec TP · **Objectif** : maîtriser le chiffrement d'enveloppe, la séparation KEK/DEK, le rôle du KMS et du HSM, les contrôles d'accès aux clés, la rotation, la restauration et l'agilité post-quantique.
 **Prérequis** : modules 1 à 3, cryptographie symétrique de base (AES, modes, nonces), notions de PKCS#11, Python 3 pour le TP.
@@ -170,13 +170,13 @@ Sans attendre la migration complète, préparez l'**agilité** :
 - pour les signatures, testez ML-DSA en laboratoire avec des données de test, sans casser la compatibilité des vérificateurs ;
 - prévoyez des fenêtres de rotation de KEK et de ré-enveloppement, car un algorithme obsolète dans une KEK ne peut pas être changé sans rewrap.
 
-## 5.7 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration
+## 5.7 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration
 
 **Objectif** : chiffrer localement des données avec AES-256-GCM et une DEK, envelopper la DEK avec une KEK gérée par OpenBao Transit, appliquer des politiques d'accès distinctes (encrypt vs decrypt), faire tourner la KEK et re-envelopper, détruire la DEK en clair puis prouver le déchiffrement à partir de la seule DEK enveloppée, et manipuler un token PKCS#11 SoftHSM2 en montrant qu'une clé non extractible ne sort pas.
 
 **Prérequis** : Docker, `jq`, `curl`, Python 3 avec `cryptography`, `openssl`, facultatif `softhsm2-util` et `pkcs11-tool` (paquet OpenSC). Durée : 60 à 75 minutes. Les données et clés sont factices.
 
-### Étape 1 — Démarrer OpenBao en mode dev et activer Transit
+### Étape 1 : Démarrer OpenBao en mode dev et activer Transit
 
 ```bash
 mkdir -p ~/lab-identites-pki/tp4
@@ -203,7 +203,7 @@ bao_tp4 read transit/keys/envelope | jq '{name:.data.name,type:.data.type,latest
 - `jq` affiche `name`, `type` et `latest_version` (attendu : `aes256-gcm96`, version 1). Vérifiez la structure exacte de la réponse de votre version (`bao read -format=json`).
 - **Piège** : ne mettez jamais le root token dans un fichier partagé ; ici il est passé par variable d'environnement de `docker exec`, dans un lab local. En production, utilisez AppRole/Kubernetes/JWT avec des politiques distinctes.
 
-### Étape 2 — Politiques et jetons distincts (écriture vs lecture)
+### Étape 2 : Politiques et jetons distincts (écriture vs lecture)
 
 Créez `envelope-encrypt.hcl` et `envelope-decrypt.hcl` :
 
@@ -241,7 +241,7 @@ echo "Jetons crees (non affiches)"
 - La politique d'écriture ne permet que `transit/encrypt/envelope` ; la politique de lecture que `transit/decrypt/envelope`. Aucun des deux ne peut faire `rotate`, `read` sur la clé ou `rewrap`.
 - **Piège** : `transit/encrypt` et `transit/decrypt` exigent la capacité `update` (pas `read`). Un `403` sur un jeton fraîchement créé vient souvent d'une politique avec `read` au lieu de `update`.
 
-### Étape 3 — Chiffrer localement avec une DEK et envelopper la DEK
+### Étape 3 : Chiffrer localement avec une DEK et envelopper la DEK
 
 ```bash
 python3 -c 'import cryptography; print(cryptography.__version__)' || \
@@ -293,7 +293,7 @@ ls -l payload.bin dek.wrapped
 - La DEK est encodée en Base64 pour l'API Transit (`plaintext` attend du Base64), enveloppée avec le jeton d'écriture, et seule la valeur `dek.wrapped` est conservée. `shred -u` supprime la DEK en clair (sur un SSD, `shred` n'est pas une garantie physique ; c'est une démonstration logique du crypto-shredding).
 - **Piège** : si vous perdez `dek.wrapped` ou la KEK, les données sont définitivement illisibles. En production, sauvegardez le wrapped DEK avec les données, pas la DEK en clair.
 
-### Étape 4 — Contrôle d'accès : l'écriture ne peut pas lire
+### Étape 4 : Contrôle d'accès : l'écriture ne peut pas lire
 
 ```bash
 bao_tp4_as "$ENC_TOKEN" write -field=plaintext transit/decrypt/envelope \
@@ -305,7 +305,7 @@ bao_tp4_as "$DEC_TOKEN" write -field=ciphertext transit/encrypt/envelope \
 
 Attendu : les trois commandes échouent avec un refus de permission (HTTP 403 ou équivalent `bao`). La première prouve que le service d'écriture ne peut pas déchiffrer la KEK/DEK ; la deuxième qu'il ne peut pas faire tourner la clé ; la troisième que le service de lecture ne peut pas chiffrer. Aucun jeton ne peut effectuer l'opération de l'autre ni administrer la clé.
 
-### Étape 5 — Restauration : dé-envelopper la DEK et déchiffrer
+### Étape 5 : Restauration : dé-envelopper la DEK et déchiffrer
 
 ```bash
 bao_tp4_as "$DEC_TOKEN" write -field=plaintext transit/decrypt/envelope \
@@ -330,7 +330,7 @@ python3 envelope.py decrypt dek.recovered payload.bin plain.bad "tenant=payments
 
 Attendu : les deux commandes échouent (tag invalide et AAD différente). Le second test montre que déplacer l'enregistrement vers un autre contexte (`v=2`) est détecté.
 
-### Étape 6 — Rotation de la KEK, rewrap et preuve d'ancienne version
+### Étape 6 : Rotation de la KEK, rewrap et preuve d'ancienne version
 
 ```bash
 bao_tp4 write -f transit/keys/envelope/rotate
@@ -356,7 +356,7 @@ cat dek.rewrapped; echo
 - **Bonnes pratiques** : après migration de tous les wrapped DEK, relevez `min_decryption_version` pour interdire l'ancienne version, puis planifiez la suppression de l'ancienne version dans le KMS/Transit. En production, cette opération se fait par lots avec journalisation et vérification d'intégrité.
 - **Piège** : faire tourner la KEK ne protège pas rétroactivement les données si l'ancienne clé a fuité. En cas de compromission, la rotation doit s'accompagner d'un re-enveloppement complet et d'une analyse d'exposition.
 
-### Étape 7 (facultatif) — SoftHSM2 et PKCS#11 : la clé ne sort pas du token
+### Étape 7 (facultatif) : SoftHSM2 et PKCS#11 : la clé ne sort pas du token
 
 ```bash
 mkdir -p tokens

@@ -4,312 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Version condensée de Identités, secrets &amp; PKI en pratique, édition décembre 2026.">
-<title>Version condensée — Identités, secrets &amp; PKI en pratique</title>
-<style>
-:root{
-  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
-  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
-  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
-}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  font-size:10.8pt;line-height:1.55}
-.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
-  box-shadow:0 12px 44px rgba(10,25,50,.14)}
-a{color:var(--teal-d);text-decoration:none}
-a:hover{text-decoration:underline}
-p{margin:.55em 0}
-strong{color:#0c1b30}
-code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
-  overflow-wrap:anywhere}
-pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
-  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
-pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
-  overflow-wrap:normal;word-break:normal}
-kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
-  border-radius:4px;padding:1px 5px;background:#f7f9fc}
-hr{border:none;border-top:1px solid var(--line);margin:26px 0}
-
-/* Couverture */
-.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
-  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
-  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
-.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
-  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
-.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
-  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
-.cover>*{position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
-  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
-.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
-  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
-.cover-title span{color:#7fe0e8}
-.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
-.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
-.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
-  border-radius:999px;padding:5px 11px;color:#eaf4fb}
-.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
-.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
-  font-size:7.6pt;margin-bottom:3px}
-
-/* Titres */
-h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
-  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
-  letter-spacing:-.01em}
-h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#93e2e9;font-weight:600;margin-bottom:6px}
-h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
-  border-bottom:2px solid #dbe5ef}
-h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
-h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
-
-/* Sommaire */
-.toc-page{padding-bottom:12px}
-.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
-.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
-.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
-.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
-.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
-.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
-.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
-.toc-sub a{color:#36506c}
-.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
-
-/* Encadrés (blockquotes) */
-blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
-  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
-blockquote p{margin:.35em 0}
-blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
-blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
-  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
-blockquote em{color:#2c4159}
-
-/* Tableaux */
-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
-thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
-  font-size:8.5pt;letter-spacing:.02em}
-td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-tbody tr:nth-child(even){background:#f6f9fc}
-td code{font-size:8.1pt}
-
-/* Listes */
-li{margin:.22em 0}
-ol,ul{padding-left:1.35em}
-.checklist{list-style:none;padding-left:0}
-.checklist li{padding-left:0}
-
-/* Divers */
-.small{font-size:9pt;color:var(--muted)}
-.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
-.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
-.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
-  margin-top:26px;padding-top:10px}
-.footer-note{font-size:8.4pt;color:var(--muted)}
-
-/* Impression */
-@page{size:A4;margin:14mm 13mm 15mm 13mm}
-@media print{
-  body{background:#fff;font-size:9.9pt}
-  .page{max-width:none;margin:0;padding:0;box-shadow:none}
-  .no-print{display:none!important}
-  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
-  .cover-title{font-size:38pt}
-  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
-  h2,h3,h4{break-after:avoid;page-break-after:avoid}
-  h2{font-size:13.5pt;margin-top:20px}
-  h3{font-size:11pt}
-  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
-  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
-  pre code{font-size:8pt}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  thead{display:table-header-group}
-  table{font-size:8.5pt}
-  .toc-sub{columns:2}
-  a{color:inherit;text-decoration:none}
-  .tp{break-inside:auto}
-}
-@media screen and (max-width:760px){
-  .page{padding:22px 18px 40px}
-  .cover{padding:34px 24px;min-height:auto}
-  .cover-title{font-size:29pt}
-  .cover-bottom{grid-template-columns:1fr}
-  .toc-sub{columns:1}
-  h1{font-size:19pt;padding:15px 16px}
-}
-
-/* En-tête collant, tiroir de sommaire, confort mobile */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-[id]{scroll-margin-top:72px}
-.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);font-size:9.4pt}
-.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
-.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
-  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
-  text-decoration:none;white-space:nowrap}
-.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
-.menu-btn{display:none}
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
-  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
-.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
-.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
-  font-size:11pt;list-style-position:inside}
-.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
-.table-wrap>table{margin:0}
-.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
-  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
-  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-.back-top.show{opacity:1;pointer-events:auto;transform:none}
-
-.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
-  opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer-overlay.show{opacity:1;pointer-events:auto}
-.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
-  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
-  transition:transform .22s ease;display:flex;flex-direction:column}
-.toc-drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
-.drawer-head strong{font-size:11pt}
-.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
-  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
-.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
-.drawer-body .toc-list>li{padding:6px 0}
-.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
-.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
-.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
-.drawer-body a{color:var(--navy)}
-.drawer-body .toc-sub a{color:#36506c}
-body.drawer-open{overflow:hidden}
-
-@media screen and (max-width:900px){
-  body{font-size:16px;line-height:1.62}
-  .page{padding:18px 16px 56px;box-shadow:none}
-  .topbar{padding:8px 12px}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px}
-  .toc-page{padding-bottom:4px}
-  .toc-sub{display:none}
-  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
-  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
-  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
-  h4{font-size:16px}
-  p{margin:.75em 0}
-  ul,ol{padding-left:1.25em}
-  li{margin:.35em 0}
-  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
-  blockquote strong:first-child{font-size:11px}
-  code{font-size:.88em;padding:2px 4px}
-  pre{padding:12px;border-radius:6px}
-  pre code{font-size:12.5px;line-height:1.5}
-  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
-  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
-  thead th{padding:8px 9px;font-size:12px}
-  td{padding:8px 9px}
-  td code{font-size:12px}
-  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
-  .cover-title{font-size:34px}
-  .cover-sub{font-size:15px}
-  .cover-chips{gap:6px;margin:22px 0}
-  .chip{font-size:12px;padding:5px 10px}
-  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
-  .toc-title{font-size:26px}
-  .toc-box{padding:6px 14px 8px}
-  .toc-box>summary{font-size:17px;padding:12px 0}
-  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
-  a.btn{display:none}
-}
-@media screen and (max-width:900px) and (min-width:561px){
-  .table-wrap>table{min-width:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-@media print{
-  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
-  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-  .table-wrap{overflow:visible}
-  .toc-box{border:none;padding:0;background:none}
-  .toc-box>summary{display:none}
-  .toc-sub{display:block}
-  [id]{scroll-margin-top:0}
-}
-
-/* Version éclatée par chapitre */
-.topbar-brand{text-decoration:none}
-.home-hero{min-height:auto;padding:44px 44px 34px}
-.home-hero .cover-title{font-size:34pt}
-.home-hero .cover-sub{font-size:12.5pt}
-.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
-.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
-.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
-.card-meta{font-size:8.8pt;color:var(--muted)}
-.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
-.breadcrumb a{color:var(--teal-d)}
-.chapter-toc{margin:0 0 20px}
-.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
-.chapter-toc-list a{color:#36506c}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
-.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
-.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
-.pager .next{text-align:right;margin-left:auto}
-@media screen and (max-width:760px){
-  .chapter-grid{grid-template-columns:1fr}
-  .chapter-toc-list{columns:1}
-  .pager{flex-direction:column}
-  .pager a{max-width:none}
-  .pager .next{text-align:left}
-}
-@media screen and (max-width:900px){
-  .home-hero{padding:32px 22px 26px}
-  .home-hero .cover-title{font-size:30pt}
-  .home-hero .cover-sub{font-size:15px}
-  .chapter-card strong{font-size:16px}
-  .card-kicker{font-size:11px}
-  .card-meta{font-size:12.5px}
-  .breadcrumb{font-size:13px}
-  .chapter-toc-list li{font-size:14.5px}
-  .pager a{font-size:15px}
-  .pager small{font-size:11px}
-}
-@media print{
-  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
-  body.multi h1{break-before:auto;page-break-before:auto}
-}
-.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
-.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
-.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
-.course-card p{margin:0;color:#33445c;font-size:9.8pt}
-.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
-.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
-.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
-.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.course-actions a.primary:hover{background:var(--navy-2)}
-.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
-@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
-@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
-</style>
+<title>Identités, secrets &amp; PKI : version condensée (2 à 4 h)</title>
+<meta name="description" content="Version condensée de Identités, secrets &amp; PKI : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/identites-pki/condense.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Identités, secrets &amp; PKI : version condensée (2 à 4 h)">
+<meta property="og:description" content="Version condensée de Identités, secrets &amp; PKI : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/identites-pki/condense.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Identités, secrets &amp; PKI : version condensée (2 à 4 h)">
+<meta name="twitter:description" content="Version condensée de Identités, secrets &amp; PKI : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=50585b1eb0">
+<script src="../assets/site.js?v=25c5a8e263" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Identités, secrets & PKI : version condensée", "description": "Version condensée de Identités, secrets & PKI : parcours essentiel de 2 à 4 heures, chapitres résumés et liens vers le cours complet.", "url": "https://slimaineb.github.io/personnal-training/identites-pki/condense.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/identites-pki/condense.html", "isPartOf": {"@type": "Course", "name": "Identités, secrets & PKI", "url": "https://slimaineb.github.io/personnal-training/identites-pki/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Identités, secrets & PKI", "item": "https://slimaineb.github.io/personnal-training/identites-pki/"}, {"@type": "ListItem", "position": 3, "name": "Version condensée", "item": "https://slimaineb.github.io/personnal-training/identites-pki/condense.html"}]}</script>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du support">
-  <a class="topbar-brand" href="../index.html">Identités, secrets &amp; PKI en pratique <small>édition 2026</small></a>
+  <a class="topbar-brand" href="../index.html">Identités, secrets &amp; PKI <small>édition 2026</small></a>
   <div class="topbar-actions">
     <a class="btn" href="../index.html">Tous les cours</a>
     <a class="btn" href="index.html">Par chapitre</a>
@@ -319,7 +35,7 @@ body.drawer-open{overflow:hidden}
 </nav>
 <div class="page">
   <main class="content chapter-page">
-<h1 id="version-condensee-identites-secrets-pki">Version condensée — Identités, secrets &amp; PKI</h1>
+<h1 id="version-condensee-identites-secrets-pki">Version condensée : Identités, secrets &amp; PKI</h1>
 <p>Ce condensé constitue un parcours essentiel de 2 à 4 heures : chaque chapitre résume un module du cours complet et renvoie, au fil du texte, aux sections détaillées pour approfondir un point précis. L'objectif n'est pas de remplacer le cours ni les travaux pratiques, mais de fixer les modèles mentaux, les réflexes opérationnels et les pièges à connaître avant de plonger dans les détails.</p>
 <h2 id="1-fondations-identite-acces-et-moindre-privilege">1. Fondations : identité, accès et moindre privilège</h2>
 <p>Une identité n'est pas qu'un nom dans un annuaire : c'est l'ensemble des attributs qui décrivent un sujet dans un domaine de confiance et permettent de lui accorder ou de lui refuser des droits. Un sujet peut être un humain, un service, un conteneur, une machine ou un pipeline. Pour raisonner sur ce domaine, il faut distinguer quatre verbes trop souvent confondus : authentifier, autoriser, auditer et administrer. Cette distinction structure tout le reste du parcours, car aucun outil ne compense l'absence d'une de ces fonctions.</p>
@@ -400,7 +116,7 @@ body.drawer-open{overflow:hidden}
 <p>La <strong>modélisation de la menace</strong> évite de sécuriser au hasard. Une démarche simple consiste à lister les actifs (secrets, clés de signature, positions, moteurs d'ordres, journaux), à cartographier les flux avec l'identité utilisée à chaque saut, puis à appliquer <strong>STRIDE</strong> : usurpation (S), altération (T), répudiation (R), divulgation d'information (I), déni de service (D) et élévation de privilèges (E). À chaque menace on associe un contrôle et un test de vérification, par exemple un test de refus avec le SVID d'un autre service.</p>
 <p>Les <strong>frontières de confiance</strong> sont les points où la preuve change de domaine : Internet vers la DMZ, le cluster vers le cloud, un locataire vers un autre, la recherche vers la production. Chaque franchissement doit être authentifié, chiffré et journalisé. Supposer que « tout ce qui est dans le réseau interne est de confiance » revient à ignorer qu'un poste ou un conteneur compromis est déjà à l'intérieur. Une matrice identité × ressource × environnement, avec le droit et la durée dans chaque cellule, sert à la fois de document d'architecture, de support de revue trimestrielle et de point de départ pour une révocation d'urgence.</p>
 <p>Sur le plan réglementaire, DORA et NIS2 demandent des capacités démontrables en continu : inventaire à jour, MFA, gestion des accès privilégiés, revues périodiques, délais de révocation mesurés, journaux protégés et exercices de crise. La conformité n'est pas un projet annuel pour l'auditeur : la preuve se construit pendant l'exploitation, avec des tests réels et des écarts suivis.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : une identité n'a de valeur que si elle est vérifiable, à durée courte, révocable, journalisée et restaurable. AuthN, AuthZ, audit et administration sont quatre fonctions distinctes ; le moindre privilège se mesure par le rayon d'explosion, et les NHI sont le centre de gravité de la sécurité moderne.</p>
 </blockquote>
 <p><a href="cours-complet.html#16-modeliser-la-menace-actifs-frontieres-chemins">Approfondir : modéliser la menace →</a></p>
@@ -461,7 +177,7 @@ body.drawer-open{overflow:hidden}
 </tr>
 </tbody>
 </table></div>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : la PKI est une chaîne de processus, pas un fichier. Racine hors ligne, intermédiaires par usage, feuilles courtes avec SAN et EKU corrects, mTLS qui authentifie le client avant d'appliquer une autorisation séparée, et révocation testée : c'est cet ensemble qui protège les flux, pas le certificat isolé.</p>
 </blockquote>
 <p><a href="cours-complet.html#25-revocation-expiration-et-rotation">Approfondir : révocation, expiration et rotation →</a></p>
@@ -528,7 +244,7 @@ body.drawer-open{overflow:hidden}
 <p>Les moteurs de secrets couvrent des besoins distincts. <strong>KV v2</strong> conserve plusieurs versions avec suppression logique et destruction réelle : <code>delete</code> marque une version supprimée mais récupérable, <code>destroy</code> l'efface, <code>undelete</code> la restaure. Le versionnement permet aussi l'écriture conditionnelle avec <code>cas</code> pour éviter les écrasements concurrents. <strong>Database</strong> génère des utilisateurs éphémères via des instructions de création et de révocation ; la chaîne de connexion doit utiliser <code>sslmode=verify-full</code> pour vérifier le certificat du serveur, et non <code>require</code> qui chiffre sans authentifier. <strong>Transit</strong> chiffre et déchiffre côté serveur sans exposer la clé : le texte chiffré porte un préfixe de version, par exemple <code>vault:v1:</code>, et la rotation crée une nouvelle version de clé que l'on peut appliquer aux anciens chiffrés avec <code>rewrap</code>. <strong>PKI</strong> émet des certificats courts à condition que le rôle restreigne les domaines autorisés, les types de clés, les usages et les durées ; un rôle avec <code>allow_any_name</code> et <code>allow_bare_domains</code> peut signer n'importe quel nom.</p>
 <p>L'audit device enregistre les requêtes et réponses avec un identifiant de corrélation ; les champs sensibles sont hachés en HMAC, tandis que le chemin, l'opération, l'identité et l'horodatage restent lisibles. Activez au moins deux destinations et surveillez l'espace disque : si un device d'audit échoue, Vault peut refuser les requêtes en mode fail-closed. <code>log_raw = true</code> désactive le hachage et ne doit servir qu'à un diagnostic temporaire. Les sauvegardes Raft ne remplacent pas la sauvegarde des clés de scellement ou de la politique KMS : sans elles, l'instantané est inutilisable. Testez la restauration, mesurez le RTO réel et conservez les clés de scellement séparément, avec double possession.</p>
 <p>Parmi les pièges fréquents : donner <code>read</code> sur <code>kv/data/*</code> à toutes les applications, tester une politique avec le root token, laisser un rôle Kubernetes trop large, oublier que les jetons et les baux expirent, ou croire qu'une rotation de clé Transit rechiffre automatiquement les données. Un coffre bien tenu est un coffre dont on peut prouver les refus autant que les accès.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : Vault stocke, contrôle et émet des secrets courts, mais il ne sécurise pas une application mal écrite. Séparez les usages, privilégiez les secrets dynamiques, écrivez des politiques par chemin et par environnement, authentifiez les charges par leur plateforme, testez les refus et restaurez les sauvegardes avec les clés de scellement.</p>
 </blockquote>
 <p><a href="cours-complet.html#34-ecrire-des-politiques-de-moindre-privilege">Approfondir : politiques de moindre privilège →</a></p>
@@ -589,7 +305,7 @@ body.drawer-open{overflow:hidden}
 <p>La <strong>révocation</strong> est le point faible à bien comprendre : il n'y a pas de CRL globale par défaut dans SPIRE. Supprimer une entrée n'invalide pas un SVID déjà délivré ; elle empêche seulement d'en obtenir de nouveaux. La protection repose donc sur des TTL courts, la suppression des entrées, l'éviction des agents et, en dernier recours, le remplacement de la CA du trust domain. Les TTL doivent rester inférieurs à environ un sixième de la durée de vie de la CA, avec un plafond de sept jours : avec une CA de 24 heures, la limite est de 4 heures, et un SVID d'une heure est confortable. Un JWT-SVID de cinq minutes réduit le rejeu mais exige des horloges précises ; prévoyez une tolérance de dérive de 60 secondes au maximum. Un SVID de 15 minutes pour des charges très sensibles est possible, au prix d'une charge accrue sur l'agent et le serveur.</p>
 <p>Côté disponibilité, le serveur SPIRE doit être répliqué (plusieurs instances partageant une base PostgreSQL derrière un répartiteur mTLS), avec sauvegarde de la base et des clés de CA ou un KeyManager KMS/HSM. Si le serveur est indisponible, un agent peut continuer avec son cache jusqu'à expiration ; dimensionnez les TTL et le mécanisme de disponibilité en conséquence. Pour des charges de trading, préchargez le SVID au démarrage et prévoyez un mode dégradé explicite plutôt qu'un appel bloquant.</p>
 <p>La <strong>fédération</strong> relie deux trust domains via des endpoints de bundle (HTTPS avec profil <code>https_spiffe</code> ou <code>https_web</code>). Un serveur s'abonne au bundle d'un partenaire et une entrée déclare <code>federatesWith spiffe://partner.example</code> pour que l'agent fournisse ce bundle à la charge. La fédération ne donne pas un accès global : elle permet de vérifier une identité distante, l'autorisation restant locale. Enfin, SPIRE ne remplace pas les identités cloud natives : il fournit une identité uniforme entre Kubernetes, machines virtuelles et multi-cloud, tandis que les rôles IAM ou Workload Identity restent utiles pour les services managés. L'important est d'avoir une chaîne d'attestation claire et un inventaire unique, pas trois systèmes d'identité parallèles.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : SPIFFE définit l'identité, SPIRE la délivre après attestation du nœud et de la charge. Un SPIFFE ID est stable, un SVID est court et renouvelable, un bundle est la clé de vérification. La révocation repose sur les TTL courts et la suppression des entrées, car un SVID déjà émis reste valide jusqu'à expiration ; l'autorisation métier reste une politique séparée.</p>
 </blockquote>
 <p><a href="cours-complet.html#44-cycle-de-vie-enregistrement-emission-rotation-revocation">Approfondir : cycle de vie et révocation →</a></p>
@@ -647,7 +363,7 @@ body.drawer-open{overflow:hidden}
 <p>Le schéma nominal comporte six étapes. On génère d'abord une DEK aléatoire de 32 octets avec un générateur cryptographiquement sûr. On chiffre ensuite les données localement avec <strong>AES-GCM</strong> (Advanced Encryption Standard en mode Galois/Counter), un chiffrement authentifié qui assure confidentialité et intégrité, avec un <strong>nonce</strong> (nombre utilisé une seule fois) aléatoire de 12 octets et une <strong>AAD</strong> (Additional Authenticated Data, données authentifiées mais non chiffrées) décrivant le contexte : locataire, objet, version. Le tag d'authentification de 16 octets est inclus dans le résultat renvoyé par la bibliothèque. On enveloppe la DEK avec le KMS, le HSM ou Transit : le service reçoit une DEK enveloppée et l'identifiant ou la version de la KEK, puis la DEK en clair est effacée de la mémoire dès que possible. On stocke ensemble la DEK enveloppée, le nonce, le texte chiffré, l'AAD et les métadonnées (identifiant de clé, version, algorithme, date). Pour déchiffrer, on demande le dé-enveloppement à un principal autorisé, on vérifie l'AAD et les métadonnées, puis on déchiffre localement ; toute altération du texte, du tag, du nonce ou de l'AAD doit échouer.</p>
 <p>Les dimensions comptent. AES-256-GCM ajoute 12 octets de nonce et 16 octets de tag, soit 28 octets par enregistrement. Le nonce ne doit jamais être réutilisé avec la même clé : avec des nonces aléatoires de 96 bits, la limite pratique se situe autour de 2^32 chiffrements par clé, au-delà desquels le risque de collision devient significatif, ce qui justifie de faire tourner les DEK avant cette échelle. Un KMS cloud limite souvent le chiffrement direct à quelques kilo-octets par requête (par exemple 4 Ko chez AWS KMS, à vérifier selon le fournisseur) : tout fichier, message ou ligne de base plus grand impose l'enveloppe. GCP KMS et Azure Key Vault ont eux aussi des limites de taille ; le chiffrement d'enveloppe est la réponse standard.</p>
 <p>L'AAD est souvent négligée et pourtant indispensable : elle lie le texte chiffré à son contexte. Sans elle, un attaquant qui déplace un texte chiffré valide d'un locataire à un autre, avec la même clé, ou qui modifie une métadonnée non chiffrée, peut obtenir un déchiffrement accepté. Avec une AAD comme <code>tenant=payments;objet=positions;version=1</code>, tout changement de contexte provoque un échec d'authentification. L'AAD n'est pas secrète : elle est lue par le vérificateur, et il ne faut donc jamais y mettre un secret. Le nonce, lui, n'est pas secret non plus, mais il doit être unique ; un compteur mal réinitialisé ou un générateur faible provoque des collisions catastrophiques.</p>
-<blockquote>
+<blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong> : pourquoi une clé unique pour tout est un mauvais choix. Parce qu'elle cumule tous les risques : rotation globale impossible sans rechiffrer l'ensemble, pas de crypto-shredding par locataire, et un seul service compromis lit toutes les données. La séparation KEK/DEK transforme un problème de rechiffrement massif en une opération de re-enveloppement ciblée et limite le rayon d'explosion.</p>
 </blockquote>
 <p><a href="cours-complet.html#52-mecanique-du-chiffrement-denveloppe-avec-aes-gcm">Approfondir : chiffrement d'enveloppe avec AES-GCM →</a></p>
@@ -710,7 +426,7 @@ body.drawer-open{overflow:hidden}
 <p>La sauvegarde et la restauration forment un tout indissociable. Une sauvegarde chiffrée sans sa clé est inutile ; une clé sans sauvegarde est un risque de perte totale. Sauvegardez séparément les données chiffrées avec leurs DEK enveloppées et métadonnées (AAD, nonce, version), les sauvegardes du KMS ou la politique de réplication du service managé, les secrets de scellement ou d'accès au KMS dans un coffre distinct avec quorum, et la documentation de restauration avec les contacts d'urgence. Testez la restauration dans un environnement isolé : restaurer les données, restaurer ou importer la KEK dans un KMS de test, dé-envelopper une DEK, déchiffrer un échantillon et vérifier l'AAD. Mesurez le RTO et le RPO et consignez la preuve. Un test qui vérifie seulement que le fichier de sauvegarde existe ne prouve rien.</p>
 <p>L'audit et la détection reposent sur les journaux du KMS, du HSM, de CloudTrail ou de Transit, exportés hors du compte ou du serveur. Surveillez les opérations <code>Decrypt</code>, <code>Unwrap</code> et <code>Sign</code> anormales (pic, principal inhabituel, heure ou source inhabituelles), les changements de politique, de version minimale ou de planification de suppression, les tentatives d'export ou les accès refusés, les clés désactivées ou en attente de suppression, et les échecs de rotation. Le journal ne contient pas le clair, mais il contient l'identifiant de clé, le principal, l'opération et parfois le contexte de chiffrement : ne mettez jamais de secret dans l'AAD ni dans les noms de clés. Un piège classique est de planifier la suppression d'une clé sans avoir prouvé qu'aucune donnée ni sauvegarde n'en dépend ; les KMS imposent souvent un délai de 7 à 30 jours, à utiliser pour auditer les dépendances, désactiver d'abord puis seulement planifier la suppression.</p>
 <p>L'<strong>agilité cryptographique</strong> anticipe la migration post-quantique et les changements d'algorithme. Le risque « récolter maintenant, déchiffrer plus tard » concerne les données à longue durée de vie : historiques de transactions, données clients, secrets durables. Les normes NIST FIPS 203 (ML-KEM pour l'encapsulation de clés), FIPS 204 (ML-DSA) et FIPS 205 (SLH-DSA) pour les signatures sont disponibles, et les orientations décrivent une dépréciation de RSA et ECC à horizon 2030 puis une interdiction vers 2035, à vérifier selon la version en vigueur et votre régulateur. Sans attendre, préparez l'agilité : stockez avec chaque donnée l'algorithme, l'identifiant de clé et la version ; abstrayez <code>wrap</code>, <code>unwrap</code>, <code>sign</code> et <code>verify</code> derrière une interface interne ; maintenez un inventaire cryptographique (par exemple un CBOM au format CycloneDX) listant algorithmes, tailles de clé, bibliothèques, certificats, dates d'expiration et fournisseurs ; activez les groupes hybrides TLS comme X25519+ML-KEM lorsqu'ils sont supportés ; testez ML-DSA en laboratoire sans casser les vérificateurs ; et prévoyez des fenêtres de rotation de KEK et de re-enveloppement, car un algorithme obsolète dans une KEK ne peut pas être changé sans rewrap.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : la sécurité du chiffrement est celle de la gestion des clés. Séparez KEK et DEK, liez le chiffré à son contexte par l'AAD, ne réutilisez jamais un nonce, stockez KEK et DEK enveloppées séparément des données, testez la restauration complète, journalisez les usages de clés et concevez dès maintenant l'agilité d'algorithme et de fournisseur.</p>
 </blockquote>
 <p><a href="cours-complet.html#55-rotation-sauvegarde-restauration-et-audit">Approfondir : rotation, sauvegarde et restauration →</a></p>
@@ -827,7 +543,7 @@ body.drawer-open{overflow:hidden}
 <p>La journalisation doit inclure l'identifiant de requête, le <code>sub</code> ou l'identifiant interne, le <code>client_id</code>, le résultat de validation, le <code>kid</code> utilisé, le motif de rejet, l'endpoint et la latence. Ne journalisez jamais le jeton complet, un refresh token ni un code d'autorisation. Les alertes utiles portent sur le taux d'échecs de validation par API (signature, audience, expiration), les pics de <code>invalid_grant</code>, la réutilisation d'un refresh token, les échecs d'authentification administrateur, les rotations de clés inattendues et la désactivation de MFA. Pour diagnostiquer, un jeton refusé pour <code>aud</code> est souvent un problème de mapper ou de client ; un refus de signature vient souvent d'une rotation de clé non rafraîchie ou d'un mauvais realm ; une boucle de redirection révèle un <code>redirect_uri</code> ou un cookie <code>Secure</code> sur HTTP.</p>
 <p>La rotation des clés de signature doit être coordonnée. L'IdP publie plusieurs clés pendant la transition ; les API doivent accepter les anciennes clés tant que des jetons signés avec elles ne sont pas expirés, puis les retirer. Supprimer une clé de signature avant l'expiration du dernier jeton qu'elle a signé provoque des coupures. Côté Kubernetes, OIDC sert à authentifier les humains de <code>kubectl</code>, pas les Pods : les charges utilisent des jetons de ServiceAccount projetés, éventuellement fédérés vers un cloud ou SPIFFE. Ne mélangez pas les deux plans. Avec la configuration structurée <code>AuthenticationConfiguration</code> (Kubernetes 1.30 et suivants, à vérifier selon la version), l'API server déclare l'émetteur, l'audience attendue, l'autorité de certification et le mapping des claims <code>username</code> et <code>groups</code> vers le RBAC. Un groupe OIDC n'a de pouvoir que si un <code>RoleBinding</code> ou <code>ClusterRoleBinding</code> le référence, et les jetons OIDC humains ne doivent pas être montés dans les Pods.</p>
 <p>En environnement de hedge fund, séparez les realms ou les clients par niveau de risque (trading, reporting, back-office, administration infrastructure). Activez MFA pour les rôles privilégiés, limitez les sessions, journalisez les événements d'authentification et d'administration, et testez la révocation d'un compte désactivé dans l'IdP jusqu'à l'API. Un jeton valide signé par l'IdP n'est pas une autorisation métier : la couche API reste responsable de ses décisions et doit les journaliser.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : OAuth autorise, OIDC authentifie, PKCE protège l'échange du code. Un ID token est destiné au client, un access token à l'API. Validez toujours signature, algorithme, JWKS, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>nonce</code> et contexte avant d'appliquer l'autorisation métier ; un JWT volé reste valable jusqu'à expiration, donc réduisez les durées et liez les jetons au client.</p>
 </blockquote>
 <p><a href="cours-complet.html#64-journalisation-erreurs-et-exploitation">Approfondir : journalisation, erreurs et exploitation →</a></p>
@@ -854,7 +570,7 @@ body.drawer-open{overflow:hidden}
 <p>Le <strong>break-glass</strong> est un accès d'urgence nominatif, activable sur approbation (idéalement deux personnes), à durée courte, journalisé de façon renforcée et systématiquement revu après usage. Les mots de passe et clés de secours sont conservés dans un coffre hors bande ou un HSM, avec une procédure de scellement et de descellement. Un compte partagé permanent, un mot de passe dans un wiki ou un root token Vault sans double contrôle ne sont pas du break-glass. Les <strong>cérémonies de clés</strong> doivent être scriptées, avec rôles définis, témoins, enregistrement des numéros de série et des empreintes, et quorum pour la restauration. Pour les clés HSM, testez la restauration sur un HSM de secours ou un environnement isolé et ne stockez pas les parts de quorum au même endroit. Ne conservez pas de root token actif : utilisez des jetons admin courts, des politiques minimales et un mécanisme de récupération documenté, par exemple les parts de descellement.</p>
 <p>La <strong>continuité</strong> identifie les dépendances critiques (IdP, coffre, CA interne, DNS, SIEM, NTP), définit les objectifs de reprise et les modes dégradés. Un mode dégradé sans MFA doit rester exceptionnel, limité dans le temps et compensé par une surveillance humaine. Les sauvegardes doivent être chiffrées, isolées, immuables et testées par restauration ; pour Vault, sauvegardez le stockage et les clés de descellement ou de récupération séparément, car un seul fichier ne suffit pas à restaurer un cluster. Un exercice <strong>tabletop</strong> consiste à simuler sur table un scénario de crise sans impact sur la production, avec animateur, garde-temps et scribe. Trois scénarios représentatifs : une clé d'API de paiement fuitée dans un dépôt public (révoquer, chercher l'usage, évaluer les notifications, ajouter un scan de secrets), un certificat serveur expiré pendant une séance de marché (bascule vers un certificat de secours, vérification TLS complète, alertes à J-30, J-7 et J-1, test synthétique de renouvellement), et une compromission suspectée du coffre (isoler le Pod et le compte de service, préserver journaux et instantanés, révoquer jetons et baux, faire tourner les secrets lus, renforcer l'admission Kubernetes). Un bon débrief produit au moins une amélioration concrète et testée.</p>
 <p>La <strong>maturité</strong> se mesure moins au nombre d'outils qu'à la capacité à répondre à quelques questions. Sait-on où sont tous les secrets et qui les possède ? Peut-on révoquer ou faire tourner un secret en moins d'une heure, sans coupure, un dimanche ? Peut-on prouver qui a accédé à quoi et quand ? A-t-on testé la restauration et la crise récemment ? Les exceptions ont-elles une date d'expiration et un propriétaire ? Sait-on détecter un usage anormal en moins de 24 heures ? Si la réponse à l'une de ces questions est non, c'est la priorité suivante. Un auditeur ou un régulateur ne demande pas seulement une politique signée : il veut voir la preuve d'application, les journaux, les tests de restauration, les exercices et les actions correctives suivies.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : rotation et révocation sont deux opérations différentes ; la première remplace sans casser, la seconde coupe un accès compromis. Un journal sans centralisation ni horodatage fiable ne prouve rien, et un runbook jamais testé ne protège personne. Préservez les preuves, confineze vite, corrigez la cause, faites tourner ce qui a été exposé et vérifiez le refus de l'ancienne valeur.</p>
 </blockquote>
 <p><a href="cours-complet.html#77-maturite-controle-et-preuve">Approfondir : maturité, contrôle et preuve →</a></p>
@@ -879,7 +595,7 @@ body.drawer-open{overflow:hidden}
 <p>Avant de déployer une telle plateforme, organizez une revue avec sécurité, plateforme, exploitation et une partie prenante métier. Une grille simple couvre plusieurs axes avec une preuve attendue pour chacun. Sur l'identité : qui émet quoi, pour qui, combien de temps, avec un inventaire des identités et propriétaires à jour. Sur le moindre privilège : un service peut-il lire les secrets d'un autre ou administrer sa clé, avec à l'appui des politiques et des tests de refus croisés. Sur la disponibilité : que se passe-t-il si l'IdP, le coffre ou SPIRE tombe pendant 30 minutes ou 4 heures, avec scénario de panne testé et RTO/RPO validés. Sur la révocation : en combien de temps coupe-t-on un accès compromis, avec un exercice chronométré. Sur l'audit : peut-on reconstituer une action et la conserver, avec requête SIEM, rétention et intégrité. Sur le changement : comment déploie-t-on une politique ou une clé, avec pipeline, revue, retour arrière et tests. Sur les tiers : que se passe-t-il si un fournisseur change ses tarifs ou arrête un service, avec plan de sortie, formats ouverts et export des clés et données. Sur la réglementation : les obligations DORA, NIS2 et locales sont-elles couvertes, avec registre des risques, procédures de notification et tests.</p>
 <p>Le <strong>projet final</strong> du cours rassemble ces briques dans une plateforme de données de marché : une PKI interne, un coffre pour les secrets et certificats, des identités de charge SPIRE, un chiffrement d'enveloppe KEK/DEK et un fournisseur OIDC pour les humains. La démarche attendue n'est pas de tout déployer d'un coup, mais de commencer par un périmètre pilote (une API, un cas d'usage), d'instrumenter avant d'élargir, de migrer les secrets statiques progressivement, de garder une période de double fonctionnement puis d'éliminer les anciens chemins. Ne mélangez pas migration et refonte fonctionnelle majeure : en cas d'incident, il faut pouvoir revenir en arrière. Les tests négatifs sont aussi importants que les tests positifs : un SVID d'un autre service doit être refusé, un jeton avec la mauvaise audience doit être refusé, un service de lecture ne doit pas pouvoir faire tourner la KEK, un secret factice doit être détecté, une révocation doit être effective avant la fin de l'exercice.</p>
 <p>Les questions de revue à poser sans relâche sont simples : quel est l'actif le plus critique et quel est son chemin d'accès minimal ? Qui peut émettre une identité de charge et comment un attaquant pourrait-il en obtenir une ? Que se passe-t-il si l'IdP, le coffre, SPIRE ou le HSM est indisponible 30 minutes, puis 4 heures ? Peut-on révoquer en moins de cinq minutes l'accès d'un service compromis, d'un utilisateur parti ou d'un certificat fuité ? Où sont les secrets en clair pendant le transit et au repos, et qui peut les lire ? Quels journaux permettent de reconstituer une action et pendant combien de temps ? Quelles sont les dépendances fournisseurs et comment sortir d'un fournisseur ? Un schéma n'est une architecture de sécurité que lorsque chaque flux possède une identité, une politique, une preuve d'audit et une procédure de révocation.</p>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong> : une plateforme d'identités est un système sociotechnique : identités séparées par usage, preuves courtes et vérifiables, autorisation au plus près de la ressource, frontières explicites, politique comme code, observabilité et plans de panne. Commencez petit, testez les refus et la rotation, documentez les compromis, puis élargissez.</p>
 </blockquote>
 <p><a href="cours-complet.html#86-revue-darchitecture-et-passage-en-production">Approfondir : revue d'architecture et passage en production →</a></p>
@@ -901,7 +617,7 @@ body.drawer-open{overflow:hidden}
 <li>En incident comme en architecture : préservez les preuves, confineze vite, corrigez la cause, faites tourner ce qui a été exposé, prouvez le refus des anciennes valeurs et testez les refus autant que les succès.</li>
 </ol>
   </main>
-  <p class="print-hint"><strong>Identités, secrets & PKI en pratique &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
+  <p class="print-hint"><strong>Identités, secrets & PKI &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

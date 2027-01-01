@@ -1,4 +1,4 @@
-# Module 4 — Sécuriser la chaîne IaC
+# Module 4 : Sécuriser la chaîne IaC
 
 > **Objectifs**
 >
@@ -258,13 +258,13 @@ esac
 
 Épinglez les providers par contrainte et lock file, les modules par tag ou commit, les images et actions de CI par digest ou SHA. Utilisez un miroir interne pour les providers et modules si votre politique l'exige, vérifiez les signatures quand le registre les fournit, et relisez les changements de version. Un module communautaire peut contenir des ressources inattendues ou exfiltrer des données via un provider malveillant ; préférez des modules internes revus ou des modules publics épinglés après audit.
 
-## 4.5 TP 3 — Pipeline local sécurisé : plan, approbation, apply, drift, audit
+## 4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit
 
 **Objectif** : simuler localement une chaîne où le plan est chiffré, analysé et approuvé par hash, où l'apply refuse un plan non approuvé, où le drift est détecté et où chaque étape produit une trace d'audit. Le TP n'utilise aucun compte cloud ; les workflows et politiques IAM fournis sont des modèles à adapter.
 
 **Prérequis** : `tofu` avec chiffrement d'état/plan, `jq`, `sha256sum`, Git. Terraform peut suivre le TP pour la séparation plan/apply et le hash, mais le chiffrement natif du plan est OpenTofu : avec Terraform, stockez les artifacts dans un répertoire chiffré ou simulez la protection par permissions et documentez la différence.
 
-### Étape 1 — Initialiser le lab
+### Étape 1 : Initialiser le lab
 
 ```bash
 mkdir -p tp3-secure-pipeline/{infra,scripts,artifacts,.github/workflows,iam}
@@ -316,7 +316,7 @@ git init -q && git add . && git commit -qm "lab tp3" || true
 
 **Lecture pas à pas** : `change_id` relie le changement à un ticket ; la validation refuse un identifiant mal formé. Le fichier de release contient le ticket pour l'audit, le jeton est un secret stocké dans l'état et dans un fichier sensible. `tofu init` génère `.terraform.lock.hcl` ; dans un vrai dépôt, commitez-le et utilisez `-lockfile=readonly` en CI.
 
-### Étape 2 — Écrire les scripts de plan, d'apply et de drift
+### Étape 2 : Écrire les scripts de plan, d'apply et de drift
 
 ```bash
 cat > scripts/plan.sh <<'EOF'
@@ -376,7 +376,7 @@ chmod +x scripts/drift.sh
 
 **Lecture pas à pas** : `plan.sh` initialise sans modifier le lock, valide, produit un plan et son JSON, puis calcule les hashes. `apply.sh` exige une approbation et compare le hash réel du plan à celui fourni : si un octet du plan change, l'apply refuse. `sha256sum -c` vérifie aussi le JSON. `drift.sh` ne prend pas le verrou et renvoie le code de `plan` pour que le job planifié puisse alerter. Les scripts échouent si la passphrase manque.
 
-### Étape 3 — Exécuter le chemin nominal et les cas négatifs
+### Étape 3 : Exécuter le chemin nominal et les cas négatifs
 
 ```bash
 export TF_VAR_state_passphrase="$(openssl rand -base64 48)"
@@ -409,7 +409,7 @@ grep 'change=' infra/generated-release.txt
 
 **Lecture pas à pas** : le premier cas échoue avant tout appel à `apply` ; le second aussi. Le troisième montre que `terraform.tfvars` contient désormais `CHG-9999` alors que le plan approuvé et le fichier de release contiennent `CHG-1042` : le plan est une photo. Ne rejouez pas l'ancien plan pour un nouveau ticket ; refaites `plan.sh`, faites réapprouver le nouveau hash, puis appliquez. Remettez `CHG-1042` dans `infra/terraform.tfvars` avant l'étape 4 ; si vous gardez `CHG-9999`, refaites d'abord plan + approbation + apply pour que l'état et le fichier de release soient cohérents. Vérifiez que les fichiers de sortie ne contiennent pas de secret dans les logs : le jeton est dans un fichier séparé en `0600`.
 
-### Étape 4 — Drift et audit
+### Étape 4 : Drift et audit
 
 ```bash
 # Restaure le ticket nominal après le cas négatif 3
@@ -439,7 +439,7 @@ cat artifacts/audit.log
 
 **Attention** : ne mettez jamais la passphrase ou le contenu du jeton dans `audit.log` ; les hashes et identifiants de ticket suffisent. Si vous devez prouver le contenu exact du plan, conservez l'artifact chiffré et son hash, pas une copie en clair.
 
-### Étape 5 — Modèles OIDC et politique de rôles
+### Étape 5 : Modèles OIDC et politique de rôles
 
 Ajoutez le workflow de 4.3.2 dans `.github/workflows/iac.yml` et la trust policy de 4.3.1 dans `iam/trust-plan.json` en remplaçant le compte et le dépôt par les vôtres. Pour un rôle apply, créez `iam/trust-apply.json` avec `sub` limité à `repo:acme-hedge/platform-iac:environment:iac-prod` et une politique d'autorisations limitée aux services nécessaires. Vérifiez que l'audience, le claim `sub` et la durée de session correspondent à votre fournisseur ; ne donnez pas `Action: "*"` ni `Resource: "*"`.
 

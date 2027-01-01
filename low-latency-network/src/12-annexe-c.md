@@ -1,4 +1,4 @@
-# Annexe C — Bibliographie et sources
+# Annexe C : Bibliographie et sources
 
 ## Documents techniques
 
@@ -12,6 +12,9 @@
 - IEEE 1588 (PTP) : norme et documentation IEEE.
 - Prometheus et OpenTelemetry : `https://prometheus.io/docs/` et `https://opentelemetry.io/docs/`.
 - Cloudflare, « The quantum of latency » et articles sur la queue ; Netflix Tech Blog sur la tail latency.
+- *Linux Network Performance Ultimate Guide* : `https://ntk148v.github.io/posts/linux-network-performance-ultimate-guide/` (synthèse des paramètres réseau Linux, reprise de `https://github.com/leandromoreira/linux-network-performance-parameters/`).
+- PackageCloud, « Monitoring and Tuning the Linux Networking Stack: Receiving/Sending Data ».
+- Cloudflare, « How to achieve low latency with 10Gbps Ethernet » et « How to receive a million packets per second ».
 
 ## Livres
 

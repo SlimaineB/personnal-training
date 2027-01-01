@@ -1,4 +1,4 @@
-# Module 10 — Projet final guidé : mini moteur HFT
+# Module 10 : Projet final guidé : mini moteur HFT
 
 > **Objectifs**
 >
@@ -141,27 +141,27 @@ Le build doit produire une cible Release et une cible de tests ; utilisez les pr
 
 ## 10.4 Étapes conseillées
 
-### Étape 1 — Cadrage et configuration (1 h)
+### Étape 1 : Cadrage et configuration (1 h)
 
 Rédigez une page de périmètre, le format binaire, les paramètres de stratégie et de risque, et les invariants. Validez la configuration au démarrage : types, bornes, cohérence, hash. Refusez de démarrer si la configuration est invalide.
 
-### Étape 2 — Flux, parseur et carnet (2 à 3 h)
+### Étape 2 : Flux, parseur et carnet (2 à 3 h)
 
 Réutilisez ou améliorez les briques des TP 2, 4 et 6. Écrivez des tests unitaires et un test de robustesse avec des messages tronqués, des longueurs incohérentes, des prix négatifs, des séquences dupliquées et des gaps. Exécutez sous ASan/UBSan.
 
-### Étape 3 — Décision, risque et exécution simulée (2 h)
+### Étape 3 : Décision, risque et exécution simulée (2 h)
 
 Implémentez une stratégie déterministe (par exemple : si `bid_qty / (bid_qty + ask_qty) > seuil`, acheter ; si `< 1 - seuil`, vendre ; sinon ne rien faire). Toute décision porte un identifiant, une séquence, un horodatage et la version de configuration. Le risque vérifie chaque ordre ; l'exécuteur simulé tient position et ordres ouverts.
 
-### Étape 4 — Concurrence, files et arrêt propre (1 à 2 h)
+### Étape 4 : Concurrence, files et arrêt propre (1 à 2 h)
 
 Reliez les étages par des files SPSC bornées avec des politiques explicites. Le kill switch et les commandes admin doivent être traités par le propriétaire de l'état concerné. Assurez un arrêt propre : signal, drainage des files, arrêt des threads, flush des compteurs et sortie avec code 0.
 
-### Étape 5 — Mesure, tests et CI (2 h)
+### Étape 5 : Mesure, tests et CI (2 h)
 
 Ajoutez un harnais de benchmark qui mesure chaque étage et la latence de bout en bout sur un flux représentatif, avec warm-up, nombre d'échantillons et percentiles. Ajoutez une CI : format/lint, build Release, tests, ASan/UBSan, TSan, et un job de benchmark avec comparaison à une baseline ou au moins publication des résultats.
 
-### Étape 6 — Documentation et démonstration (1 h)
+### Étape 6 : Documentation et démonstration (1 h)
 
 Rédigez le README, l'architecture, l'ADR et le runbook. Préparez une démonstration reproductible : lancement du flux, état nominal, perte de flux/gap, kill switch, reprise après snapshot ou rejeu, arrêt propre. La démonstration doit afficher les métriques et les décisions, sans jamais envoyer d'ordre réel.
 
